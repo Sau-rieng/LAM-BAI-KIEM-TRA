@@ -135,6 +135,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 .ctRBhop{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}.ctRBhop summary{cursor:pointer}
 .ctCau{border-top:1px solid var(--line);padding:8px 0}.ctCauDau{margin-bottom:4px}.ctBuoc{margin:4px 0 4px 18px;padding:0}
 .ctBuocSua{display:flex;gap:6px;margin:4px 0}.ctBuocSua .nd{flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.ctBuocSua .dm{width:72px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px}
+.ctAnh[hidden]{display:none!important}.ctThieu{color:#b45309;font-weight:700;white-space:nowrap}
 .ctChuyen{margin:4px 0 8px}.ctChuyen select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:100%}.ctChamHop{border:2px solid var(--pri);border-radius:12px;padding:8px 12px;margin:-4px 0 10px;background:#fbfcff}.ctAnh{max-width:100%;max-height:420px;display:block;margin:6px auto;border-radius:8px;cursor:zoom-in}.ctAnh.to{max-height:none;cursor:zoom-out}.ctLy{display:block;color:#5b6175;font-size:12.5px;margin-top:2px}.ctNX{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;margin:6px 0}.ctNX input{font:inherit;font-weight:400;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 .ctTich{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:8px}.ctTich:hover{background:var(--bg)}.ctTich input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}.ctTich>span:first-of-type{flex:1}.ctLyO{display:block;width:100%;margin-top:3px;font:inherit;font-size:13px;color:#555;border:1px dashed var(--line);border-radius:6px;padding:3px 6px;background:transparent}.ctDBo{flex:none;white-space:nowrap;font-weight:700}.ctDB{width:4.2em;font:inherit;font-weight:700;text-align:right;padding:3px 4px;border:1px solid var(--line);border-radius:6px}
 .ctTong{font-size:17px;margin:10px 0}.ctChup{display:inline-flex;align-items:center;cursor:pointer}.kqDong.on{border-color:var(--pri)}
@@ -2835,7 +2836,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var o = $('qMayO'), l = DS.filter(function (x) { return x.ten === lopTen; })[0]; if (!o || !l) return;
     KM.tatCa().then(function (v) {
       var ds = v.filter(function (z) { return z.ca === ca && z.lop === lopTen; }), cg = ds.filter(canGui), dg = ds.filter(function (z) { return !canGui(z); });
-      o.innerHTML = '<h3>📦 Bài quét trong máy · lớp ' + esc(lopTen) + '</h3>' + (ds.length ? veDsMay(ds, docTenLop(lopTen), false) : '<p class="sub">Chưa có tờ nào. Bấm ⚡ Quét nhanh để quét.</p>') +
+      var coTL = DOT.some(function (d) { return d.giay && (d.ca || d.madot) === ca && Number(d.phut) >= 45; }), tenL = docTenLop(lopTen);
+      var thieuSau = coTL ? ds.filter(function (z) { return z.sbd && z.anh && !z.sau; }) : [];
+      o.innerHTML = '<h3>📦 Bài quét trong máy · lớp ' + esc(lopTen) + '</h3>' +
+        (thieuSau.length ? '<div class="ptCanh">⚠ <b>' + thieuSau.length + ' tờ chưa có mặt sau (tự luận):</b> ' + thieuSau.map(function (z) { return esc(tenL[z.sbd] || ('SBD ' + z.sbd)); }).join('; ') + '<br><small>Kiểm tra em có nộp thiếu tờ không. Có tờ thì quét lại mặt sau, hoặc chụp ở ✍ Chấm tự luận.</small></div>' : '') +
+        (ds.length ? veDsMay(ds, tenL, false) : '<p class="sub">Chưa có tờ nào. Bấm ⚡ Quét nhanh để quét.</p>') +
         '<div class="hangNut">' + (cg.length ? '<button class="btn2 qMayGui">☁ Gửi ' + cg.length + ' tờ lên Drive</button>' : '') +
         '<button class="btn2 qMayCham">🗂 Chấm tất cả bài đã gửi</button>' + (dg.length ? '<button class="btn2 qMayXoa">🗑 Xóa ' + dg.length + ' tờ đã gửi khỏi máy</button>' : '') + '</div><div class="qMayKQ sub"></div>';
       var kq = o.querySelector('.qMayKQ');
@@ -3731,13 +3736,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var choAI = co.filter(function (h) { var t = j.tl[h.mahs]; return t && t.anh && !t.duyet && !t.nhap; }), nhap = co.filter(function (h) { var t = j.tl[h.mahs]; return t && t.nhap && !t.duyet; }).length;
       var h = '<h2>Lớp ' + esc(CT.lop.ten) + ' · đã duyệt tự luận ' + xong + '/' + co.length + ' em' + (nhap ? ' · ' + nhap + ' bài AI chấm nháp chờ duyệt' : '') + '</h2>' +
         (function () { var n0 = co.filter(function (h) { var t = j.tl[h.mahs]; return t && t.duyet && t.tu; }).length; return n0 ? '<p class="sub">🔵 ' + n0 + ' bài máy tự chấm 0 điểm (không làm / sai hết), thầy/cô chưa xem. Mở em đó ra xem là dấu 🔵 mất.</p>' : ''; })();
+      var thieu = co.filter(function (h) { var t = j.tl[h.mahs]; return !(t && t.anh); });
+      if (thieu.length) h += '<div class="ptCanh">⚠ <b>' + thieu.length + ' em chưa có ảnh mặt sau (bài tự luận):</b> ' + thieu.map(function (x) { return esc(String(x.mahs).slice(-2) + '. ' + x.hoten); }).join('; ') +
+        '.<br><small>Có thể em nộp thiếu tờ, hoặc lúc quét chưa chụp mặt sau. Tìm lại bài giấy rồi mở tên em → <b>📷 Chụp bài tự luận</b>. Nếu em thật sự không làm tự luận thì chấm 0.</small></div>';
       if (!rbDu()) h += '<p class="ptCanh">Chưa có hướng dẫn chấm: bấm một em để <b>xem ảnh bài tự luận</b>. Muốn chấm thì soạn và lưu hướng dẫn chấm (✨ AI soạn từ lời giải) ở trên.</p>';
       else h += '<p class="sub">Ảnh mặt sau: chụp ngay khi quét phiếu (nút 📷 Chụp mặt sau) hoặc chụp trong từng em. AI đọc ảnh, chấm nháp theo bước; thầy/cô xem, sửa rồi bấm <b>✓ Duyệt</b> mới cộng điểm và học sinh mới thấy.</p>' +
         (choAI.length ? '<div class="ptNut"><button class="btn2" id="ctNen">🌙 Chấm ngầm cả lớp (' + choAI.length + ' em) – đóng app vẫn chạy</button><button class="btn2" id="ctAITat">🤖 Chấm ngay khi đang mở</button><span class="sub" id="ctAITT"></span></div>' : '') +
         (nhap ? '<div class="ptNut"><button class="btn2" id="ctDuyetTat">✓ Duyệt tất cả ' + nhap + ' bài AI chấm nháp</button><span class="sub" id="ctDTT">Nên mở xem nhanh vài em trước khi duyệt.</span></div>' : '');
       h += '<div class="kqDs">' + co.map(function (x) {
         var t = j.tl[x.mahs], dTN = Number(j.da[x.mahs].diem) || 0;
-        return '<button class="kqDong ctEm' + (CT.em === x.mahs ? ' on' : '') + '" data-ma="' + esc(x.mahs) + '"><span class="kqTen">' + esc(String(x.mahs).slice(-2) + '. ' + x.hoten) + '</span><span class="kqSbd">' + (t && t.duyet && t.tu ? '🔵 TL 0 · máy tự chấm, chưa xem' : t && t.duyet ? '✓ TL ' + soMT(t.tong) : t && t.nhap ? '🤖 nháp ' + soMT(t.nhap.tong) + ' · chờ duyệt' : t && t.anh ? '📷 có ảnh' : 'chưa chấm TL') + '</span><span class="kqD">' + diem(dTN) + '</span></button>' + (CT.em === x.mahs ? '<div id="ctCham"></div>' : '');
+        return '<button class="kqDong ctEm' + (CT.em === x.mahs ? ' on' : '') + '" data-ma="' + esc(x.mahs) + '"><span class="kqTen">' + esc(String(x.mahs).slice(-2) + '. ' + x.hoten) + '</span><span class="kqSbd">' + (t && t.duyet && t.tu ? '🔵 TL 0 · máy tự chấm, chưa xem' : t && t.duyet ? '✓ TL ' + soMT(t.tong) : t && t.nhap ? '🤖 nháp ' + soMT(t.nhap.tong) + ' · chờ duyệt' : t && t.anh ? '📷 có ảnh' : 'chưa chấm TL') + (!(t && t.anh) ? ' <b class="ctThieu">⚠ thiếu mặt sau</b>' : '') + '</span><span class="kqD">' + diem(dTN) + '</span></button>' + (CT.em === x.mahs ? '<div id="ctCham"></div>' : '');
       }).join('') + '</div>';
       if (!co.length) h += '<p class="sub">Lớp này chưa có phiếu trắc nghiệm nào được chấm. Quét phiếu trước rồi chấm tự luận.</p>';
       $('ctDs').innerHTML = h;
