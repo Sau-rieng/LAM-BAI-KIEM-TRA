@@ -68,7 +68,7 @@ function doPost(e) {
     // GV "Xem như HS" (trang GV mo Xem lai bang SBD em + ma quan ly): chi doc, khong ghi gi vao so cua em
     if (d.gvxem !== undefined && d.action) {
       if (d.action === 'daxem' || d.action === 'xemtn') return json({ok: true, gv: true});
-      if (['xemlai', 'hs_anhphieu', 'hs_anhtl', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
+      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
     }
     if (d.loai === 'hoatdong') return json(ghiHoatDong(d));
     if (d.loai === 'nhom') return json(ghiChoiNhom(d));
@@ -81,6 +81,7 @@ function doPost(e) {
       case 'chobai': return json(trangThaiDot(d.madot));
       case 'vaobai': return json(ghiVaoBai(d));
       case 'xemlai': return json(xemLai(d));
+      case 'hs_bai': return json(hsBai(d));
       case 'hs_anhphieu': return json(hsAnhPhieu(d));
       case 'hs_lamlai': return json(hsLamLai(d));
       case 'hs_anhtl': return json(hsAnhTL(d));
@@ -499,30 +500,49 @@ function xemLai(d) {
   const hs = timHS(ma);
   if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
   const ketqua = [];
-  const gtMap = docGiaiThich(), nxMap = docNhanXet();
-  let tlMap = null, llMap = null, ktMap = null;
+  const X = {gtMap: null, nxMap: docNhanXet(), tlMap: null, llMap: null, ktMap: null};
+  // Dang nhap: chi gui ban NHE cua moi bai (diem, dung/sai tung cau) – noi dung cau hoi, hinh, loi giai tai khi em mo bai (hs_bai)
   docCauHinh().forEach(function (c) {
     if (!c.xemlai || !hopLop(c)) return;   // chỉ đề GV đang mở xem lại; tài khoản GV thấy cả đề mình chưa làm
+    const b = baiXemLai(c, ma, hs, true, X); if (b) ketqua.push(b);
+  });
+  const nxMap = X.nxMap;
+  try { baiTroHS(ma).forEach(function (b) { b.nx = ((nxMap[ma + '|' + b.dot] || {}).nx) || ''; delete b.dot; ketqua.push(b); }); } catch (e) {}
+  return xemLaiTiep(ma, hs, ketqua);
+}
+// Noi dung day du cua 1 bai khi em mo ra xem
+function hsBai(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const c = docCauHinh().filter(function (x) { return x.madot === String(d.madot || '').trim(); })[0];
+  if (!c || !c.xemlai || !hopLop(c)) return {ok: false, msg: 'Bài này thầy/cô chưa mở xem lại.'};
+  const b = baiXemLai(c, ma, hs, false, {gtMap: null, nxMap: docNhanXet(), tlMap: null, llMap: null, ktMap: null});
+  return b ? {ok: true, bai: b} : {ok: false, msg: 'Không tìm thấy bài làm.'};
+}
+function baiXemLai(c, ma, hs, nhe, X) {
     let bai = timBaiDaNop(c.madot, ma);
     if (!bai && hs.gv) bai = {diem: '', chitiet: '', lan: 1, luc: '', socaudung: 0, tongsocau: 0, file: '', xemDe: true};
-    if (!bai) return;
+    if (!bai) return null;
+    const nxMap = X.nxMap;
     const chon = tachChiTiet(bai.chitiet);
     const de = docDe(c.madot);
     const kq = chamBai(de, function (q, i) { return chon[i]; });
-    ketqua.push({
+    const md = function (q) { return ((X.ktMap = X.ktMap || docKienThuc())[c.madot + '|' + q.cau] || {}).md || ''; };
+    return {nhe: nhe,
       madot: c.madot, ten: c.ten + (bai.xemDe ? (c.giay ? ' · mã ' + c.madot.slice(-3) : '') + ' (xem đề – GV chưa làm)' : bai.lan > 1 && !c.giay ? ' (lần ' + bai.lan + ')' : ''), xemDe: !!bai.xemDe, diem: bai.diem, luc: bai.luc, socaudung: bai.socaudung, tongsocau: bai.tongsocau,
       giay: !!c.giay, coAnh: !!(c.giay && idTuUrl(bai.file)), nx: ((nxMap[ma + '|' + (c.ca || c.madot)] || nxMap[ma + '|' + c.madot]) || {}).nx || '',
       tlcham: c.giay ? (function () { const ca = c.ca || c.madot, x = docTLDiem(ca)[ma]; if (!x) return null; const rb = docRubric(ca); if (!x.duyet) return null; return {tong: x.tong, coAnh: !!x.anh, cau: Object.keys(x.cau).map(function (k) { return {cau: k, diem: x.cau[k].diem, nx: x.cau[k].nx || '', buoc: (function () { const bb = (rb[k] || {}).buoc || [], db = tlDiemBuoc(bb, x.cau[k].dat, x.cau[k].dB); return bb.map(function (b, i) { return {nd: b.nd, diem: b.diem, duoc: db[i], dat: db[i] > 0, lydo: x.cau[k].lydo[i] || ''}; }); })()}; })}; })() : null,
-      tuluan: c.giay ? ((tlMap = tlMap || docTuLuan())[c.madot] || []).map(function (t) { return {cau: t.cau, hoi: t.hoi, hinh: t.hinh && t.hinh !== '-' ? anhDataUri(/^hinh\//.test(t.hinh) ? 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/' + t.hinh : t.hinh) : '', diem: t.diem, gt: t.gt}; }) : [], tongDiem: c.giay ? de.reduce(function (a, q) { return a + (Number(q.w) || 0); }, 0) : null,
+      tuluan: nhe ? [] : c.giay ? ((X.tlMap = X.tlMap || docTuLuan())[c.madot] || []).map(function (t) { return {cau: t.cau, hoi: t.hoi, hinh: t.hinh && t.hinh !== '-' ? anhDataUri(/^hinh\//.test(t.hinh) ? 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/' + t.hinh : t.hinh) : '', diem: t.diem, gt: t.gt}; }) : [], tongDiem: c.giay ? de.reduce(function (a, q) { return a + (Number(q.w) || 0); }, 0) : null,
       goiy: typeof layGoiYAI === 'function' ? layGoiYAI(c.madot, ma) : null,
-      lamlai: c.lamlai && !bai.xemDe ? (function () { const ll = (llMap = llMap || docLamLai(ma))[c.madot] || {}; return {so: soLamLai(), dung: ll}; })() : null,
+      lamlai: c.lamlai && !bai.xemDe ? (function () { const ll = (X.llMap = X.llMap || docLamLai(ma))[c.madot] || {}; return {so: soLamLai(), dung: ll}; })() : null,
       cau: kq.ct.map(function (q) {
+        if (nhe) return {cau: q.cau, loai: q.loai, chon: q.chon, dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, md: md(q)};
         return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: anhDataUri(q.hinh), chon: q.chon, dapan: q.dapan,
-          dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, gt: gtMap[c.madot + '|' + q.cau] || '', md: ((ktMap = ktMap || docKienThuc())[c.madot + '|' + q.cau] || {}).md || ''};
+          dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, gt: (X.gtMap = X.gtMap || docGiaiThich())[c.madot + '|' + q.cau] || '', md: md(q)};
       })
-    });
-  });
-  try { baiTroHS(ma).forEach(function (b) { b.nx = ((nxMap[ma + '|' + b.dot] || {}).nx) || ''; delete b.dot; ketqua.push(b); }); } catch (e) {}
+    };
+}
+function xemLaiTiep(ma, hs, ketqua) {
   let tx = [];
   let vo = [];
   try {
