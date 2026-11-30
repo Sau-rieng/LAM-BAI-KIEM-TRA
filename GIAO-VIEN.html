@@ -663,6 +663,8 @@ select.chon{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px 
 .bmNgan{margin:6px 0 0;padding-left:18px;font-size:14px}.bmDaOK{color:#1e7d32;font-weight:700}
 .xhLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:8px}.xhEm{text-align:left;font:inherit;padding:8px 10px;border:1.5px solid #d6dbe6;border-radius:10px;background:#fff;cursor:pointer}.xhEm:hover{border-color:#5b2bb5;background:#f5f0ff}.xhEm small{display:block;color:#6b7280;font-size:12px}
 .kcDong{display:block;padding:5px 0;border-bottom:1px solid #eef0f4;font-size:14px}.kcNgay{font:inherit;padding:6px 8px;border:1.5px solid #d6dbe6;border-radius:8px}
+.ptThe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.ptThe>div{background:#f3f5fa;border-radius:12px;padding:10px;text-align:center}.ptThe b{display:block;font-size:24px}.ptThe span{font-size:13px;color:#667085}
+.bangCuon{overflow-x:auto}.bangLL{border-collapse:collapse;width:100%;font-size:14px}.bangLL th,.bangLL td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.bangLL th{background:#f3f5fa;font-size:13px;white-space:nowrap}.llCau{min-width:220px}.llC{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.llC.xong{background:#e2f4e6;color:#1d6b33}.llC.dang{background:#fff1cc;color:#7a5200}.llC.chua{background:#fde2e1;color:#a11a12}
 .giayHang{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid #d6dbe6;border-left:4px solid #555;border-radius:12px;padding:10px 14px;margin:0 0 8px;cursor:pointer;color:inherit}.giayHang:hover{border-color:#7a8599}.giayHang.mo{background:#f3f6fb;margin-bottom:4px}.giayHang.xong{opacity:.8}.gNgay{flex:0 0 auto;font-weight:700;font-size:14px;color:#1b4f9c;min-width:132px}.gTen{flex:1 1 auto;min-width:0}.gTen small{display:block;color:#6b7280;font-size:13px}.gTT{flex:0 0 auto;font-size:13px;color:#6b7280;font-style:italic}.gMui{flex:0 0 auto;font-size:16px}@media (max-width:560px){.giayHang{flex-wrap:wrap}.gNgay{min-width:0}.gTT{order:3}}
 .locGiay{margin:4px 0 10px}.ktLop{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.ktC{display:inline-flex;align-items:center;gap:5px;font-size:14px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #c7ccd6;background:#f3f4f7;color:#555}.ktC.do{border-color:#d4a600;background:#fff4cc;color:#5c4700}.ktC.du{border-color:#1e7d32;background:#e3f4e5;color:#1b5e20}.ktC.da b{text-decoration:none}.ktTich{font:inherit;font-size:18px;line-height:1;border:0;background:none;cursor:pointer;padding:0 2px;color:inherit}.card.dot.giay.xongKT{opacity:.72}.card.dot.giay.xongKT:hover{opacity:1}
 #bmBan,#tlBan{grid-column:1/-1}
@@ -2662,12 +2664,50 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var g = String((d && d.ghi) || ''); if (/🔴 Tô sai/.test(g)) return true; if (!/^⚠/.test(g)) return false;
     return g.replace(/^⚠\s*/, '').split(/;\s*/).some(function (t) { return /tô \d+ ô|tô mờ|tô cả|không có|Khác lần|SBD|[Mm]ã đề/.test(t); });
   }
+  // 🔁 Thống kê làm lại câu sai (trên máy): từng câu cả lớp + từng em, mỗi câu sai làm lại bao nhiêu lần
+  function veBangLL() {
+    var o = $('llBang'); if (!o) return;
+    goi(Q.lop.url, { action: 'gv_ll_ct', ma: MA, ca: Q.ca }).then(function (j) {
+      if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ lớp chưa cập nhật bản mới (dán SoTheoDoi.gs mới).' : j.msg);
+      if (!$('llBang')) return;
+      var ten = {}; Q.hs.forEach(function (h) { ten[h.mahs] = h.hoten; });
+      var ems = Object.keys(j.hs).filter(function (m) { return ten[m] && j.hs[m].cau.length; }).map(function (m) {
+        var c = j.hs[m].cau, x = { ma: m, ten: ten[m], cau: c, sai: c.length, xong: 0, dung: 0, can: 0, thu: 0, luc: '' };
+        c.forEach(function (q) { x.dung += Math.min(q.dung, q.can); x.can += q.can; x.thu += q.thu; if (q.dung >= q.can) x.xong++; if (q.luc > x.luc) x.luc = q.luc; });
+        x.pt = x.can ? x.dung / x.can : 1; return x;
+      }).sort(function (a, b) { return a.pt - b.pt || b.sai - a.sai; });
+      var cau = {}; ems.forEach(function (e) { e.cau.forEach(function (q) { var k = cau[q.cau] = cau[q.cau] || { cau: q.cau, md: q.md, can: q.can, sai: 0, lam: 0, xong: 0, thu: 0 }; k.sai++; if (q.thu) k.lam++; if (q.dung >= q.can) k.xong++; k.thu += q.thu; }); });
+      var dsCau = Object.keys(cau).map(function (k) { return cau[k]; }).sort(function (a, b) { return b.sai - a.sai; });
+      var coLam = ems.filter(function (e) { return e.thu; }).length, xongHet = ems.filter(function (e) { return e.xong === e.sai; }).length, tongThu = ems.reduce(function (a, e) { return a + e.thu; }, 0);
+      var ng = function (t) { if (!t) return '–'; var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+      var h = '<div class="ptThe"><div><b>' + ems.length + '</b><span>em có câu sai</span></div><div><b>' + coLam + '</b><span>em đã làm lại trên máy</span></div><div><b>' + xongHet + '</b><span>em làm lại xong hết</span></div><div><b>' + tongThu + '</b><span>lượt làm lại (cả lớp)</span></div></div>' +
+        '<p class="chuthich">Số lần cần làm: Biết ' + j.so.biet + ' · Hiểu ' + j.so.hieu + ' · câu khác ' + j.so.khac + '. “Đúng” = số lần làm lại đúng (tính vào tiến độ); “Làm” = mọi lần em bấm kiểm tra, cả đúng lẫn sai.</p>' +
+        '<h4 style="margin:14px 0 6px">Theo từng câu</h4><div class="bangCuon"><table class="bangLL"><thead><tr><th>Câu</th><th>Mức độ</th><th>Số em sai</th><th>Đã làm lại</th><th>Xong</th><th>Tổng lần làm</th></tr></thead><tbody>' +
+        dsCau.map(function (k) { return '<tr><td><b>' + esc(k.cau) + '</b></td><td>' + esc(k.md || '–') + ' <small>(' + k.can + ' lần)</small></td><td>' + k.sai + '</td><td>' + k.lam + '</td><td>' + k.xong + '</td><td>' + k.thu + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<h4 style="margin:14px 0 6px">Theo từng em <small style="font-weight:400">(em làm ít xếp trên)</small></h4><div class="bangCuon"><table class="bangLL"><thead><tr><th>#</th><th>Họ tên</th><th>Câu sai</th><th>Câu đã xong</th><th>Lần đúng / cần</th><th>Lần làm</th><th>Lần cuối</th><th>Từng câu sai (đúng/cần · số lần làm)</th></tr></thead><tbody>' +
+        ems.map(function (e) {
+          return '<tr><td>' + esc(e.ma.slice(-2)) + '</td><td><b>' + esc(e.ten) + '</b></td><td>' + e.sai + '</td><td>' + e.xong + '/' + e.sai + '</td><td>' + e.dung + '/' + e.can + ' <small>(' + Math.round(e.pt * 100) + '%)</small></td><td>' + e.thu + '</td><td>' + ng(e.luc) + '</td><td class="llCau">' +
+            e.cau.map(function (q) { return '<span class="llC ' + (q.dung >= q.can ? 'xong' : q.thu ? 'dang' : 'chua') + '" title="' + esc(q.md || '') + '">' + esc(q.cau) + ' ' + Math.min(q.dung, q.can) + '/' + q.can + ' · ' + q.thu + '</span>'; }).join('') + '</td></tr>';
+        }).join('') + '</tbody></table></div><div class="hangNut" style="justify-content:flex-start"><button class="btn2 llChep" type="button">📋 Chép bảng (dán vào Excel)</button></div>';
+      $('llBang').innerHTML = ems.length ? h : '<p class="sub">Chưa có em nào có câu sai cần làm lại (hoặc chưa chấm bài).</p>';
+      var nc = $('llBang').querySelector('.llChep'); if (nc) nc.onclick = function () {
+        var t = ['SBD\tHọ tên\tCâu sai\tCâu đã xong\tLần đúng\tLần cần\tLần làm\tLần cuối\tChi tiết'].concat(ems.map(function (e) { return [e.ma, e.ten, e.sai, e.xong, e.dung, e.can, e.thu, ng(e.luc), e.cau.map(function (q) { return q.cau + ' ' + Math.min(q.dung, q.can) + '/' + q.can + ' (làm ' + q.thu + ')'; }).join('; ')].join('\t'); })).join('\n');
+        try { navigator.clipboard.writeText(t).then(function () { nc.textContent = '✓ Đã chép – dán vào Excel'; }); } catch (e) {}
+      };
+    }).catch(function (e) { if ($('llBang')) $('llBang').innerHTML = '<div class="xdBox xau">Chưa tải được: ' + esc(e.message) + '</div>'; });
+  }
   function veKetQua() {
     if (!Q || Q.cheDo !== 'ketqua') return;
     var ds = Q.hs, nCanh = ds.filter(function (h) { return laCanh(Q.da[h.mahs]); }).length, nChua = ds.filter(function (h) { return !Q.da[h.mahs]; }).length, cho = Q.choDs || [];
     var moX = DOT.some(function (d) { return d.giay && (d.ca || d.madot) === Q.ca && d.xemlai; }), coBai = ds.filter(function (h) { return Q.da[h.mahs]; });
     var nXem = { da: coBai.filter(function (h) { return Q.da[h.mahs].xem; }).length }; nXem.chua = coBai.length - nXem.da; nXem.co = moX || nXem.da > 0;
-    var L = Q.loc, h = '<div class="loc kqLoc">' + [['tat', 'Tất cả ' + ds.length], ['canh', '⚠ ' + nCanh], ['chua', 'Chưa có bài ' + nChua], ['cho', 'Chờ xử lý ' + cho.length]].concat(nXem.co ? [['xem', '👁 Đã xem ' + nXem.da], ['chuaxem', 'Chưa xem ' + nXem.chua]] : []).map(function (b) { return '<button data-loc="' + b[0] + '" class="' + (L === b[0] ? 'on' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>';
+    var L = Q.loc, h = '<div class="loc kqLoc">' + [['tat', 'Tất cả ' + ds.length], ['canh', '⚠ ' + nCanh], ['chua', 'Chưa có bài ' + nChua], ['cho', 'Chờ xử lý ' + cho.length]].concat(nXem.co ? [['xem', '👁 Đã xem ' + nXem.da], ['chuaxem', 'Chưa xem ' + nXem.chua]] : []).concat(DOT.some(function (d) { return d.giay && (d.ca || d.madot) === Q.ca && d.lamlai; }) ? [['ll', '🔁 Thống kê làm lại']] : []).map(function (b) { return '<button data-loc="' + b[0] + '" class="' + (L === b[0] ? 'on' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>';
+    if (L === 'll') {
+      h += '<div id="llBang"><p class="sub">Đang tải thống kê làm lại câu sai…</p></div>';
+      $('qDa').innerHTML = h;
+      [].forEach.call($('qDa').querySelectorAll('[data-loc]'), function (b) { b.onclick = function () { Q.loc = b.getAttribute('data-loc'); veKetQua(); }; });
+      veBangLL(); return;
+    }
     if (L === 'cho') {
       h += cho.length ? '<div class="kqDs">' + cho.map(function (a, i) { var t = new Date(a.t); return '<button class="kqDong" data-anh="' + esc(a.id) + '"><span class="kqTen">⚠ Ảnh ' + (i + 1) + ' · SBD đọc được: ' + esc(String(a.sbd || '').replace(/_/g, '□') || '?') + '</span><span class="kqPhu">mã ' + esc(String(a.made || '').replace(/_/g, '□') || '?') + ' · ' + (isNaN(t) ? '' : t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) + ' · bấm để chọn em, mã đề rồi lưu</span></button>'; }).join('') + '</div>'
         : '<p class="sub">Không có ảnh nào chờ xử lý.</p>';

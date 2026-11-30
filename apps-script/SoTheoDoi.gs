@@ -167,6 +167,7 @@ function doPost(e) {
       case 'gv_tckq':
       case 'gv_giay_lop':
       case 'gv_ds_lop':
+      case 'gv_ll_ct':
       case 'gv_kq_lay':
       case 'gv_kq_chep':
       case 'gv_giay_nop':
@@ -295,6 +296,7 @@ function doPost(e) {
         if (d.action === 'gv_bocau_xoa') return json(gvBoCauXoa(d));
         if (d.action === 'gv_tc_themkhung') return json(gvTcThemKhung(d));
         if (d.action === 'gv_ds_lop') return json(gvDsLop());
+        if (d.action === 'gv_ll_ct') return json(gvLlCT(d));
         if (d.action === 'gv_kq_lay') return json(gvKqLay(d));
         if (d.action === 'gv_kq_chep') return json(gvKqChep(d));
         if (d.action === 'gv_tc_xoakhung') return json(gvTcXoaKhung(d));
@@ -463,17 +465,41 @@ function hsLamLai(d) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_LL);
-    if (!sh) { sh = ss.insertSheet(TAB_LL); sh.getRange(1, 1, 1, 5).setValues([['MaHS', 'MaDot', 'Cau', 'Dung', 'CapNhat']]).setFontWeight('bold'); sh.setFrozenRows(1); }
-    const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues() : [];
+    if (!sh) { sh = ss.insertSheet(TAB_LL); sh.setFrozenRows(1); }
+    if (sh.getRange(1, 6).getValue() !== 'SoLanLam') sh.getRange(1, 1, 1, 6).setValues([['MaHS', 'MaDot', 'Cau', 'Dung', 'CapNhat', 'SoLanLam']]).setFontWeight('bold');
+    const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues() : [];
     let k = v.findIndex(function (x) { return String(x[0]).trim().replace(/^'/, '') === ma && String(x[1]).trim() === madot && String(x[2]).trim() === cauId; });
     let so = k >= 0 ? Number(v[k][3]) || 0 : 0;
-    if (r.dung && so < can) {
-      so++;
-      if (k >= 0) sh.getRange(k + 2, 4, 1, 2).setValues([[so, new Date()]]);
-      else sh.appendRow(["'" + ma, madot, cauId, so, new Date()]);
-    }
+    const thu = (k >= 0 ? (Number(v[k][5]) || so) : 0) + 1;   // moi lan em bam kiem tra (dung hay sai) deu dem
+    if (r.dung && so < can) so++;
+    if (k >= 0) sh.getRange(k + 2, 4, 1, 3).setValues([[so, new Date(), thu]]);
+    else sh.appendRow(["'" + ma, madot, cauId, so, new Date(), thu]);
     return {ok: true, dung: r.dung, so: so, can: can, dapan: r.dung ? '' : ''};
   } finally { lock.releaseLock(); }
+}
+// GV: bang thong ke lam lai cau sai cua lop cho 1 ca de giay (hoac 1 dot): tung em, tung cau sai
+function gvLlCT(d) {
+  const ca = String(d.ca || '').trim();
+  const mas = docCauHinh().filter(function (c) { return (c.ca || c.madot) === ca; }).map(function (c) { return c.madot; });
+  const sl = SpreadsheetApp.getActive().getSheetByName(TAB_LL), ll = {};
+  if (sl && sl.getLastRow() > 1) sl.getRange(2, 1, sl.getLastRow() - 1, 6).getValues().forEach(function (r) {
+    const m = String(r[0]).trim().replace(/^'/, ''), k = m + '|' + String(r[1]).trim() + '|' + String(r[2]).trim();
+    ll[k] = {d: Number(r[3]) || 0, t: Number(r[5]) || Number(r[3]) || 0, luc: r[4] instanceof Date ? r[4].toISOString() : ''};
+  });
+  const so = soLamLai(), kt = docKienThuc(), sh = SpreadsheetApp.getActive().getSheetByName(TAB_BL), hs = {};
+  if (!sh || sh.getLastRow() < 2 || !mas.length) return {ok: true, lop: lopNay(), hs: hs, so: so};
+  const de = {}; mas.forEach(function (m) { try { de[m] = docDe(m); } catch (e) {} });
+  sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_BL.length).getValues().forEach(function (r) {
+    const m = String(r[1]).trim(), h = String(r[2]).trim(); if (!de[m] || laGV(h)) return;
+    const chon = tachChiTiet(r[9]), cau = [];
+    de[m].forEach(function (q, i) {
+      if (chamCau(q, chon[i]).dung) return;
+      const md = (kt[m + '|' + q.cau] || {}).md || '', x = ll[h + '|' + m + '|' + q.cau] || {d: 0, t: 0, luc: ''};
+      cau.push({cau: q.cau, md: md, can: canLamLai(md, so), dung: x.d, thu: x.t, luc: x.luc});
+    });
+    hs[h] = {madot: m, cau: cau};   // lan nop sau ghi de lan truoc
+  });
+  return {ok: true, lop: lopNay(), hs: hs, so: so};
 }
 // GV: tien do lam lai cua lop cho 1 dot/ca: {mahs: {xong: so cau du, tong: so cau phai lam, lan: tong lan dung, canLan}}
 function gvLamLaiLop(d) {
