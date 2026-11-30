@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tài khoản học sinh – Khám phá Hóa học</title>
+<link rel="manifest" href="manifest-hs.json">
+<meta name="theme-color" content="#172033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hóa – HS">
 <link rel="apple-touch-icon" href="hinh/app/icon-180.png">
 <link rel="icon" type="image/png" href="hinh/app/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -944,6 +948,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (duLieu.tinMoi) ds.push('<a href="#" data-m="moTin" style="color:inherit">' + duLieu.tinMoi + ' tin nhắn mới từ thầy/cô</a>');
     var ksDa = {}, ks = (duLieu.ks || []).filter(function (x) { if (!x || x.da || ksDa[x.ma]) return false; ksDa[x.ma] = 1; return true; }).length;
     if (ks) ds.push('<a href="#" data-m="moKS" style="color:inherit">' + ks + ' phiếu khảo sát chờ em</a>');
+    var tong = 0; [].forEach.call(document.querySelectorAll('#scrHome .dem'), function (e) { if (!e.hidden) tong += parseInt(e.textContent, 10) || 0; });
+    try { if (navigator.setAppBadge) { if (tong) navigator.setAppBadge(tong); else navigator.clearAppBadge(); } } catch (e) {}
     var o = $('tbMoi'); o.hidden = !ds.length;
     o.innerHTML = ds.length ? '🔔 <b>Có thông tin mới:</b> ' + ds.join(' · ') : '';
     [].forEach.call(o.querySelectorAll('a[data-m]'), function (a) { a.onclick = function (e) { e.preventDefault(); var b = $(a.getAttribute('data-m')); if (b && !b.hidden) b.click(); }; });

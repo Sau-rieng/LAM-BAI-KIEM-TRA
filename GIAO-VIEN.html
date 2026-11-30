@@ -842,7 +842,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <h1>Đăng nhập</h1>
   <p class="sub">Nhập mã đăng nhập để quản lý bài kiểm tra, trò chơi và hồ sơ học sinh.</p>
   <label for="ma">Mã đăng nhập</label>
-  <input id="ma" type="password" autocomplete="off">
+  <input id="ma" type="password" autocomplete="current-password">
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;cursor:pointer;font-weight:600"><input type="checkbox" id="nhoGV" style="width:20px;height:20px;flex:none;margin:2px 0 0"><span>Ghi nhớ đăng nhập trên máy này<br><small style="font-weight:400;color:#667085">Mở app là vào luôn. Chỉ tick trên máy riêng của thầy/cô. Bấm Thoát là quên.</small></span></label>
   <button class="btn" id="btnVao">Vào</button>
   <div class="msg" id="msg"></div>
   <button class="lienKet" id="qmMo" type="button">Quên mã đăng nhập?</button>
@@ -1106,9 +1107,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 
   // ---------- Dang nhap ----------
   var KMA = 'gv_ma' + (window.LAM_DEMO ? '_demo' : '');
-  try { MA = sessionStorage.getItem(KMA) || ''; } catch (e) {}
+  var KMA_NHO = KMA + '_nho';
+  try { MA = sessionStorage.getItem(KMA) || localStorage.getItem(KMA_NHO) || ''; } catch (e) {}
+  var NHO_GV = null;   // null: tự vào lại lúc mở app (giữ nguyên lựa chọn cũ)
+  function quenGV() { try { sessionStorage.removeItem(KMA); localStorage.removeItem(KMA_NHO); } catch (e) {} }
   $('btnVao').onclick = function () {
     var m = $('ma').value.trim();
+    NHO_GV = $('nhoGV').checked;
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
     if (!m) { $('msg').textContent = 'Thầy/cô chưa nhập mã.'; return; }
     vao(m);
   };
@@ -1118,11 +1124,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     goiBatKy({ action: 'gv_dot', ma: m }).then(function (j) {
       $('btnVao').disabled = false; $('btnVao').textContent = 'Vào';
       if (!j.ok) {
-        try { sessionStorage.removeItem(KMA); } catch (e) {}
+        if (j.loi === 'ma') quenGV();
         $('msg').textContent = j.loi === 'ma' ? (j.khoa ? j.msg : 'Mã đăng nhập chưa đúng.') : 'Lỗi: ' + (j.msg || '') + '. Sổ theo dõi đã cập nhật mã mới chưa?';
         man('scrLogin'); return;
       }
-      MA = m; try { sessionStorage.setItem(KMA, m); } catch (e) {}
+      MA = m; try { sessionStorage.setItem(KMA, m); if (NHO_GV === true || (NHO_GV === null && localStorage.getItem(KMA_NHO))) localStorage.setItem(KMA_NHO, m); else if (NHO_GV === false) localStorage.removeItem(KMA_NHO); } catch (e) {}
       $('ma').value = ''; DOT = j.dot; if (j.solamlai) SO_LL = j.solamlai; window.DOIMA = j.doima || {}; if (j.bayGio) LECH = j.bayGio - Date.now(); man('scrHome'); veHome(); taiDaThi(); setTimeout(taiBaoMat, 2500);
       taiTro(function () { if (!$('scrHome').classList.contains('hidden')) veHome(); }); taiMa();
       taiTinTatCa(); batTheoDoiTin();
@@ -1161,7 +1167,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }).catch(function (e) { bt.disabled = false; bt.textContent = '✉ Gửi mã về Gmail'; $('qmMsg').textContent = e.message; });
     };
   };
-  $('btnRa').onclick = function () { MA = ''; try { sessionStorage.removeItem(KMA); } catch (e) {} man('scrLogin'); };
+  $('btnRa').onclick = function () { MA = ''; quenGV(); $('nhoGV').checked = false; datHuyHieu(0); man('scrLogin'); };
   $('raNho').onclick = function () { $('btnRa').click(); };
   function diDen(k) {
     clearTimeout(hen); if (typeof PH !== 'undefined') { clearTimeout(PH.hen); PH.luot++; }
@@ -6961,7 +6967,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     goiBatKy({ action: 'gv_madat', ma: MA, ten: ten, giatri: gt }).then(function (j) {
       if (!j.ok) throw new Error(j.msg || 'lỗi');
       MA_DS = j; MA_SUA = null;
-      if (ten === 'MaQuanLy') { MA = gt; try { sessionStorage.setItem(KMA, gt); } catch (e) {} }
+      if (ten === 'MaQuanLy') { MA = gt; try { sessionStorage.setItem(KMA, gt); if (localStorage.getItem(KMA_NHO)) localStorage.setItem(KMA_NHO, gt); } catch (e) {} }
       if (ten === 'MaGV') { MAQR = gt; try { localStorage.setItem(KQR, gt); } catch (e) {} }
       if (ten === 'MaTroChoi' || ten === 'MaMoKhoaTroChoi') { COMA[ten === 'MaTroChoi' ? 'tc' : 'mk'] = true; }
       veMa();
@@ -7400,14 +7406,32 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (sau) sau();
     });
   }
+  // Số tin chưa đọc hiện trên biểu tượng app ở thanh tác vụ (như Teams) + thông báo của Windows khi app đang thu nhỏ
+  var TIEU_DE = document.title;
+  function datHuyHieu(n) {
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+    document.title = (n ? '(' + (n > 99 ? '99+' : n) + ') ' : '') + TIEU_DE;
+  }
+  function baoTinMoi(n) {
+    var cu = TINX.baoCu; TINX.baoCu = n;
+    if (cu === undefined || n <= cu) return;
+    if (!document.hidden && document.hasFocus()) return;
+    try {
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      var tb = new Notification('Khám phá Hóa – Giáo viên', { body: (n - cu) + ' tin nhắn mới từ học sinh (' + n + ' chưa đọc)', icon: 'hinh/app/icon-192.png', tag: 'tin-hs' });
+      tb.onclick = function () { try { window.focus(); } catch (e) {} diDen('tin'); tb.close(); };
+    } catch (e) {}
+  }
   function veChuong() {
     var n = TINX.chuaDoc, b = $('abTinSo');
+    datHuyHieu(n); baoTinMoi(n);
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
     $('abTin').title = n ? n + ' tin nhắn chưa đọc' : 'Tin nhắn học sinh';
     if (!$('scrHome').classList.contains('hidden') && TINX.daVe !== n) { TINX.daVe = n; veHome(); }
     if (!$('scrTin').classList.contains('hidden')) veDsTin();
   }
-  function batTheoDoiTin() { clearInterval(TINX.hen); TINX.hen = setInterval(function () { if (MA && !document.hidden) taiTinTatCa(); }, 60000); }
+  // app mở: hỏi tin mỗi phút; app thu nhỏ / ở nền: 3 phút một lần (vẫn cập nhật số trên biểu tượng)
+  function batTheoDoiTin() { clearInterval(TINX.hen); var dem = 0; TINX.hen = setInterval(function () { dem++; if (MA && (!document.hidden || dem % 3 === 0)) taiTinTatCa(); }, 60000); }
   function moTinGV() { man('scrTin'); veDsTin(); taiTinTatCa(); }
   $('abTin').onclick = function () { diDen('tin'); };
   function veDsTin() {
