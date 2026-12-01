@@ -60,9 +60,11 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  CH_NHO = null; AN_GV = false; BM_MSG = ''; XEM_GV = false;
+  CH_NHO = null; AN_GV = false; BM_MSG = ''; XEM_GV = false; KHO_NHO = null; HS_DOC = false; MEMO = null;
   try {
     const d = JSON.parse(e.postData.contents);
+    if (HS_DOC_ACT.indexOf(d.action) >= 0) { HS_DOC = true; MEMO = {}; }
+    if (/^gv_(dat|napde|nap|kt|gt|tl_|rubric|dechuan)/.test(String(d.action || ''))) xoaCacheHS(String(d.madot || '').trim());   // GV doi cau hinh / de: xoa bo nho dem cua so nay (so khac tu het han 30 giay – 10 phut)
     BM_TB = (String(d.tb || '').slice(0, 40) + ' · ' + String(d.ua || '').slice(0, 160)).replace(/^ · $/, '');
     if (d.maxem !== undefined && d.mahs && bmKhoa('kx_' + String(d.mahs).trim())) return json({ok: false, khoa: true, msg: 'Em nhập sai mã quá nhiều lần. Thử lại sau 15 phút hoặc hỏi thầy/cô.'});
     // GV "Xem như HS" (trang GV mo Xem lai bang SBD em + ma quan ly): chi doc, khong ghi gi vao so cua em
@@ -3203,7 +3205,7 @@ function docGiaiThich() {
 // Danh gia kien thuc: tab KIEN THUC trong kho de (MaDot | Cau | KienThuc | MucDo)
 // gvKienThuc: ket qua tung em tung cau (0..1; cau dung/sai chia theo so y dung/4) cua 1 dot hoac tat ca dot lop da lam
 // ---------------------------------------------------------------------
-function docKienThuc() { return nho('kt', docKienThucGoc); }
+function docKienThuc() { return nho('kt', function () { return HS_DOC ? cacheLon('kt2', 300, docKienThucGoc) : docKienThucGoc(); }); }
 function docKienThucGoc() {
   const sh = kho().getSheetByName('KIEN THUC'), m = {};
   if (!sh || sh.getLastRow() < 2) return m;
@@ -4058,10 +4060,30 @@ function gvTinGoiY(d) {
 // ---------------------------------------------------------------------
 // Doc KHO DE
 // ---------------------------------------------------------------------
-function kho() { return SpreadsheetApp.openById(KHO_DE_ID); }
+// Mo kho 1 lan trong moi lan chay (truoc day moi ham doc lai mo kho -> dang nhap HS rat cham)
+let KHO_NHO = null;
+function kho() { return KHO_NHO || (KHO_NHO = SpreadsheetApp.openById(KHO_DE_ID)); }
+// HS chi doc (dang nhap, mo bai…): nho ket qua doc trong lan chay (MEMO) + bo nho dem chung giua cac lan (CacheService)
+let HS_DOC = false;
+const HS_DOC_ACT = ['xemlai', 'hs_bai', 'hs_kienthuc', 'hs_anhphieu', 'hs_anhtl', 'tn_lay'];
+// Cache lon (de 40 cau co the > 100KB): chia khuc 90KB
+function cacheLon(khoa, giay, ham) {
+  const c = CacheService.getScriptCache();
+  try {
+    const n = Number(c.get(khoa + '#n'));
+    if (n > 0) { const ks = []; for (let i = 0; i < n; i++) ks.push(khoa + '#' + i); const g = c.getAll(ks); if (ks.every(function (k) { return g[k] != null; })) return JSON.parse(ks.map(function (k) { return g[k]; }).join('')); }
+  } catch (e) {}
+  const v = ham();
+  try {
+    const t = JSON.stringify(v), m = {}, n = Math.ceil(t.length / 90000) || 1;
+    if (n <= 20) { for (let i = 0; i < n; i++) m[khoa + '#' + i] = t.slice(i * 90000, (i + 1) * 90000); m[khoa + '#n'] = String(n); c.putAll(m, giay); }
+  } catch (e) {}
+  return v;
+}
+function xoaCacheHS(madot) { try { const c = CacheService.getScriptCache(); c.removeAll(['ch2#n', 'kt2#n'].concat(madot ? ['de2|' + madot + '#n'] : [])); } catch (e) {} }
 
 // Tab CAU HINH: MaDot | TenBai | ThoiGian_phut | TrangThai (MO/DONG) | ChoXemLai (CO/KHONG) | Lop
-function docCauHinh() { return nho('ch', docCauHinhGoc); }
+function docCauHinh() { return nho('ch', function () { return HS_DOC ? cacheLon('ch2', 30, docCauHinhGoc) : docCauHinhGoc(); }); }
 function docCauHinhGoc() {
   const v = kho().getSheetByName('CAU HINH').getDataRange().getValues();
   v.shift();
@@ -4116,7 +4138,13 @@ function chNho(madot) { if (!CH_NHO) { CH_NHO = {}; try { docCauHinh().forEach(f
 // Ghi nho trong 1 lan chay (hsLuyen/gvLuyen goi hsKienThuc nhieu lan): MEMO = {} thi doc 1 lan
 let MEMO = null;
 function nho(k, f) { if (!MEMO) return f(); if (!(k in MEMO)) MEMO[k] = f(); return MEMO[k]; }
-function docDe(madot) { return nho('de|' + madot, function () { return docDeGoc(madot); }); }
+function docDe(madot) {
+  return nho('de|' + madot, function () {
+    if (!HS_DOC) return docDeGoc(madot);
+    const o = cacheLon('de2|' + madot, 600, function () { const de = docDeGoc(madot); return {v: de, giay: !!de.giay}; });
+    const de = o.v; if (o.giay) de.giay = true; return de;
+  });
+}
 function docDeGoc(madot) {
   const sh = kho().getSheetByName(String(madot || '').trim());
   if (!sh) throw new Error('Kho de chua co tab ' + madot);

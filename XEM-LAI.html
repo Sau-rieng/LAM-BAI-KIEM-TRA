@@ -436,7 +436,19 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var n = null; try { n = JSON.parse(localStorage.getItem('hs_nho') || 'null'); } catch (e) {}
       if (!n || !n.sbd || !n.mx) return;
       var j2 = -1; DS.forEach(function (l, k) { if (l.ten === n.lop) j2 = k; }); if (j2 < 0) return;
-      $('lop').value = j2; $('lop').onchange(); $('sbd').value = n.sbd; $('maxem').value = n.mx; $('nhoDN').checked = true; $('btnXem').click();
+      $('lop').value = j2; $('lop').onchange(); $('sbd').value = n.sbd; $('maxem').value = n.mx; $('nhoDN').checked = true;
+      // hiện ngay dữ liệu lần trước (lưu trên máy này), cập nhật ngầm từ sổ
+      var c = null; try { c = JSON.parse(localStorage.getItem('hs_dl') || 'null'); } catch (e) {}
+      if (c && c.j && c.sbd === n.sbd && c.lop === n.lop && Date.now() - c.t < 14 * 86400000) {
+        try {
+          duLieu = c.j; duLieu.mahs = c.mahs; duLieu.maxem = n.mx; KT = null; KT_SEL = 'tat';
+          LOP_CHINH = lopChon; TAT = [{ l: lopChon, j: c.j }]; ganLop(c.j, lopChon); veHome(); window.__nen = true;
+          var tb = document.createElement('div'); tb.id = 'tbNen'; tb.textContent = '⟳ Đang cập nhật điểm và bài mới…';
+          tb.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;background:#1b2a4a;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+          document.body.appendChild(tb);
+        } catch (e) { window.__nen = false; }
+      }
+      $('btnXem').click();
       return;
     }
     if (x.gv) x.mx = 'gv';
@@ -461,21 +473,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       fetch(url, { method: 'POST', body: JSON.stringify(du) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
-          if (!j.ok && /SBD hoac ma xem/i.test(j.msg || '')) { $('btnXem').disabled = false; try { localStorage.removeItem('hs_nho'); } catch (e) {} return loi('SBD hoặc mã xem bài chưa đúng.'); }
+          if (!j.ok && /SBD hoac ma xem/i.test(j.msg || '')) { $('btnXem').disabled = false; try { localStorage.removeItem('hs_nho'); localStorage.removeItem('hs_dl'); } catch (e) {} if (window.__nen) { window.__nen = false; var t0 = $('tbNen'); if (t0) t0.remove(); duLieu = null; man('scrLogin'); } return loi('SBD hoặc mã xem bài chưa đúng.'); }
           if (!j.ok && /Tài khoản GV/.test(j.msg || '')) { $('btnXem').disabled = false; return loi(j.msg); }
           if (!j.ok && /Mã quản lý|Tạm khóa|chỉ để xem/.test(j.msg || '')) { $('btnXem').disabled = false; return loi(j.msg); }
           if (!j.ok) throw new Error(j.msg || 'loi');
           $('btnXem').disabled = false;
           try { if (window.__XEMHS) {} else if ($('nhoDN').checked) localStorage.setItem('hs_nho', JSON.stringify({ lop: lopChon.ten, sbd: s2, mx: mx })); else localStorage.removeItem('hs_nho'); } catch (e) {}
-          duLieu = j; duLieu.mahs = du.mahs; duLieu.maxem = du.maxem; KT = null; KT_SEL = 'tat'; $('maxem').value = ''; $('msg').textContent = '';
+          // máy riêng đã Ghi nhớ: lưu bản sao để lần sau mở app hiện ngay, rồi mới cập nhật ngầm
+          try { if (!window.__XEMHS && $('nhoDN').checked) localStorage.setItem('hs_dl', JSON.stringify({ sbd: s2, lop: lopChon.ten, mahs: du.mahs, t: Date.now(), j: j })); else localStorage.removeItem('hs_dl'); } catch (e) { try { localStorage.removeItem('hs_dl'); } catch (e2) {} }
+          var nen = window.__nen; window.__nen = false; var tb = $('tbNen'); if (tb) tb.remove();
+          var oHome = !$('scrHome').classList.contains('hidden');
+          duLieu = j; duLieu.mahs = du.mahs; duLieu.maxem = du.maxem; KT = null; if (!nen) KT_SEL = 'tat'; $('maxem').value = ''; $('msg').textContent = '';
           LOP_CHINH = lopChon; TAT = [{ l: lopChon, j: j }]; ganLop(j, lopChon);
-          veHome(); taiLopKhac(j.cacLop || []); moMucGV();
+          if (!nen || oHome) veHome(); taiLopKhac(j.cacLop || []); moMucGV();
         })
         .catch(function () {
           if (lan < 5) {
             $('msg').className = 'msg'; $('msg').textContent = 'Nhiều bạn đang xem cùng lúc, đang thử lại (' + lan + ')...';
             setTimeout(thu, 3000 + Math.random() * 5000 * lan);
-          } else { $('btnXem').disabled = false; loi('Hệ thống đang bận. Em đợi 1–2 phút rồi bấm "Đăng nhập" lại.'); }
+          } else if (window.__nen) { $('btnXem').disabled = false; var t1 = $('tbNen'); if (t1) t1.textContent = '⚠ Chưa cập nhật được – đang xem dữ liệu lần trước'; }
+          else { $('btnXem').disabled = false; loi('Hệ thống đang bận. Em đợi 1–2 phút rồi bấm "Đăng nhập" lại.'); }
         });
     }
     thu();
@@ -1400,7 +1417,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }).catch(function () { b.disabled = false; b.textContent = 'Gửi'; $('tinMsg').className = 'msg err'; $('tinMsg').textContent = 'Chưa gửi được. Thử lại.'; });
   };
   $('dsLai').onclick = $('tnLai').onclick = function () { man('scrHome'); };
-  $('btnRa0').onclick = function () { try { localStorage.removeItem('hs_nho'); } catch (e) {} $('nhoDN').checked = false; TAT = []; LOP_CHINH = null; duLieu = null; KT = null; hinhMo(''); man('scrLogin'); };
+  $('btnRa0').onclick = function () { try { localStorage.removeItem('hs_nho'); localStorage.removeItem('hs_dl'); } catch (e) {} $('nhoDN').checked = false; TAT = []; LOP_CHINH = null; duLieu = null; KT = null; hinhMo(''); man('scrLogin'); };
 
   // ---------- Tai nguyen ----------
   var khoiTN = null, kenhTN = null;
