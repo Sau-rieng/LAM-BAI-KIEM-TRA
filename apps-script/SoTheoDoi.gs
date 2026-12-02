@@ -544,8 +544,12 @@ function hsBai(d) {
   if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
   const c = docCauHinh().filter(function (x) { return x.madot === String(d.madot || '').trim(); })[0];
   if (!c || !c.xemlai || !hopLop(c)) return {ok: false, msg: 'Bài này thầy/cô chưa mở xem lại.'};
-  const b = baiXemLai(c, ma, hs, false, {gtMap: null, nxMap: docNhanXet(), tlMap: null, llMap: null, ktMap: null});
-  return b ? {ok: true, bai: b} : {ok: false, msg: 'Không tìm thấy bài làm.'};
+  // d.cau: chi lay noi dung cac cau em bam mo (khong tai ca de); d.tl: lay phan tu luan
+  const chi = Array.isArray(d.cau) ? (function () { const o = {}; d.cau.slice(0, 60).forEach(function (k) { o[String(k)] = 1; }); return o; })() : null;
+  const b = baiXemLai(c, ma, hs, chi ? {chi: chi, tl: !!d.tl} : false, {gtMap: null, nxMap: docNhanXet(), tlMap: null, llMap: null, ktMap: null});
+  if (!b) return {ok: false, msg: 'Không tìm thấy bài làm.'};
+  if (chi) return {ok: true, cau: b.cau.filter(function (q) { return chi[q.cau]; }), tuluan: d.tl ? b.tuluan : null};
+  return {ok: true, bai: b};
 }
 function baiXemLai(c, ma, hs, nhe, X) {
     let bai = timBaiDaNop(c.madot, ma);
@@ -560,11 +564,11 @@ function baiXemLai(c, ma, hs, nhe, X) {
       madot: c.madot, ten: c.ten + (bai.xemDe ? (c.giay ? ' · mã ' + c.madot.slice(-3) : '') + ' (xem đề – GV chưa làm)' : bai.lan > 1 && !c.giay ? ' (lần ' + bai.lan + ')' : ''), xemDe: !!bai.xemDe, diem: bai.diem, luc: bai.luc, socaudung: bai.socaudung, tongsocau: bai.tongsocau,
       giay: !!c.giay, coAnh: !!(c.giay && idTuUrl(bai.file)), nx: ((nxMap[ma + '|' + (c.ca || c.madot)] || nxMap[ma + '|' + c.madot]) || {}).nx || '',
       tlcham: c.giay ? (function () { const ca = c.ca || c.madot, x = docTLDiem(ca)[ma]; if (!x) return null; const rb = docRubric(ca); if (!x.duyet) return null; return {tong: x.tong, coAnh: !!x.anh, cau: Object.keys(x.cau).map(function (k) { return {cau: k, diem: x.cau[k].diem, nx: x.cau[k].nx || '', buoc: (function () { const bb = (rb[k] || {}).buoc || [], db = tlDiemBuoc(bb, x.cau[k].dat, x.cau[k].dB); return bb.map(function (b, i) { return {nd: b.nd, diem: b.diem, duoc: db[i], dat: db[i] > 0, lydo: x.cau[k].lydo[i] || ''}; }); })()}; })}; })() : null,
-      tuluan: nhe ? [] : c.giay ? ((X.tlMap = X.tlMap || docTuLuan())[c.madot] || []).map(function (t) { return {cau: t.cau, hoi: t.hoi, hinh: t.hinh && t.hinh !== '-' ? anhDataUri(/^hinh\//.test(t.hinh) ? 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/' + t.hinh : t.hinh) : '', diem: t.diem, gt: t.gt}; }) : [], tongDiem: c.giay ? de.reduce(function (a, q) { return a + (Number(q.w) || 0); }, 0) : null,
+      tuluan: nhe && !nhe.tl ? [] : c.giay ? ((X.tlMap = X.tlMap || docTuLuan())[c.madot] || []).map(function (t) { return {cau: t.cau, hoi: t.hoi, hinh: t.hinh && t.hinh !== '-' ? anhDataUri(/^hinh\//.test(t.hinh) ? 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/' + t.hinh : t.hinh) : '', diem: t.diem, gt: t.gt}; }) : [], tongDiem: c.giay ? de.reduce(function (a, q) { return a + (Number(q.w) || 0); }, 0) : null,
       goiy: typeof layGoiYAI === 'function' ? layGoiYAI(c.madot, ma) : null,
       lamlai: c.lamlai && !bai.xemDe ? (function () { const ll = (X.llMap = X.llMap || docLamLai(ma))[c.madot] || {}; return {so: soLamLai(), dung: ll}; })() : null,
       cau: kq.ct.map(function (q) {
-        if (nhe) return {cau: q.cau, loai: q.loai, chon: q.chon, dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, md: md(q)};
+        if (nhe === true || (nhe && !nhe.chi[q.cau])) return {cau: q.cau, loai: q.loai, chon: q.chon, dapan: q.dapan, dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, md: md(q)};
         return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: anhDataUri(q.hinh), chon: q.chon, dapan: q.dapan,
           dung: q.dung, soY: q.soY, diem: q.diemCau, toiDa: q.w, gt: (X.gtMap = X.gtMap || docGiaiThich())[c.madot + '|' + q.cau] || '', md: md(q)};
       })

@@ -45,7 +45,7 @@ button{font-size:18px;font-weight:600;border:0;border-radius:12px;padding:13px 1
 .bar label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
 .bar input{width:22px;height:22px}
 .diem{font-size:40px;font-weight:800;margin:4px 0}
-.q{border-left:6px solid var(--line)}
+.q{border-left:6px solid var(--line)}.q.qGon{cursor:pointer}.qMo{margin-top:6px}
 .q.dung{border-left-color:var(--ok)}
 .q.sai{border-left-color:var(--bad)}
 .qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
@@ -675,26 +675,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       ANH_PHIEU[b.madot] = src; if (baiDangXem === b) hien(src);
     }).catch(function (e) { if (baiDangXem === b) o.innerHTML = '<p class="sub">Chưa mở được ảnh phiếu (' + String(e.message).replace(/</g, '&lt;') + ').</p>'; });
   }
-  // Bài chỉ có bản nhẹ (lúc đăng nhập): tải nội dung đầy đủ (câu hỏi, hình, lời giải) khi em mở bài
-  var BAI_DU = {};
-  function veBai() {
+  // Bài bản nhẹ: mở ngay danh sách câu (đúng/sai, màu); nội dung câu (đề, hình, lời giải) chỉ tải khi em bấm vào câu đó
+  function veBai() { return veBaiGoc(); }
+  function urlBai(b) { return ((b && b._l) || lopChon).url; }
+  function taiCau(ids, tl, xong) {
     var b = baiDangXem;
-    if (!b || !b.nhe || b.tro) return veBaiGoc();
-    var k = (b._l ? b._l.ten : '') + '|' + b.madot, url = (b._l || lopChon).url;
-    if (BAI_DU[k]) { Object.assign(b, BAI_DU[k]); b.nhe = false; return veBaiGoc(); }
-    var t = document.getElementById('taiBaiTB'); if (!t) { t = document.createElement('div'); t.id = 'taiBaiTB'; t.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#1b2a4a;color:#fff;padding:14px 20px;border-radius:12px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.3)'; document.body.appendChild(t); }
-    t.textContent = 'Đang mở bài ' + b.ten + '…'; t.hidden = false;
-    var lan = 0;
-    (function thu() {
-      fetch(url, { method: 'POST', body: JSON.stringify({ action: 'hs_bai', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: b.madot }) }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.ok) { if (/khong hop le/i.test(j.msg || '')) { b.nhe = false; t.hidden = true; return veBaiGoc(); } throw new Error(j.msg || 'lỗi'); }
-        delete j.bai.nhe; BAI_DU[k] = j.bai; Object.assign(b, j.bai); b.nhe = false;
-        t.hidden = true; if (baiDangXem === b) veBaiGoc();
-      }).catch(function (e) {
-        if (++lan < 3) return setTimeout(thu, 1500 * lan);
-        t.textContent = 'Chưa mở được bài (' + e.message + '). Em thử lại sau.'; setTimeout(function () { t.hidden = true; }, 3500);
-      });
-    })();
+    fetch(urlBai(b), { method: 'POST', body: JSON.stringify({ action: 'hs_bai', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: b.madot, cau: ids, tl: !!tl }) }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ lớp chưa cập nhật bản mới, em báo thầy/cô.' : (j.msg || 'lỗi'));
+      if (j.bai) { Object.assign(b, j.bai); b.nhe = false; }   // sổ cũ: trả cả bài
+      (j.cau || []).forEach(function (c) { var q = b.cau.filter(function (x) { return x.cau === c.cau; })[0]; if (q) Object.assign(q, c); });
+      if (tl && j.tuluan) { b.tuluan = j.tuluan; b._tlTai = true; }
+      xong(null);
+    }).catch(function (e) { xong(e); });
   }
   function veBaiGoc() {
     var b = baiDangXem;
@@ -727,6 +719,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var cs = baiDangXem.cau.filter(function (q) { return !q.dung; }), xong = cs.filter(function (q) { return llDa(q) >= llCan(q); }).length;
       if (cs.length) { var tb = document.createElement('div'); tb.className = 'card llTong'; tb.innerHTML = '<b>🔁 Làm lại câu sai: ' + xong + '/' + cs.length + ' câu đã xong</b><div class="sub">Mỗi câu sai em phải làm lại đúng đủ số lần: mức <b>Biết ' + LL.so.biet + ' lần</b> · <b>Hiểu ' + LL.so.hieu + ' lần</b> · mức khác <b>' + LL.so.khac + ' lần</b>, và <b>chép lại câu + lời giải vào vở</b> đủ số lần đó. Bấm 🔁 Làm lại ở từng câu.</div>'; box.appendChild(tb); }
     }
+    var chuaTai = baiDangXem.cau.filter(function (q) { return q.hoi === undefined && !(chiSai && q.dung); });
+    if (chuaTai.length > 1) {
+      var mt = document.createElement('button'); mt.type = 'button'; mt.className = 'btn2'; mt.style.cssText = 'width:100%;margin:0 0 10px';
+      var nSai = chuaTai.filter(function (q) { return !q.dung; });
+      mt.textContent = nSai.length ? '📖 Mở nội dung ' + nSai.length + ' câu sai' : '📖 Mở nội dung ' + chuaTai.length + ' câu';
+      mt.onclick = function () { mt.disabled = true; mt.textContent = 'Đang mở…'; taiCau((nSai.length ? nSai : chuaTai).map(function (q) { return q.cau; }), false, function (err) { if (err) { mt.disabled = false; mt.textContent = 'Chưa mở được – bấm thử lại'; return; } veCau(); }); };
+      box.appendChild(mt);
+    }
     baiDangXem.cau.forEach(function (q) {
       if (chiSai && q.dung) return;
       var n = nhan(q);
@@ -736,6 +736,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var chu = trangThai === 'dung' ? '✓ Đúng' : trangThai === 'sai' ? '✗ Sai' : q.chuaLam ? '– Chưa tới câu này' : '– Bỏ trống';
       if (q.loai === 'DS' && trangThai !== 'bo') { chu = (q.dung ? '✓ ' : '') + 'Đúng ' + q.soY + '/4 ý'; if (!q.dung && q.soY > 0) trangThai = 'mot'; }
       var the = document.createElement('div'); the.className = 'card q ' + (q.dung ? 'dung' : 'sai'); the.setAttribute('data-cau', q.cau);
+      if (q.hoi === undefined) {   // chưa tải nội dung: chỉ hiện đúng/sai, bấm mới tải
+        the.className += ' qGon'; the.setAttribute('role', 'button'); the.tabIndex = 0;
+        the.innerHTML = '<div class="qh"><b>Câu ' + n.so + '</b><span class="tag ' + trangThai + '">' + chu + '</span></div>' +
+          '<div class="sub qMo">▸ Bấm để xem câu hỏi, đáp án' + (q.dung ? '' : ', lời giải và làm lại') + (LL && !q.dung ? ' · 🔁 đã đúng ' + Math.min(llDa(q), llCan(q)) + '/' + llCan(q) : '') + '</div>';
+        the.onclick = the.onkeydown = function (e) {
+          if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (e.preventDefault) e.preventDefault();
+          if (the.getAttribute('data-dang')) return; the.setAttribute('data-dang', '1');
+          the.querySelector('.qMo').textContent = 'Đang mở câu…';
+          taiCau([q.cau], false, function (err) {
+            if (err) { the.removeAttribute('data-dang'); the.querySelector('.qMo').textContent = 'Chưa mở được (' + err.message + '). Bấm thử lại.'; return; }
+            var y = window.scrollY; veCau(); window.scrollTo(0, y);
+          });
+        };
+        box.appendChild(the); return;
+      }
       var h = '<div class="qh"><b>Câu ' + n.so + '</b><span class="tag ' + trangThai + '">' + chu + '</span></div>' +
         '<div class="nd">' + q.hoi + '</div>' + (q.hinh ? '<img src="' + q.hinh + '" alt="Hình câu hỏi">' : '');
       if (q.loai === 'DS') {
@@ -766,7 +781,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     });
     // Nut hoi thay/co tung cau
     [].forEach.call(box.querySelectorAll('.card.q'), function (the, i) {
-      var q = baiDangXem.cau.filter(function (x) { return !(chiSai && x.dung); })[i]; if (!q) return;
+      var q = baiDangXem.cau.filter(function (x) { return !(chiSai && x.dung); })[i]; if (!q || q.hoi === undefined) return;
       var n = nhan(q), hang = document.createElement('div'); hang.className = 'nutCau';
       // Loi giai chi tiet: bam moi hien
       if (q.gt) {
@@ -829,6 +844,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   // Phần IV tự luận (đề giấy): bấm câu nào mới hiện đề và lời giải câu đó
   function veTuLuan(box) {
     var tl = baiDangXem.tuluan || [];
+    if (!tl.length && baiDangXem.giay && baiDangXem.nhe && !baiDangXem._tlTai && baiDangXem.tlcham) {
+      var nt = document.createElement('button'); nt.type = 'button'; nt.className = 'btn2'; nt.style.cssText = 'width:100%;margin-top:12px'; nt.textContent = '✍ Xem phần tự luận (điểm từng bước, lời giải)';
+      nt.onclick = function () { nt.disabled = true; nt.textContent = 'Đang mở phần tự luận…'; taiCau([], true, function (err) { if (err) { nt.disabled = false; nt.textContent = 'Chưa mở được – bấm thử lại'; return; } var y = window.scrollY; veCau(); window.scrollTo(0, y); }); };
+      box.appendChild(nt); return;
+    }
     if (!tl.length) return;
     var p = document.createElement('div'); p.className = 'ph'; p.textContent = 'Phần IV · Tự luận'; box.appendChild(p);
     var TC = baiDangXem.tlcham, theoCau = {};
@@ -1364,6 +1384,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var b = (duLieu.bai || []).filter(function (x) { return x.madot === madot; })[0]; if (!b) return;
     $('chiSai').checked = false; baiDangXem = b; veBai();
     var the = document.querySelector('#dsCau .card.q[data-cau="' + cau.replace(/"/g, '') + '"]');
+    if (the && the.classList.contains('qGon')) the.click();   // bấm ô trên lưới: mở luôn nội dung câu
     if (the) setTimeout(function () { the.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); the.classList.add('nhay'); setTimeout(function () { the.classList.remove('nhay'); }, 2500); }, 60);
   }
   $('moTN').onclick = function () { daXemMuc('moTN'); veTN(); man('scrTN'); };
