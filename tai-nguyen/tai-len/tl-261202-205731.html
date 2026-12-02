@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mô phỏng 3D: Sự xen phủ Orbital tạo liên kết σ và π (Hóa học 10 - Offline)</title>
+<style>
+  /* ======================== BIẾN MÀU SẮC (LIGHT / DARK) ======================== */
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-canvas: radial-gradient(circle at 50% 45%, #ffffff 0%, #e2e8f0 100%);
+    --bg-subtle: #f8fafc;
+    --bg-hover: #e2e8f0;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-soft: #e0f2fe;
+    --success: #059669;
+    --success-soft: #d1fae5;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    --radius: 14px;
+  }
+
+  body.dark {
+    --bg-app: #020617;
+    --bg-panel: #0f172a;
+    --bg-canvas: radial-gradient(circle at 50% 45%, #1e293b 0%, #020617 100%);
+    --bg-subtle: #1e293b;
+    --bg-hover: #334155;
+    --border: #334155;
+    --border-strong: #475569;
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --success: #34d399;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --warn: #fbbf24;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ======================== RESET & CƠ BẢN ======================== */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  /* ======================== HEADER & 4 TAB CHẾ ĐỘ ======================== */
+  .topbar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+  }
+
+  .brand-title h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .brand-title p {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-outline {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-outline:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .btn-outline:active {
+    transform: scale(0.97);
+  }
+
+  /* Thanh 4 Tab lớn */
+  .tabs-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    z-index: 15;
+  }
+
+  .tab-btn {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-subtle);
+    text-align: left;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .tab-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }
+
+  .tab-btn .tab-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .tab-btn .tab-sub {
+    font-size: 11.5px;
+    opacity: 0.85;
+  }
+
+  /* ======================== BỐ CỤC CHÍNH 2 CỘT ======================== */
+  .main-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+    max-width: 1680px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* Cột trái: Khung Canvas 3D */
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: calc(100vh - 158px);
+    min-height: 480px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-canvas);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .canvas-wrap:active {
+    cursor: grabbing;
+  }
+
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Thanh công cụ nổi góc trên/dưới trong Canvas 3D */
+  .stage-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    opacity: 0.94;
+  }
+
+  .stage-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .stage-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+  }
+
+  .stage-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .stage-btn.wide {
+    width: auto;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .stage-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 12px;
+    color: var(--text-sub);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Cột phải: Bảng điều khiển & Biểu đồ */
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-sub);
+  }
+
+  .pill-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+  }
+
+  /* Thanh trượt */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #10b981 28%, #0ea5e9 52%, #94a3b8 100%);
+    outline: none;
+    margin: 6px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  .slider-marks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: ui-monospace, monospace;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    transition: transform 0.12s, filter 0.15s;
+    margin-bottom: 12px;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.07);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  /* 4 nút trạng thái nhanh */
+  .presets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .preset-btn {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: all 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .preset-btn.eq {
+    border-color: rgba(5, 150, 105, 0.45);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .preset-btn.repel {
+    border-color: rgba(220, 38, 38, 0.4);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .preset-btn span.pm {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+
+  /* Công tắc hiển thị */
+  .toggles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-main);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Biểu đồ thế năng Morse */
+  .morse-box {
+    width: 100%;
+    height: 155px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  #morseCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Hộp giải thích động */
+  .status-box {
+    border-left: 4px solid var(--accent);
+    background: var(--bg-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .status-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .status-desc {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  /* ======================== MODAL LÝ THUYẾT SGK ======================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .modal-head h2 {
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+
+  .compare-table th, .compare-table td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .compare-table th {
+    background: var(--bg-subtle);
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .note-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  /* ======================== RESPONSIVE (IPAD & MOBILE) ======================== */
+  @media (max-width: 1024px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+    }
+    .stage-card {
+      height: 54vh;
+      min-height: 380px;
+    }
+    .tabs-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .topbar {
+      padding: 8px 12px;
+    }
+    .brand-title h1 {
+      font-size: 14px;
+    }
+    .tabs-bar {
+      padding: 8px 12px;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 8px 9px;
+    }
+    .tab-btn .tab-title {
+      font-size: 12.5px;
+    }
+    .main-layout {
+      padding: 10px 12px;
+    }
+    .stage-hint {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- THANH TIÊU ĐỀ TRÊN CÙNG -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">σ π</div>
+      <div class="brand-title">
+        <h1>Sự xen phủ các orbital nguyên tử tạo liên kết σ và liên kết π</h1>
+        <p>Hóa học 10 (Kết nối tri thức với cuộc sống) • Mô phỏng 3D tương tác 100% Offline</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnTheory" class="btn-outline">📖 Kiến thức SGK (σ &amp; π)</button>
+      <button id="btnTheme" class="btn-outline" title="Chuyển giao diện Sáng / Tối">🌙 Giao diện Tối</button>
+    </div>
+  </header>
+
+  <!-- 4 TAB CHẾ ĐỘ MÔ PHỎNG -->
+  <nav class="tabs-bar" id="tabsBar">
+    <button class="tab-btn active" data-mode="ss">
+      <span class="tab-title">1. Xen phủ s – s (Liên kết σ)</span>
+      <span class="tab-sub">Phân tử H₂ • 1s¹ + 1s¹ • Bền tại 74 pm</span>
+    </button>
+    <button class="tab-btn" data-mode="sp">
+      <span class="tab-title">2. Xen phủ s – p (Liên kết σ)</span>
+      <span class="tab-sub">Phân tử HCl • 1s¹ + 3p⁵ • Bền tại 127 pm</span>
+    </button>
+    <button class="tab-btn" data-mode="pp_sigma">
+      <span class="tab-title">3. Xen phủ p – p trục (Liên kết σ)</span>
+      <span class="tab-sub">Phân tử Cl₂ • 3p⁵ + 3p⁵ • Bền tại 199 pm</span>
+    </button>
+    <button class="tab-btn" data-mode="pp_pi">
+      <span class="tab-title">4. Xen phủ p – p bên (Liên kết π)</span>
+      <span class="tab-sub">Liên kết đôi/ba (O₂, N₂, C₂H₄) • 134 pm</span>
+    </button>
+  </nav>
+
+  <!-- BỐ CỤC CHÍNH 2 CỘT -->
+  <main class="main-layout">
+
+    <!-- CỘT TRÁI: KHUNG MÔ PHỎNG 3D CANVAS -->
+    <section class="stage-card">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="simCanvas"></canvas>
+        <div class="stage-badge" id="stageBadge">Xen phủ s – s • Liên kết σ (H₂)</div>
+        <div class="stage-controls">
+          <button class="stage-btn" id="btnZoomIn" title="Phóng to">+</button>
+          <button class="stage-btn" id="btnZoomOut" title="Thu nhỏ">−</button>
+          <button class="stage-btn wide" id="btnResetView" title="Đặt lại góc nhìn 3D">↺ Đặt lại góc nhìn</button>
+        </div>
+        <div class="stage-hint">🖱️ Kéo chuột hoặc chạm tay xoay 360° • 🔍 Cuộn để thu phóng</div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="dot" style="background:#ef4444;"></span> Hạt nhân (+)</span>
+          <span class="legend-item"><span class="dot" style="background:#0ea5e9;"></span> Orbital AO (s / p)</span>
+          <span class="legend-item"><span class="dot" style="background:#06b6d4; box-shadow:0 0 6px #06b6d4;"></span> Vùng xen phủ</span>
+          <span class="legend-item"><span class="dot" style="background:#10b981;"></span> Lực hút hạt nhân – e⁻</span>
+          <span class="legend-item"><span class="dot" style="background:#dc2626;"></span> Lực đẩy 2 hạt nhân</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN, BIỂU ĐỒ & GIẢI THÍCH -->
+    <aside class="side-col">
+
+      <!-- Điều khiển khoảng cách -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Khoảng cách 2 hạt nhân</span>
+          <span class="pill-val" id="distValue">180 pm</span>
+        </div>
+
+        <input type="range" id="distSlider" min="40" max="200" step="1" value="180">
+        <div class="slider-marks" id="sliderMarks">
+          <span>40 pm</span>
+          <span style="color:var(--success);font-weight:700;">74 pm (Bền)</span>
+          <span style="color:var(--accent);">106 pm</span>
+          <span>200 pm</span>
+        </div>
+
+        <button id="btnPlay" class="btn-primary">
+          <span id="playIcon">▶</span>
+          <span id="playText">Phát mô phỏng tự động</span>
+        </button>
+
+        <div class="presets-grid">
+          <button class="preset-btn" id="preFar">
+            <span>Tách rời</span>
+            <span class="pm" id="preFarPm">180 pm</span>
+          </button>
+          <button class="preset-btn" id="preTouch">
+            <span>Bắt đầu xen phủ</span>
+            <span class="pm" id="preTouchPm">106 pm</span>
+          </button>
+          <button class="preset-btn eq" id="preEq">
+            <span>Liên kết bền</span>
+            <span class="pm" id="preEqPm">74 pm</span>
+          </button>
+          <button class="preset-btn repel" id="preClose">
+            <span>Quá gần (Đẩy mạnh)</span>
+            <span class="pm" id="preClosePm">48 pm</span>
+          </button>
+        </div>
+
+        <div class="toggles-grid">
+          <label class="toggle-item"><input type="checkbox" id="chkLabels" checked> Nhãn chú thích</label>
+          <label class="toggle-item"><input type="checkbox" id="chkAxis" checked> Trục liên kết</label>
+          <label class="toggle-item"><input type="checkbox" id="chkForces" checked> Vector lực hút/đẩy</label>
+          <label class="toggle-item"><input type="checkbox" id="chkParticles" checked> Đám mây hạt e⁻</label>
+        </div>
+      </div>
+
+      <!-- Biểu đồ thế năng Morse -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Biểu đồ Thế năng (Đường cong Morse)</span>
+          <span class="pill-val" id="energyBadge" style="background:var(--accent-soft);color:var(--accent);border-color:transparent;">0 kJ/mol</span>
+        </div>
+        <div class="morse-box">
+          <canvas id="morseCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Hộp giải thích động -->
+      <div class="card">
+        <div class="status-box" id="statusBox">
+          <div class="status-title" id="statusTitle">2 nguyên tử tách rời</div>
+          <div class="status-desc" id="statusDesc">
+            Ở khoảng cách lớn, hai orbital nguyên tử chưa xen phủ vào nhau.
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- MODAL TÓM TẮT KIẾN THỨC SGK -->
+  <div class="modal-backdrop" id="theoryModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2>Tóm tắt kiến thức SGK Hóa học 10 (Kết nối tri thức)</h2>
+          <p style="font-size:13px;color:var(--text-sub);margin-top:2px;">
+            So sánh sự xen phủ trục tạo liên kết σ (sigma) và xen phủ bên tạo liên kết π (pi)
+          </p>
+        </div>
+        <button id="btnCloseModal" class="btn-outline">✕ Đóng</button>
+      </div>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">Đặc điểm</th>
+            <th style="width:39%;">Liên kết σ (sigma) – Xen phủ trục</th>
+            <th style="width:39%;">Liên kết π (pi) – Xen phủ bên</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cách xen phủ</strong></td>
+            <td>Hai orbital xen phủ dọc theo <strong>trục nối tâm 2 hạt nhân</strong> (trục liên kết): s–s, s–p, p–p trục.</td>
+            <td>Hai orbital p đặt <strong>song song nhau</strong> (vuông góc với trục liên kết) xen phủ ở hai bên trục.</td>
+          </tr>
+          <tr>
+            <td><strong>Vùng xen phủ</strong></td>
+            <td>Tạo <strong>1 vùng xen phủ</strong> lớn nằm ngay trên trục nối tâm hai hạt nhân.</td>
+            <td>Tạo <strong>2 vùng xen phủ</strong> nằm đối xứng phía trên và phía dưới trục liên kết.</td>
+          </tr>
+          <tr>
+            <td><strong>Độ bền &amp; Năng lượng</strong></td>
+            <td>Mức độ xen phủ lớn → Liên kết σ <strong>bền vững hơn</strong> liên kết π.</td>
+            <td>Mức độ xen phủ nhỏ hơn → Liên kết π <strong>kém bền hơn</strong> liên kết σ.</td>
+          </tr>
+          <tr>
+            <td><strong>Ví dụ điển hình</strong></td>
+            <td>H₂ (s–s, 74 pm), HCl (s–p, 127 pm), Cl₂ (p–p trục, 199 pm). Mọi liên kết đơn đều là liên kết σ.</td>
+            <td>Xuất hiện cùng liên kết σ trong liên kết đôi (O₂, C₂H₄: 1σ + 1π) và liên kết ba (N₂, C₂H₂: 1σ + 2π).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box">
+        <strong>Bản chất liên kết cộng hóa trị:</strong> Khi hai nguyên tử tiến lại gần nhau, vùng xen phủ có mật độ điện tích âm lớn, làm tăng lực hút của mỗi hạt nhân với vùng này và cân bằng với lực đẩy tĩnh điện giữa hai hạt nhân dương. Ở độ dài liên kết bền, hệ đạt <strong>cực tiểu năng lượng</strong> (bền hơn hai nguyên tử riêng rẽ).
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================================
+  // 1. CẤU HÌNH 4 CHẾ ĐỘ MÔ PHỎNG CHUẨN SGK HÓA 10
+  // ============================================================================
+  const MODES = {
+    ss: {
+      id: 'ss',
+      badge: 'Xen phủ s – s • Liên kết σ (Phân tử H₂)',
+      atom1: { sym: 'H', orb: 's', label: 'AO 1s', rPm: 53, color: '#0284c7' },
+      atom2: { sym: 'H', orb: 's', label: 'AO 1s', rPm: 53, color: '#0284c7' },
+      bondType: 'sigma',
+      minPm: 40, maxPm: 200,
+      farPm: 180, touchPm: 106, eqPm: 74, closePm: 48,
+      De: 436, morseA: 0.024,
+      unitScale: 1.55,
+      descTouch: 'Hai orbital 1s hình cầu của hai nguyên tử H (1s¹) bắt đầu chạm nhau tại tổng bán kính 106 pm. Hạt nhân nguyên tử này hút đám mây electron của nguyên tử kia.',
+      descEq: 'Tại độ dài liên kết 74 pm (< 106 pm), vùng xen phủ s–s nằm trên trục liên kết có mật độ điện tích âm lớn, cân bằng hoàn toàn lực đẩy giữa hai hạt nhân (+). Phân tử H₂ bền vững nhất (-436 kJ/mol).'
+    },
+    sp: {
+      id: 'sp',
+      badge: 'Xen phủ s – p • Liên kết σ (Phân tử HCl)',
+      atom1: { sym: 'H', orb: 's', label: 'AO 1s', rPm: 53, color: '#0284c7' },
+      atom2: { sym: 'Cl', orb: 'px', label: 'AO 3p', rPm: 102, color: '#7c3aed' },
+      bondType: 'sigma',
+      minPm: 75, maxPm: 260,
+      farPm: 235, touchPm: 155, eqPm: 127, closePm: 90,
+      De: 431, morseA: 0.019,
+      unitScale: 1.18,
+      descTouch: 'Orbital 1s hình cầu của H (1s¹) bắt đầu tiếp xúc dọc trục với một thùy của orbital 3p hình số 8 nổi của Cl (3p⁵) tại mốc 155 pm.',
+      descEq: 'Tại 127 pm (< 155 pm), AO 1s và AO 3p xen phủ trục tạo 1 vùng xen phủ lớn nằm trên trục nối tâm H—Cl, hình thành liên kết σ bền vững (-431 kJ/mol).'
+    },
+    pp_sigma: {
+      id: 'pp_sigma',
+      badge: 'Xen phủ p – p trục • Liên kết σ (Phân tử Cl₂)',
+      atom1: { sym: 'Cl', orb: 'px', label: 'AO 3p', rPm: 120, color: '#7c3aed' },
+      atom2: { sym: 'Cl', orb: 'px', label: 'AO 3p', rPm: 120, color: '#0284c7' },
+      bondType: 'sigma',
+      minPm: 125, maxPm: 360,
+      farPm: 325, touchPm: 240, eqPm: 199, closePm: 145,
+      De: 243, morseA: 0.015,
+      unitScale: 0.86,
+      descTouch: 'Hai orbital 3p hình số 8 nổi của hai nguyên tử Cl nằm dọc trên trục liên kết, bắt đầu chạm đầu-đầu tại mốc 240 pm.',
+      descEq: 'Tại 199 pm (< 240 pm), hai thùy đối diện xen phủ trục mạnh tạo 1 vùng xen phủ lớn ngay trên trục nối tâm 2 hạt nhân Cl—Cl (liên kết σ, -243 kJ/mol).'
+    },
+    pp_pi: {
+      id: 'pp_pi',
+      badge: 'Xen phủ p – p bên • Liên kết π (O₂, N₂, C₂H₄)',
+      atom1: { sym: 'p', orb: 'py', label: 'AO p', rPm: 90, color: '#7c3aed' },
+      atom2: { sym: 'p', orb: 'py', label: 'AO p', rPm: 90, color: '#0284c7' },
+      bondType: 'pi',
+      minPm: 85, maxPm: 280,
+      farPm: 245, touchPm: 180, eqPm: 134, closePm: 98,
+      De: 265, morseA: 0.018,
+      unitScale: 1.08,
+      descTouch: 'Hai orbital p hình số 8 nổi đặt song song nhau (vuông góc với trục liên kết) tiến lại gần, bắt đầu xen phủ bên tại mốc 180 pm.',
+      descEq: 'Tại 134 pm (< 180 pm), hai orbital p xen phủ bên tạo thành 2 vùng xen phủ đối xứng nằm phía trên và phía dưới trục liên kết (liên kết π trong nối đôi/nối ba).'
+    }
+  };
+
+  // ============================================================================
+  // 2. TRẠNG THÁI ỨNG DỤNG & CAMERA 3D
+  // ============================================================================
+  const state = {
+    modeKey: 'ss',
+    distPm: 180,
+    isPlaying: false,
+    showLabels: true,
+    showAxis: true,
+    showForces: true,
+    showParticles: true,
+    isDark: false,
+    // Camera 3D thuần JS
+    yaw: 0.22,
+    pitch: 0.16,
+    zoom: 1.0,
+    isDragging: false,
+    lastX: 0,
+    lastY: 0
+  };
+
+  // Dữ liệu đám mây hạt electron 3D (sinh ngẫu nhiên 1 lần, cập nhật góc mỗi khung hình)
+  let particles1 = [];
+  let particles2 = [];
+
+  function generateParticlesForOrbital(orbType, rUnits) {
+    const arr = [];
+    const count = 170;
+    for (let i = 0; i < count; i++) {
+      if (orbType === 's') {
+        const r = rUnits * Math.pow(Math.random(), 0.65) * 0.94;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        arr.push({
+          type: 's', r, theta, phi,
+          vTheta: (Math.random() - 0.5) * 0.045,
+          vPhi: (Math.random() - 0.5) * 0.03
+        });
+      } else {
+        // Orbital p: 2 thùy đối xứng (lobe = +1 hoặc -1)
+        const lobe = i % 2 === 0 ? 1 : -1;
+        // Phân bố trong hình giọt nước / elipsoid dọc trục
+        const u = Math.random(); // 0..1 dọc chiều dài thùy
+        const along = (0.12 + 0.85 * Math.pow(u, 0.7)) * rUnits * lobe;
+        const maxRad = Math.sin(u * Math.PI) * rUnits * 0.44;
+        const rad = maxRad * Math.sqrt(Math.random());
+        const angle = Math.random() * Math.PI * 2;
+        arr.push({
+          type: orbType, lobe, along, rad, angle,
+          vAngle: (Math.random() > 0.5 ? 1 : -1) * (0.025 + Math.random() * 0.035)
+        });
+      }
+    }
+    return arr;
+  }
+
+  function rebuildParticles() {
+    const m = MODES[state.modeKey];
+    const r1 = m.atom1.rPm * m.unitScale;
+    const r2 = m.atom2.rPm * m.unitScale;
+    particles1 = generateParticlesForOrbital(m.atom1.orb, r1);
+    particles2 = generateParticlesForOrbital(m.atom2.orb, r2);
+  }
+
+  // Hàm tính thế năng Morse (kJ/mol)
+  function getMorseEnergy(rPm, mode) {
+    const term = 1 - Math.exp(-mode.morseA * (rPm - mode.eqPm));
+    return mode.De * term * term - mode.De;
+  }
+
+  // ============================================================================
+  // 3. TOÁN HỌC CHIẾU PHỐI CẢNH 3D THUẦN JAVASCRIPT
+  // ============================================================================
+  function rotate3D(x, y, z) {
+    // Xoay quanh trục Y (yaw)
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    // Xoay quanh trục X (pitch)
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    return { x: x1, y: y2, z: z2 };
+  }
+
+  function project3D(x, y, z, cx, cy, baseScale) {
+    const r = rotate3D(x, y, z);
+    const fov = 620;
+    const camDist = 520;
+    const perspective = fov / Math.max(80, fov + r.z + camDist - 360);
+    const s = perspective * state.zoom * baseScale;
+    return {
+      sx: cx + r.x * s,
+      sy: cy - r.y * s,
+      z: r.z,
+      scale: s
+    };
+  }
+
+  // ============================================================================
+  // 4. VẼ CÁC ĐỐI TƯỢNG 3D TRÊN CANVAS 2D (CÓ Z-SORTING)
+  // ============================================================================
+  const simCanvas = document.getElementById('simCanvas');
+  const ctx = simCanvas.getContext('2d');
+
+  // Vẽ 1 thùy của Orbital p hình số 8 nổi 3D chuẩn bằng phép biến đổi hình chiếu
+  function drawPLobe3D(ctx, origin3D, dir3D, lengthUnits, widthUnits, colorHex, cx, cy, baseScale) {
+    // Xoay gốc và vector hướng thùy sang không gian camera
+    const p0 = project3D(origin3D.x, origin3D.y, origin3D.z, cx, cy, baseScale);
+    const tip3D = {
+      x: origin3D.x + dir3D.x * lengthUnits,
+      y: origin3D.y + dir3D.y * lengthUnits,
+      z: origin3D.z + dir3D.z * lengthUnits
+    };
+    const pTip = project3D(tip3D.x, tip3D.y, tip3D.z, cx, cy, baseScale);
+
+    // Vector hướng trong không gian 2D màn hình
+    const dx = pTip.sx - p0.sx;
+    const dy = pTip.sy - p0.sy;
+    const projLen = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+
+    // Bán kính ngang của thùy trên màn hình
+    const mid3D = {
+      x: origin3D.x + dir3D.x * lengthUnits * 0.55,
+      y: origin3D.y + dir3D.y * lengthUnits * 0.55,
+      z: origin3D.z + dir3D.z * lengthUnits * 0.55
+    };
+    const pMid = project3D(mid3D.x, mid3D.y, mid3D.z, cx, cy, baseScale);
+    const radW = widthUnits * pMid.scale;
+
+    ctx.save();
+    ctx.translate(p0.sx, p0.sy);
+    ctx.rotate(angle);
+
+    // Nếu thùy hướng gần như thẳng vào camera -> vẽ hình tròn phồng 3D
+    if (projLen < radW * 0.35) {
+      const grad = ctx.createRadialGradient(-radW * 0.25, -radW * 0.25, radW * 0.1, 0, 0, radW);
+      grad.addColorStop(0, hexToRgba('#ffffff', state.isDark ? 0.45 : 0.65));
+      grad.addColorStop(0.55, hexToRgba(colorHex, state.isDark ? 0.38 : 0.34));
+      grad.addColorStop(1, hexToRgba(colorHex, state.isDark ? 0.12 : 0.16));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, radW, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(colorHex, 0.45);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    } else {
+      // Vẽ hình giọt nước (thùy p chuẩn: thuôn tại gốc 0, phình tròn ở đầu projLen)
+      const L = Math.max(projLen, radW * 0.6);
+      const grad = ctx.createRadialGradient(L * 0.58, -radW * 0.28, radW * 0.1, L * 0.55, 0, Math.max(L * 0.65, radW * 1.15));
+      grad.addColorStop(0, hexToRgba('#ffffff', state.isDark ? 0.5 : 0.72));
+      grad.addColorStop(0.45, hexToRgba(colorHex, state.isDark ? 0.42 : 0.36));
+      grad.addColorStop(1, hexToRgba(colorHex, state.isDark ? 0.14 : 0.18));
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(L * 0.28, -radW * 1.08, L * 1.06, -radW * 1.02, L, 0);
+      ctx.bezierCurveTo(L * 1.06, radW * 1.02, L * 0.28, radW * 1.08, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = hexToRgba(colorHex, state.isDark ? 0.55 : 0.48);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Đường gân kinh tuyến mờ tạo cảm giác khối nổi 3D
+      ctx.strokeStyle = hexToRgba(colorHex, 0.2);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(L * 0.62, 0, radW * 0.22, radW * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Vẽ Orbital s hình cầu 3D trong suốt có hiệu ứng bóng sáng + lưới kinh vĩ tuyến nhẹ
+  function drawSOrbital3D(ctx, center3D, rUnits, colorHex, cx, cy, baseScale) {
+    const p = project3D(center3D.x, center3D.y, center3D.z, cx, cy, baseScale);
+    const R = rUnits * p.scale;
+
+    const grad = ctx.createRadialGradient(p.sx - R * 0.3, p.sy - R * 0.3, R * 0.08, p.sx, p.sy, R);
+    grad.addColorStop(0, hexToRgba('#ffffff', state.isDark ? 0.48 : 0.75));
+    grad.addColorStop(0.48, hexToRgba(colorHex, state.isDark ? 0.34 : 0.30));
+    grad.addColorStop(0.88, hexToRgba(colorHex, state.isDark ? 0.22 : 0.24));
+    grad.addColorStop(1, hexToRgba(colorHex, state.isDark ? 0.08 : 0.12));
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = hexToRgba(colorHex, state.isDark ? 0.55 : 0.5);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Vòng xích đạo 3D mờ
+    ctx.strokeStyle = hexToRgba(colorHex, 0.18);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const pt = project3D(center3D.x + Math.cos(a) * rUnits, center3D.y, center3D.z + Math.sin(a) * rUnits, cx, cy, baseScale);
+      if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+      else ctx.lineTo(pt.sx, pt.sy);
+    }
+    ctx.stroke();
+  }
+
+  // Vẽ Hạt nhân dương (+) phát sáng kèm ký hiệu
+  function drawNucleus3D(ctx, pos3D, sym, cx, cy, baseScale) {
+    const p = project3D(pos3D.x, pos3D.y, pos3D.z, cx, cy, baseScale);
+    const r = Math.max(9, 13 * p.scale);
+
+    // Quầng phát sáng
+    const glow = ctx.createRadialGradient(p.sx, p.sy, r * 0.2, p.sx, p.sy, r * 2.1);
+    glow.addColorStop(0, 'rgba(239, 68, 68, 0.65)');
+    glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lõi hạt nhân
+    const core = ctx.createRadialGradient(p.sx - r * 0.3, p.sy - r * 0.3, r * 0.1, p.sx, p.sy, r);
+    core.addColorStop(0, '#fecaca');
+    core.addColorStop(0.35, '#ef4444');
+    core.addColorStop(1, '#991b1b');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${Math.round(r * 0.95)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', p.sx, p.sy + 0.5);
+
+    if (state.showLabels) {
+      drawTag(ctx, p.sx, p.sy - r - 14, `${sym} (+)`, '#dc2626', state.isDark ? 'rgba(127,29,29,0.85)' : 'rgba(254,226,226,0.92)');
+    }
+  }
+
+  // Vẽ vùng xen phủ phát sáng mạnh
+  function drawOverlapGlow(ctx, pos3D, rxUnits, ryUnits, intensity, cx, cy, baseScale) {
+    const p = project3D(pos3D.x, pos3D.y, pos3D.z, cx, cy, baseScale);
+    const rx = Math.max(8, rxUnits * p.scale);
+    const ry = Math.max(8, ryUnits * p.scale);
+
+    ctx.save();
+    ctx.translate(p.sx, p.sy);
+    ctx.scale(1, ry / rx);
+    const grad = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx * 1.15);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${0.55 + intensity * 0.35})`);
+    grad.addColorStop(0.45, `rgba(6, 182, 212, ${0.38 + intensity * 0.35})`);
+    grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Vẽ mũi tên 2D/3D (dùng cho Vector lực & mũi tên chú thích)
+  function drawArrow2D(ctx, x1, y1, x2, y2, color, width = 3) {
+    const headLen = 9;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTag(ctx, x, y, text, textColor, bgColor) {
+    ctx.save();
+    ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    const w = ctx.measureText(text).width + 14;
+    const h = 21;
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = textColor;
+    ctx.lineWidth = 1;
+    roundRect(ctx, x - w / 2, y - h / 2, w, h, 99);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = state.isDark ? '#f8fafc' : textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function hexToRgba(hex, alpha) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  // ============================================================================
+  // 5. RENDER KHUNG HÌNH 3D CHÍNH
+  // ============================================================================
+  function render3DScene() {
+    const wrap = document.getElementById('canvasWrap');
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (simCanvas.width !== Math.floor(rect.width * dpr) || simCanvas.height !== Math.floor(rect.height * dpr)) {
+      simCanvas.width = Math.floor(rect.width * dpr);
+      simCanvas.height = Math.floor(rect.height * dpr);
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const W = rect.width;
+    const H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W / 2;
+    const cy = H / 2;
+    const baseScale = Math.min(W, H) / 420;
+
+    const m = MODES[state.modeKey];
+    const halfDist = (state.distPm * m.unitScale) / 2;
+    const r1 = m.atom1.rPm * m.unitScale;
+    const r2 = m.atom2.rPm * m.unitScale;
+
+    // 1. Vẽ Trục liên kết (đường nét đứt đi qua tâm 2 hạt nhân)
+    if (state.showAxis) {
+      const axisLen = halfDist + Math.max(r1, r2) + 55;
+      const aL = project3D(-axisLen, 0, 0, cx, cy, baseScale);
+      const aR = project3D(axisLen, 0, 0, cx, cy, baseScale);
+      ctx.save();
+      ctx.strokeStyle = state.isDark ? 'rgba(148,163,184,0.45)' : 'rgba(71,85,105,0.45)';
+      ctx.setLineDash([7, 6]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(aL.sx, aL.sy);
+      ctx.lineTo(aR.sx, aR.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (state.showLabels) {
+        ctx.fillStyle = state.isDark ? '#94a3b8' : '#475569';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText('Trục liên kết', aR.sx - 68, aR.sy - 8);
+      }
+      ctx.restore();
+    }
+
+    // 2. Gom tất cả đối tượng 3D vào hàng đợi để sắp xếp Z-sorting (xa vẽ trước, gần vẽ sau)
+    const queue = [];
+
+    // Đẩy các thùy orbital của nguyên tử 1 (-halfDist, 0, 0)
+    if (m.atom1.orb === 's') {
+      const p = project3D(-halfDist, 0, 0, cx, cy, baseScale);
+      queue.push({ z: p.z, draw: () => drawSOrbital3D(ctx, { x: -halfDist, y: 0, z: 0 }, r1, m.atom1.color, cx, cy, baseScale) });
+    } else if (m.atom1.orb === 'px') {
+      const cR = project3D(-halfDist + r1 * 0.5, 0, 0, cx, cy, baseScale);
+      const cL = project3D(-halfDist - r1 * 0.5, 0, 0, cx, cy, baseScale);
+      queue.push({ z: cR.z, draw: () => drawPLobe3D(ctx, { x: -halfDist, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, r1, r1 * 0.44, m.atom1.color, cx, cy, baseScale) });
+      queue.push({ z: cL.z, draw: () => drawPLobe3D(ctx, { x: -halfDist, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, r1, r1 * 0.44, '#64748b', cx, cy, baseScale) });
+    } else if (m.atom1.orb === 'py') {
+      const cU = project3D(-halfDist, r1 * 0.5, 0, cx, cy, baseScale);
+      const cD = project3D(-halfDist, -r1 * 0.5, 0, cx, cy, baseScale);
+      queue.push({ z: cU.z, draw: () => drawPLobe3D(ctx, { x: -halfDist, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, r1 * 1.15, r1 * 0.48, m.atom1.color, cx, cy, baseScale) });
+      queue.push({ z: cD.z, draw: () => drawPLobe3D(ctx, { x: -halfDist, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, r1 * 1.15, r1 * 0.48, '#0ea5e9', cx, cy, baseScale) });
+    }
+
+    // Đẩy các thùy orbital của nguyên tử 2 (+halfDist, 0, 0)
+    if (m.atom2.orb === 's') {
+      const p = project3D(halfDist, 0, 0, cx, cy, baseScale);
+      queue.push({ z: p.z, draw: () => drawSOrbital3D(ctx, { x: halfDist, y: 0, z: 0 }, r2, m.atom2.color, cx, cy, baseScale) });
+    } else if (m.atom2.orb === 'px') {
+      const cL = project3D(halfDist - r2 * 0.5, 0, 0, cx, cy, baseScale);
+      const cR = project3D(halfDist + r2 * 0.5, 0, 0, cx, cy, baseScale);
+      queue.push({ z: cL.z, draw: () => drawPLobe3D(ctx, { x: halfDist, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, r2, r2 * 0.44, m.atom2.color, cx, cy, baseScale) });
+      queue.push({ z: cR.z, draw: () => drawPLobe3D(ctx, { x: halfDist, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, r2, r2 * 0.44, '#64748b', cx, cy, baseScale) });
+    } else if (m.atom2.orb === 'py') {
+      const cU = project3D(halfDist, r2 * 0.5, 0, cx, cy, baseScale);
+      const cD = project3D(halfDist, -r2 * 0.5, 0, cx, cy, baseScale);
+      queue.push({ z: cU.z, draw: () => drawPLobe3D(ctx, { x: halfDist, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, r2 * 1.15, r2 * 0.48, m.atom1.color, cx, cy, baseScale) });
+      queue.push({ z: cD.z, draw: () => drawPLobe3D(ctx, { x: halfDist, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, r2 * 1.15, r2 * 0.48, '#0ea5e9', cx, cy, baseScale) });
+    }
+
+    // Đẩy đám mây hạt electron 3D
+    if (state.showParticles) {
+      pushParticlesToQueue(queue, particles1, -halfDist, m.atom1.color, cx, cy, baseScale);
+      pushParticlesToQueue(queue, particles2, halfDist, m.atom2.color, cx, cy, baseScale);
+    }
+
+    // Đẩy Vùng xen phủ phát sáng (khi d < touchPm)
+    const isOverlapping = state.distPm < m.touchPm;
+    const overlapIntensity = isOverlapping ? Math.min(1, (m.touchPm - state.distPm) / (m.touchPm - m.eqPm)) : 0;
+    if (isOverlapping) {
+      if (m.bondType === 'sigma') {
+        // Tâm vùng xen phủ dọc trục X
+        const midX = (r1 - r2) * 0.35;
+        const ovRx = Math.max(12, ((r1 + r2) - halfDist * 2) * 0.55);
+        const ovRy = Math.min(r1, r2) * (0.42 + overlapIntensity * 0.22);
+        const pOv = project3D(midX, 0, 0, cx, cy, baseScale);
+        queue.push({ z: pOv.z - 5, draw: () => drawOverlapGlow(ctx, { x: midX, y: 0, z: 0 }, ovRx, ovRy, overlapIntensity, cx, cy, baseScale) });
+      } else {
+        // Liên kết pi: 2 vùng xen phủ đối xứng trên và dưới trục liên kết
+        const yOff = r1 * 0.65;
+        const ovRx = Math.max(14, (m.touchPm - state.distPm) * m.unitScale * 0.55);
+        const ovRy = r1 * 0.38;
+        const pUp = project3D(0, yOff, 0, cx, cy, baseScale);
+        const pDn = project3D(0, -yOff, 0, cx, cy, baseScale);
+        queue.push({ z: pUp.z - 5, draw: () => drawOverlapGlow(ctx, { x: 0, y: yOff, z: 0 }, ovRx, ovRy, overlapIntensity, cx, cy, baseScale) });
+        queue.push({ z: pDn.z - 5, draw: () => drawOverlapGlow(ctx, { x: 0, y: -yOff, z: 0 }, ovRx, ovRy, overlapIntensity, cx, cy, baseScale) });
+      }
+    }
+
+    // Đẩy 2 hạt nhân
+    const pN1 = project3D(-halfDist, 0, 0, cx, cy, baseScale);
+    const pN2 = project3D(halfDist, 0, 0, cx, cy, baseScale);
+    queue.push({ z: pN1.z - 2, draw: () => drawNucleus3D(ctx, { x: -halfDist, y: 0, z: 0 }, m.atom1.sym, cx, cy, baseScale) });
+    queue.push({ z: pN2.z - 2, draw: () => drawNucleus3D(ctx, { x: halfDist, y: 0, z: 0 }, m.atom2.sym, cx, cy, baseScale) });
+
+    // Sắp xếp Z-sorting: z lớn (xa) vẽ trước, z nhỏ (gần) vẽ sau
+    queue.sort((a, b) => b.z - a.z);
+    for (let i = 0; i < queue.length; i++) {
+      queue[i].draw();
+    }
+
+    // 3. Vẽ Vector lực hút (Xanh lá) và Lực đẩy (Đỏ)
+    if (state.showForces) {
+      const range = m.farPm - m.eqPm;
+      let attr = 0;
+      if (state.distPm < m.farPm - 10) {
+        attr = Math.min(1.2, Math.pow((m.farPm - 10 - state.distPm) / range, 1.1) * 0.95);
+      }
+      let rep = 0;
+      if (state.distPm < m.touchPm + 15) {
+        rep = 0.95 * Math.exp(-0.032 * (state.distPm - m.eqPm));
+        rep = Math.min(2.1, rep);
+      }
+
+      const maxAttrPx = Math.max(12, Math.abs(pN2.sx - pN1.sx) * 0.36);
+      const attrPx = Math.min(maxAttrPx, attr * 52 * state.zoom);
+      const repPx = rep * 52 * state.zoom;
+
+      if (attrPx > 6) {
+        drawArrow2D(ctx, pN1.sx + 14, pN1.sy - 6, pN1.sx + 14 + attrPx, pN1.sy - 6, '#10b981', 3.2);
+        drawArrow2D(ctx, pN2.sx - 14, pN2.sy - 6, pN2.sx - 14 - attrPx, pN2.sy - 6, '#10b981', 3.2);
+      }
+      if (repPx > 6) {
+        drawArrow2D(ctx, pN1.sx - 14, pN1.sy + 6, pN1.sx - 14 - repPx, pN1.sy + 6, '#dc2626', 3.2);
+        drawArrow2D(ctx, pN2.sx + 14, pN2.sy + 6, pN2.sx + 14 + repPx, pN2.sy + 6, '#dc2626', 3.2);
+      }
+    }
+
+    // 4. Vẽ Thước đo khoảng cách 3D (pm) phía dưới 2 hạt nhân
+    const rulerY = -Math.max(r1, r2) - 42;
+    const rL = project3D(-halfDist, rulerY, 0, cx, cy, baseScale);
+    const rR = project3D(halfDist, rulerY, 0, cx, cy, baseScale);
+    ctx.save();
+    ctx.strokeStyle = state.isDark ? '#fbbf24' : '#d97706';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(rL.sx, rL.sy);
+    ctx.lineTo(rR.sx, rR.sy);
+    ctx.stroke();
+
+    // Đường gióng mờ từ hạt nhân xuống thước
+    ctx.setLineDash([3, 4]);
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(pN1.sx, pN1.sy + 14);
+    ctx.lineTo(rL.sx, rL.sy);
+    ctx.moveTo(pN2.sx, pN2.sy + 14);
+    ctx.lineTo(rR.sx, rR.sy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    drawTag(ctx, (rL.sx + rR.sx) / 2, (rL.sy + rR.sy) / 2, `d = ${Math.round(state.distPm)} pm`, '#d97706', state.isDark ? 'rgba(69,26,3,0.9)' : '#fef3c7');
+    ctx.restore();
+
+    // 5. Nhãn chú thích Vùng xen phủ & Orbital
+    if (state.showLabels) {
+      const lbl1 = project3D(-halfDist - r1 * 0.45, r1 * 0.95, 0, cx, cy, baseScale);
+      const lbl2 = project3D(halfDist + r2 * 0.45, r2 * 0.95, 0, cx, cy, baseScale);
+      drawTag(ctx, lbl1.sx, lbl1.sy, m.atom1.label, m.atom1.color, state.isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)');
+      drawTag(ctx, lbl2.sx, lbl2.sy, m.atom2.label, m.atom2.color, state.isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)');
+
+      if (isOverlapping) {
+        if (m.bondType === 'sigma') {
+          const midX = (r1 - r2) * 0.35;
+          const pTarget = project3D(midX, 16, 0, cx, cy, baseScale);
+          const pLabel = project3D(midX, Math.max(r1, r2) + 34, 0, cx, cy, baseScale);
+          drawArrow2D(ctx, pLabel.sx, pLabel.sy + 12, pTarget.sx, pTarget.sy, '#06b6d4', 2);
+          drawTag(ctx, pLabel.sx, pLabel.sy, 'Vùng xen phủ (Liên kết σ)', '#0891b2', state.isDark ? 'rgba(8,51,68,0.92)' : '#cffafe');
+        } else {
+          const pUp = project3D(0, r1 * 0.68, 0, cx, cy, baseScale);
+          const pLbl = project3D(0, r1 * 1.38, 0, cx, cy, baseScale);
+          drawArrow2D(ctx, pLbl.sx, pLbl.sy + 12, pUp.sx, pUp.sy - 8, '#06b6d4', 2);
+          drawTag(ctx, pLbl.sx, pLbl.sy, '2 Vùng xen phủ bên (Liên kết π)', '#0891b2', state.isDark ? 'rgba(8,51,68,0.92)' : '#cffafe');
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function pushParticlesToQueue(queue, list, offsetX, colorHex, cx, cy, baseScale) {
+    const rgba = hexToRgba(colorHex, state.isDark ? 0.85 : 0.7);
+    for (let i = 0; i < list.length; i++) {
+      const pt = list[i];
+      let x, y, z;
+      if (pt.type === 's') {
+        pt.theta += pt.vTheta;
+        pt.phi += pt.vPhi;
+        const sp = Math.sin(pt.phi);
+        x = offsetX + pt.r * sp * Math.cos(pt.theta);
+        y = pt.r * sp * Math.sin(pt.theta);
+        z = pt.r * Math.cos(pt.phi);
+      } else if (pt.type === 'px') {
+        pt.angle += pt.vAngle;
+        x = offsetX + pt.along;
+        y = pt.rad * Math.cos(pt.angle);
+        z = pt.rad * Math.sin(pt.angle);
+      } else {
+        // py
+        pt.angle += pt.vAngle;
+        x = offsetX + pt.rad * Math.cos(pt.angle);
+        y = pt.along * 1.12;
+        z = pt.rad * Math.sin(pt.angle);
+      }
+      const proj = project3D(x, y, z, cx, cy, baseScale);
+      const sz = Math.max(1.4, 2.2 * proj.scale);
+      queue.push({
+        z: proj.z,
+        draw: () => {
+          ctx.fillStyle = rgba;
+          ctx.beginPath();
+          ctx.arc(proj.sx, proj.sy, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+  }
+
+  // ============================================================================
+  // 6. VẼ BIỂU ĐỒ THẾ NĂNG MORSE ĐỒNG BỘ THỜI GIAN THỰC
+  // ============================================================================
+  const morseCanvas = document.getElementById('morseCanvas');
+  const mCtx = morseCanvas.getContext('2d');
+
+  function drawMorseChart() {
+    const rect = morseCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (morseCanvas.width !== Math.floor(rect.width * dpr) || morseCanvas.height !== Math.floor(rect.height * dpr)) {
+      morseCanvas.width = Math.floor(rect.width * dpr);
+      morseCanvas.height = Math.floor(rect.height * dpr);
+    }
+
+    mCtx.save();
+    mCtx.scale(dpr, dpr);
+    const W = rect.width;
+    const H = rect.height;
+    mCtx.clearRect(0, 0, W, H);
+
+    const m = MODES[state.modeKey];
+    const padL = 40, padR = 14, padT = 16, padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minR = m.minPm - 5, maxR = m.maxPm + 5;
+    const minE = -m.De * 1.15, maxE = m.De * 0.65;
+
+    const mapX = (r) => padL + ((r - minR) / (maxR - minR)) * plotW;
+    const mapY = (e) => padT + ((maxE - e) / (maxE - minE)) * plotH;
+
+    // Đường E = 0
+    const y0 = mapY(0);
+    mCtx.strokeStyle = state.isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.4)';
+    mCtx.setLineDash([4, 4]);
+    mCtx.lineWidth = 1;
+    mCtx.beginPath();
+    mCtx.moveTo(padL, y0);
+    mCtx.lineTo(W - padR, y0);
+    mCtx.stroke();
+    mCtx.setLineDash([]);
+
+    // Trục tọa độ
+    mCtx.strokeStyle = state.isDark ? 'rgba(148,163,184,0.55)' : 'rgba(71,85,105,0.6)';
+    mCtx.beginPath();
+    mCtx.moveTo(padL, padT);
+    mCtx.lineTo(padL, H - padB);
+    mCtx.lineTo(W - padR, H - padB);
+    mCtx.stroke();
+
+    // Đường gióng mốc bắt đầu xen phủ & cực tiểu bền
+    const xTouch = mapX(m.touchPm);
+    const xEq = mapX(m.eqPm);
+    const yEq = mapY(-m.De);
+
+    mCtx.setLineDash([3, 3]);
+    mCtx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+    mCtx.beginPath();
+    mCtx.moveTo(xTouch, padT);
+    mCtx.lineTo(xTouch, H - padB);
+    mCtx.stroke();
+
+    mCtx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
+    mCtx.beginPath();
+    mCtx.moveTo(xEq, padT);
+    mCtx.lineTo(xEq, H - padB);
+    mCtx.stroke();
+    mCtx.setLineDash([]);
+
+    // Đường cong Morse
+    mCtx.strokeStyle = state.isDark ? '#38bdf8' : '#0284c7';
+    mCtx.lineWidth = 2.4;
+    mCtx.beginPath();
+    let started = false;
+    for (let r = m.minPm; r <= m.maxPm; r += 1) {
+      const e = getMorseEnergy(r, m);
+      if (e > maxE + 40) continue;
+      const x = mapX(r);
+      const y = Math.max(padT, mapY(e));
+      if (!started) { mCtx.moveTo(x, y); started = true; }
+      else mCtx.lineTo(x, y);
+    }
+    mCtx.stroke();
+
+    // Chấm cực tiểu
+    mCtx.fillStyle = '#059669';
+    mCtx.beginPath();
+    mCtx.arc(xEq, yEq, 3.8, 0, Math.PI * 2);
+    mCtx.fill();
+
+    // Nhãn trục
+    mCtx.fillStyle = state.isDark ? '#94a3b8' : '#475569';
+    mCtx.font = '600 10px sans-serif';
+    mCtx.textAlign = 'right';
+    mCtx.fillText('0', padL - 5, y0 + 3);
+    mCtx.fillText(`-${m.De}`, padL - 5, yEq + 3);
+    mCtx.fillText('E', padL - 6, padT + 7);
+
+    mCtx.textAlign = 'center';
+    mCtx.fillStyle = '#059669';
+    mCtx.fillText(String(m.eqPm), xEq, H - 6);
+    mCtx.fillStyle = '#0284c7';
+    mCtx.fillText(String(m.touchPm), xTouch, H - 6);
+    mCtx.fillStyle = state.isDark ? '#94a3b8' : '#475569';
+    mCtx.fillText('pm', W - padR - 4, H - 6);
+
+    // Điểm phát sáng vị trí hiện tại
+    const curE = getMorseEnergy(state.distPm, m);
+    const cxPt = mapX(state.distPm);
+    const cyPt = Math.max(padT + 3, Math.min(H - padB - 3, mapY(curE)));
+
+    mCtx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+    mCtx.beginPath();
+    mCtx.arc(cxPt, cyPt, 9, 0, Math.PI * 2);
+    mCtx.fill();
+
+    mCtx.fillStyle = '#f59e0b';
+    mCtx.beginPath();
+    mCtx.arc(cxPt, cyPt, 4.8, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.strokeStyle = '#ffffff';
+    mCtx.lineWidth = 1.5;
+    mCtx.stroke();
+
+    mCtx.restore();
+  }
+
+  // ============================================================================
+  // 7. CẬP NHẬT GIAO DIỆN & GIẢI THÍCH ĐỘNG
+  // ============================================================================
+  function updateUI() {
+    const m = MODES[state.modeKey];
+    const d = Math.round(state.distPm);
+    const energy = Math.round(getMorseEnergy(d, m));
+
+    document.getElementById('distValue').textContent = `${d} pm`;
+    document.getElementById('distSlider').value = d;
+
+    const eBadge = document.getElementById('energyBadge');
+    eBadge.textContent = `${energy > 0 ? '+' : ''}${energy} kJ/mol`;
+
+    const box = document.getElementById('statusBox');
+    const title = document.getElementById('statusTitle');
+    const desc = document.getElementById('statusDesc');
+
+    if (d > m.touchPm + 10) {
+      box.style.borderLeftColor = 'var(--text-muted)';
+      title.textContent = '2 nguyên tử tách rời';
+      desc.textContent = `Khoảng cách (${d} pm) lớn hơn mốc tiếp xúc (${m.touchPm} pm). Hai orbital chưa xen phủ vào nhau, năng lượng hệ gần bằng 0.`;
+    } else if (d >= m.touchPm - 8 && d <= m.touchPm + 10) {
+      box.style.borderLeftColor = 'var(--accent)';
+      title.textContent = `Bắt đầu xen phủ (≈ ${m.touchPm} pm)`;
+      desc.textContent = m.descTouch;
+    } else if (d > m.eqPm + 8 && d < m.touchPm - 8) {
+      box.style.borderLeftColor = '#0891b2';
+      title.textContent = 'Đang xen phủ mạnh dần';
+      desc.textContent = 'Vùng xen phủ mở rộng với mật độ điện tích âm cao. Lực hút giữa hạt nhân và vùng xen phủ lớn hơn lực đẩy, làm giảm thế năng của hệ.';
+    } else if (d >= m.eqPm - 8 && d <= m.eqPm + 8) {
+      box.style.borderLeftColor = 'var(--success)';
+      title.textContent = `Liên kết bền vững nhất (${m.eqPm} pm)`;
+      desc.textContent = m.descEq;
+    } else {
+      box.style.borderLeftColor = 'var(--danger)';
+      title.textContent = 'Quá gần – Lực đẩy hạt nhân chiếm ưu thế!';
+      desc.textContent = `Khi khoảng cách nhỏ hơn ${m.eqPm} pm, hai hạt nhân mang điện tích dương (+) tiến quá sát nhau khiến lực đẩy tĩnh điện tăng vọt, thế năng tăng mạnh làm hệ kém bền.`;
+    }
+
+    drawMorseChart();
+  }
+
+  function switchMode(modeKey) {
+    state.modeKey = modeKey;
+    const m = MODES[modeKey];
+    state.isPlaying = false;
+    updatePlayBtn();
+
+    state.distPm = m.farPm;
+
+    // Cập nhật Tab active
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === modeKey);
+    });
+
+    document.getElementById('stageBadge').textContent = m.badge;
+
+    const slider = document.getElementById('distSlider');
+    slider.min = m.minPm;
+    slider.max = m.maxPm;
+    slider.value = m.farPm;
+
+    document.getElementById('sliderMarks').innerHTML = `
+      <span>${m.minPm} pm</span>
+      <span style="color:var(--success);font-weight:700;">${m.eqPm} pm (Bền)</span>
+      <span style="color:var(--accent);">${m.touchPm} pm</span>
+      <span>${m.maxPm} pm</span>
+    `;
+
+    document.getElementById('preFarPm').textContent = `${m.farPm} pm`;
+    document.getElementById('preTouchPm').textContent = `${m.touchPm} pm`;
+    document.getElementById('preEqPm').textContent = `${m.eqPm} pm`;
+    document.getElementById('preClosePm').textContent = `${m.closePm} pm`;
+
+    rebuildParticles();
+    updateUI();
+  }
+
+  function updatePlayBtn() {
+    document.getElementById('playIcon').textContent = state.isPlaying ? '⏸' : '▶';
+    document.getElementById('playText').textContent = state.isPlaying ? 'Tạm dừng mô phỏng' : 'Phát mô phỏng tự động';
+  }
+
+  // ============================================================================
+  // 8. VÒNG LẶP ANIMATION & SỰ KIỆN TƯƠNG TÁC (CHUỘT + CẢM ỨNG IPAD)
+  // ============================================================================
+  let lastTs = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+
+    if (state.isPlaying) {
+      const m = MODES[state.modeKey];
+      const speed = (m.farPm - m.eqPm) * 0.28;
+      if (state.distPm > m.eqPm) {
+        state.distPm = Math.max(m.eqPm, state.distPm - speed * dt);
+        updateUI();
+        if (state.distPm <= m.eqPm) {
+          state.isPlaying = false;
+          updatePlayBtn();
+        }
+      } else if (state.distPm < m.eqPm) {
+        state.distPm = Math.min(m.eqPm, state.distPm + speed * dt);
+        updateUI();
+        if (state.distPm >= m.eqPm) {
+          state.isPlaying = false;
+          updatePlayBtn();
+        }
+      }
+    }
+
+    render3DScene();
+  }
+
+  function initEvents() {
+    // Chuyển Tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    });
+
+    // Thanh trượt
+    document.getElementById('distSlider').addEventListener('input', (e) => {
+      state.isPlaying = false;
+      updatePlayBtn();
+      state.distPm = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // Nút Phát / Tạm dừng
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      const m = MODES[state.modeKey];
+      if (!state.isPlaying && Math.abs(state.distPm - m.eqPm) < 3) {
+        state.distPm = m.farPm;
+      }
+      state.isPlaying = !state.isPlaying;
+      updatePlayBtn();
+      updateUI();
+    });
+
+    // 4 nút trạng thái nhanh
+    document.getElementById('preFar').addEventListener('click', () => {
+      state.isPlaying = false; updatePlayBtn();
+      state.distPm = MODES[state.modeKey].farPm; updateUI();
+    });
+    document.getElementById('preTouch').addEventListener('click', () => {
+      state.isPlaying = false; updatePlayBtn();
+      state.distPm = MODES[state.modeKey].touchPm; updateUI();
+    });
+    document.getElementById('preEq').addEventListener('click', () => {
+      state.isPlaying = false; updatePlayBtn();
+      state.distPm = MODES[state.modeKey].eqPm; updateUI();
+    });
+    document.getElementById('preClose').addEventListener('click', () => {
+      state.isPlaying = false; updatePlayBtn();
+      state.distPm = MODES[state.modeKey].closePm; updateUI();
+    });
+
+    // Công tắc hiển thị
+    document.getElementById('chkLabels').addEventListener('change', e => state.showLabels = e.target.checked);
+    document.getElementById('chkAxis').addEventListener('change', e => state.showAxis = e.target.checked);
+    document.getElementById('chkForces').addEventListener('change', e => state.showForces = e.target.checked);
+    document.getElementById('chkParticles').addEventListener('change', e => state.showParticles = e.target.checked);
+
+    // Nút Zoom & Đặt lại góc nhìn
+    document.getElementById('btnZoomIn').addEventListener('click', () => state.zoom = Math.min(2.2, state.zoom + 0.15));
+    document.getElementById('btnZoomOut').addEventListener('click', () => state.zoom = Math.max(0.55, state.zoom - 0.15));
+    document.getElementById('btnResetView').addEventListener('click', () => {
+      state.yaw = 0.22; state.pitch = 0.16; state.zoom = 1.0;
+    });
+
+    // Xoay 3D bằng chuột & cảm ứng (iPad/Mobile)
+    const wrap = document.getElementById('canvasWrap');
+    const onDown = (x, y) => { state.isDragging = true; state.lastX = x; state.lastY = y; };
+    const onMove = (x, y) => {
+      if (!state.isDragging) return;
+      const dx = x - state.lastX;
+      const dy = y - state.lastY;
+      state.yaw += dx * 0.0085;
+      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0085));
+      state.lastX = x;
+      state.lastY = y;
+    };
+    const onUp = () => { state.isDragging = false; };
+
+    wrap.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onUp);
+
+    wrap.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    wrap.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', onUp);
+
+    wrap.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.zoom = Math.max(0.55, Math.min(2.2, state.zoom - e.deltaY * 0.001));
+    }, { passive: false });
+
+    // Chuyển giao diện Sáng / Tối
+    document.getElementById('btnTheme').addEventListener('click', (e) => {
+      state.isDark = !state.isDark;
+      document.body.classList.toggle('dark', state.isDark);
+      e.currentTarget.textContent = state.isDark ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+      drawMorseChart();
+    });
+
+    // Modal Kiến thức SGK
+    const modal = document.getElementById('theoryModal');
+    document.getElementById('btnTheory').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    window.addEventListener('resize', drawMorseChart);
+  }
+
+  // Khởi chạy ứng dụng
+  window.onload = function() {
+    initEvents();
+    switchMode('ss');
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
