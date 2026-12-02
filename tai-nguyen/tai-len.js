@@ -559,6 +559,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-02",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261202-205822",
+  "file": "tai-len/tl-261202-205822.html",
+  "anh": "",
+  "ten": "Sơ đồ tư duy & Luyện tập Chương 3: Liên kết hóa học (Hóa 10 – KNTT)",
+  "khoi": "10",
+  "bai": "Ôn tập chương 3: ÔN TAP CHƯƠNG",
+  "loai": "Mô phỏng",
+  "kenh": "mp",
+  "ngay": "2026-12-02",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
