@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ tư duy & Luyện tập Chương 3: Liên kết hóa học (Hóa 10 – KNTT)</title>
+  <style>
+    :root {
+      --page-bg: #f3f5f9;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --pill-bg: #f1f3f5;
+      --pill-hover: #e5e7eb;
+      --line-color: #64748b;
+
+      /* Blue - Root & Monosaccharide */
+      --blue-fill: #dceeff;
+      --blue-border: #3b82f6;
+      --blue-text: #1e3a8a;
+      --blue-soft: #f0f7ff;
+
+      /* Green - Disaccharide */
+      --green-fill: #dcfce7;
+      --green-border: #22a055;
+      --green-text: #14532d;
+      --green-soft: #f0fdf4;
+
+      /* Purple - Polysaccharide */
+      --purple-fill: #ede9fe;
+      --purple-border: #8b5cf6;
+      --purple-text: #4c1d95;
+      --purple-soft: #f5f3ff;
+
+      /* Feedback colors */
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+      line-height: 1.55;
+    }
+
+    /* Top subtle toolbar */
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f9fafb;
+      color: var(--text);
+    }
+
+    .tab-btn.active[data-filter="all"] { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .tab-btn.active[data-filter="ion"] { background: var(--blue-border); color: #fff; border-color: var(--blue-border); }
+    .tab-btn.active[data-filter="cht"] { background: var(--green-border); color: #fff; border-color: var(--green-border); }
+    .tab-btn.active[data-filter="yeu"] { background: var(--purple-border); color: #fff; border-color: var(--purple-border); }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    .action-btn.primary-quiz {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .action-btn.primary-quiz:hover {
+      background: #1d4ed8;
+    }
+
+    /* Main White Mindmap Canvas */
+    .canvas-card {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 28px 34px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    /* Root Pill */
+    .root-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .root-pill {
+      background: var(--blue-fill);
+      border: 2px solid var(--blue-border);
+      border-radius: 999px;
+      padding: 12px 38px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+      min-width: 290px;
+    }
+
+    .root-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.18);
+    }
+
+    .root-pill .title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .root-pill .sub {
+      font-size: 0.86rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Root inline accordion */
+    .root-drawer {
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.3s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    }
+
+    .root-drawer.open {
+      max-height: 540px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    /* SVG Connector between root and 3 columns */
+    .tree-connectors {
+      width: 100%;
+      height: 52px;
+      display: block;
+      margin: 2px 0;
+    }
+
+    /* 3 Columns Grid */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .columns.single-col {
+      grid-template-columns: minmax(0, 560px);
+      justify-content: center;
+    }
+
+    .branch-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .branch-col.hidden {
+      display: none;
+    }
+
+    /* Branch Header Pill */
+    .branch-pill {
+      border-radius: 999px;
+      padding: 11px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+      border: 2px solid transparent;
+    }
+
+    .branch-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .branch-pill .b-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .branch-pill .b-sub {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .branch-col[data-branch="ion"] .branch-pill { background: var(--blue-fill); border-color: var(--blue-border); }
+    .branch-col[data-branch="ion"] .branch-pill:hover { box-shadow: 0 5px 14px rgba(59, 130, 246, 0.16); }
+
+    .branch-col[data-branch="cht"] .branch-pill { background: var(--green-fill); border-color: var(--green-border); }
+    .branch-col[data-branch="cht"] .branch-pill:hover { box-shadow: 0 5px 14px rgba(34, 160, 85, 0.16); }
+
+    .branch-col[data-branch="yeu"] .branch-pill { background: var(--purple-fill); border-color: var(--purple-border); }
+    .branch-col[data-branch="yeu"] .branch-pill:hover { box-shadow: 0 5px 14px rgba(139, 92, 246, 0.16); }
+
+    /* Dotted Vertical Tree List under each Branch */
+    .sub-tree {
+      position: relative;
+      margin-top: 14px;
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sub-tree::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: -14px;
+      bottom: 24px;
+      border-left: 2px dotted var(--line-color);
+    }
+
+    .node-item {
+      position: relative;
+    }
+
+    .node-item::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 23px;
+      width: 14px;
+      border-top: 2px dotted var(--line-color);
+    }
+
+    /* Sub-node Pill Button */
+    .sub-pill {
+      width: 100%;
+      background: var(--pill-bg);
+      border: 1.5px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .sub-pill:hover {
+      background: var(--pill-hover);
+      border-color: #cbd5e1;
+    }
+
+    .sub-pill .pill-label {
+      flex: 1;
+      text-align: center;
+      padding-left: 14px;
+    }
+
+    .sub-pill .chev {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .node-item.open .sub-pill .chev {
+      transform: rotate(180deg);
+    }
+
+    .branch-col[data-branch="ion"] .node-item.open .sub-pill {
+      background: var(--blue-fill);
+      border-color: var(--blue-border);
+      color: var(--blue-text);
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.14);
+    }
+
+    .branch-col[data-branch="cht"] .node-item.open .sub-pill {
+      background: var(--green-fill);
+      border-color: var(--green-border);
+      color: var(--green-text);
+      box-shadow: 0 3px 10px rgba(34, 160, 85, 0.14);
+    }
+
+    .branch-col[data-branch="yeu"] .node-item.open .sub-pill {
+      background: var(--purple-fill);
+      border-color: var(--purple-border);
+      color: var(--purple-text);
+      box-shadow: 0 3px 10px rgba(139, 92, 246, 0.14);
+    }
+
+    /* Accordion Expandable Content */
+    .drawer {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.34s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    }
+
+    .node-item.open .drawer {
+      max-height: 1600px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+
+    .drawer-inner {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left-width: 4px;
+      border-radius: 14px;
+      padding: 14px 15px;
+      font-size: 0.87rem;
+      color: #1f2937;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .branch-col[data-branch="ion"] .drawer-inner,
+    .root-drawer .drawer-inner {
+      border-left-color: var(--blue-border);
+      background: var(--blue-soft);
+    }
+
+    .branch-col[data-branch="cht"] .drawer-inner {
+      border-left-color: var(--green-border);
+      background: var(--green-soft);
+    }
+
+    .branch-col[data-branch="yeu"] .drawer-inner {
+      border-left-color: var(--purple-border);
+      background: var(--purple-soft);
+    }
+
+    .drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .zoom-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover { background: #f1f5f9; }
+
+    .d-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .d-list li strong { color: #0f172a; }
+
+    /* Chemical Equation Box */
+    .eq {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 7px 0;
+      overflow-x: auto;
+    }
+
+    .eq-note {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .eq-formula {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 0.96rem;
+      color: #0f172a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .arr {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      margin: 0 3px;
+    }
+
+    .arr .cond {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.68rem;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .arr .sym {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.8rem;
+    }
+
+    .mini-table th, .mini-table td {
+      border: 1px solid #e2e8f0;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .mini-table th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .tip {
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      color: #78350f;
+    }
+
+    /* Practice Launcher Bar inside each Drawer */
+    .practice-bar {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .practice-bar .p-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .practice-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-count-select {
+      padding: 4px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .start-quiz-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .start-quiz-btn:hover {
+      filter: brightness(0.93);
+      transform: translateY(-1px);
+    }
+
+    .branch-col[data-branch="ion"] .start-quiz-btn { background: var(--blue-border); }
+    .branch-col[data-branch="cht"] .start-quiz-btn { background: var(--green-border); }
+    .branch-col[data-branch="yeu"] .start-quiz-btn { background: var(--purple-border); }
+    .root-drawer .start-quiz-btn { background: #1f2937; }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 22px;
+    }
+
+    /* Modal Backdrop (used for Zoom & Quiz) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: #cbd5e1; }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid #e5e7eb;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Quiz Styling inside Modal */
+    .quiz-setup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .quiz-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      transition: border-color 0.2s;
+    }
+
+    .quiz-card.correct-card {
+      border-color: var(--ok-border);
+      background: #fafefd;
+    }
+
+    .quiz-card.wrong-card {
+      border-color: var(--err-border);
+      background: #fffafa;
+    }
+
+    .quiz-card.hidden-review {
+      display: none;
+    }
+
+    .q-text {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .q-num {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .opt-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .opt-label:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .opt-label input[type="radio"] {
+      margin-top: 3px;
+      accent-color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    .opt-label.is-selected {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .opt-label.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .opt-label.is-wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+      font-weight: 600;
+    }
+
+    .opt-badge {
+      margin-left: auto;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .exp-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .exp-box.exp-ok {
+      background: var(--ok-bg);
+      border: 1px solid #a7f3d0;
+      color: var(--ok-text);
+    }
+
+    .exp-box.exp-err {
+      background: var(--err-bg);
+      border: 1px solid #fecaca;
+      color: var(--err-text);
+    }
+
+    /* Result Summary Banner */
+    .result-banner {
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border: 1.5px solid #bfdbfe;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .score-big {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .score-msg {
+      font-size: 0.88rem;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .review-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rf-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rf-btn.active {
+      background: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .progress-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Full-screen Zoom Modal for Classroom Presentation */
+    #zoomModal {
+      padding: 0;
+      background: #ffffff;
+    }
+
+    #zoomModal .modal-box {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    #zoomModal .modal-header {
+      padding: 20px 36px;
+      background: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    #zoomModal .modal-title {
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    #zoomModal .modal-close {
+      width: 44px;
+      height: 44px;
+      font-size: 1.35rem;
+    }
+
+    #zoomModal .modal-body {
+      padding: 32px 48px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #ffffff;
+    }
+
+    #zoomModal .zoom-content-wrap {
+      width: 100%;
+      max-width: 1080px;
+      font-size: 1.38rem;
+      line-height: 1.75;
+    }
+
+    #zoomModal .d-list {
+      gap: 14px;
+      padding-left: 26px;
+    }
+
+    #zoomModal .eq {
+      padding: 16px 20px;
+      margin: 16px 0;
+      border-radius: 12px;
+      background: #f8fafc;
+      border-left: 5px solid #3b82f6;
+    }
+
+    #zoomModal .eq-note {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    #zoomModal .eq-formula {
+      font-size: 1.55rem;
+      gap: 8px;
+    }
+
+    #zoomModal .arr .cond {
+      font-size: 0.95rem;
+    }
+
+    #zoomModal .arr .sym {
+      font-size: 1.6rem;
+    }
+
+    #zoomModal .mini-table {
+      font-size: 1.22rem;
+      margin: 18px 0;
+    }
+
+    #zoomModal .mini-table th,
+    #zoomModal .mini-table td {
+      padding: 12px 16px;
+    }
+
+    #zoomModal .tip {
+      font-size: 1.18rem;
+      padding: 14px 18px;
+      margin-top: 18px;
+      border-radius: 12px;
+    }
+
+    /* Full-screen Quiz Modal for Comfortable Reading & Practice */
+    #quizModal {
+      padding: 0;
+      background: #f8fafc;
+    }
+
+    #quizModal .modal-box {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    #quizModal .modal-header {
+      padding: 18px 36px;
+      background: #ffffff;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    #quizModal .modal-title {
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+
+    #quizModal .modal-subtitle {
+      font-size: 0.92rem;
+    }
+
+    #quizModal .modal-close {
+      width: 42px;
+      height: 42px;
+      font-size: 1.3rem;
+    }
+
+    #quizModal .modal-body {
+      padding: 24px 36px 36px;
+      background: #f8fafc;
+    }
+
+    #quizModal .quiz-inner-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    #quizModal .quiz-setup-bar {
+      font-size: 0.96rem;
+      padding: 12px 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    #quizModal .quiz-card {
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    #quizModal .q-text {
+      font-size: 1.12rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    #quizModal .q-num {
+      font-size: 0.86rem;
+      padding: 3px 10px;
+    }
+
+    #quizModal .opt-label {
+      font-size: 1.04rem;
+      padding: 12px 15px;
+    }
+
+    #quizModal .exp-box {
+      font-size: 0.96rem;
+      padding: 12px 15px;
+    }
+
+    #quizModal .score-big {
+      font-size: 1.6rem;
+    }
+
+    #quizModal .score-msg {
+      font-size: 1rem;
+    }
+
+    #quizModal .modal-footer {
+      padding: 16px 36px;
+      background: #ffffff;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    #quizModal .progress-text {
+      font-size: 0.98rem;
+    }
+
+    #quizModal .btn-primary,
+    #quizModal .btn-secondary {
+      font-size: 0.96rem;
+      padding: 10px 20px;
+    }
+
+    /* Custom In-Modal Confirm Box (never exits fullscreen) */
+    .confirm-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+      backdrop-filter: blur(2px);
+    }
+
+    .confirm-overlay.show {
+      display: flex;
+    }
+
+    .confirm-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      border: 1px solid #e2e8f0;
+    }
+
+    .confirm-card h3 {
+      font-size: 1.15rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .confirm-card p {
+      font-size: 0.96rem;
+      color: #334155;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      #quizModal .modal-header,
+      #quizModal .modal-body,
+      #quizModal .modal-footer,
+      #zoomModal .modal-header,
+      #zoomModal .modal-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      #quizModal .q-text { font-size: 1rem; }
+      #quizModal .opt-label { font-size: 0.95rem; }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .canvas-card { padding: 20px 14px 24px; }
+      .tree-connectors { display: none; }
+      .columns { grid-template-columns: 1fr; gap: 20px; margin-top: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="tab-btn active" data-filter="all">Tất cả</button>
+      <button class="tab-btn" data-filter="ion">1. Octet &amp; Liên kết ion</button>
+      <button class="tab-btn" data-filter="cht">2. Liên kết cộng hóa trị</button>
+      <button class="tab-btn" data-filter="yeu">3. Hydrogen &amp; Van der Waals</button>
+    </div>
+    <div class="toolbar-right">
+      <button class="action-btn primary-quiz" id="btnChapterQuiz">📝 Luyện tập tổng hợp (10–30 câu)</button>
+      <button class="action-btn" id="btnExpandAll">Mở tất cả</button>
+      <button class="action-btn" id="btnCollapseAll">Thu gọn hết</button>
+    </div>
+  </div>
+
+  <main class="canvas-card">
+    <!-- ROOT NODE -->
+    <div class="root-wrap">
+      <div class="root-pill" id="rootPill" role="button" tabindex="0" aria-expanded="false">
+        <div class="title">Chương 3: Liên kết hóa học</div>
+        <div class="sub">Hóa học 10 · KNTT</div>
+      </div>
+
+      <div class="root-drawer" id="rootDrawer">
+        <div class="drawer-inner">
+          <div class="drawer-top">
+            <span class="drawer-tag">Tổng quan Chương 3 (Hóa 10)</span>
+          </div>
+          <ul class="d-list">
+            <li><strong>Bài 10 &amp; 11 – Quy tắc Octet &amp; Liên kết ion:</strong> Khuynh hướng đạt cấu hình khí hiếm (8e ngoài cùng, H đạt 2e), sự tạo thành cation/anion, bản chất lực hút tĩnh điện, tinh thể ion (NaCl) và tính chất chung.</li>
+            <li><strong>Bài 12 – Liên kết cộng hóa trị:</strong> Cặp electron dùng chung, liên kết đơn/đôi/ba, liên kết cho – nhận, công thức Lewis, phân loại theo hiệu độ âm điện (Δχ), năng lượng liên kết E<sub>b</sub> và sự xen phủ AO (liên kết σ và π).</li>
+            <li><strong>Bài 14 – Liên kết hydrogen &amp; Tương tác van der Waals:</strong> Bản chất liên kết hydrogen (H gắn F, O, N), ảnh hưởng đến t° sôi, độ tan, nước đá nổi; tương tác van der Waals và ảnh hưởng đến tính chất vật lí.</li>
+          </ul>
+          <div class="practice-bar">
+            <span class="p-label">📝 Luyện tập cả Chương 3 (135 câu Biết &amp; Hiểu):</span>
+            <div class="practice-controls">
+              <select class="q-count-select" id="rootQuizCount">
+                <option value="10">10 câu</option>
+                <option value="15">15 câu</option>
+                <option value="20" selected>20 câu</option>
+                <option value="30">30 câu</option>
+              </select>
+              <button class="start-quiz-btn" data-quiz-topic="all">Làm bài ngay</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOTTED SVG CONNECTORS -->
+    <svg class="tree-connectors" id="treeConnectors" viewBox="0 0 900 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 450 2 L 450 48" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="2.5 4.5" stroke-linecap="round"/>
+      <path d="M 450 20 L 165 20 Q 145 20 145 38 L 145 48" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="2.5 4.5" stroke-linecap="round"/>
+      <path d="M 450 20 L 735 20 Q 755 20 755 38 L 755 48" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="2.5 4.5" stroke-linecap="round"/>
+      <path d="M 139 43 L 145 50 L 151 43" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 444 43 L 450 50 L 456 43" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 749 43 L 755 50 L 761 43" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- 3 BRANCH COLUMNS -->
+    <div class="columns" id="columnsGrid">
+
+      <!-- COLUMN 1: OCTET & LIÊN KẾT ION -->
+      <section class="branch-col" data-branch="ion">
+        <div class="branch-pill" data-branch-toggle="ion" role="button" tabindex="0" title="Nhấp để thu gọn/mở rộng nhánh Octet & Liên kết ion">
+          <div class="b-title">1. Octet &amp; Liên kết ion</div>
+          <div class="b-sub">8e bền vững · M<sup>n+</sup> + X<sup>m–</sup></div>
+        </div>
+
+        <div class="sub-tree">
+          <!-- 1.1 -->
+          <div class="node-item" data-node="ion-oc">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Quy tắc Octet</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">1. Octet &amp; Ion • Quy tắc Octet</span>
+                  <button class="zoom-btn" data-zoom="ion-oc">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Nội dung:</strong> Khi hình thành liên kết hóa học, nguyên tử các nguyên tố nhóm A có xu hướng nhường, nhận hoặc góp chung electron để đạt cấu hình bền vững giống khí hiếm gần nhất (<strong>8 electron</strong> lớp ngoài cùng; riêng H đạt <strong>2e</strong> như He).</li>
+                  <li><strong>Kim loại (1, 2, 3e ngoài cùng):</strong> Xu hướng <strong>nhường e</strong> (vd: Na – 1e → Na<sup>+</sup>; Mg – 2e → Mg<sup>2+</sup>).</li>
+                  <li><strong>Phi kim (5, 6, 7e ngoài cùng):</strong> Xu hướng <strong>nhận e</strong> hoặc <strong>góp chung e</strong> (vd: Cl + 1e → Cl<sup>–</sup>; O + 2e → O<sup>2–</sup>).</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 1)</option>
+                      <option value="30">30 câu (+ôn nhánh 1)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="ion-oc">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.2 -->
+          <div class="node-item" data-node="ion-ht">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Sự tạo Ion &amp; Liên kết ion</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">1. Octet &amp; Ion • Liên kết ion</span>
+                  <button class="zoom-btn" data-zoom="ion-ht">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Ion:</strong> Kim loại nhường e tạo <strong>cation (+)</strong>; phi kim nhận e tạo <strong>anion (–)</strong>. Phân loại: ion đơn nguyên tử (Na<sup>+</sup>, Cl<sup>–</sup>, Ca<sup>2+</sup>) và ion đa nguyên tử (NH<sub>4</sub><sup>+</sup>, OH<sup>–</sup>, NO<sub>3</sub><sup>–</sup>, SO<sub>4</sub><sup>2–</sup>, CO<sub>3</sub><sup>2–</sup>).</li>
+                  <li><strong>Liên kết ion:</strong> Hình thành bởi <strong>lực hút tĩnh điện</strong> giữa các ion mang điện tích trái dấu (thường giữa kim loại điển hình và phi kim điển hình: NaCl, MgO, CaCl<sub>2</sub>, Na<sub>2</sub>O...).</li>
+                </ul>
+                <div class="eq">
+                  <div class="eq-note">Ví dụ hình thành NaCl:</div>
+                  <div class="eq-formula">Na → Na<sup>+</sup> + 1e ;&nbsp; Cl + 1e → Cl<sup>–</sup> ;&nbsp; Na<sup>+</sup> + Cl<sup>–</sup> → NaCl</div>
+                </div>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 1)</option>
+                      <option value="30">30 câu (+ôn nhánh 1)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="ion-ht">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.3 -->
+          <div class="node-item" data-node="ion-tt">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Tinh thể ion &amp; Tính chất</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">1. Octet &amp; Ion • Tinh thể ion</span>
+                  <button class="zoom-btn" data-zoom="ion-tt">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Tinh thể ion (vd NaCl):</strong> Các cation và anion sắp xếp luân phiên nhau trong mạng lập phương (quanh mỗi Na<sup>+</sup> có <strong>6 Cl<sup>–</sup></strong> và ngược lại), không có phân tử riêng lẻ.</li>
+                  <li><strong>Tính chất chung:</strong> Chất rắn ở điều kiện thường, <strong>cứng nhưng giòn</strong>, <strong>nhiệt độ nóng chảy &amp; sôi rất cao</strong> (NaCl: 801 °C, MgO: 2852 °C), thường tan tốt trong nước, <strong>không dẫn điện khi rắn</strong> nhưng <strong>dẫn điện tốt khi nóng chảy hoặc tan trong nước</strong>.</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 1)</option>
+                      <option value="30">30 câu (+ôn nhánh 1)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="ion-tt">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 2: LIÊN KẾT CỘNG HÓA TRỊ -->
+      <section class="branch-col" data-branch="cht">
+        <div class="branch-pill" data-branch-toggle="cht" role="button" tabindex="0" title="Nhấp để thu gọn/mở rộng nhánh Liên kết cộng hóa trị">
+          <div class="b-title">2. Liên kết cộng hóa trị</div>
+          <div class="b-sub">Cặp e chung · Δχ · σ &amp; π</div>
+        </div>
+
+        <div class="sub-tree">
+          <!-- 2.1 -->
+          <div class="node-item" data-node="cht-ht">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Khái niệm &amp; Công thức Lewis</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">2. CHT • Khái niệm &amp; Lewis</span>
+                  <button class="zoom-btn" data-zoom="cht-ht">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Khái niệm:</strong> Hình thành giữa hai nguyên tử (thường là phi kim) bằng <strong>một hay nhiều cặp electron dùng chung</strong>.</li>
+                  <li><strong>Bậc liên kết:</strong> Đơn (–, 1 cặp e: H–H, Cl–Cl), Đôi (=, 2 cặp e: O=O, O=C=O), Ba (≡, 3 cặp e: N≡N).</li>
+                  <li><strong>Công thức Lewis:</strong> Thể hiện các gạch nối liên kết kèm các dấu chấm biểu diễn <strong>cặp electron hóa trị riêng</strong> (vd: H<sub>2</sub>O còn 2 cặp trên O; NH<sub>3</sub> còn 1 cặp trên N).</li>
+                  <li><strong>Liên kết cho – nhận (→):</strong> Cặp e chung chỉ do 1 nguyên tử đóng góp (vd: H<sub>3</sub>N → H<sup>+</sup> trong NH<sub>4</sub><sup>+</sup>).</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 2)</option>
+                      <option value="30">30 câu (+ôn nhánh 2)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="cht-ht">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.2 -->
+          <div class="node-item" data-node="cht-pl">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Phân loại theo Δχ &amp; E<sub>b</sub></span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">2. CHT • Hiệu độ âm điện &amp; Năng lượng LK</span>
+                  <button class="zoom-btn" data-zoom="cht-pl">Phóng to ⤢</button>
+                </div>
+                <table class="mini-table">
+                  <thead><tr><th>Hiệu độ âm điện (Δχ)</th><th>Loại liên kết</th><th>Ví dụ</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>0 ≤ Δχ &lt; 0,4</strong></td><td>CHT không phân cực</td><td>H<sub>2</sub>, Cl<sub>2</sub>, CH<sub>4</sub></td></tr>
+                    <tr><td><strong>0,4 ≤ Δχ &lt; 1,7</strong></td><td>CHT phân cực</td><td>HCl, H<sub>2</sub>O, NH<sub>3</sub></td></tr>
+                    <tr><td><strong>Δχ ≥ 1,7</strong></td><td>Liên kết ion</td><td>NaCl, MgO, KBr</td></tr>
+                  </tbody>
+                </table>
+                <ul class="d-list">
+                  <li><strong>Năng lượng liên kết (E<sub>b</sub>, kJ/mol):</strong> Năng lượng cần phá vỡ 1 mol liên kết ở thể khí. <strong>E<sub>b</sub> càng lớn → liên kết càng bền</strong> (vd: N≡N có E<sub>b</sub> = 945 kJ/mol rất bền).</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 2)</option>
+                      <option value="30">30 câu (+ôn nhánh 2)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="cht-pl">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.3 -->
+          <div class="node-item" data-node="cht-xp">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Xen phủ AO (Liên kết σ &amp; π)</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">2. CHT • Sự xen phủ orbital</span>
+                  <button class="zoom-btn" data-zoom="cht-xp">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Liên kết sigma (σ):</strong> Do <strong>xen phủ trục</strong> (s–s ở H<sub>2</sub>, s–p ở HCl, p–p trục ở Cl<sub>2</sub>) → vùng xen phủ lớn nên <strong>bền hơn liên kết π</strong>.</li>
+                  <li><strong>Liên kết pi (π):</strong> Do <strong>xen phủ bên</strong> (giữa các AO p song song), chỉ xuất hiện trong liên kết bội.</li>
+                  <li><strong>Quy tắc đếm nhanh:</strong>
+                    <br>• Liên kết <strong>đơn</strong> = <strong>1σ</strong>.
+                    <br>• Liên kết <strong>đôi</strong> = <strong>1σ + 1π</strong> (vd O<sub>2</sub>, C<sub>2</sub>H<sub>4</sub> có 5σ + 1π).
+                    <br>• Liên kết <strong>ba</strong> = <strong>1σ + 2π</strong> (vd N<sub>2</sub>, C<sub>2</sub>H<sub>2</sub>).
+                  </li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 2)</option>
+                      <option value="30">30 câu (+ôn nhánh 2)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="cht-xp">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: LIÊN KẾT HYDROGEN & VAN DER WAALS -->
+      <section class="branch-col" data-branch="yeu">
+        <div class="branch-pill" data-branch-toggle="yeu" role="button" tabindex="0" title="Nhấp để thu gọn/mở rộng nhánh Hydrogen & Van der Waals">
+          <div class="b-title">3. Hydrogen &amp; Van der Waals</div>
+          <div class="b-sub">X–H … Y · Lưỡng cực tạm thời</div>
+        </div>
+
+        <div class="sub-tree">
+          <!-- 3.1 -->
+          <div class="node-item" data-node="y-hy">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Liên kết Hydrogen</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">3. Tương tác yếu • Liên kết Hydrogen</span>
+                  <button class="zoom-btn" data-zoom="y-hy">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Bản chất:</strong> Lực hút tĩnh điện giữa nguyên tử H (δ<sup>+</sup>) liên kết với nguyên tử có độ âm điện lớn (<strong>F, O, N</strong>) và nguyên tử có độ âm điện lớn khác (<strong>F, O, N</strong>) còn cặp electron riêng.</li>
+                  <li><strong>Kí hiệu:</strong> Dấu ba chấm (<strong>…</strong>), vd: H–O–H … OH<sub>2</sub>, H–F … H–F.</li>
+                  <li><strong>Độ bền:</strong> LK CHT / ion &gt;&gt; <strong>LK hydrogen</strong> &gt; Tương tác van der Waals.</li>
+                  <li><strong>Chất tạo LK hydrogen:</strong> H<sub>2</sub>O (tối đa 4 LK/phân tử), HF, NH<sub>3</sub>, C<sub>2</sub>H<sub>5</sub>OH, CH<sub>3</sub>COOH, DNA...</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 3)</option>
+                      <option value="30">30 câu (+ôn nhánh 3)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="y-hy">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3.2 -->
+          <div class="node-item" data-node="y-anh">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Ảnh hưởng của LK Hydrogen</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">3. Tương tác yếu • Vai trò LK Hydrogen</span>
+                  <button class="zoom-btn" data-zoom="y-anh">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Tăng cao t° nóng chảy &amp; t° sôi:</strong> Giải thích vì sao H<sub>2</sub>O (100 °C) sôi cao hơn hẳn H<sub>2</sub>S (–60 °C), HF cao nhất nhóm VIIA, NH<sub>3</sub> cao hơn PH<sub>3</sub>, C<sub>2</sub>H<sub>5</sub>OH (78,3 °C) cao hơn CH<sub>3</sub>OCH<sub>3</sub> (–24 °C).</li>
+                  <li><strong>Tăng độ tan trong nước:</strong> NH<sub>3</sub>, C<sub>2</sub>H<sub>5</sub>OH, đường tạo LK hydrogen với H<sub>2</sub>O nên tan rất tốt.</li>
+                  <li><strong>Nước đá nổi trên nước lỏng:</strong> Khi đóng băng, LK hydrogen tạo mạng tinh thể tứ diện <strong>rỗng</strong> (thể tích tăng ~9% → khối lượng riêng giảm).</li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 3)</option>
+                      <option value="30">30 câu (+ôn nhánh 3)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="y-anh">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3.3 -->
+          <div class="node-item" data-node="y-vdw">
+            <button class="sub-pill" aria-expanded="false">
+              <span class="pill-label">Tương tác Van der Waals</span>
+              <span class="chev">▼</span>
+            </button>
+            <div class="drawer">
+              <div class="drawer-inner">
+                <div class="drawer-top">
+                  <span class="drawer-tag">3. Tương tác yếu • Van der Waals</span>
+                  <button class="zoom-btn" data-zoom="y-vdw">Phóng to ⤢</button>
+                </div>
+                <ul class="d-list">
+                  <li><strong>Bản chất:</strong> Lực hút tĩnh điện yếu (lưỡng cực tạm thời – lưỡng cực cảm ứng) tồn tại giữa <strong>mọi phân tử</strong>, yếu hơn liên kết hydrogen.</li>
+                  <li><strong>Yếu tố ảnh hưởng:</strong> Tăng khi <strong>số electron (M)</strong> và <strong>kích thước / diện tích tiếp xúc</strong> của phân tử tăng.</li>
+                  <li><strong>Ứng dụng giải thích:</strong>
+                    <br>• Nhiệt độ sôi tăng dần: He → Xe; F<sub>2</sub> (khí) → Cl<sub>2</sub> (khí) → Br<sub>2</sub> (lỏng) → I<sub>2</sub> (rắn); HCl &lt; HBr &lt; HI; CH<sub>4</sub> → C<sub>4</sub>H<sub>10</sub>.
+                    <br>• Khả năng bám tường của con tắc kè.
+                  </li>
+                </ul>
+                <div class="practice-bar">
+                  <span class="p-label">📝 Luyện tập mục này:</span>
+                  <div class="practice-controls">
+                    <select class="q-count-select">
+                      <option value="10" selected>10 câu</option>
+                      <option value="15">15 câu</option>
+                      <option value="20">20 câu (+ôn nhánh 3)</option>
+                      <option value="30">30 câu (+ôn nhánh 3)</option>
+                    </select>
+                    <button class="start-quiz-btn" data-quiz-topic="y-vdw">Làm bài</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <p class="footer-hint">💡 Nhấp vào từng ô trên sơ đồ để xem kiến thức &amp; chọn số câu luyện tập (10–30 câu, mức độ Biết &amp; Hiểu) ngay bên dưới mỗi mục.</p>
+  </main>
+
+  <!-- Zoom Modal (for presenting theory fullscreen) -->
+  <div class="modal-backdrop" id="zoomModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="zoomTitle">Chi tiết</div>
+        </div>
+        <button class="modal-close" id="zoomClose" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="zoomBody"></div>
+    </div>
+  </div>
+
+  <!-- Quiz Modal (fullscreen + in-modal confirm) -->
+  <div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="position: relative;">
+      <div class="confirm-overlay" id="confirmOverlay" role="alertdialog" aria-modal="true">
+        <div class="confirm-card">
+          <h3>Xác nhận nộp bài</h3>
+          <p id="confirmText"></p>
+          <div class="confirm-actions">
+            <button class="btn-secondary" id="confirmCancel">Làm tiếp</button>
+            <button class="btn-primary" id="confirmOk">Vẫn nộp bài</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="quizTitle">Luyện tập</div>
+          <div class="modal-subtitle" id="quizSubtitle">Mức độ: Nhận biết &amp; Thông hiểu</div>
+        </div>
+        <button class="modal-close" id="quizClose" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="quizBody"></div>
+      <div class="modal-footer" id="quizFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ_BANKS = {"ion-oc": {"title": "1.1. Quy tắc Octet", "questions": [{"q": "Theo quy tắc octet, khi hình thành liên kết hóa học, các nguyên tử của các nguyên tố nhóm A có xu hướng nhường, nhận hoặc góp chung electron để đạt cấu hình electron bền vững của nguyên tố nào?", "opts": ["Khí hiếm gần nhất (8 electron lớp ngoài cùng, hoặc 2 electron như Helium)", "Kim loại kiềm gần nhất", "Halogen gần nhất", "Nguyên tố nhóm IVA"], "ans": 0, "exp": "Quy tắc octet: các nguyên tử có xu hướng đạt cấu hình electron lớp ngoài cùng bền vững giống khí hiếm (8e, riêng H hướng tới 2e như He)."}, {"q": "Khi tham gia hình thành liên kết hóa học, nguyên tử Hydrogen (Z = 1) có xu hướng đạt cấu hình electron bền vững giống khí hiếm nào?", "opts": ["Helium (1s², có 2 electron)", "Neon (8 electron ngoài cùng)", "Argon (8 electron ngoài cùng)", "Krypton"], "ans": 0, "exp": "Hydrogen chỉ có 1 lớp electron (lớp K, tối đa 2e) nên khi liên kết sẽ góp chung hoặc nhận 1e để đạt cấu hình 1s² giống He."}, {"q": "Để đạt cấu hình electron bền vững của khí hiếm gần nhất theo quy tắc octet, nguyên tử Sodium (Na, Z = 11: 1s² 2s² 2p⁶ 3s¹) có xu hướng", "opts": ["Nhường 1 electron ở lớp ngoài cùng", "Nhận thêm 7 electron", "Nhường 2 electron", "Nhận thêm 1 electron"], "ans": 0, "exp": "Na có 1e ở lớp ngoài cùng (3s¹) nên dễ nhường 1e để đạt cấu hình bền của Neon (1s² 2s² 2p⁶)."}, {"q": "Để đạt cấu hình electron bền vững theo quy tắc octet, nguyên tử Chlorine (Cl, Z = 17: [Ne] 3s² 3p⁵) có xu hướng", "opts": ["Nhận thêm 1 electron (hoặc góp chung 1 electron)", "Nhường 7 electron", "Nhường 1 electron", "Nhận thêm 2 electron"], "ans": 0, "exp": "Cl có 7e lớp ngoài cùng nên rất dễ nhận thêm 1e (hoặc góp chung 1e) để đạt 8e lớp ngoài cùng giống Argon."}, {"q": "Nguyên tử Oxygen (O, Z = 8) có 6 electron ở lớp ngoài cùng. Để thỏa mãn quy tắc octet, nguyên tử O có xu hướng", "opts": ["Nhận thêm 2 electron (hoặc góp chung 2 electron)", "Nhường 6 electron", "Nhận thêm 1 electron", "Nhường 2 electron"], "ans": 0, "exp": "O có 6e lớp ngoài cùng → cần thêm 2e để đủ 8e bền vững giống Neon."}, {"q": "Nguyên tử Magnesium (Mg, Z = 12) có cấu hình electron 1s² 2s² 2p⁶ 3s². Xu hướng của Mg khi tạo liên kết hóa học là", "opts": ["Nhường 2 electron lớp ngoài cùng để đạt cấu hình bền của Neon", "Nhận thêm 6 electron", "Nhường 1 electron", "Góp chung 6 electron"], "ans": 0, "exp": "Mg có 2e ở lớp ngoài cùng (3s²) nên nhường 2e tạo ion Mg²⁺ có cấu hình 1s² 2s² 2p⁶ giống Ne."}, {"q": "Nguyên tử nào sau đây ở điều kiện thường đã có cấu hình electron bền vững nên hầu như KHÔNG tham gia tạo liên kết hóa học?", "opts": ["Neon (Ne, Z = 10)", "Fluorine (F, Z = 9)", "Sodium (Na, Z = 11)", "Oxygen (O, Z = 8)"], "ans": 0, "exp": "Neon (1s² 2s² 2p⁶) là khí hiếm, đã có đủ 8e lớp ngoài cùng bền vững."}, {"q": "Nguyên tử Nitrogen (N, Z = 7) có 5 electron ở lớp ngoài cùng. Trong phân tử NH₃, nguyên tử N góp chung bao nhiêu electron với 3 nguyên tử H để đạt octet?", "opts": ["3 electron", "1 electron", "5 electron", "2 electron"], "ans": 0, "exp": "N có 5e lớp ngoài cùng, góp chung 3e với 3 nguyên tử H (mỗi H góp 1e) → xung quanh N có 5 + 3 = 8e (thỏa mãn octet)."}, {"q": "Khi nguyên tử Aluminium (Al, Z = 13: [Ne] 3s² 3p¹) nhường 3 electron lớp ngoài cùng, cấu hình electron của ion Al³⁺ thu được giống khí hiếm nào?", "opts": ["Neon (Z = 10)", "Argon (Z = 18)", "Helium (Z = 2)", "Krypton (Z = 36)"], "ans": 0, "exp": "Al (13e) nhường 3e còn 10e (1s² 2s² 2p⁶), giống cấu hình khí hiếm Neon."}, {"q": "Nguyên tử Carbon (C, Z = 6) có 4 electron lớp ngoài cùng. Để đạt quy tắc octet trong phân tử CH₄, nguyên tử C đã", "opts": ["Góp chung 4 electron với 4 nguyên tử H", "Nhường hết 4 electron tạo ion C⁴⁺", "Nhận 4 electron tạo ion C⁴⁻", "Chỉ góp chung 2 electron"], "ans": 0, "exp": "C có 4e ngoài cùng nên góp chung 4e với 4 nguyên tử H tạo 4 cặp electron chung (8e quanh C)."}, {"q": "Nguyên tử Potassium (K, Z = 19) nhường 1 electron để đạt cấu hình bền vững giống khí hiếm nào?", "opts": ["Argon (Z = 18)", "Neon (Z = 10)", "Helium (Z = 2)", "Krypton (Z = 36)"], "ans": 0, "exp": "K ([Ar] 4s¹) nhường 1e ở phân lớp 4s trở thành ion K⁺ có cấu hình bền của Argon (18e)."}, {"q": "Trong phân tử Cl₂, mỗi nguyên tử Chlorine (7e lớp ngoài cùng) đã đạt quy tắc octet bằng cách nào?", "opts": ["Mỗi nguyên tử Cl góp chung 1 electron tạo 1 cặp electron chung", "Một nguyên tử Cl nhường 1e cho nguyên tử Cl kia", "Mỗi nguyên tử Cl góp chung 2 electron", "Không có sự góp chung electron"], "ans": 0, "exp": "Hai nguyên tử Cl giống nhau nên góp chung mỗi bên 1e, tạo 1 cặp e chung → mỗi nguyên tử đều có 8e ở lớp ngoài cùng."}, {"q": "Nguyên nhân chính khiến các nguyên tử liên kết với nhau để tạo thành phân tử hay tinh thể là gì?", "opts": ["Để đạt trạng thái có cấu hình electron bền vững hơn (năng lượng thấp hơn)", "Để tăng khối lượng hạt nhân", "Để tạo thêm nhiều hạt neutron", "Để tăng số lớp electron lên tối đa"], "ans": 0, "exp": "Các nguyên tử liên kết với nhau để đạt lớp vỏ electron bền vững (như khí hiếm), làm hệ có năng lượng thấp hơn và bền vững hơn."}, {"q": "Quy tắc octet chủ yếu áp dụng tốt cho các nguyên tố thuộc nhóm nào trong bảng tuần hoàn?", "opts": ["Các nguyên tố nhóm A (nguyên tố s và p)", "Tất cả các nguyên tố kim loại chuyển tiếp nhóm B", "Chỉ áp dụng cho khí hiếm", "Chỉ áp dụng cho họ Lanthanide"], "ans": 0, "exp": "Quy tắc octet áp dụng hiệu quả cho các nguyên tố nhóm A (nhất là chu kì 2); một số phân tử như PCl₅, SF₆, BF₃ là ngoại lệ."}, {"q": "Nguyên tử Fluorine (F, Z = 9) nhận thêm 1 electron để tạo thành ion F⁻ có số electron ở lớp ngoài cùng là", "opts": ["8 electron", "7 electron", "9 electron", "10 electron"], "ans": 0, "exp": "F (1s² 2s² 2p⁵) nhận 1e thành F⁻ (1s² 2s² 2p⁶) có 8e ở lớp ngoài cùng (tổng 10e)."}]}, "ion-ht": {"title": "1.2. Sự hình thành Ion & Liên kết ion", "questions": [{"q": "Liên kết ion được hình thành bởi lực hút tĩnh điện giữa", "opts": ["Các ion mang điện tích trái dấu (cation và anion)", "Các hạt nhân nguyên tử với nhau", "Các cặp electron dùng chung", "Các hạt neutron không mang điện"], "ans": 0, "exp": "Liên kết ion là liên kết hóa học được hình thành do lực hút tĩnh điện giữa các ion mang điện tích trái dấu."}, {"q": "Khi nguyên tử kim loại NHƯỜNG electron sẽ tạo thành hạt mang điện tích dương gọi là", "opts": ["Cation (ion dương)", "Anion (ion âm)", "Phân tử trung hòa", "Đồng vị"], "ans": 0, "exp": "M → Mⁿ⁺ + ne (nhường e nên số p > số e → ion dương hay cation)."}, {"q": "Khi nguyên tử phi kim NHẬN electron sẽ tạo thành hạt mang điện tích âm gọi là", "opts": ["Anion (ion âm)", "Cation (ion dương)", "Proton", "Neutron"], "ans": 0, "exp": "X + me → Xᵐ⁻ (nhận e nên số e > số p → ion âm hay anion)."}, {"q": "Liên kết ion thường được hình thành giữa hai loại nguyên tố nào sau đây?", "opts": ["Kim loại điển hình và phi kim điển hình", "Hai nguyên tử phi kim giống nhau", "Hai nguyên tử khí hiếm", "Hai nguyên tử kim loại"], "ans": 0, "exp": "Kim loại điển hình (nhóm IA, IIA) dễ nhường e tạo cation; phi kim điển hình (nhóm VIIA, VIA) dễ nhận e tạo anion → hút nhau tạo liên kết ion."}, {"q": "Quá trình hình thành ion Mg²⁺ từ nguyên tử Mg được biểu diễn đúng là", "opts": ["Mg → Mg²⁺ + 2e", "Mg + 2e → Mg²⁺", "Mg → Mg²⁺ + 1e", "Mg²⁺ → Mg + 2e"], "ans": 0, "exp": "Nguyên tử Mg nhường 2 electron để tạo cation Mg²⁺: Mg → Mg²⁺ + 2e."}, {"q": "Quá trình hình thành ion O²⁻ từ nguyên tử O được biểu diễn đúng là", "opts": ["O + 2e → O²⁻", "O → O²⁻ + 2e", "O + 1e → O²⁻", "O²⁻ + 2e → O"], "ans": 0, "exp": "Nguyên tử O nhận 2 electron để tạo anion O²⁻: O + 2e → O²⁻."}, {"q": "Ion nào sau đây là ion ĐA NGUYÊN TỬ?", "opts": ["NH₄⁺, SO₄²⁻, NO₃⁻, CO₃²⁻", "Na⁺, Cl⁻, Mg²⁺", "K⁺, O²⁻, Al³⁺", "Ca²⁺, F⁻, S²⁻"], "ans": 0, "exp": "Ion đa nguyên tử được tạo từ nhiều nguyên tử liên kết với nhau và mang điện tích (như NH₄⁺, OH⁻, NO₃⁻, SO₄²⁻, CO₃²⁻)."}, {"q": "Ion nào sau đây là ion ĐƠN NGUYÊN TỬ?", "opts": ["Ca²⁺ và Cl⁻", "NO₃⁻ và OH⁻", "NH₄⁺ và SO₄²⁻", "CO₃²⁻ và PO₄³⁻"], "ans": 0, "exp": "Ca²⁺ và Cl⁻ chỉ tạo từ 1 nguyên tử duy nhất nên là ion đơn nguyên tử."}, {"q": "Chất nào sau đây có chứa liên kết ION?", "opts": ["NaCl (sodium chloride)", "H₂O (nước)", "CH₄ (methane)", "Cl₂ (chlorine)"], "ans": 0, "exp": "NaCl tạo từ kim loại điển hình Na và phi kim điển hình Cl (gồm ion Na⁺ và Cl⁻ hút nhau bằng lực tĩnh điện)."}, {"q": "Khi nguyên tử Ca (nhóm IIA) kết hợp với các nguyên tử Cl (nhóm VIIA) để tạo hợp chất ion, công thức hóa học của hợp chất tạo thành là", "opts": ["CaCl₂", "CaCl", "Ca₂Cl", "CaCl₃"], "ans": 0, "exp": "Ca nhường 2e tạo Ca²⁺; mỗi nguyên tử Cl nhận 1e tạo Cl⁻ → cần 1 ion Ca²⁺ và 2 ion Cl⁻ để trung hòa điện → CaCl₂."}, {"q": "Khi nguyên tử Na (nhóm IA) kết hợp với nguyên tử O (nhóm VIA) tạo hợp chất ion, công thức hóa học của hợp chất là", "opts": ["Na₂O", "NaO", "NaO₂", "Na₂O₃"], "ans": 0, "exp": "Mỗi Na nhường 1e tạo Na⁺; O nhận 2e tạo O²⁻ → 2Na⁺ kết hợp 1O²⁻ tạo Na₂O."}, {"q": "Trong quá trình hình thành liên kết ion của phân tử MgO, mỗi nguyên tử Mg đã", "opts": ["Nhường 2 electron cho 1 nguyên tử O", "Nhận 2 electron từ nguyên tử O", "Góp chung 2 electron với nguyên tử O", "Nhường 1 electron cho nguyên tử O"], "ans": 0, "exp": "Mg → Mg²⁺ + 2e; O + 2e → O²⁻; sau đó Mg²⁺ và O²⁻ hút nhau tạo MgO."}, {"q": "Dãy chất nào sau đây chỉ gồm các hợp chất ION?", "opts": ["KCl, MgO, CaF₂, Na₂S", "HCl, H₂O, NH₃, CO₂", "NaCl, H₂O, CH₄, O₂", "CO₂, SO₂, N₂, Cl₂"], "ans": 0, "exp": "KCl, MgO, CaF₂, Na₂S đều tạo từ kim loại kiềm/kiềm thổ với phi kim mạnh nên đều là hợp chất ion."}, {"q": "Tổng số electron có trong ion Na⁺ (biết Z của Na = 11) là", "opts": ["10 electron", "11 electron", "12 electron", "1 electron"], "ans": 0, "exp": "Nguyên tử Na có 11e; nhường đi 1e tạo cation Na⁺ còn lại 11 – 1 = 10 electron."}, {"q": "Tổng số electron có trong ion Cl⁻ (biết Z của Cl = 17) là", "opts": ["18 electron", "17 electron", "16 electron", "7 electron"], "ans": 0, "exp": "Nguyên tử Cl có 17e; nhận thêm 1e tạo anion Cl⁻ có 17 + 1 = 18 electron."}]}, "ion-tt": {"title": "1.3. Tinh thể ion & Tính chất hợp chất ion", "questions": [{"q": "Ở điều kiện thường, các hợp chất ion (như NaCl, KBr, MgO) tồn tại ở trạng thái nào?", "opts": ["Chất rắn kết tinh (tinh thể ion)", "Chất lỏng dễ bay hơi", "Chất khí ở nhiệt độ phòng", "Dung dịch keo"], "ans": 0, "exp": "Lực hút tĩnh điện giữa các ion trái dấu rất mạnh và không định hướng tạo nên mạng tinh thể ion bền vững → ở điều kiện thường là chất rắn."}, {"q": "Trong mạng tinh thể NaCl (hình lập phương), xung quanh mỗi ion Na⁺ có bao nhiêu ion Cl⁻ gần nhất bao bọc (và ngược lại)?", "opts": ["6 ion", "2 ion", "4 ion", "8 ion"], "ans": 0, "exp": "Trong tinh thể lập phương NaCl, mỗi ion Na⁺ được bao quanh bởi 6 ion Cl⁻ gần nhất và mỗi ion Cl⁻ được bao quanh bởi 6 ion Na⁺."}, {"q": "Vì sao các hợp chất ion thường có nhiệt độ nóng chảy và nhiệt độ sôi RẤT CAO (ví dụ NaCl nóng chảy ở 801 °C)?", "opts": ["Vì lực hút tĩnh điện giữa các ion trái dấu trong tinh thể ion rất mạnh, cần nhiều năng lượng để phá vỡ", "Vì hợp chất ion có chứa liên kết hydrogen", "Vì hợp chất ion có khối lượng phân tử rất nhỏ", "Vì các ion không có lực hút với nhau"], "ans": 0, "exp": "Lực hút tĩnh điện (lực Coulomb) giữa hàng loạt cation và anion trong mạng tinh thể ion rất bền vững → nhiệt độ nóng chảy và sôi cao."}, {"q": "Khả năng dẫn điện của hợp chất ion (như NaCl) ở các trạng thái khác nhau là", "opts": ["Không dẫn điện ở trạng thái rắn, nhưng dẫn điện tốt khi nóng chảy hoặc khi tan trong nước", "Dẫn điện rất tốt ở trạng thái rắn như kim loại", "Không dẫn điện ở mọi trạng thái", "Chỉ dẫn điện ở trạng thái rắn, không dẫn điện khi tan trong nước"], "ans": 0, "exp": "Ở trạng thái rắn, các ion bị giữ chặt tại nút mạng không di chuyển tự do được nên không dẫn điện; khi nóng chảy hoặc tan trong nước, các ion chuyển động tự do nên dẫn điện tốt."}, {"q": "Đặc điểm cơ học phổ biến của tinh thể ion là", "opts": ["Khá cứng nhưng giòn (dễ vỡ vụn khi chịu lực tác động mạnh)", "Rất mềm và có tính dẻo cao như nhựa", "Có tính đàn hồi như cao su", "Dễ dát mỏng thành lá như vàng"], "ans": 0, "exp": "Khi chịu lực mạnh làm các lớp ion trượt lên nhau, các ion cùng dấu tiến lại gần đẩy nhau mạnh khiến tinh thể ion bị nứt vỡ (giòn)."}, {"q": "Độ tan của đa số hợp chất ion (như NaCl, KNO₃, Na₂SO₄) trong nước và trong dung môi hữu cơ không phân cực (như xăng, dầu) là", "opts": ["Thường tan tốt trong nước, không tan trong dung môi hữu cơ không phân cực", "Không tan trong nước, tan tốt trong xăng", "Tan tốt trong cả nước và xăng", "Không tan trong bất kỳ dung môi nào"], "ans": 0, "exp": "Nước là dung môi phân cực mạnh nên dễ tương tác và tách các ion ra khỏi tinh thể ion; dung môi không phân cực không làm được điều này."}, {"q": "Vì sao tinh thể muối ăn (NaCl rắn) KHÔNG dẫn được điện?", "opts": ["Vì các ion Na⁺ và Cl⁻ bị giữ chặt tại các nút mạng tinh thể, không thể chuyển động tự do", "Vì muối ăn không chứa ion", "Vì NaCl là hợp chất cộng hóa trị", "Vì NaCl không tan trong nước"], "ans": 0, "exp": "Điều kiện để dẫn điện là phải có các hạt mang điện chuyển động tự do; trong tinh thể rắn các ion chỉ dao động quanh vị trí cân bằng."}, {"q": "So sánh nhiệt độ nóng chảy giữa hai hợp chất ion NaCl (801 °C) và MgO (2852 °C). Vì sao MgO có nhiệt độ nóng chảy cao hơn NaCl rất nhiều?", "opts": ["Vì điện tích các ion trong MgO (+2, –2) lớn hơn trong NaCl (+1, –1) và bán kính ion nhỏ hơn → lực hút tĩnh điện mạnh hơn nhiều", "Vì MgO là chất lỏng ở nhiệt độ thường", "Vì NaCl có liên kết cộng hóa trị", "Vì MgO tan trong nước mạnh hơn NaCl"], "ans": 0, "exp": "Lực hút tĩnh điện tỉ lệ thuận với tích độ lớn điện tích ion (|q₁·q₂|) và tỉ lệ nghịch với bình phương khoảng cách → lực hút trong MgO mạnh hơn rất nhiều."}, {"q": "Chất nào sau đây có nhiệt độ nóng chảy CAO nhất ở điều kiện thường?", "opts": ["NaCl (hợp chất ion)", "H₂O (nước)", "CH₄ (methane)", "CO₂ (carbon dioxide)"], "ans": 0, "exp": "Hợp chất ion (NaCl: 801 °C) có nhiệt độ nóng chảy cao hơn rất nhiều so với các chất phân tử cộng hóa trị như H₂O (0 °C), CH₄ (–182 °C), CO₂."}, {"q": "Trong tinh thể NaCl, có tồn tại từng phân tử NaCl riêng rẽ không?", "opts": ["Không, tinh thể NaCl là tập hợp khổng lồ các ion Na⁺ và Cl⁻ sắp xếp xen kẽ đều đặn với tỉ lệ 1 : 1", "Có, gồm các phân tử NaCl đứng tách biệt nhau", "Chỉ gồm các nguyên tử Na và Cl trung hòa", "Chỉ có ion Na⁺ mà không có Cl⁻"], "ans": 0, "exp": "Trong tinh thể ion không có phân tử riêng lẻ; công thức NaCl chỉ biểu thị tỉ lệ tối giản 1 : 1 giữa số ion Na⁺ và Cl⁻."}, {"q": "Khi hòa tan tinh thể NaCl vào nước, dung dịch thu được có tính chất nào sau đây?", "opts": ["Dẫn được điện (vì chứa các ion Na⁺ và Cl⁻ chuyển động tự do)", "Không dẫn điện", "Tách thành hai lớp không tan", "Sủi bọt khí mạnh"], "ans": 0, "exp": "NaCl phân li hoàn toàn thành ion Na⁺ và Cl⁻ tự do trong nước giúp dung dịch dẫn điện tốt."}, {"q": "Tính chất nào sau đây KHÔNG phải là tính chất đặc trưng của hợp chất ion?", "opts": ["Dễ bay hơi, có nhiệt độ nóng chảy rất thấp", "Tồn tại ở trạng thái rắn trong điều kiện thường", "Cứng nhưng giòn", "Dẫn điện khi ở trạng thái nóng chảy"], "ans": 0, "exp": "Hợp chất ion rất khó bay hơi và có nhiệt độ nóng chảy, nhiệt độ sôi rất cao."}, {"q": "Trong mạng tinh thể NaCl, các nút mạng được chiếm giữ bởi những hạt nào?", "opts": ["Các ion Na⁺ và ion Cl⁻ sắp xếp luân phiên nhau", "Các phân tử NaCl", "Các nguyên tử Na và phân tử Cl₂", "Các electron tự do"], "ans": 0, "exp": "Tại các nút mạng tinh thể ion là các cation và anion xếp xen kẽ đều đặn."}, {"q": "Một chất rắn X có nhiệt độ nóng chảy 770 °C, cứng nhưng giòn, không dẫn điện ở trạng thái rắn nhưng tan tốt trong nước tạo dung dịch dẫn điện mạnh. X có nhiều khả năng là", "opts": ["Hợp chất ion (như KCl)", "Đơn chất phi kim (như I₂)", "Hợp chất hữu cơ không phân cực", "Kim loại (như Cu)"], "ans": 0, "exp": "Tất cả các tính chất trên (t°nc cao, cứng giòn, rắn không dẫn điện, dung dịch dẫn điện) là dấu hiệu nhận biết điển hình của hợp chất ion."}, {"q": "Khi dùng búa đập mạnh vào một tinh thể muối ăn (NaCl), tinh thể vỡ vụn thành nhiều mảnh nhỏ là do", "opts": ["Các lớp ion bị trượt lên nhau làm các ion cùng dấu đối diện nhau và đẩy nhau mạnh", "Liên kết ion bị yếu đi khi gặp không khí", "Muối ăn là chất lỏng đông đặc", "Các ion biến mất khi chịu lực"], "ans": 0, "exp": "Sự dịch chuyển lớp ion tạo lực đẩy tĩnh điện giữa các ion cùng dấu (+ gặp +, – gặp –) làm tinh thể ion giòn và vỡ vụn."}]}, "cht-ht": {"title": "2.1. Khái niệm & Sự hình thành Liên kết CHT", "questions": [{"q": "Liên kết cộng hóa trị là liên kết được hình thành giữa hai nguyên tử bằng", "opts": ["Một hay nhiều cặp electron dùng chung", "Lực hút tĩnh điện giữa các ion trái dấu", "Sự nhường hẳn electron từ nguyên tử này sang nguyên tử kia", "Lực hút giữa các hạt neutron"], "ans": 0, "exp": "Liên kết cộng hóa trị hình thành nhờ một hay nhiều cặp electron dùng chung giữa hai nguyên tử (thường là các phi kim)."}, {"q": "Liên kết cộng hóa trị thường được hình thành giữa các nguyên tử thuộc nhóm nguyên tố nào?", "opts": ["Giữa các nguyên tử phi kim với nhau", "Giữa kim loại kiềm và halogen", "Giữa hai nguyên tử khí hiếm", "Giữa kim loại kiềm và kim loại kiềm thổ"], "ans": 0, "exp": "Các nguyên tử phi kim có độ âm điện lớn, khó nhường e nên thường góp chung electron tạo liên kết cộng hóa trị."}, {"q": "Liên kết đơn, liên kết đôi và liên kết ba tương ứng có bao nhiêu cặp electron dùng chung giữa hai nguyên tử?", "opts": ["1 cặp, 2 cặp và 3 cặp electron chung", "1, 2 và 3 electron", "2 cặp, 4 cặp và 6 cặp electron chung", "1 cặp, 3 cặp và 5 cặp electron chung"], "ans": 0, "exp": "Liên kết đơn (–): 1 cặp e chung; liên kết đôi (=): 2 cặp e chung; liên kết ba (≡): 3 cặp e chung."}, {"q": "Trong phân tử H₂, giữa hai nguyên tử hydrogen có loại liên kết nào?", "opts": ["Liên kết đơn (H–H)", "Liên kết đôi (H=H)", "Liên kết ba (H≡H)", "Liên kết ion"], "ans": 0, "exp": "Mỗi nguyên tử H góp 1e tạo 1 cặp e chung → liên kết đơn H–H."}, {"q": "Trong phân tử oxygen (O₂), giữa hai nguyên tử oxygen có loại liên kết nào?", "opts": ["Liên kết đôi (O=O)", "Liên kết đơn (O–O)", "Liên kết ba (O≡O)", "Liên kết ion"], "ans": 0, "exp": "Mỗi nguyên tử O (6e ngoài cùng) góp chung 2e để đạt 8e → tạo 2 cặp e chung (liên kết đôi O=O)."}, {"q": "Trong phân tử nitrogen (N₂), giữa hai nguyên tử nitrogen có loại liên kết nào?", "opts": ["Liên kết ba (N≡N)", "Liên kết đôi (N=N)", "Liên kết đơn (N–N)", "Liên kết ion"], "ans": 0, "exp": "Mỗi nguyên tử N (5e ngoài cùng) góp chung 3e để đạt 8e → tạo 3 cặp e chung (liên kết ba N≡N rất bền)."}, {"q": "Trong công thức Lewis của phân tử H₂O, trên nguyên tử trung tâm Oxygen còn bao nhiêu cặp electron hóa trị RIÊNG (chưa tham gia liên kết)?", "opts": ["2 cặp electron riêng", "0 cặp electron riêng", "1 cặp electron riêng", "3 cặp electron riêng"], "ans": 0, "exp": "O có 6e lớp ngoài cùng, dùng 2e tạo 2 liên kết đơn với 2 nguyên tử H → còn lại 4e (2 cặp electron riêng)."}, {"q": "Trong công thức Lewis của phân tử NH₃, trên nguyên tử Nitrogen còn bao nhiêu cặp electron hóa trị riêng?", "opts": ["1 cặp electron riêng", "2 cặp electron riêng", "0 cặp electron riêng", "3 cặp electron riêng"], "ans": 0, "exp": "N có 5e ngoài cùng, dùng 3e liên kết với 3 nguyên tử H → còn 2e (1 cặp electron riêng)."}, {"q": "Liên kết cho – nhận (một trường hợp đặc biệt của liên kết cộng hóa trị) được hình thành khi", "opts": ["Cặp electron dùng chung chỉ do MỘT nguyên tử đóng góp (nguyên tử kia chỉ cung cấp orbital trống)", "Mỗi nguyên tử góp 1 electron", "Hai nguyên tử nhường hẳn electron cho nhau", "Không có electron dùng chung"], "ans": 0, "exp": "Trong liên kết cho – nhận (biểu diễn bằng mũi tên →), cặp electron chung hoàn toàn xuất phát từ 1 nguyên tử (nguyên tử cho)."}, {"q": "Ion hoặc phân tử nào sau đây có chứa liên kết CHO – NHẬN?", "opts": ["Ion ammonium (NH₄⁺)", "Phân tử H₂", "Phân tử CH₄", "Phân tử Cl₂"], "ans": 0, "exp": "Trong NH₄⁺, nguyên tử N của NH₃ dùng cặp e riêng cho vào orbital trống của ion H⁺ tạo 1 liên kết cho – nhận (H₃N → H⁺)."}, {"q": "Trong phân tử CO₂ (O=C=O), tổng số liên kết cộng hóa trị (số cặp electron dùng chung) là bao nhiêu?", "opts": ["4 cặp electron chung (gồm 2 liên kết đôi)", "2 cặp electron chung", "3 cặp electron chung", "6 cặp electron chung"], "ans": 0, "exp": "Mỗi liên kết đôi C=O có 2 cặp e chung → 2 liên kết đôi có 4 cặp e chung."}, {"q": "Điểm khác nhau giữa công thức Lewis và công thức cấu tạo của một phân tử là", "opts": ["Công thức Lewis thể hiện cả các cặp electron hóa trị riêng (chưa liên kết), còn công thức cấu tạo chỉ thể hiện các gạch nối liên kết", "Công thức cấu tạo vẽ nhiều dấu chấm hơn công thức Lewis", "Công thức Lewis không dùng gạch nối", "Hai công thức hoàn toàn giống nhau"], "ans": 0, "exp": "Công thức Lewis = công thức cấu tạo + các dấu chấm biểu diễn cặp electron hóa trị chưa tham gia liên kết."}, {"q": "Trong phân tử CH₄, số cặp electron dùng chung và số cặp electron riêng trên nguyên tử C lần lượt là", "opts": ["4 cặp chung và 0 cặp riêng", "4 cặp chung và 1 cặp riêng", "2 cặp chung và 2 cặp riêng", "3 cặp chung và 1 cặp riêng"], "ans": 0, "exp": "Carbon có 4e ngoài cùng và dùng cả 4e để tạo 4 liên kết đơn C–H nên không còn cặp electron riêng nào."}, {"q": "Trong phân tử HCl, nguyên tử Chlorine còn bao nhiêu cặp electron hóa trị chưa tham gia liên kết?", "opts": ["3 cặp electron riêng", "1 cặp electron riêng", "2 cặp electron riêng", "0 cặp electron riêng"], "ans": 0, "exp": "Cl có 7e ngoài cùng, dùng 1e góp chung với H → còn 6e = 3 cặp electron riêng."}, {"q": "Dãy phân tử nào sau đây chỉ chứa liên kết cộng hóa trị?", "opts": ["H₂O, NH₃, CO₂, CH₄", "NaCl, H₂O, KBr", "MgO, CaCl₂, NH₃", "NaF, Cl₂, KCl"], "ans": 0, "exp": "H₂O, NH₃, CO₂, CH₄ đều tạo nên từ các nguyên tố phi kim nên chỉ chứa liên kết cộng hóa trị."}]}, "cht-pl": {"title": "2.2. Phân loại theo hiệu độ âm điện & Năng lượng liên kết", "questions": [{"q": "Liên kết cộng hóa trị KHÔNG PHÂN CỰC là liên kết cộng hóa trị trong đó cặp electron dùng chung", "opts": ["Không bị lệch về phía nguyên tử nào", "Bị lệch hẳn về phía nguyên tử có độ âm điện lớn hơn", "Chuyển hẳn sang nguyên tử phi kim", "Chỉ do một nguyên tử đóng góp"], "ans": 0, "exp": "Khi hai nguyên tử giống nhau (hoặc có hiệu độ âm điện rất nhỏ Δχ < 0,4), cặp e chung nằm ở giữa → không phân cực."}, {"q": "Liên kết cộng hóa trị PHÂN CỰC là liên kết cộng hóa trị trong đó cặp electron dùng chung", "opts": ["Bị lệch về phía nguyên tử có độ âm điện lớn hơn", "Bị lệch về phía nguyên tử có độ âm điện nhỏ hơn", "Nằm chính giữa hai nguyên tử", "Không thuộc về nguyên tử nào"], "ans": 0, "exp": "Nguyên tử có độ âm điện lớn hơn hút cặp e chung mạnh hơn làm cặp e lệch về phía nó → liên kết phân cực."}, {"q": "Theo thang hiệu độ âm điện (Δχ) trong SGK Hóa 10 KNTT, liên kết thuộc loại CỘNG HÓA TRỊ KHÔNG PHÂN CỰC khi", "opts": ["0 ≤ Δχ < 0,4", "0,4 ≤ Δχ < 1,7", "Δχ ≥ 1,7", "Δχ > 3,0"], "ans": 0, "exp": "Quy ước phân loại theo hiệu độ âm điện: 0 ≤ Δχ < 0,4 (CHT không cực); 0,4 ≤ Δχ < 1,7 (CHT có cực); Δχ ≥ 1,7 (liên kết ion)."}, {"q": "Theo thang hiệu độ âm điện (Δχ), liên kết thuộc loại CỘNG HÓA TRỊ PHÂN CỰC khi", "opts": ["0,4 ≤ Δχ < 1,7", "0 ≤ Δχ < 0,4", "Δχ ≥ 1,7", "Δχ = 0"], "ans": 0, "exp": "Khi 0,4 ≤ Δχ < 1,7, cặp e dùng chung bị lệch rõ rệt nhưng chưa chuyển hẳn thành ion → liên kết CHT phân cực."}, {"q": "Theo thang hiệu độ âm điện (Δχ), liên kết thuộc loại LIÊN KẾT ION khi", "opts": ["Δχ ≥ 1,7", "0 ≤ Δχ < 0,4", "0,4 ≤ Δχ < 1,7", "Δχ = 0"], "ans": 0, "exp": "Khi Δχ ≥ 1,7, sự chênh lệch hút electron rất lớn nên thường hình thành liên kết ion."}, {"q": "Phân tử nào sau đây chứa liên kết cộng hóa trị KHÔNG PHÂN CỰC?", "opts": ["H₂, Cl₂, O₂, N₂", "HCl, H₂O, NH₃", "NaCl, KBr, MgO", "HF, HBr, H₂S"], "ans": 0, "exp": "Các đơn chất phi kim (H₂, Cl₂, O₂, N₂) gồm 2 nguyên tử giống nhau nên Δχ = 0 → CHT không phân cực."}, {"q": "Cho độ âm điện: H = 2,20; Cl = 3,16. Liên kết trong phân tử HCl thuộc loại nào?", "opts": ["Liên kết cộng hóa trị phân cực (Δχ = 0,96)", "Liên kết cộng hóa trị không phân cực", "Liên kết ion", "Liên kết hydrogen"], "ans": 0, "exp": "Δχ = 3,16 – 2,20 = 0,96 (nằm trong khoảng 0,4 ≤ Δχ < 1,7) → liên kết CHT phân cực (lệch về phía Cl)."}, {"q": "Cho độ âm điện: Na = 0,93; Cl = 3,16. Hiệu độ âm điện Δχ và loại liên kết trong NaCl là", "opts": ["Δχ = 2,23 → liên kết ion", "Δχ = 2,23 → liên kết CHT không cực", "Δχ = 0,93 → liên kết CHT có cực", "Δχ = 4,09 → liên kết ion"], "ans": 0, "exp": "Δχ = 3,16 – 0,93 = 2,23 ≥ 1,7 → liên kết ion."}, {"q": "Cho độ âm điện: C = 2,55; H = 2,20. Liên kết C–H trong phân tử CH₄ có hiệu độ âm điện Δχ = 0,35 nên thuộc loại", "opts": ["Liên kết cộng hóa trị không phân cực", "Liên kết ion", "Liên kết cộng hóa trị phân cực mạnh", "Liên kết cho – nhận"], "ans": 0, "exp": "Δχ = 2,55 – 2,20 = 0,35 < 0,4 → liên kết C–H là liên kết CHT không phân cực."}, {"q": "Cho độ âm điện: H = 2,20; O = 3,44. Trong phân tử H₂O, liên kết O–H thuộc loại nào và cặp electron chung lệch về phía nguyên tử nào?", "opts": ["Liên kết CHT phân cực, cặp electron chung lệch về phía O", "Liên kết CHT phân cực, lệch về phía H", "Liên kết CHT không phân cực", "Liên kết ion"], "ans": 0, "exp": "Δχ = 3,44 – 2,20 = 1,24 (0,4 ≤ 1,24 < 1,7) → CHT phân cực, lệch về phía O có độ âm điện lớn hơn."}, {"q": "Năng lượng liên kết (kí hiệu E_b, đơn vị kJ/mol) là", "opts": ["Năng lượng cần thiết để phá vỡ hoàn toàn 1 mol liên kết đó ở thể khí thành các nguyên tử ở thể khí", "Năng lượng tỏa ra khi phá vỡ liên kết", "Nhiệt độ nóng chảy của chất", "Hiệu độ âm điện giữa hai nguyên tử"], "ans": 0, "exp": "Năng lượng liên kết E_b đo độ bền của liên kết: E_b càng lớn thì liên kết càng bền, càng khó bị phá vỡ."}, {"q": "Năng lượng liên kết E_b càng LỚN thì độ bền của liên kết hóa học đó như thế nào?", "opts": ["Liên kết càng bền vững", "Liên kết càng kém bền", "Liên kết càng dễ đứt", "Không liên quan đến độ bền"], "ans": 0, "exp": "E_b càng lớn nghĩa là cần cung cấp càng nhiều năng lượng để phá vỡ liên kết → liên kết càng bền."}, {"q": "Cho năng lượng liên kết của các phân tử: H–F (565 kJ/mol), H–Cl (431 kJ/mol), H–Br (364 kJ/mol), H–I (297 kJ/mol). Liên kết BỀN nhất là", "opts": ["H–F", "H–Cl", "H–Br", "H–I"], "ans": 0, "exp": "Liên kết H–F có năng lượng liên kết lớn nhất (565 kJ/mol) nên bền nhất."}, {"q": "Vì sao khí nitrogen (N₂) rất trơ về mặt hóa học ở nhiệt độ thường?", "opts": ["Vì phân tử N₂ có liên kết ba (N≡N) với năng lượng liên kết rất lớn (945 kJ/mol)", "Vì N₂ là khí hiếm", "Vì N₂ có liên kết ion", "Vì N₂ không có electron"], "ans": 0, "exp": "Liên kết ba N≡N có E_b = 945 kJ/mol cực kỳ bền vững, rất khó bị phá vỡ ở nhiệt độ thường."}, {"q": "Cho dãy phân tử: H₂O, HCl, Cl₂, NaCl. Phân tử có liên kết CHT phân cực là", "opts": ["H₂O và HCl", "Cl₂ và NaCl", "Chỉ có Cl₂", "Chỉ có NaCl"], "ans": 0, "exp": "H₂O (Δχ = 1,24) và HCl (Δχ = 0,96) đều có liên kết CHT phân cực; Cl₂ không cực; NaCl là liên kết ion."}]}, "cht-xp": {"title": "2.3. Sự xen phủ AO (Liên kết σ và π)", "questions": [{"q": "Theo thuyết liên kết hóa trị (VB), liên kết cộng hóa trị được hình thành khi có sự", "opts": ["Xen phủ giữa các orbital nguyên tử (AO) hóa trị của hai nguyên tử", "Sáp nhập hai hạt nhân nguyên tử", "Đẩy nhau giữa hai lớp vỏ electron", "Chuyển hóa proton thành neutron"], "ans": 0, "exp": "Sự xen phủ các AO hóa trị tạo vùng mật độ electron cao giữa hai hạt nhân chính là bản chất của liên kết cộng hóa trị."}, {"q": "Liên kết sigma (σ) được hình thành bởi kiểu xen phủ orbital nào sau đây?", "opts": ["Xen phủ trục (vùng xen phủ nằm dọc theo trục nối hai hạt nhân)", "Xen phủ bên (vùng xen phủ nằm ở hai bên trục nối hai hạt nhân)", "Không có sự xen phủ orbital", "Chỉ xảy ra giữa hai AO p song song"], "ans": 0, "exp": "Xen phủ trục tạo liên kết σ (có thể là xen phủ s–s, s–p hoặc p–p dọc theo trục nối tâm)."}, {"q": "Liên kết pi (π) được hình thành bởi kiểu xen phủ orbital nào sau đây?", "opts": ["Xen phủ bên (của các AO song song, vùng xen phủ nằm ở hai bên trục nối hai hạt nhân)", "Xen phủ trục s–s", "Xen phủ trục s–p", "Xen phủ giữa hai hạt nhân"], "ans": 0, "exp": "Liên kết π được hình thành do sự xen phủ bên (thường giữa 2 AO p song song)."}, {"q": "So sánh độ bền giữa liên kết sigma (σ) và liên kết pi (π), nhận xét nào sau đây ĐÚNG?", "opts": ["Liên kết σ bền hơn liên kết π (vì mức độ xen phủ trục lớn hơn xen phủ bên)", "Liên kết π bền hơn liên kết σ", "Hai loại liên kết có độ bền bằng nhau", "Liên kết σ chỉ có trong hợp chất ion"], "ans": 0, "exp": "Xen phủ trục tạo vùng xen phủ lớn hơn xen phủ bên nên liên kết σ bền hơn liên kết π."}, {"q": "Trong phân tử H₂, liên kết H–H được hình thành do sự xen phủ trục của hai orbital nào?", "opts": ["Xen phủ s–s (giữa hai AO 1s của hai nguyên tử H)", "Xen phủ s–p", "Xen phủ p–p trục", "Xen phủ p–p bên"], "ans": 0, "exp": "Mỗi nguyên tử H có 1e ở AO 1s → hai AO 1s hình cầu xen phủ trục s–s tạo liên kết σ."}, {"q": "Trong phân tử HCl, liên kết H–Cl được hình thành do sự xen phủ trục của hai orbital nào?", "opts": ["Xen phủ s–p (giữa AO 1s của H và AO 3p của Cl)", "Xen phủ s–s", "Xen phủ p–p trục", "Xen phủ p–p bên"], "ans": 0, "exp": "H góp AO 1s (hình cầu), Cl góp AO 3p (hình số 8 nổi) xen phủ trục s–p tạo 1 liên kết σ."}, {"q": "Trong phân tử Cl₂, liên kết Cl–Cl được hình thành do sự xen phủ trục của hai orbital nào?", "opts": ["Xen phủ p–p (giữa hai AO 3p của hai nguyên tử Cl dọc theo trục nối tâm)", "Xen phủ s–s", "Xen phủ s–p", "Xen phủ p–p bên"], "ans": 0, "exp": "Mỗi nguyên tử Cl có 1e độc thân ở AO 3p → hai AO 3p xen phủ trục tạo liên kết đơn (liên kết σ)."}, {"q": "Liên kết ĐƠN trong các phân tử cộng hóa trị luôn là loại liên kết nào?", "opts": ["1 liên kết σ", "1 liên kết π", "1 liên kết σ và 1 liên kết π", "2 liên kết π"], "ans": 0, "exp": "Mọi liên kết đơn đều là 1 liên kết σ (bền vững)."}, {"q": "Liên kết ĐÔI (như C=C trong ethylene hay O=O trong O₂) gồm có", "opts": ["1 liên kết σ và 1 liên kết π", "2 liên kết σ", "2 liên kết π", "1 liên kết σ và 2 liên kết π"], "ans": 0, "exp": "Giữa 2 nguyên tử chỉ có tối đa 1 liên kết σ; liên kết đôi gồm 1σ + 1π."}, {"q": "Liên kết BA (như N≡N trong N₂ hay C≡C trong acetylene) gồm có", "opts": ["1 liên kết σ và 2 liên kết π", "3 liên kết σ", "3 liên kết π", "2 liên kết σ và 1 liên kết π"], "ans": 0, "exp": "Liên kết ba luôn gồm 1 liên kết σ và 2 liên kết π."}, {"q": "Trong phân tử CO₂ (O=C=O) có tổng cộng bao nhiêu liên kết σ và bao nhiêu liên kết π?", "opts": ["2 liên kết σ và 2 liên kết π", "4 liên kết σ và 0 liên kết π", "1 liên kết σ và 3 liên kết π", "2 liên kết σ và 1 liên kết π"], "ans": 0, "exp": "Mỗi liên kết đôi C=O gồm 1σ + 1π → 2 liên kết đôi có 2σ và 2π."}, {"q": "Trong phân tử CH₄ (4 liên kết đơn C–H) có tổng cộng bao nhiêu liên kết σ và bao nhiêu liên kết π?", "opts": ["4 liên kết σ và 0 liên kết π", "2 liên kết σ và 2 liên kết π", "0 liên kết σ và 4 liên kết π", "3 liên kết σ và 1 liên kết π"], "ans": 0, "exp": "CH₄ chỉ có 4 liên kết đơn nên có 4 liên kết σ và 0 liên kết π."}, {"q": "Trong phân tử ethylene (CH₂=CH₂) có tổng cộng bao nhiêu liên kết σ và bao nhiêu liên kết π?", "opts": ["5 liên kết σ và 1 liên kết π", "4 liên kết σ và 2 liên kết π", "6 liên kết σ và 0 liên kết π", "1 liên kết σ và 1 liên kết π"], "ans": 0, "exp": "Gồm 4 liên kết đơn C–H (4σ) và 1 liên kết đôi C=C (1σ + 1π) → tổng cộng 5σ và 1π."}, {"q": "Liên kết π có thể tồn tại ĐỘC LẬP giữa hai nguyên tử mà không có liên kết σ không?", "opts": ["Không, liên kết π chỉ xuất hiện trong liên kết bội (liên kết đôi, ba) đi kèm với 1 liên kết σ", "Có, mọi liên kết đơn đều là liên kết π", "Có, trong phân tử H₂ có liên kết π", "Chỉ tồn tại độc lập trong hợp chất ion"], "ans": 0, "exp": "Liên kết σ luôn hình thành trước tiên giữa hai nguyên tử; liên kết π chỉ tạo thêm trong liên kết đôi hoặc ba."}, {"q": "Kiểu xen phủ nào sau đây KHÔNG thể tạo ra liên kết π?", "opts": ["Xen phủ s–s và s–p", "Xen phủ bên p–p", "Xen phủ bên p–d", "Xen phủ bên d–d"], "ans": 0, "exp": "AO s có dạng hình cầu đối xứng mọi hướng nên chỉ có thể xen phủ trục tạo liên kết σ, không thể xen phủ bên tạo liên kết π."}]}, "y-hy": {"title": "3.1. Khái niệm & Bản chất Liên kết Hydrogen", "questions": [{"q": "Liên kết hydrogen là một loại liên kết yếu được hình thành giữa nguyên tử H (đã liên kết cộng hóa trị với nguyên tử có độ âm điện lớn) với một nguyên tử khác (có độ âm điện lớn, còn cặp electron hóa trị riêng). Các nguyên tử có độ âm điện lớn đó thường là", "opts": ["F, O, N", "Na, K, Ca", "C, Si, P", "Fe, Cu, Zn"], "ans": 0, "exp": "Liên kết hydrogen điển hình hình thành khi H liên kết với các nguyên tử có độ âm điện lớn và kích thước nhỏ là F, O, N."}, {"q": "Trong công thức biểu diễn, liên kết hydrogen thường được kí hiệu bằng", "opts": ["Dấu ba chấm (…)", "Một gạch liền (–)", "Hai gạch song song (=)", "Dấu mũi tên (→)"], "ans": 0, "exp": "Liên kết hydrogen được biểu diễn bằng dấu chấm lửng (ví dụ: H–O–H … OH₂) để phân biệt với liên kết cộng hóa trị (gạch liền)."}, {"q": "Bản chất của liên kết hydrogen là", "opts": ["Lực hút tĩnh điện giữa nguyên tử H mang một phần điện tích dương (δ⁺) với nguyên tử F, O, N mang một phần điện tích âm (δ⁻) còn cặp e riêng", "Sự dùng chung cặp electron giữa hai nguyên tử carbon", "Lực hút giữa hai ion kim loại", "Phản ứng hạt nhân"], "ans": 0, "exp": "Liên kết X–H (X là F, O, N) phân cực mạnh làm H mang điện δ⁺, hút tĩnh điện với nguyên tử Y (F, O, N) mang điện δ⁻ có cặp e riêng."}, {"q": "Chất nào sau đây có khả năng tạo liên kết HYDROGEN giữa các phân tử của nó?", "opts": ["H₂O, HF, NH₃, C₂H₅OH", "CH₄, CO₂, H₂", "N₂, O₂, Cl₂", "HCl, H₂S, CH₄"], "ans": 0, "exp": "H₂O, HF, NH₃, C₂H₅OH đều có nguyên tử H gắn trực tiếp với O, F hoặc N nên tạo được liên kết hydrogen liên phân tử."}, {"q": "Chất nào sau đây KHÔNG tạo được liên kết hydrogen giữa các phân tử của nó?", "opts": ["CH₄ (methane)", "H₂O (nước)", "NH₃ (ammonia)", "HF (hydrogen fluoride)"], "ans": 0, "exp": "Trong CH₄, nguyên tử H gắn với C (độ âm điện không đủ lớn và C không còn cặp e riêng) nên CH₄ không tạo liên kết hydrogen."}, {"q": "So sánh độ bền của liên kết hydrogen với liên kết cộng hóa trị và tương tác van der Waals, thứ tự ĐÚNG là", "opts": ["Liên kết cộng hóa trị > Liên kết hydrogen > Tương tác van der Waals", "Liên kết hydrogen > Liên kết cộng hóa trị > Tương tác van der Waals", "Tương tác van der Waals > Liên kết hydrogen > Liên kết cộng hóa trị", "Cả ba có độ bền bằng nhau"], "ans": 0, "exp": "Liên kết hydrogen yếu hơn nhiều so với liên kết cộng hóa trị và liên kết ion, nhưng lại mạnh hơn tương tác van der Waals."}, {"q": "Trong nước lỏng (H₂O), mỗi phân tử nước có thể tạo tối đa bao nhiêu liên kết hydrogen với các phân tử nước xung quanh?", "opts": ["4 liên kết hydrogen", "1 liên kết hydrogen", "2 liên kết hydrogen", "6 liên kết hydrogen"], "ans": 0, "exp": "Mỗi phân tử H₂O có 2 nguyên tử H (δ⁺) và 2 cặp e riêng trên O (δ⁻) → tạo tối đa 4 liên kết hydrogen (dạng tứ diện)."}, {"q": "Biểu diễn nào sau đây minh họa ĐÚNG liên kết hydrogen giữa hai phân tử nước?", "opts": ["H–O–H … O(H)₂ (giữa H của phân tử này với O của phân tử kia)", "H–O–H … H–O–H (giữa H với H)", "O–H … O–H (giữa O với O)", "H–H … O–O"], "ans": 0, "exp": "Liên kết hydrogen luôn hình thành giữa nguyên tử H (δ⁺) của phân tử này với nguyên tử O (δ⁻) của phân tử kia."}, {"q": "Hai điều kiện cần để hình thành liên kết hydrogen X–H … Y là gì?", "opts": ["Nguyên tử H phải liên kết với X có độ âm điện lớn (F, O, N) và nguyên tử Y có độ âm điện lớn (F, O, N) phải còn ít nhất 1 cặp electron hóa trị riêng", "X và Y phải là kim loại kiềm", "Phân tử phải có khối lượng rất lớn", "X và Y phải là nguyên tử carbon"], "ans": 0, "exp": "Cần cả 2 điều kiện: H mang δ⁺ rõ rệt (gắn với F, O, N) và nguyên tử Y (F, O, N) mang δ⁻ còn cặp electron riêng."}, {"q": "Trong các hợp chất hữu cơ sau, chất nào tạo được liên kết hydrogen liên phân tử?", "opts": ["Ethanol (C₂H₅OH) và acetic acid (CH₃COOH)", "Ethane (C₂H₆)", "Benzene (C₆H₆)", "Ethyl acetate (CH₃COOC₂H₅)"], "ans": 0, "exp": "C₂H₅OH và CH₃COOH có nhóm –OH (H gắn trực tiếp với O) nên tạo được liên kết hydrogen giữa các phân tử."}, {"q": "Vì sao phân tử H₂S không tạo được liên kết hydrogen rõ rệt như H₂O (dù S và O cùng thuộc nhóm VIA)?", "opts": ["Vì nguyên tử S có độ âm điện nhỏ hơn nhiều và kích thước lớn hơn so với O", "Vì H₂S không có nguyên tử H", "Vì S không có cặp electron riêng", "Vì H₂S là chất rắn ở nhiệt độ thường"], "ans": 0, "exp": "Độ âm điện của S (2,58) nhỏ hơn O (3,44) nhiều nên liên kết S–H ít phân cực, không tạo liên kết hydrogen."}, {"q": "Liên kết hydrogen giữa hai phân tử HF được biểu diễn đúng là", "opts": ["H–F … H–F", "F–H … H–F", "H–F … F–H", "H–F = H–F"], "ans": 0, "exp": "Nguyên tử F (δ⁻) của phân tử thứ nhất hút tĩnh điện với nguyên tử H (δ⁺) của phân tử thứ hai: H–F … H–F."}, {"q": "Giữa phân tử NH₃ và phân tử H₂O có thể hình thành liên kết hydrogen với nhau không?", "opts": ["Có (giúp khí NH₃ tan rất nhiều trong nước)", "Không thể hình thành", "Chỉ tạo liên kết ion", "Chỉ xảy ra ở nhiệt độ trên 200 °C"], "ans": 0, "exp": "NH₃ và H₂O đều có N, O và H phân cực nên tạo liên kết hydrogen bền giữa NH₃ và H₂O → NH₃ tan cực tốt trong nước."}, {"q": "Trong sinh học, liên kết hydrogen đóng vai trò cực kỳ quan trọng trong việc giữ ổn định cấu trúc xoắn kép của phân tử nào?", "opts": ["DNA (và cấu trúc không gian của protein)", "Glucose", "Polyethylene", "Muối ăn NaCl"], "ans": 0, "exp": "Liên kết hydrogen nối các cặp base nitơ (A–T, G–C) giữ vững hai mạch của chuỗi xoắn kép DNA."}, {"q": "Phát biểu nào sau đây SAI về liên kết hydrogen?", "opts": ["Liên kết hydrogen bền hơn liên kết cộng hóa trị", "Liên kết hydrogen được biểu diễn bằng dấu ba chấm (…)", "Nước lỏng có nhiều liên kết hydrogen giữa các phân tử H₂O", "Liên kết hydrogen mạnh hơn tương tác van der Waals"], "ans": 0, "exp": "Liên kết hydrogen là liên kết yếu (≈ 10–40 kJ/mol), yếu hơn rất nhiều so với liên kết cộng hóa trị (vài trăm kJ/mol)."}]}, "y-anh": {"title": "3.2. Ảnh hưởng của Liên kết Hydrogen đến tính chất vật lí", "questions": [{"q": "Sự có mặt của liên kết hydrogen giữa các phân tử làm cho nhiệt độ nóng chảy và nhiệt độ sôi của chất thay đổi như thế nào?", "opts": ["Tăng lên cao bất thường so với các chất có phân tử khối tương đương không có liên kết hydrogen", "Giảm xuống rất thấp", "Không ảnh hưởng gì", "Luôn bằng 0 °C"], "ans": 0, "exp": "Cần thêm năng lượng để phá vỡ các liên kết hydrogen giữa các phân tử nên nhiệt độ nóng chảy và nhiệt độ sôi tăng lên đáng kể."}, {"q": "Vì sao H₂O (M = 18) là chất lỏng sôi ở 100 °C, trong khi H₂S (M = 34, nặng hơn) lại là chất khí ở điều kiện thường (sôi ở –60 °C)?", "opts": ["Vì giữa các phân tử H₂O có liên kết hydrogen, còn giữa các phân tử H₂S không có liên kết hydrogen", "Vì H₂O có phân tử khối lớn hơn H₂S", "Vì H₂O là hợp chất ion", "Vì H₂S không có liên kết cộng hóa trị"], "ans": 0, "exp": "Liên kết hydrogen giữa các phân tử H₂O giữ chúng gắn kết chặt chẽ nên nước có nhiệt độ sôi cao bất thường (+100 °C)."}, {"q": "Vì sao nước đá (H₂O rắn) lại có khối lượng riêng nhỏ hơn nước lỏng nên nổi được trên mặt nước?", "opts": ["Vì trong nước đá, các phân tử H₂O liên kết hydrogen tạo cấu trúc tinh thể rỗng có nhiều khoảng trống lớn hơn so với nước lỏng", "Vì nước đá nhẹ hơn do mất bớt nguyên tử oxygen", "Vì nước đá chứa nhiều khí H₂ bên trong", "Vì trong nước đá không có liên kết hydrogen"], "ans": 0, "exp": "Khi đóng băng, mạng tinh thể nước đá có cấu trúc tứ diện rỗng (thể tích tăng lên ~9%) làm khối lượng riêng giảm → nước đá nổi trên mặt nước."}, {"q": "Trong dãy các hydrogen halide: HF, HCl, HBr, HI; chất nào có nhiệt độ sôi CAO nhất (19,5 °C)?", "opts": ["HF (nhờ có liên kết hydrogen giữa các phân tử)", "HCl", "HBr", "HI"], "ans": 0, "exp": "Dù HF có phân tử khối nhỏ nhất (M = 20), nhưng nhờ có liên kết hydrogen bền nên nhiệt độ sôi của HF cao nhất dãy."}, {"q": "Trong dãy các hợp chất với hydrogen của nhóm VA: NH₃, PH₃, AsH₃; vì sao NH₃ (M = 17) lại có nhiệt độ sôi cao hơn hẳn PH₃ (M = 34)?", "opts": ["Vì giữa các phân tử NH₃ có liên kết hydrogen", "Vì NH₃ nặng hơn PH₃", "Vì NH₃ là hợp chất ion", "Vì PH₃ là khí hiếm"], "ans": 0, "exp": "Liên kết hydrogen giữa các phân tử NH₃ làm nhiệt độ sôi của NH₃ (–33 °C) cao hơn hẳn PH₃ (–88 °C)."}, {"q": "Vì sao ethanol (C₂H₅OH, M = 46) tan vô hạn trong nước và sôi ở 78,3 °C, còn dimethyl ether (CH₃–O–CH₃, cùng M = 46) lại ít tan và là chất khí sôi ở –24 °C?", "opts": ["Vì ethanol tạo được liên kết hydrogen với nhau và với nước, còn dimethyl ether không tự tạo liên kết hydrogen giữa các phân tử của nó", "Vì ethanol có phân tử khối lớn hơn dimethyl ether", "Vì dimethyl ether là hợp chất ion", "Vì ethanol không có nguyên tử oxygen"], "ans": 0, "exp": "Nhóm –OH của C₂H₅OH tạo liên kết hydrogen liên phân tử (làm t° sôi tăng vọt) và tạo liên kết hydrogen với H₂O (làm tan vô hạn)."}, {"q": "Khả năng tạo liên kết hydrogen với các phân tử nước (H₂O) làm cho ĐỘ TAN trong nước của một chất (như NH₃, C₂H₅OH, đường glucose) thay đổi như thế nào?", "opts": ["Tăng lên rất mạnh (dễ tan trong nước)", "Giảm mạnh (không tan trong nước)", "Không thay đổi", "Làm chất đó kết tủa ngay"], "ans": 0, "exp": "Các chất tạo được liên kết hydrogen với phân tử H₂O thường tan rất tốt (hoặc tan vô hạn) trong nước."}, {"q": "Hiện tượng nước đá nổi trên mặt hồ đóng băng vào mùa đông ở xứ lạnh có ý nghĩa sinh học rất lớn là", "opts": ["Tạo lớp cách nhiệt phía trên giúp nước ở dưới đáy hồ không bị đóng băng hoàn toàn, bảo vệ sự sống cho sinh vật thủy sinh", "Làm tất cả cá dưới hồ bị đóng băng ngay lập tức", "Làm nước hồ bay hơi nhanh hơn", "Không có ý nghĩa sinh học nào"], "ans": 0, "exp": "Nhờ nước đá nổi lên trên (do cấu trúc rỗng của liên kết hydrogen), sinh vật dưới nước vẫn sống sót được qua mùa đông lạnh giá."}, {"q": "Chất nào sau đây có nhiệt độ sôi CAO nhất trong các chất sau (có phân tử khối gần nhau): CH₄ (M=16), NH₃ (M=17), H₂O (M=18)?", "opts": ["H₂O (100 °C)", "NH₃ (–33 °C)", "CH₄ (–162 °C)", "Ba chất có nhiệt độ sôi bằng nhau"], "ans": 0, "exp": "CH₄ không có liên kết hydrogen; H₂O có liên kết hydrogen bền hơn và nhiều liên kết hơn NH₃ nên sôi cao nhất (100 °C)."}, {"q": "Vì sao không nên đổ nước đầy tràn chai thủy tinh rồi đậy kín bỏ vào ngăn đá tủ lạnh?", "opts": ["Vì khi đông đặc thành nước đá, cấu trúc rỗng của liên kết hydrogen làm thể tích nước tăng lên dễ gây nứt vỡ chai", "Vì nước đá co lại rất nhỏ làm móp chai", "Vì nước đá ăn mòn thủy tinh", "Vì nước đá bốc hơi làm nổ chai"], "ans": 0, "exp": "Nước khi hóa đá giãn nở thể tích khoảng 9% do các phân tử H₂O sắp xếp thành mạng tinh thể rỗng qua liên kết hydrogen."}, {"q": "Chất nào sau đây tan TỐT nhất trong nước ở điều kiện thường?", "opts": ["NH₃ (ammonia)", "CH₄ (methane)", "N₂ (nitrogen)", "O₂ (oxygen)"], "ans": 0, "exp": "NH₃ tạo được liên kết hydrogen mạnh với H₂O nên tan cực tốt (1 lít nước hòa tan tới ~700 lít khí NH₃ ở 20 °C)."}, {"q": "So sánh nhiệt độ sôi của H₂O và HF: H₂O (100 °C) sôi cao hơn HF (19,5 °C) mặc dù liên kết hydrogen F–H…F bền hơn O–H…O. Nguyên nhân chính là", "opts": ["Mỗi phân tử H₂O tạo được tối đa 4 liên kết hydrogen (nhiều gấp đôi HF chỉ tạo được 2 liên kết)", "H₂O nặng hơn HF", "HF không có liên kết hydrogen", "H₂O là hợp chất ion"], "ans": 0, "exp": "Số lượng liên kết hydrogen trung bình trên mỗi phân tử H₂O nhiều hơn hẳn HF tạo thành mạng lưới 3 chiều bền vững hơn."}, {"q": "Trong các chất sau: C₂H₆, CH₃OH, H₂S, CH₄; chất nào ở trạng thái LỎNG ở điều kiện thường (25 °C) nhờ có liên kết hydrogen?", "opts": ["CH₃OH (methanol, sôi ở 65 °C)", "C₂H₆ (khí)", "H₂S (khí)", "CH₄ (khí)"], "ans": 0, "exp": "Chỉ CH₃OH có nhóm –OH tạo liên kết hydrogen liên phân tử nên tồn tại ở trạng thái lỏng ở 25 °C."}, {"q": "Vì sao đường ăn (saccharose) tan rất tốt trong nước?", "opts": ["Vì phân tử đường có nhiều nhóm –OH tạo được nhiều liên kết hydrogen với các phân tử nước", "Vì đường là hợp chất ion", "Vì đường phản ứng nổ với nước", "Vì đường nhẹ hơn nước"], "ans": 0, "exp": "Nhiều nhóm –OH trong đường tạo vô số liên kết hydrogen với H₂O giúp đường hòa tan rất tốt."}, {"q": "Nhận định nào sau đây ĐÚNG về ảnh hưởng của liên kết hydrogen?", "opts": ["Liên kết hydrogen làm tăng nhiệt độ nóng chảy, nhiệt độ sôi và tăng độ tan trong nước của nhiều chất", "Liên kết hydrogen làm giảm nhiệt độ sôi của nước xuống dưới 0 °C", "Liên kết hydrogen làm nước đá nặng hơn nước lỏng", "Liên kết hydrogen không ảnh hưởng gì đến tính chất vật lí của chất"], "ans": 0, "exp": "Liên kết hydrogen tác động rất mạnh đến t° nóng chảy, t° sôi, khối lượng riêng (nước đá) và độ tan trong nước."}]}, "y-vdw": {"title": "3.3. Tương tác Van der Waals", "questions": [{"q": "Tương tác van der Waals là lực tương tác tĩnh điện yếu giữa các phân tử, hình thành do sự xuất hiện của", "opts": ["Các lưỡng cực tạm thời và lưỡng cực cảm ứng (hoặc lưỡng cực vĩnh cửu) giữa các phân tử", "Các ion kim loại và ion phi kim", "Sự xen phủ trục của các AO s", "Sự nhường nhận electron hoàn toàn"], "ans": 0, "exp": "Do electron chuyển động không ngừng làm phân bố điện tích lệch tạm thời, tạo lưỡng cực tạm thời cảm ứng lên phân tử bên cạnh sinh ra lực hút van der Waals."}, {"q": "So sánh độ bền giữa tương tác van der Waals và liên kết hydrogen, nhận xét nào sau đây ĐÚNG?", "opts": ["Tương tác van der Waals yếu hơn liên kết hydrogen", "Tương tác van der Waals mạnh hơn liên kết hydrogen", "Hai loại tương tác mạnh bằng nhau", "Tương tác van der Waals mạnh hơn cả liên kết cộng hóa trị"], "ans": 0, "exp": "Thứ tự độ bền: LK ion / CHT >> LK hydrogen > Tương tác van der Waals."}, {"q": "Độ mạnh của tương tác van der Waals giữa các phân tử TĂNG lên khi", "opts": ["Số lượng electron (khối lượng phân tử) tăng và kích thước phân tử tăng", "Số lượng electron giảm dần", "Khối lượng phân tử giảm về 0", "Các phân tử cách nhau rất xa"], "ans": 0, "exp": "Phân tử càng lớn, càng nhiều electron thì càng dễ bị phân cực tạo lưỡng cực tạm thời → tương tác van der Waals càng mạnh."}, {"q": "Tương tác van der Waals có ảnh hưởng như thế nào đến nhiệt độ nóng chảy và nhiệt độ sôi của các chất (như khí hiếm, halogen, hydrocarbon)?", "opts": ["Tương tác van der Waals càng mạnh thì nhiệt độ nóng chảy và nhiệt độ sôi của chất càng cao", "Tương tác van der Waals càng mạnh thì nhiệt độ sôi càng thấp", "Không ảnh hưởng gì đến nhiệt độ sôi", "Chỉ ảnh hưởng đến màu sắc của chất"], "ans": 0, "exp": "Tương tác van der Waals mạnh hơn giữ các phân tử lại gần nhau hơn → cần nhiệt độ cao hơn để hóa lỏng hoặc hóa hơi."}, {"q": "Trong nhóm khí hiếm (He, Ne, Ar, Kr, Xe), vì sao nhiệt độ sôi tăng dần từ He (–269 °C) đến Xe (–108 °C)?", "opts": ["Vì số electron và kích thước nguyên tử tăng dần từ He đến Xe làm tương tác van der Waals tăng dần", "Vì khí hiếm tạo được liên kết hydrogen", "Vì khí hiếm có liên kết ion mạnh dần", "Vì khí hiếm tạo liên kết ba"], "ans": 0, "exp": "Các nguyên tử khí hiếm đơn nguyên tử chỉ hút nhau bằng tương tác van der Waals; Z tăng → số e và kích thước tăng → van der Waals tăng → t° sôi tăng."}, {"q": "Trong nhóm halogen (F₂, Cl₂, Br₂, I₂), ở điều kiện thường trạng thái biến đổi từ khí (F₂, Cl₂) → lỏng (Br₂) → rắn (I₂) là do", "opts": ["Khối lượng phân tử và số electron tăng dần từ F₂ đến I₂ làm tương tác van der Waals tăng mạnh", "Liên kết hydrogen tăng dần từ F₂ đến I₂", "Độ âm điện tăng dần từ F₂ đến I₂", "I₂ là hợp chất ion"], "ans": 0, "exp": "F₂, Cl₂, Br₂, I₂ đều là phân tử không phân cực; từ F₂ đến I₂ số e và M tăng mạnh → tương tác van der Waals tăng → t°nc, t°sôi tăng (khí → lỏng → rắn)."}, {"q": "Hiện tượng kỳ diệu nào trong thế giới động vật được giải thích chủ yếu nhờ tổng hợp hàng tỉ lực tương tác van der Waals siêu nhỏ?", "opts": ["Con tắc kè (thằn lằn) có thể bám chắc và chạy trên tường trơn, trần nhà kính mà không rơi", "Con cá bơi dưới nước", "Con chim bay trên trời", "Con đom đóm phát sáng vào ban đêm"], "ans": 0, "exp": "Bàn chân tắc kè có hàng triệu sợi lông siêu nhỏ (setae) tạo diện tích tiếp xúc cực lớn với bề mặt, sinh ra tổng lực hút van der Waals đủ giữ trọng lượng cơ thể."}, {"q": "Xét dãy 3 chất không có liên kết hydrogen: HCl, HBr, HI. Nhiệt độ sôi tăng dần theo chiều HCl < HBr < HI là do", "opts": ["Khối lượng phân tử và số electron tăng dần làm tương tác van der Waals tăng dần", "HI có liên kết hydrogen rất mạnh", "HCl có phân tử khối lớn nhất", "Độ phân cực của HI lớn nhất"], "ans": 0, "exp": "Từ HCl → HBr → HI, tương tác van der Waals tăng nhanh theo số e và M nên nhiệt độ sôi tăng dần."}, {"q": "Trong các alkane mạch thẳng: CH₄, C₂H₆, C₃H₈, C₄H₁₀; chất nào có nhiệt độ sôi CAO nhất?", "opts": ["C₄H₁₀ (vì phân tử khối lớn nhất → tương tác van der Waals mạnh nhất)", "CH₄", "C₂H₆", "C₃H₈"], "ans": 0, "exp": "Các alkane không có liên kết hydrogen; M tăng từ CH₄ → C₄H₁₀ làm tương tác van der Waals tăng → C₄H₁₀ sôi cao nhất."}, {"q": "Giữa hai đồng phân của C₅H₁₂ là pentane (mạch không phân nhánh) và neopentane (mạch phân nhánh gọn hình cầu), vì sao pentane có nhiệt độ sôi cao hơn?", "opts": ["Vì phân tử mạch thẳng có diện tích tiếp xúc giữa các phân tử lớn hơn → tương tác van der Waals mạnh hơn", "Vì pentane có phân tử khối lớn hơn neopentane", "Vì pentane có liên kết hydrogen", "Vì neopentane là hợp chất ion"], "ans": 0, "exp": "Cùng M, phân tử mạch thẳng có diện tích bề mặt tiếp xúc lớn hơn dạng cầu phân nhánh nên tương tác van der Waals mạnh hơn → t° sôi cao hơn."}, {"q": "Ở trạng thái rắn (như đá khô CO₂ rắn hoặc tinh thể I₂), lực nào giữ các phân tử đứng cạnh nhau trong tinh thể?", "opts": ["Tương tác van der Waals", "Liên kết ion", "Liên kết hydrogen", "Liên kết kim loại"], "ans": 0, "exp": "CO₂ và I₂ là phân tử không phân cực, không có liên kết hydrogen → các phân tử liên kết với nhau trong tinh thể nhờ tương tác van der Waals."}, {"q": "Chất nào sau đây có tương tác van der Waals giữa các phân tử YẾU nhất?", "opts": ["He (Helium, Z = 2)", "Ne (Neon, Z = 10)", "Ar (Argon, Z = 18)", "Kr (Krypton, Z = 36)"], "ans": 0, "exp": "He có ít electron nhất (2e) và kích thước nhỏ nhất nên tương tác van der Waals yếu nhất (sôi ở –269 °C, gần độ không tuyệt đối)."}, {"q": "Trong thực tế, vì sao tinh thể iodine (I₂) và đá khô (CO₂ rắn) lại dễ bị thăng hoa (chuyển thẳng từ rắn sang khí) khi để ở nhiệt độ thường hoặc đun nhẹ?", "opts": ["Vì giữa các phân tử chỉ có tương tác van der Waals yếu nên rất dễ bị phá vỡ", "Vì chúng có liên kết ion quá bền", "Vì chúng phản ứng nổ với không khí", "Vì chúng có liên kết ba rất yếu"], "ans": 0, "exp": "Tương tác van der Waals yếu nên chỉ cần năng lượng nhiệt nhỏ là các phân tử đã tách khỏi mạng tinh thể bay thành khí."}, {"q": "Loại tương tác nào sau đây tồn tại giữa TẤT CẢ các loại phân tử (cả phân tử phân cực lẫn không phân cực)?", "opts": ["Tương tác van der Waals", "Liên kết hydrogen", "Liên kết ion", "Liên kết cho – nhận"], "ans": 0, "exp": "Mọi phân tử đều có electron chuyển động nên đều có tương tác van der Waals (tương tác phổ quát giữa các phân tử)."}, {"q": "Phát biểu nào sau đây SAI về tương tác van der Waals?", "opts": ["Tương tác van der Waals chỉ tồn tại ở các phân tử có chứa nguyên tử F, O, N", "Tương tác van der Waals yếu hơn liên kết hydrogen và yếu hơn nhiều so với liên kết cộng hóa trị", "Tương tác van der Waals tăng khi kích thước và số electron trong phân tử tăng", "Tương tác van der Waals góp phần làm tăng nhiệt độ nóng chảy, nhiệt độ sôi của các chất"], "ans": 0, "exp": "Liên kết hydrogen mới cần F, O, N; còn tương tác van der Waals tồn tại giữa mọi phân tử và nguyên tử khí hiếm."}]}};
+
+    const BRANCH_TOPICS = {
+      ion: ['ion-oc', 'ion-ht', 'ion-tt'],
+      cht: ['cht-ht', 'cht-pl', 'cht-xp'],
+      yeu: ['y-hy', 'y-anh', 'y-vdw']
+    };
+
+    const rootPill = document.getElementById('rootPill');
+    const rootDrawer = document.getElementById('rootDrawer');
+    const nodeItems = document.querySelectorAll('.node-item');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const branchCols = document.querySelectorAll('.branch-col');
+    const columnsGrid = document.getElementById('columnsGrid');
+    const treeConnectors = document.getElementById('treeConnectors');
+
+    /* ================= MIND MAP INTERACTION ================= */
+    function toggleRoot() {
+      const isOpen = rootDrawer.classList.toggle('open');
+      rootPill.setAttribute('aria-expanded', isOpen);
+    }
+    rootPill.addEventListener('click', toggleRoot);
+    rootPill.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRoot(); }
+    });
+
+    nodeItems.forEach(item => {
+      const btn = item.querySelector('.sub-pill');
+      btn.addEventListener('click', () => {
+        const wasOpen = item.classList.contains('open');
+        nodeItems.forEach(other => {
+          if (other !== item) {
+            other.classList.remove('open');
+            other.querySelector('.sub-pill').setAttribute('aria-expanded', 'false');
+          }
+        });
+        if (!wasOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          item.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-branch-toggle]').forEach(header => {
+      header.addEventListener('click', () => {
+        const col = header.closest('.branch-col');
+        const items = col.querySelectorAll('.node-item');
+        const anyOpen = Array.from(items).some(i => i.classList.contains('open'));
+        items.forEach(i => {
+          i.classList.toggle('open', !anyOpen);
+          i.querySelector('.sub-pill').setAttribute('aria-expanded', String(!anyOpen));
+        });
+      });
+    });
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+        if (filter === 'all') {
+          branchCols.forEach(col => col.classList.remove('hidden'));
+          columnsGrid.classList.remove('single-col');
+          treeConnectors.style.display = '';
+        } else {
+          branchCols.forEach(col => {
+            col.classList.toggle('hidden', col.dataset.branch !== filter);
+          });
+          columnsGrid.classList.add('single-col');
+          treeConnectors.style.display = 'none';
+        }
+      });
+    });
+
+    document.getElementById('btnExpandAll').addEventListener('click', () => {
+      nodeItems.forEach(item => {
+        if (!item.closest('.branch-col').classList.contains('hidden')) {
+          item.classList.add('open');
+          item.querySelector('.sub-pill').setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    document.getElementById('btnCollapseAll').addEventListener('click', () => {
+      rootDrawer.classList.remove('open');
+      rootPill.setAttribute('aria-expanded', 'false');
+      nodeItems.forEach(item => {
+        item.classList.remove('open');
+        item.querySelector('.sub-pill').setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* ================= ZOOM MODAL (FULLSCREEN) ================= */
+    const zoomModal = document.getElementById('zoomModal');
+    const zoomTitle = document.getElementById('zoomTitle');
+    const zoomBody = document.getElementById('zoomBody');
+
+    function closeZoomModal() {
+      zoomModal.classList.remove('show');
+      if (document.fullscreenElement === zoomModal) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.querySelectorAll('.zoom-btn').forEach(zbtn => {
+      zbtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = zbtn.closest('.node-item');
+        const label = item.querySelector('.pill-label').textContent.trim();
+        const branchName = item.closest('.branch-col').querySelector('.b-title').textContent.trim();
+        const innerClone = item.querySelector('.drawer-inner').cloneNode(true);
+        const topBar = innerClone.querySelector('.drawer-top');
+        const pBar = innerClone.querySelector('.practice-bar');
+        if (topBar) topBar.remove();
+        if (pBar) pBar.remove();
+
+        zoomTitle.textContent = `${branchName} — ${label}`;
+        zoomBody.innerHTML = '';
+        innerClone.className = 'zoom-content-wrap';
+        innerClone.removeAttribute('style');
+        zoomBody.appendChild(innerClone);
+        zoomModal.classList.add('show');
+
+        if (zoomModal.requestFullscreen) {
+          zoomModal.requestFullscreen().catch(() => {});
+        } else if (zoomModal.webkitRequestFullscreen) {
+          zoomModal.webkitRequestFullscreen();
+        }
+      });
+    });
+
+    document.getElementById('zoomClose').addEventListener('click', closeZoomModal);
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        if (zoomModal.classList.contains('show')) {
+          zoomModal.classList.remove('show');
+        }
+      }
+    });
+
+    /* ================= QUIZ ENGINE ================= */
+    const quizModal = document.getElementById('quizModal');
+    const quizTitle = document.getElementById('quizTitle');
+    const quizSubtitle = document.getElementById('quizSubtitle');
+    const quizBody = document.getElementById('quizBody');
+    const quizFooter = document.getElementById('quizFooter');
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmText = document.getElementById('confirmText');
+
+    let activeQuiz = {
+      topic: null,
+      count: 10,
+      questions: [],
+      userAnswers: {},
+      submitted: false
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getBranchOfTopic(topicId) {
+      for (const [b, list] of Object.entries(BRANCH_TOPICS)) {
+        if (list.includes(topicId)) return b;
+      }
+      return null;
+    }
+
+    function buildQuestionSet(topicId, desiredCount) {
+      let pool = [];
+      let label = '';
+
+      if (topicId === 'all') {
+        label = 'Tổng hợp Chương 3: Liên kết hóa học (Hóa 10)';
+        Object.values(QUIZ_BANKS).forEach(bank => {
+          bank.questions.forEach(q => pool.push({ ...q, source: bank.title }));
+        });
+        pool = shuffleArray(pool).slice(0, desiredCount);
+      } else {
+        const primaryBank = QUIZ_BANKS[topicId];
+        label = primaryBank.title;
+        const primaryQs = shuffleArray(primaryBank.questions.map(q => ({ ...q, source: primaryBank.title })));
+
+        if (desiredCount <= primaryQs.length) {
+          pool = primaryQs.slice(0, desiredCount);
+        } else {
+          pool = primaryQs.slice();
+          const branch = getBranchOfTopic(topicId);
+          const siblings = (BRANCH_TOPICS[branch] || []).filter(id => id !== topicId);
+          let extra = [];
+          siblings.forEach(sibId => {
+            QUIZ_BANKS[sibId].questions.forEach(q => extra.push({ ...q, source: QUIZ_BANKS[sibId].title }));
+          });
+          extra = shuffleArray(extra);
+          const needed = desiredCount - pool.length;
+          pool = pool.concat(extra.slice(0, needed));
+        }
+      }
+
+      const prepared = pool.map((q, idx) => {
+        const indexedOpts = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+        const shuffledOpts = shuffleArray(indexedOpts);
+        const newAns = shuffledOpts.findIndex(o => o.isCorrect);
+        return {
+          idx,
+          q: q.q,
+          opts: shuffledOpts.map(o => o.text),
+          ans: newAns,
+          exp: q.exp,
+          source: q.source
+        };
+      });
+
+      return { label, questions: prepared };
+    }
+
+    function openQuiz(topicId, count) {
+      const { label, questions } = buildQuestionSet(topicId, count);
+      activeQuiz = {
+        topic: topicId,
+        count: questions.length,
+        questions,
+        userAnswers: {},
+        submitted: false
+      };
+
+      confirmOverlay.classList.remove('show');
+      quizTitle.textContent = `Luyện tập: ${label}`;
+      quizSubtitle.textContent = `${questions.length} câu trắc nghiệm • Mức độ Biết & Hiểu (có giải thích chi tiết sau khi nộp)`;
+      renderQuizTaking();
+      quizModal.classList.add('show');
+      quizBody.scrollTop = 0;
+
+      if (!document.fullscreenElement) {
+        if (quizModal.requestFullscreen) {
+          quizModal.requestFullscreen().catch(() => {});
+        } else if (quizModal.webkitRequestFullscreen) {
+          quizModal.webkitRequestFullscreen();
+        }
+      }
+    }
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function renderQuizTaking() {
+      const countOptions = [10, 15, 20, 30];
+      const setupBar = `
+        <div class="quiz-setup-bar">
+          <span>Chọn nhanh số câu muốn luyện tập:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${countOptions.map(n => `
+              <button class="rf-btn ${activeQuiz.count === n ? 'active' : ''}" data-change-count="${n}">${n} câu</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const cardsHtml = activeQuiz.questions.map((item, i) => `
+        <div class="quiz-card" data-qidx="${i}">
+          <div class="q-text"><span class="q-num">Câu ${i + 1}</span>${item.q}</div>
+          <div class="opt-list">
+            ${item.opts.map((optText, oIdx) => `
+              <label class="opt-label" data-q="${i}" data-o="${oIdx}">
+                <input type="radio" name="q_${i}" value="${oIdx}" />
+                <span><strong>${LETTERS[oIdx]}.</strong> ${optText}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      quizBody.innerHTML = `<div class="quiz-inner-container">${setupBar}${cardsHtml}</div>`;
+
+      quizBody.querySelectorAll('[data-change-count]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openQuiz(activeQuiz.topic, parseInt(btn.dataset.changeCount, 10));
+        });
+      });
+
+      quizBody.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const qIdx = parseInt(radio.name.split('_')[1], 10);
+          const oIdx = parseInt(radio.value, 10);
+          activeQuiz.userAnswers[qIdx] = oIdx;
+
+          const card = quizBody.querySelector(`.quiz-card[data-qidx="${qIdx}"]`);
+          card.querySelectorAll('.opt-label').forEach(lbl => {
+            lbl.classList.toggle('is-selected', parseInt(lbl.dataset.o, 10) === oIdx);
+          });
+          updateProgressFooter();
+        });
+      });
+
+      updateProgressFooter();
+    }
+
+    function updateProgressFooter() {
+      const answeredCount = Object.keys(activeQuiz.userAnswers).length;
+      const total = activeQuiz.questions.length;
+      quizFooter.innerHTML = `
+        <span class="progress-text">Đã chọn: <strong>${answeredCount} / ${total}</strong> câu</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="btnCancelQuiz">Đóng</button>
+          <button class="btn-primary" id="btnSubmitQuiz">Nộp bài &amp; Xem giải thích</button>
+        </div>
+      `;
+      document.getElementById('btnCancelQuiz').addEventListener('click', closeQuizModal);
+      document.getElementById('btnSubmitQuiz').addEventListener('click', submitQuiz);
+    }
+
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      confirmOverlay.classList.remove('show');
+    });
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      confirmOverlay.classList.remove('show');
+      finalizeSubmitQuiz();
+    });
+
+    function submitQuiz() {
+      const total = activeQuiz.questions.length;
+      const answered = Object.keys(activeQuiz.userAnswers).length;
+      if (answered < total) {
+        confirmText.textContent = `Bạn mới làm ${answered}/${total} câu. Các câu chưa chọn sẽ bị tính là sai. Bạn vẫn muốn nộp bài chứ?`;
+        confirmOverlay.classList.add('show');
+        return;
+      }
+      finalizeSubmitQuiz();
+    }
+
+    function finalizeSubmitQuiz() {
+      const total = activeQuiz.questions.length;
+      activeQuiz.submitted = true;
+      let correctCount = 0;
+
+      const cardsHtml = activeQuiz.questions.map((item, i) => {
+        const userAns = activeQuiz.userAnswers.hasOwnProperty(i) ? activeQuiz.userAnswers[i] : -1;
+        const isCorrect = userAns === item.ans;
+        if (isCorrect) correctCount++;
+
+        const optsHtml = item.opts.map((optText, oIdx) => {
+          let cls = 'opt-label';
+          let badge = '';
+          if (oIdx === item.ans) {
+            cls += ' is-correct';
+            badge = '<span class="opt-badge">✓ Đáp án đúng</span>';
+          } else if (oIdx === userAns && !isCorrect) {
+            cls += ' is-wrong';
+            badge = '<span class="opt-badge">✕ Bạn chọn</span>';
+          }
+          return `
+            <div class="${cls}" style="cursor:default;">
+              <span><strong>${LETTERS[oIdx]}.</strong> ${optText}</span>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+
+        let expHtml = '';
+        if (isCorrect) {
+          expHtml = `
+            <div class="exp-box exp-ok">
+              <strong>✓ Chính xác!</strong> ${item.exp}
+            </div>
+          `;
+        } else {
+          const chosenReason = userAns === -1
+            ? 'Bạn chưa chọn đáp án cho câu này.'
+            : `Bạn đã chọn <strong>${LETTERS[userAns]}</strong> (chưa đúng). Đáp án đúng là <strong>${LETTERS[item.ans]}</strong>.`;
+          expHtml = `
+            <div class="exp-box exp-err">
+              <strong>✕ Vì sao sai?</strong> ${chosenReason}<br/>
+              <strong>Giải thích:</strong> ${item.exp}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="quiz-card ${isCorrect ? 'correct-card' : 'wrong-card'}" data-is-correct="${isCorrect}">
+            <div class="q-text"><span class="q-num">Câu ${i + 1}</span>${item.q}</div>
+            <div class="opt-list">${optsHtml}</div>
+            ${expHtml}
+          </div>
+        `;
+      }).join('');
+
+      const pct = Math.round((correctCount / total) * 100);
+      const wrongCount = total - correctCount;
+      let msg = 'Cần ôn lại kỹ lý thuyết ở sơ đồ rồi làm lại nhé!';
+      if (pct >= 90) msg = 'Xuất sắc! Bạn nắm rất chắc kiến thức phần này.';
+      else if (pct >= 70) msg = 'Khá tốt! Hãy xem kỹ giải thích ở các câu làm sai để đạt điểm tối đa.';
+      else if (pct >= 50) msg = 'Đạt mức trung bình. Xem lại các câu sai bên dưới để củng cố kiến thức.';
+
+      const bannerHtml = `
+        <div class="result-banner">
+          <div>
+            <div class="score-big">Kết quả: ${correctCount} / ${total} câu đúng (${pct}%)</div>
+            <div class="score-msg">${msg}</div>
+          </div>
+          <div class="review-filters">
+            <button class="rf-btn active" data-review-filter="all">Tất cả (${total})</button>
+            <button class="rf-btn" data-review-filter="wrong">Chỉ xem câu sai (${wrongCount})</button>
+          </div>
+        </div>
+      `;
+
+      quizBody.innerHTML = `<div class="quiz-inner-container">${bannerHtml}${cardsHtml}</div>`;
+      quizBody.scrollTop = 0;
+
+      quizBody.querySelectorAll('[data-review-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.reviewFilter;
+          quizBody.querySelectorAll('[data-review-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          quizBody.querySelectorAll('.quiz-card').forEach(card => {
+            if (mode === 'wrong' && card.dataset.isCorrect === 'true') {
+              card.classList.add('hidden-review');
+            } else {
+              card.classList.remove('hidden-review');
+            }
+          });
+        });
+      });
+
+      quizFooter.innerHTML = `
+        <span class="progress-text">Đúng: <strong>${correctCount}</strong> • Sai: <strong>${wrongCount}</strong></span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="btnCloseAfter">Quay lại sơ đồ</button>
+          <button class="btn-primary" id="btnRetryQuiz">🔄 Làm lại (đảo câu hỏi)</button>
+        </div>
+      `;
+      document.getElementById('btnCloseAfter').addEventListener('click', closeQuizModal);
+      document.getElementById('btnRetryQuiz').addEventListener('click', () => openQuiz(activeQuiz.topic, activeQuiz.count));
+    }
+
+    function closeQuizModal() {
+      confirmOverlay.classList.remove('show');
+      quizModal.classList.remove('show');
+      if (document.fullscreenElement === quizModal) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.getElementById('quizClose').addEventListener('click', closeQuizModal);
+    quizModal.addEventListener('click', e => { if (e.target === quizModal) closeQuizModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (confirmOverlay.classList.contains('show')) {
+          confirmOverlay.classList.remove('show');
+        } else {
+          closeZoomModal();
+          closeQuizModal();
+        }
+      }
+    });
+
+    document.querySelectorAll('.start-quiz-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const topicId = btn.dataset.quizTopic;
+        const bar = btn.closest('.practice-bar');
+        const select = bar.querySelector('.q-count-select');
+        const count = select ? parseInt(select.value, 10) : 10;
+        openQuiz(topicId, count);
+      });
+    });
+
+    document.getElementById('btnChapterQuiz').addEventListener('click', () => {
+      openQuiz('all', 20);
+    });
+  </script>
+</body>
+</html>
