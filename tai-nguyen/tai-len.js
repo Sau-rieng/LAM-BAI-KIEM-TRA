@@ -546,6 +546,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "kenh": "mp",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261202-205731",
+  "file": "tai-len/tl-261202-205731.html",
+  "anh": "",
+  "ten": "Mô phỏng 3D: Sự xen phủ Orbital tạo liên kết σ và π (Hóa học 10 - Offline)",
+  "khoi": "10",
+  "bai": "",
+  "loai": "Mô phỏng",
+  "kenh": "mp",
+  "ngay": "2026-12-02",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
