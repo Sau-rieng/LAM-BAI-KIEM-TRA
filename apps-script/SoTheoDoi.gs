@@ -1094,12 +1094,14 @@ function docKQTroGoc() {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_KQ);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_KQ.length).getValues().map(function (r) {
-    let ct = [];
-    try { ct = JSON.parse(String(r[13] || '[]')); } catch (e) {}
-    return {t: r[0] instanceof Date ? r[0].getTime() : 0, matro: String(r[1]).trim(), ten: String(r[2]).trim(), kieu: String(r[3]).trim(),
+    // ChiTiet (JSON tung cau) rat nang khi so co nhieu luot: chi doc khi can (x.ct)
+    const raw = String(r[13] || ''), o = {t: r[0] instanceof Date ? r[0].getTime() : 0, matro: String(r[1]).trim(), ten: String(r[2]).trim(), kieu: String(r[3]).trim(),
       mahs: String(r[4]).trim(), hoten: String(r[5]).trim(), nhom: String(r[6]).trim(), tv: String(r[7] || '').split(',').filter(String),
-      diem: Number(r[8]) || 0, ds: docDS(r[9]), giay: Number(r[10]) || 0, ml: String(r[11]).trim(), bo: String(r[12]).trim(), ct: ct, lydo: String(r[14] || ''),
+      diem: Number(r[8]) || 0, ds: docDS(r[9]), giay: Number(r[10]) || 0, ml: String(r[11]).trim(), bo: String(r[12]).trim(), lydo: String(r[14] || ''),
       vao: [r[15] instanceof Date ? r[15].getTime() : 0, r[16] instanceof Date ? r[16].getTime() : 0, r[17] instanceof Date ? r[17].getTime() : 0, String(r[18] || '')]};
+    let ct = null;
+    Object.defineProperty(o, 'ct', {enumerable: true, get: function () { if (ct === null) { ct = []; try { if (raw) ct = JSON.parse(raw); } catch (e) {} } return ct; }});
+    return o;
   }).filter(function (x) { return x.matro && !(AN_GV && laGV(x.mahs)); });
 }
 // ---- Tro khung: doi cau trong bo sang dang cau de (de dung chung cham diem, xem lai, danh gia kien thuc) ----
@@ -3894,9 +3896,9 @@ function gvTcKetQua(d) {
   docKQTro().forEach(function (x) {
     if (loc && x.matro !== loc && x.matro.indexOf(loc + ':') !== 0) return;
     if (x.kieu !== 'NHOM') canhan.push([x.t, x.matro, x.mahs, x.hoten, x.ds, x.giay, x.diem, x.ml]);
-    if (x.ml) luot[x.ml] = {ct: x.ct, tv: x.tv, bo: x.bo, lydo: x.lydo};
+    if (x.ml && d.chitiet) luot[x.ml] = {ct: x.ct, tv: x.tv, bo: x.bo, lydo: x.lydo};
     if (x.ml && x.vao[3]) cachVao[x.ml] = x.vao;
-    if (x.bo) boCan[x.bo] = 1;
+    if (x.bo && d.chitiet) boCan[x.bo] = 1;
   });
   const cn = ss.getSheetByName(TAB_CN);
   if (cn && cn.getLastRow() > 1) cn.getRange(2, 1, cn.getLastRow() - 1, HEAD_CN.length).getValues().forEach(function (r) {

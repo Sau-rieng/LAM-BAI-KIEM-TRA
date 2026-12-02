@@ -1078,7 +1078,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function goi(url, du) {
     if (du && du.ma !== undefined && !du.tb) { du.tb = TB; du.ua = UA; }
     if (du && du.ma !== undefined && !du.tt) { var lx = DS.filter(function (l) { return l.url === url; })[0]; if (lx && lx.tiento) du.tt = lx.tiento; du.tts = DS.map(function (l) { return l.tiento; }).filter(function (t) { return /^\d{6}$/.test(t); }).join(','); }   // sổ biết tiền tố SBD của lớp mình
-    var hetGio = new Promise(function (_, loi) { setTimeout(function () { loi(new Error('quá 30 giây không trả lời')); }, 30000); });
+    var hetGio = new Promise(function (_, loi) { setTimeout(function () { loi(new Error('quá 60 giây không trả lời – bấm ↻ Làm mới')); }, 60000); });
     return Promise.race([fetch(url, { method: 'POST', body: JSON.stringify(du) }).then(function (r) { return r.json(); }), hetGio]);
   }
   // Dot/kho de dung chung: goi lan luot cac lop den khi co lop tra loi
