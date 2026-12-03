@@ -5499,7 +5499,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var f = $('ksFormO');
     f.innerHTML = '<div class="ksForm"><b>' + (x ? '✎ Sửa đợt' : '➕ Đợt khảo sát mới') + '</b><label>Tên đợt <input id="ksFTen" maxlength="120" value="' + esc(x ? x.ten : 'Khảo sát tháng ' + (n.getMonth() + 1) + '/' + n.getFullYear()) + '"></label>' +
       '<label>Mở lúc <input type="datetime-local" id="ksFMo" value="' + ksIn(x ? x.mo : n.toISOString()) + '"></label><label>Đóng lúc <input type="datetime-local" id="ksFDong" value="' + ksIn(x ? x.dong : d7.toISOString()) + '"></label>' +
-      '<div><b style="font-size:14px">Lớp</b><div class="ksLopC" id="ksFLop"><button data-l="TAT">Tất cả lớp</button>' + DS.map(function (l) { return '<button data-l="' + esc(l.ten) + '">' + esc(l.ten) + '</button>'; }).join('') + '</div></div>' +
+      '<div><b style="font-size:14px">Mở cho lớp nào?</b> <span class="sub" style="font-size:13px">bấm chọn 1 hoặc nhiều lớp – chỉ học sinh các lớp được chọn mới thấy phiếu</span><div class="ksLopC" id="ksFLop"><button data-l="TAT">Tất cả lớp</button>' + DS.map(function (l) { return '<button data-l="' + esc(l.ten) + '">' + esc(l.ten) + '</button>'; }).join('') + '</div></div>' +
       '<div class="hangNut" style="justify-content:flex-start"><button class="btn2" id="ksFHuy">Hủy</button><button class="luu" id="ksFLuu">💾 Lưu đợt</button></div></div>';
     function veChon() { [].forEach.call($('ksFLop').children, function (b) { b.classList.toggle('on', chon.indexOf(b.getAttribute('data-l')) >= 0); }); }
     veChon();
