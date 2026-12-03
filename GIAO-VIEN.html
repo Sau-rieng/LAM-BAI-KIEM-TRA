@@ -7702,6 +7702,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (ds.length !== 4) d.loi.push(ten + 'đáp án đúng/sai phải có 4 chữ Đ/S (đang là "' + da + '").');
         if (['A', 'B', 'C', 'D'].some(function (k) { return !lay(h, k).trim(); })) d.loi.push(ten + 'thiếu ý a–d.');
       } else if (!da) d.loi.push(ten + 'thiếu đáp án trả lời ngắn.');
+      if (loai === 'TLN' && String(da).split(';')[0].trim().replace(/\s/g, '').length > 4) d.canh.push(ten + 'đáp án "' + String(da).split(';')[0].trim() + '" dài hơn 4 ký tự (kể cả dấu − và dấu chấm): phiếu giấy chỉ có 4 ô – nên làm tròn và ghi rõ yêu cầu làm tròn trong đề.');
       if (loai === 'TLN' && /\d,\d/.test(da)) d.canh.push(ten + 'đáp án "' + da + '" dùng dấu phẩy; hệ thống vẫn chấm đúng, nhưng quy ước là dấu chấm.');
       d.dem[loai]++; d.tong += w;
       var k = kt[cau];
@@ -7743,6 +7744,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var thu = { TN: 1, DS: 2, TLN: 3 }, truoc = 0, sai = false;
     d.cau.forEach(function (c) { var t = thu[c.hang[8]]; if (t < truoc) sai = true; truoc = t; });
     if (sai) d.loi.push('Các câu phải xếp theo thứ tự Phần I (TN) → Phần II (Đ/S) → Phần III (TLN).');
+    // Phiếu giấy Phần III chỉ có 4 cột tô: đáp án (kể cả dấu − và dấu chấm) phải ≤ 4 ký tự
+    var dai = d.cau.filter(function (c) { return c.hang[8] === 'TLN' && String(c.hang[6] || '').split(';')[0].trim().replace(/\s/g, '').length > 4; });
+    if (dai.length) d.loi.push('Phần III: ' + dai.map(function (c) { return 'câu ' + c.hang[0] + ' (' + String(c.hang[6]).split(';')[0].trim() + ')'; }).join(', ') + ' có đáp án dài hơn 4 ô tô trên phiếu (tính cả dấu − và dấu chấm). Sửa đề: ghi rõ “làm tròn đến hàng phần mười/phần trăm…” và làm tròn đáp án cho vừa 4 ô, vd −1.66 → −1.7.');
     var thieu = d.cau.filter(function (c) { return !c.hang[10]; }).map(function (c) { return c.hang[0]; });
     if (thieu.length) d.loi.push(thieu.length + ' câu thiếu cột Goc (câu gốc): ' + thieu.slice(0, 8).join(', ') + (thieu.length > 8 ? '…' : '') + '.');
     d.cau.forEach(function (c) {
