@@ -5451,7 +5451,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function ksTT(x) { var n = new Date(); return new Date(x.mo) > n ? 'cho' : new Date(x.dong) < n ? 'dong' : 'mo'; }
   function ksNg(iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function ksIn(iso) { var d = new Date(iso); d = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); }
-  function ksLopCua(x) { return x.lop.indexOf('TAT') >= 0 ? DS.slice() : DS.filter(function (l) { return x.lop.indexOf(l.ten) >= 0; }); }
+  // Google Sheet từng đọc "10E01" thành số 100 (dạng 10×10¹): so cả theo giá trị số
+  function ksCoLop(x, l) { return x.lop.indexOf('TAT') >= 0 || x.lop.some(function (t) { return t === l.ten || (t !== '' && !isNaN(Number(t)) && Number(t) === Number(l.ten)); }); }
+  function ksLopCua(x) { return DS.filter(function (l) { return ksCoLop(x, l); }); }
+  function ksTenLop(x) { return x.lop.indexOf('TAT') >= 0 ? 'tất cả lớp' : ksLopCua(x).map(function (l) { return l.ten; }).join(', ') || x.lop.join(', '); }
   function veKS() {
     var box = $('hoSo');
     if (!KSG.dot) {
@@ -5467,7 +5470,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (!KSG.dot.length) h += '<p class="sub">Chưa có đợt nào. Bấm <b>➕ Mở đợt khảo sát</b>.</p>';
     KSG.dot.slice().reverse().forEach(function (x) {
       var tt = ksTT(x);
-      h += '<div class="ksDot' + (x.ma === KSG.chon ? ' chon' : '') + '" data-ma="' + esc(x.ma) + '"><div><b>' + esc(x.ten) + '</b> <span class="tt ' + tt + '">' + (tt === 'mo' ? 'ĐANG MỞ' : tt === 'cho' ? 'CHƯA MỞ' : 'ĐÃ ĐÓNG') + '</span><div class="sub">' + ksNg(x.mo) + ' → ' + ksNg(x.dong) + ' · ' + (x.lop.indexOf('TAT') >= 0 ? 'tất cả lớp' : esc(x.lop.join(', '))) + '</div></div>' +
+      h += '<div class="ksDot' + (x.ma === KSG.chon ? ' chon' : '') + '" data-ma="' + esc(x.ma) + '"><div><b>' + esc(x.ten) + '</b> <span class="tt ' + tt + '">' + (tt === 'mo' ? 'ĐANG MỞ' : tt === 'cho' ? 'CHƯA MỞ' : 'ĐÃ ĐÓNG') + '</span><div class="sub">' + ksNg(x.mo) + ' → ' + ksNg(x.dong) + ' · ' + esc(ksTenLop(x)) + '</div></div>' +
         '<span><button class="btn2 nho ksXem">📊 Kết quả</button> <button class="btn2 nho ksSua">✎ Sửa</button> <button class="btn2 nho ksDongNgay">' + (tt === 'mo' ? '⏹ Đóng ngay' : '') + '</button> <button class="btn2 nho ksXoa">🗑</button></span></div>';
     });
     h += '</div><div id="ksKQ"></div>';
@@ -5495,7 +5498,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function veKSForm(x) {
     var n = new Date(), d7 = new Date(n.getTime() + 7 * 864e5); d7.setHours(21, 0, 0, 0);
-    var chon = x ? x.lop.slice() : ['TAT'];
+    var chon = x ? (x.lop.indexOf('TAT') >= 0 ? ['TAT'] : ksLopCua(x).map(function (l) { return l.ten; })) : ['TAT']; if (!chon.length) chon = ['TAT'];
     var f = $('ksFormO');
     f.innerHTML = '<div class="ksForm"><b>' + (x ? '✎ Sửa đợt' : '➕ Đợt khảo sát mới') + '</b><label>Tên đợt <input id="ksFTen" maxlength="120" value="' + esc(x ? x.ten : 'Khảo sát tháng ' + (n.getMonth() + 1) + '/' + n.getFullYear()) + '"></label>' +
       '<label>Mở lúc <input type="datetime-local" id="ksFMo" value="' + ksIn(x ? x.mo : n.toISOString()) + '"></label><label>Đóng lúc <input type="datetime-local" id="ksFDong" value="' + ksIn(x ? x.dong : d7.toISOString()) + '"></label>' +
@@ -5531,13 +5534,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function veKSKQ() {
     var x = KSG.dot.filter(function (z) { return z.ma === KSG.chon; })[0], box = $('ksKQ'); if (!x || !box) return;
-    var lops = ksLopCua(x), thieu = lops.filter(function (l) { return !KSG.kq[l.ten]; });
+    // kết quả: đọc mọi lớp (đợt có thể đã đổi lớp sau khi các lớp khác làm xong) – giữ lớp đang mở + lớp đã có phiếu
+    var lops = DS.filter(function (l) { return window.LAM_DEMO || !/DEMO/i.test(l.ten); }), thieu = lops.filter(function (l) { return !KSG.kq[l.ten]; });
     if (thieu.length) {
       box.innerHTML = '<div class="card"><h2>📊 ' + esc(x.ten) + '</h2><p class="sub">Đang lấy phiếu ' + lops.length + ' lớp…</p></div>';
       Promise.all(thieu.map(function (l) { return goi(l.url, { action: 'gv_ks_kq', ma: MA }).then(function (j) { KSG.kq[l.ten] = j.ok ? j : { ok: false, msg: /hop le/i.test(j.msg || '') ? 'sổ chưa cập nhật bản mới' : j.msg }; }).catch(function (e) { KSG.kq[l.ten] = { ok: false, msg: e.message }; }); }))
         .then(function () { if (HS_CHE === 'ks' && KSG.chon === x.ma) veKSKQ(); });
       return;
     }
+    lops = lops.filter(function (l) { var k = KSG.kq[l.ten]; return ksCoLop(x, l) || (k && k.ok && (((k.dot || {})[x.ma] || {}).da || []).length); });
     var chonL = KSG.loc === 'tat' ? lops : lops.filter(function (l) { return l.ten === KSG.loc; }), ph = ksPhieu(x.ma, chonL), T = ksThongKe(ph);
     var siso = 0, daLam = 0, chuaDs = [], loiL = [];
     chonL.forEach(function (l) { var k = KSG.kq[l.ten]; if (!k.ok) { loiL.push(l.ten + ' (' + k.msg + ')'); return; } var da = (k.dot[x.ma] || {}).da || []; siso += k.hs.length; daLam += da.length; k.hs.forEach(function (h) { if (da.indexOf(h.mahs) < 0) chuaDs.push({ lop: l.ten, mahs: h.mahs, hoten: h.hoten }); }); });

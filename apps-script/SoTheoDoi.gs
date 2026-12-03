@@ -4801,7 +4801,7 @@ function docKSDot() {
     return {ma: String(r[0]).trim(), ten: String(r[1]).trim(), mo: iso(r[2]), dong: iso(r[3]), lop: String(r[4] || 'TAT').split(',').map(function (x) { return x.trim(); }).filter(String)};
   }).filter(function (x) { return x.ma; });
 }
-function ksCuaLop(x) { const l = khongDau(lopNay()); return x.lop.indexOf('TAT') >= 0 || x.lop.some(function (t) { return khongDau(t) === l; }); }
+function ksCuaLop(x) { const l = khongDau(lopNay()), so = Number(lopNay()); return x.lop.indexOf('TAT') >= 0 || x.lop.some(function (t) { return khongDau(t) === l || (t !== '' && !isNaN(Number(t)) && Number(t) === so); }); }
 function ksDangMo(x) { const n = new Date(); return (!x.mo || new Date(x.mo) <= n) && (!x.dong || new Date(x.dong) >= n); }
 function docKSDaLam() {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_KSL), o = {};
@@ -4844,7 +4844,8 @@ function gvKSLuu(d) {
   const ten = String(d.ten || '').trim().slice(0, 120); if (!ten) return {ok: false, msg: 'Chưa có tên đợt'};
   const mo = new Date(d.mo), dong = new Date(d.dong);
   if (isNaN(mo) || isNaN(dong) || dong <= mo) return {ok: false, msg: 'Giờ mở/đóng chưa hợp lệ'};
-  const lop = (Array.isArray(d.lop) && d.lop.length ? d.lop : ['TAT']).map(String).join(',');
+  // dau ' : giu nguyen chu (Google Sheet doc "10E01" thanh so 100)
+  const lop = "'" + (Array.isArray(d.lop) && d.lop.length ? d.lop : ['TAT']).map(String).join(',');
   const sh = tabKho(TAB_KSD, HEAD_KSD), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
   let ma = String(d.maDot || '').trim();
   for (let i = 0; ma && i < v.length; i++) if (String(v[i][0]).trim() === ma) { sh.getRange(i + 2, 2, 1, 4).setValues([[ten, mo, dong, lop]]); return gvKSDot(); }
