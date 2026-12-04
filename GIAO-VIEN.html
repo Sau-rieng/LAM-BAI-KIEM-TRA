@@ -3364,7 +3364,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     Promise.all(lops.map(function (l) {
       return goi(l.url, { action: 'gv_theodoi', ma: MA, madot: d.madot }).then(function (j) { j.tenLop = l.ten; j.tiento = l.tiento; j.url = l.url; return j; })
         .catch(function (e) { return { ok: false, tenLop: l.ten, msg: 'Không kết nối được (' + e.message + ')' }; });
-    })).then(function (kq) {
+    })).then(function (kq) { return gopLopChinh(kq, d); }).then(function (kq) {
       box.innerHTML = '';
       kq.forEach(function (j) { box.appendChild(veLop(j)); });
       var n = new Date();
@@ -3372,6 +3372,23 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       $('capNhat').textContent = 'Cập nhật lúc ' + gio(n.toISOString()) + ':' + ('0' + n.getSeconds()).slice(-2) + ' · tự làm mới mỗi ' + chuKy + ' giây';
       if (!document.hidden && !$('scrTheo').classList.contains('hidden')) hen = setTimeout(taiTheoDoi, chuKy * 1000);
     });
+  }
+  // Lớp gộp (12AFTER, 12CLB): em làm bài bằng sổ lớp chính (12G01, 12G02…) vẫn hiện ngay ở tab lớp gộp
+  function gopLopChinh(kq, d) {
+    return Promise.all(kq.map(function (j) {
+      if (!j.ok || !j.hs) return j;
+      var ngoai = j.hs.filter(function (h) { return j.tiento && String(h.mahs).indexOf(j.tiento) !== 0; });
+      if (!ngoai.length) return j;
+      var nguon = DS.filter(function (l) { return l.ten !== j.tenLop && l.tiento && ngoai.some(function (h) { return String(h.mahs).indexOf(l.tiento) === 0; }); });
+      return Promise.all(nguon.map(function (l) {
+        return goi(l.url, { action: 'gv_theodoi', ma: MA, madot: d.madot }).then(function (k) { k.tenLop = l.ten; return k; }, function () { return null; });
+      })).then(function (ks) {
+        var theoMa = {};
+        ks.forEach(function (k) { if (k && k.ok && k.hs) k.hs.forEach(function (h) { if (h.tt !== 'chua') { h.tuSo = k.tenLop; theoMa[h.mahs] = h; } }); });
+        j.hs = j.hs.map(function (h) { var o = theoMa[h.mahs]; return h.tt === 'chua' && o ? Object.assign({}, o, { hoten: h.hoten }) : h; });
+        return j;
+      });
+    }));
   }
   var THU_TU = { dangcho: 0, danglam: 1, chua: 2, danop: 3 };
   var lopTheo = null; try { lopTheo = localStorage.getItem('gv_lop'); } catch (e) {}
@@ -4045,7 +4062,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       else if (x.tt === 'dangcho') tt = 'Đang chờ · vào lúc ' + gio(x.vaocho);
       else tt = (x.vang ? '<span style="color:var(--warn)">Vắng · ' + esc(x.vang) + '</span>' : 'Chưa vào') +
         '<button class="btnVang" data-ma="' + esc(x.mahs) + '" data-xoa="' + (x.vang ? 1 : '') + '">' + (x.vang ? 'Bỏ vắng' : 'Ghi vắng') + '</button>';
-      h += '<div class="hs"><span class="so">' + so + '</span><span class="ten">' + esc(x.hoten) + (x.lan > 1 ? '<span class="lan">lần ' + x.lan + '</span>' : '') +
+      h += '<div class="hs"><span class="so">' + so + '</span><span class="ten">' + esc(x.hoten) + (x.tuSo ? '<small class="lopChinh">' + esc(x.tuSo) + '</small>' : '') + (x.lan > 1 ? '<span class="lan">lần ' + x.lan + '</span>' : '') +
         '</span><span class="tt ' + x.tt + '">' + tt + '</span></div>';
     });
     el.innerHTML = h;
@@ -6486,6 +6503,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         r.push({ t: x[0], lop: l.ten, ma: x[2], ten: x[3], ds: chuanDS(x[4]), g: x[5], diem: x[6] == null ? null : Number(x[6]), ml: x[7] || '', L: L || null, bo: j.bo || {}, cv: x[7] && j.vao ? j.vao[x[7]] || null : null });
       });
     });
+    // Lớp gộp (12AFTER, 12CLB): xem 1 tab là đủ – lấy thêm lượt các em trong danh sách lớp gộp đã chơi ở sổ lớp chính
+    if (lops.length === 1 && t.kieu !== 'NHOM') {
+      var lg = lops[0], jg = KQ.data[lg.ten], ros = jg && jg.ok ? jg.ten || {} : {};
+      var ngoai = Object.keys(ros).filter(function (m) { return !lg.tiento || m.indexOf(lg.tiento) !== 0; });
+      if (ngoai.length) {
+        var co = {}; r.forEach(function (x) { co[x.ma + '|' + (x.ml || Math.round(x.t / 60000))] = 1; });
+        DS.forEach(function (l) {
+          if (l.ten === lg.ten) return;
+          var j = KQ.data[l.ten]; if (!j || !j.ok) return;
+          var lu = j.luot || {};
+          j.canhan.forEach(function (x) {
+            if (!khopTro(x[1], t) || !ros[x[2]]) return;
+            var k = x[2] + '|' + (x[7] || Math.round(x[0] / 60000)); if (co[k]) return; co[k] = 1;
+            var L = x[7] && lu[x[7]];
+            r.push({ t: x[0], lop: lg.ten, ma: x[2], ten: x[3], ds: chuanDS(x[4]), g: x[5], diem: x[6] == null ? null : Number(x[6]), ml: x[7] || '', L: L || null, bo: j.bo || {}, cv: x[7] && j.vao ? j.vao[x[7]] || null : null, tuSo: l.ten });
+          });
+        });
+      }
+    }
     return r.sort(function (a, b) { return b.t - a.t; });
   }
   // ---- Tro khung: cham lai tung luot tu chi tiet (ma cau trong bo, lua chon, diem) ----
