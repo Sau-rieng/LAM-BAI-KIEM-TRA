@@ -719,6 +719,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var cs = baiDangXem.cau.filter(function (q) { return !q.dung; }), xong = cs.filter(function (q) { return llDa(q) >= llCan(q); }).length;
       if (cs.length) { var tb = document.createElement('div'); tb.className = 'card llTong'; tb.innerHTML = '<b>🔁 Làm lại câu sai: ' + xong + '/' + cs.length + ' câu đã xong</b><div class="sub">Mỗi câu sai em phải làm lại đúng đủ số lần: mức <b>Biết ' + LL.so.biet + ' lần</b> · <b>Hiểu ' + LL.so.hieu + ' lần</b> · mức khác <b>' + LL.so.khac + ' lần</b>, và <b>chép lại câu + lời giải vào vở</b> đủ số lần đó. Bấm 🔁 Làm lại ở từng câu.</div>'; box.appendChild(tb); }
     }
+    if (baiDangXem.tro && baiDangXem.ttCan) {
+      var csT = baiDangXem.cau.filter(function (q) { return !q.dung && q.ma; });
+      if (csT.length) { var tbT = document.createElement('div'); tbT.className = 'card llTong'; tbT.innerHTML = '<b class="ttTongB">🎯 Luyện câu tương tự: ' + csT.filter(function (q) { return (q.tt || 0) >= baiDangXem.ttCan; }).length + '/' + csT.length + ' câu sai đã xong</b><div class="sub">Mỗi câu sai, em làm đúng <b>' + baiDangXem.ttCan + ' câu khác cùng yêu cầu cần đạt</b> lấy từ bộ câu của trò. Bấm 🎯 ở từng câu sai.</div>'; box.appendChild(tbT); }
+    }
     var chuaTai = baiDangXem.cau.filter(function (q) { return q.hoi === undefined && !(chiSai && q.dung); });
     if (chuaTai.length > 1) {
       var mt = document.createElement('button'); mt.type = 'button'; mt.className = 'btn2'; mt.style.cssText = 'width:100%;margin:0 0 10px';
@@ -792,6 +796,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         hang.appendChild(g); the.appendChild(khung);
       }
       if (LL && !q.dung) the.appendChild(khungLamLai(q));
+      if (baiDangXem.tro && baiDangXem.ttCan && !q.dung && q.ma) the.appendChild(khungTuongTu(q));
       var b = document.createElement('button'); b.className = 'hoiCau'; b.textContent = '💬 Hỏi thầy/cô câu này';
       b.onclick = function () { moTin({ madot: baiDangXem.madot, cau: q.cau, chu: 'Câu ' + n.so + (n.phan ? ' (Phần ' + n.phan + ')' : '') + ' · ' + baiDangXem.ten }); };
       hang.appendChild(b); the.insertBefore(hang, the.querySelector('.giaiThich'));
@@ -836,6 +841,63 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
             ve(j.dung ? '✓ Đúng rồi! ' + (llDa(q) >= llCan(q) ? 'Em đã làm đủ số lần câu này.' : 'Làm tiếp lần nữa nhé.') : '✗ Chưa đúng. Em xem lại đáp án, 💡 lời giải rồi làm lại (lần sai không tính).');
             var t = document.querySelector('.llTong b'); if (t) { var cs = baiDangXem.cau.filter(function (x) { return !x.dung; }); t.textContent = '🔁 Làm lại câu sai: ' + cs.filter(function (x) { return llDa(x) >= llCan(x); }).length + '/' + cs.length + ' câu đã xong'; }
           }).catch(function (e) { bt.disabled = false; bt.textContent = 'Kiểm tra'; alert('Chưa gửi được: ' + e.message); });
+      };
+    };
+    ve('');
+    return o;
+  }
+  // ---------- LUYỆN CÂU TƯƠNG TỰ (trò chơi): câu sai -> làm đúng N câu khác cùng YCCĐ trong bộ câu của trò ----------
+  function khungTuongTu(q) {
+    var o = document.createElement('div'), can = baiDangXem.ttCan, boQua = ''; o.className = 'llBox ttBox';
+    var ve = function (tb) {
+      var da = Math.min(can, q.tt || 0);
+      o.innerHTML = '<div class="llDau"><b>🎯 ' + (da >= can ? '✓ Đã luyện đủ ' + can + '/' + can + ' câu tương tự' : 'Luyện câu tương tự · đã đúng ' + da + '/' + can) + '</b>' +
+        (q.kt ? '<span class="llVo">' + q.kt + '</span>' : '') + '</div><div class="llThanh"><i style="width:' + Math.round(da / can * 100) + '%"></i></div>' +
+        (tb ? '<div class="llTB">' + tb + '</div>' : '') + (da >= can ? '' : '<button type="button" class="llNut">🎯 Làm câu tương tự</button>') + '<div class="llLam"></div>';
+      var n = o.querySelector('.llNut'); if (n) n.onclick = function () { lam(); };
+    };
+    var gui = function (body) {
+      return fetch(lopChon.url, { method: 'POST', body: JSON.stringify(Object.assign({ mahs: duLieu.mahs, maxem: duLieu.maxem, madot: baiDangXem.madot, cau: q.ma }, body)) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.msg || 'lỗi'); return j; });
+    };
+    var capNhatTong = function () { var t = document.querySelector('.ttTongB'); if (!t) return; var cs = baiDangXem.cau.filter(function (x) { return !x.dung && x.ma; }); t.textContent = '🎯 Luyện câu tương tự: ' + cs.filter(function (x) { return (x.tt || 0) >= can; }).length + '/' + cs.length + ' câu sai đã xong'; };
+    var lam = function () {
+      var nut = o.querySelector('.llNut'); nut.disabled = true; nut.textContent = 'Đang lấy câu…';
+      gui({ action: 'hs_tt_lay', bo_qua: boQua }).then(function (j) {
+        if (j.xong) { q.tt = j.so; ve('✓ Em đã luyện đủ câu này.'); capNhatTong(); return; }
+        if (j.het || !j.cau) { ve('Bộ câu không còn câu cùng yêu cầu cần đạt để luyện. Em dùng “Luyện phần yếu” để luyện thêm nhé.'); return; }
+        veCau1(j.cau);
+      }).catch(function (e) { nut.disabled = false; nut.textContent = '🎯 Làm câu tương tự'; alert('Chưa lấy được câu: ' + e.message); });
+    };
+    var veCau1 = function (p) {
+      boQua = p.ma;
+      var k = o.querySelector('.llLam'), nut = o.querySelector('.llNut'); if (nut) nut.hidden = true; var tb0 = o.querySelector('.llTB'); if (tb0) tb0.remove();
+      var h = '<div class="nd"><b>Câu tương tự' + (p.md ? ' (' + p.md + ')' : '') + ':</b> ' + p.hoi + '</div>' + (p.hinh ? '<img src="' + p.hinh + '" alt="">' : ''), chon = '';
+      if (p.loai === 'TN') {
+        var L = ['A', 'B', 'C', 'D'].filter(function (x) { return String(p.pa[x]).trim() !== ''; }).sort(function () { return Math.random() - 0.5; });
+        h += L.map(function (x, i) { return '<button type="button" class="llPa" data-l="' + x + '"><span>' + 'ABCD'[i] + '.</span> ' + p.pa[x] + '</button>'; }).join('');
+      } else if (p.loai === 'DS') {
+        h += ['A', 'B', 'C', 'D'].map(function (x, y) { return '<div class="llY"><span>' + 'abcd'[y] + ') ' + p.pa[x] + '</span><span class="llDS" data-y="' + y + '"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></span></div>'; }).join('');
+      } else h += '<input type="text" class="llO" inputmode="decimal" placeholder="Đáp số của em" autocomplete="off">';
+      h += '<button type="button" class="llGui">Kiểm tra</button>';
+      k.innerHTML = h;
+      var ds = ['', '', '', ''];
+      [].forEach.call(k.querySelectorAll('.llPa'), function (b) { b.onclick = function () { chon = b.getAttribute('data-l'); [].forEach.call(k.querySelectorAll('.llPa'), function (x) { x.classList.toggle('on', x === b); }); }; });
+      [].forEach.call(k.querySelectorAll('.llDS'), function (g) { [].forEach.call(g.querySelectorAll('button'), function (b) { b.onclick = function () { ds[+g.getAttribute('data-y')] = b.getAttribute('data-v'); [].forEach.call(g.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); }; }); });
+      k.querySelector('.llGui').onclick = function () {
+        var tl = p.loai === 'DS' ? ds.join('') : p.loai === 'TLN' ? k.querySelector('.llO').value.trim().replace(',', '.') : chon;
+        if (p.loai === 'DS' ? tl.length < 4 : !tl) { alert(p.loai === 'DS' ? 'Em chọn Đúng/Sai cho đủ 4 ý.' : 'Em chưa trả lời.'); return; }
+        var bt = this; bt.disabled = true; bt.textContent = 'Đang kiểm tra…';
+        gui({ action: 'hs_tt_nop', luyen: p.ma, chon: tl }).then(function (j) {
+          q.tt = j.so;
+          var da = p.loai === 'TN' ? (p.pa[j.dapan] || j.dapan) : p.loai === 'DS' ? String(j.dapan).split('').map(function (v, y) { return 'abcd'[y] + ') ' + (v === 'D' ? 'Đúng' : 'Sai'); }).join(' · ') : j.dapan;
+          var kq = (j.dung ? '✓ Đúng rồi!' : '✗ Chưa đúng. Đáp án: ' + da) + (j.gt ? '<div class="giaiThich" style="margin-top:6px"><div class="gtTieu">💡 Lời giải</div>' + String(j.gt).replace(/\n/g, '<br>') + '</div>' : '');
+          ve(kq + (j.so >= can ? '<div style="margin-top:6px">🎉 Em đã làm đúng đủ ' + can + ' câu tương tự.</div>' : ''));
+          var hb = document.createElement('button'); hb.className = 'hoiCau'; hb.textContent = '💬 Hỏi thầy/cô câu tương tự này';
+          hb.onclick = function () { var n0 = nhan(q); moTin({ madot: baiDangXem.madot, cau: q.cau, chu: 'Câu tương tự của câu ' + n0.so + (n0.phan ? ' (Phần ' + n0.phan + ')' : '') + ' · ' + baiDangXem.ten + ' · ' + String(p.hoi).replace(/<[^>]+>/g, '').slice(0, 80) }); };
+          o.appendChild(hb);
+          capNhatTong();
+        }).catch(function (e) { bt.disabled = false; bt.textContent = 'Kiểm tra'; alert('Chưa gửi được: ' + e.message); });
       };
     };
     ve('');

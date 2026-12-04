@@ -6622,6 +6622,37 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (l) return l.ten === lopTen ? '' : l.ten;
     return 'lớp khác ' + ma.slice(0, 6);   // lớp chưa có sổ riêng (vd 261203xx)
   }
+  // GV: luyện câu tương tự sau trò chơi (HS làm trong tài khoản; mỗi câu sai đúng đủ N câu cùng YCCĐ)
+  function taiTuongTu(t, l, r, o, nut) {
+    var ros = ((KQ.data[l.ten] || {}).ten) || {};
+    nut.disabled = true; o.innerHTML = '<p class="sub">Đang tải…</p>';
+    Promise.all(DS.map(function (s) { return goi(s.url, { action: 'gv_tt_ct', ma: MA, matro: t.matro }).catch(function () { return null; }); })).then(function (ks) {
+      var can = 2, tt = {}, cu = 0;
+      ks.forEach(function (j) {
+        if (!j) return; if (!j.ok) { if (/hop le/i.test(j.msg || '')) cu++; return; }
+        can = j.can || can;
+        Object.keys(j.hs || {}).forEach(function (m) { if (!ros[m]) return; (j.hs[m].cau || []).forEach(function (c) { var k = m + '|' + c.ml + '|' + c.cau, x = tt[k]; if (!x || c.dung > x.dung) tt[k] = c; }); });
+      });
+      var em = {};
+      r.forEach(function (x) {
+        if (!x.ma || !x.L || !x.ml) return;
+        var e = em[x.ma] = em[x.ma] || { ten: x.ten, sai: 0, xong: 0, dang: 0, thu: 0, luot: 0 };
+        e.luot++;
+        chamLuotGV(x).forEach(function (c) {
+          if (c.dung) return; e.sai++;
+          var y = tt[x.ma + '|' + x.ml + '|' + c.ma]; if (!y) return;
+          e.thu += y.thu; if (y.dung >= can) e.xong++; else if (y.dung > 0) e.dang++;
+        });
+      });
+      var ds = Object.keys(em).map(function (k) { return em[k]; }).filter(function (e) { return e.sai; }).sort(function (a, b) { return (b.sai - b.xong) - (a.sai - a.xong) || a.ten.localeCompare(b.ten, 'vi'); });
+      var soXong = ds.filter(function (e) { return e.xong >= e.sai; }).length, coLuyen = ds.filter(function (e) { return e.thu; }).length;
+      o.innerHTML = (cu ? '<p class="sub" style="color:var(--warn)">' + cu + ' sổ chưa cập nhật bản mới (dán SoTheoDoi.gs mới) nên chưa có số liệu.</p>' : '') +
+        '<p class="sub">Mỗi câu sai em phải làm đúng <b>' + can + ' câu khác cùng yêu cầu cần đạt</b> trong bộ câu (trong tài khoản HS, trò phải bật “Cho HS xem lại”). ' +
+        '<b>' + coLuyen + '/' + ds.length + '</b> em có câu sai đã bắt đầu luyện · <b>' + soXong + '</b> em luyện xong hết.</p>' +
+        (ds.length ? '<div class="bangCuon"><table class="bang"><thead><tr><th>Học sinh</th><th>Câu sai</th><th>Đã xong</th><th>Đang luyện</th><th>Lần thử</th></tr></thead><tbody>' +
+          ds.map(function (e) { return '<tr><td>' + esc(e.ten) + '</td><td>' + e.sai + '</td><td' + (e.xong >= e.sai ? ' style="color:var(--ok,#1e8e3e);font-weight:700"' : '') + '>' + e.xong + '/' + e.sai + '</td><td>' + (e.dang || '') + '</td><td>' + (e.thu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có em nào sai câu ở trò này.</p>');
+    }).catch(function (e) { o.innerHTML = '<p class="sub">Chưa tải được: ' + esc(e.message) + '</p>'; }).then(function () { nut.disabled = false; });
+  }
   // Danh sách đủ cả lớp: em nào chưa chơi (nhóm theo lớp chính)
   var DS_LOP_NHO = {};
   function taiChuaChoi(l, daChoi, o) {
@@ -6724,8 +6755,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       h += '</tbody></table></div></div>';
     });
     if (KQ.lop !== 'tat' && !nhom && chon[0]) h += '<div class="card kqChua"><p class="sub">Đang tải danh sách lớp ' + esc(chon[0].ten) + '…</p></div>';
+    if (KQ.lop !== 'tat' && !nhom && chon[0]) h += '<div class="card"><button class="btn2 kqTTBtn" style="width:100%">🎯 Luyện câu tương tự sau trò này (em nào đã luyện câu sai)</button><div class="kqTT"></div></div>';
     box.innerHTML = h;
     var kcc = box.querySelector('.kqChua'); if (kcc) taiChuaChoi(chon[0], daChoi, kcc);
+    var ttb = box.querySelector('.kqTTBtn'); if (ttb) ttb.onclick = function () { taiTuongTu(t, chon[0], r, box.querySelector('.kqTT'), ttb); };
     var tai = box.querySelector('.kqTai'); if (tai) tai.onclick = function () { xuatKQ(t, chon); };
     var kc = box.querySelector('.kqChep'); if (kc) kc.onclick = function () { chepKQLop(t, chon[0], box.querySelector('.kqChepO')); };
     [].forEach.call(box.querySelectorAll('.kqNgayChon button'), function (b) { b.onclick = function () { KQ.ngay = b.getAttribute('data-ngay'); veKQ(); }; });

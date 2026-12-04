@@ -86,6 +86,8 @@ function doPost(e) {
       case 'hs_bai': return json(hsBai(d));
       case 'hs_anhphieu': return json(hsAnhPhieu(d));
       case 'hs_lamlai': return json(hsLamLai(d));
+      case 'hs_tt_lay': return json(hsTuongTuLay(d));
+      case 'hs_tt_nop': return json(hsTuongTuNop(d));
       case 'hs_anhtl': return json(hsAnhTL(d));
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
@@ -170,6 +172,7 @@ function doPost(e) {
       case 'gv_giay_lop':
       case 'gv_ds_lop':
       case 'gv_ll_ct':
+      case 'gv_tt_ct':
       case 'gv_kq_lay':
       case 'gv_kq_chep':
       case 'gv_giay_nop':
@@ -299,6 +302,7 @@ function doPost(e) {
         if (d.action === 'gv_tc_themkhung') return json(gvTcThemKhung(d));
         if (d.action === 'gv_ds_lop') return json(gvDsLop());
         if (d.action === 'gv_ll_ct') return json(gvLlCT(d));
+        if (d.action === 'gv_tt_ct') return json(gvTuongTu(d));
         if (d.action === 'gv_kq_lay') return json(gvKqLay(d));
         if (d.action === 'gv_kq_chep') return json(gvKqChep(d));
         if (d.action === 'gv_tc_xoakhung') return json(gvTcXoaKhung(d));
@@ -610,7 +614,7 @@ function hsAnhPhieu(d) {
 // Cac luot tro khung cua em dang bai xem lai (madot = TC#<ma luot>)
 // Tro co "Cho HS xem lai" = CO moi gui cau/dap an; tro dang tat: chi gui diem
 function baiTroHS(ma) {
-  const layBo = boDem(), tz = Session.getScriptTimeZone(), choXem = {};
+  const layBo = boDem(), tz = Session.getScriptTimeZone(), choXem = {}, tt = docTuongTu(ma);
   try { docTroChoi().forEach(function (t) { if (t.xemlai) choXem[t.matro] = 1; }); } catch (e) {}
   return luotCuaHS(ma).map(function (x) {
     const ct = chamLuot(x, layBo); if (!ct) return null;
@@ -621,9 +625,85 @@ function baiTroHS(ma) {
       khoa: !mo,
       cau: !mo ? [] : ct.map(function (c) {
         return {cau: c.cau, loai: c.loai, hoi: c.hoi, pa: c.pa, hinh: c.hinh, chon: c.chon, dapan: c.dapan, dung: c.dung, soY: c.soY, diem: c.diem, toiDa: c.toiDa,
-          gt: c.gt, chuaLam: !c.daLam};
-      })};
+          gt: c.gt, chuaLam: !c.daLam, ma: c.ma, kt: c.kt, md: c.md, tt: c.dung || x.kieu === 'NHOM' ? undefined : Object.keys((tt[x.ml] || {})[c.ma] || {}).length};
+      }), ttCan: x.kieu === 'NHOM' ? 0 : TT_CAN};
   }).filter(Boolean).sort(function (a, b) { return a.luc < b.luc ? -1 : 1; });
+}
+// ---------------------------------------------------------------------
+//  LUYEN CAU TUONG TU (tro choi): cau sai trong 1 luot -> em lam cau khac CUNG yeu cau can dat lay tu chinh bo cau cua tro,
+//  dung du TT_CAN cau khac nhau la xong. Tab LUYEN TUONG TU: ThoiGian | MaHS | HoTen | MaLuot | MaTro | MaBo | CauSai | CauLuyen | Dung | EmChon
+// ---------------------------------------------------------------------
+const TAB_TT = 'LUYEN TUONG TU', HEAD_TT = ['ThoiGian', 'MaHS', 'HoTen', 'MaLuot', 'MaTro', 'MaBo', 'CauSai', 'CauLuyen', 'Dung', 'EmChon'], TT_CAN = 2;
+function docTuongTu(ma) {   // {ml: {cauSai: {cauLuyen: 1 (da dung)}}} cua 1 em; ma rong: ca lop {mahs: {...}}
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_TT), o = {};
+  if (!sh || sh.getLastRow() < 2) return o;
+  sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_TT.length).getValues().forEach(function (r) {
+    const m = String(r[1]).trim().replace(/^'/, ''); if (!m || (ma && m !== ma) || r[8] !== true) return;
+    const g = ma ? o : (o[m] = o[m] || {}), ml = String(r[3]).trim(), cs = String(r[6]).trim();
+    ((g[ml] = g[ml] || {})[cs] = g[ml][cs] || {})[String(r[7]).trim()] = 1;
+  });
+  return o;
+}
+// Tim luot + cau sai cua em, kiem tra tro dang cho xem lai
+function ttLuot(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {loi: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const ml = String(d.madot || '').replace(/^TC#/, '').trim(), cau = String(d.cau || '').trim();
+  const x = luotCuaHS(ma).filter(function (z) { return z.ml === ml && z.kieu !== 'NHOM'; })[0];
+  if (!x) return {loi: 'Khong tim thay luot choi'};
+  let mo = false; try { mo = docTroChoi().some(function (t) { return t.xemlai && t.matro === String(x.matro).split(':')[0]; }); } catch (e) {}
+  if (!mo) return {loi: 'Tro nay thay/co chua bat cho xem lai'};
+  const bo = x.bo ? docBoCau(x.bo) : null; if (!bo) return {loi: 'Khong doc duoc bo cau'};
+  const m = cauTroMap(bo), c = (chamLuot(x, function () { return bo; }) || []).filter(function (z) { return z.ma === cau; })[0];
+  if (!c || !m[cau]) return {loi: 'Khong co cau nay trong luot choi'};
+  if (c.dung) return {loi: 'Cau nay em da lam dung'};
+  return {ma: ma, hs: hs, x: x, m: m, cau: cau, kt: m[cau].kt, trongLuot: (x.ct || []).map(function (z) { return z[0]; })};
+}
+function ttUngVien(L, daDung) {   // cau cung YCCD, khong phai cau sai, uu tien cau chua gap trong luot
+  const kt = khongDau(L.kt);
+  const cung = Object.keys(L.m).filter(function (k) { return k !== L.cau && !daDung[k] && (kt ? khongDau(L.m[k].kt) === kt : L.m[k].loai === L.m[L.cau].loai); });
+  const moi = cung.filter(function (k) { return L.trongLuot.indexOf(k) < 0; });
+  return moi.length ? moi : cung;
+}
+function hsTuongTuLay(d) {
+  const L = ttLuot(d); if (L.loi) return {ok: false, msg: L.loi};
+  const da = ((docTuongTu(L.ma)[L.x.ml] || {})[L.cau]) || {}, so = Object.keys(da).length;
+  if (so >= TT_CAN) return {ok: true, xong: true, so: so, can: TT_CAN};
+  const uv = ttUngVien(L, da), bo = String(d.bo_qua || '');
+  const chon = uv.filter(function (k) { return k !== bo; });
+  const ds = chon.length ? chon : uv;
+  if (!ds.length) return {ok: true, het: true, so: so, can: TT_CAN};
+  const k = ds[Math.floor(Math.random() * ds.length)], q = L.m[k];
+  return {ok: true, so: so, can: TT_CAN, con: ds.length, cau: {ma: k, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh, md: q.md, kt: q.kt}};
+}
+function hsTuongTuNop(d) {
+  const L = ttLuot(d); if (L.loi) return {ok: false, msg: L.loi};
+  const k = String(d.luyen || '').trim(), q = L.m[k];
+  if (!q || k === L.cau) return {ok: false, msg: 'Cau luyen khong hop le'};
+  if (khongDau(L.kt) && khongDau(q.kt) !== khongDau(L.kt)) return {ok: false, msg: 'Cau luyen khong cung yeu cau can dat'};
+  const r = chamCau({loai: q.loai, da: q.da}, d.chon), dap = {dung: r.dung, dapan: q.da, gt: q.gt};
+  if (XEM_GV || L.hs.gv) { const s0 = Object.keys(((docTuongTu(L.ma)[L.x.ml] || {})[L.cau]) || {}).length; return Object.assign({ok: true, so: s0 + (r.dung ? 1 : 0), can: TT_CAN, xemgv: true}, dap); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_TT);
+    if (!sh) { sh = ss.insertSheet(TAB_TT); sh.getRange(1, 1, 1, HEAD_TT.length).setValues([HEAD_TT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    sh.appendRow([new Date(), "'" + L.ma, L.hs.ten || '', L.x.ml, String(L.x.matro).split(':')[0], L.x.bo, L.cau, k, r.dung, String(d.chon || '').slice(0, 30)]);
+  } finally { lock.releaseLock(); }
+  const so = Object.keys(((docTuongTu(L.ma)[L.x.ml] || {})[L.cau]) || {}).length;
+  return Object.assign({ok: true, so: Math.min(so, TT_CAN), can: TT_CAN}, dap);
+}
+// GV: thong ke luyen cau tuong tu cua lop: moi em, moi luot, moi cau sai -> so cau da dung / so lan thu
+function gvTuongTu(d) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_TT), hs = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_TT.length).getValues().forEach(function (r) {
+    const m = String(r[1]).trim().replace(/^'/, ''), tro = String(r[4]).trim(); if (!m || (d.matro && tro !== String(d.matro))) return;
+    const e = hs[m] = hs[m] || {ten: String(r[2]).trim(), cau: {}}, k = String(r[3]).trim() + '|' + String(r[6]).trim();
+    const c = e.cau[k] = e.cau[k] || {ml: String(r[3]).trim(), cau: String(r[6]).trim(), dung: {}, thu: 0, luc: 0};
+    c.thu++; if (r[8] === true) c.dung[String(r[7]).trim()] = 1;
+    if (r[0] instanceof Date && r[0].getTime() > c.luc) c.luc = r[0].getTime();
+  });
+  Object.keys(hs).forEach(function (m) { hs[m].cau = Object.keys(hs[m].cau).map(function (k) { const c = hs[m].cau[k]; return {ml: c.ml, cau: c.cau, dung: Math.min(TT_CAN, Object.keys(c.dung).length), thu: c.thu, luc: c.luc}; }); });
+  return {ok: true, lop: lopNay(), can: TT_CAN, hs: hs};
 }
 // HS mo xem 1 bai o trang xem lai -> ghi tab XEM LAI de GV biet em nao da xem
 // Tai khoan HS mo 1 tai nguyen (mo phong 3D, thi nghiem...): ghi 1 dong / lan mo
