@@ -50,7 +50,7 @@ function doGet(e) {
     const ma = String(p.mahs || '').trim();
     if (!ma) return json({ok: true, msg: 'So theo doi ' + lopNay() + ' dang hoat dong'});
     const hs = timHS(ma);
-    if (!hs) return json({ok: false, msg: 'Khong tim thay ma HS'});
+    if (!hs) { const ch = /^\d{8}$/.test(ma) ? hsTheoDuoi(ma.slice(-2)) : []; return json(ch.length ? {ok: false, chon: ch, msg: 'Chon ten'} : {ok: false, msg: 'Khong tim thay ma HS'}); }
     const dot = docCauHinh().filter(function (c) { return (c.mo || c.cho) && !c.giay && hopLop(c) && !(c.ca && c.ca !== c.madot); })
       .map(function (c) { return {madot: c.madot, ten: c.ten, phut: c.phut, tt: c.tt}; });
     return json({ok: true, hoten: hs.ten, dot: dot});
@@ -528,8 +528,15 @@ function gvLamLaiLop(d) {
 // Xem lai bai: SBD + ma xem rieng; chi cac dot GV bat "ChoXemLai = CO"
 // ---------------------------------------------------------------------
 function xemLai(d) {
-  const ma = String(d.mahs || '').trim();
-  const hs = timHS(ma);
+  let ma = String(d.mahs || '').trim();
+  let hs = timHS(ma);
+  // Lop gop: SBD (tien to lop gop + 2 so) khong co -> thu cac ban cung 2 so cuoi, ban nao dung ma xem thi vao luon; trung thi cho em chon ten
+  if (!hs && /^\d{8}$/.test(ma) && !d.gvxem) {
+    const ch = hsTheoDuoi(ma.slice(-2));
+    const khop = ch.filter(function (x) { const h = timHS(x.ma); return h && String(d.maxem || '').trim() && String(h.maxem || '').trim() === String(d.maxem || '').trim(); });
+    if (khop.length === 1) { ma = khop[0].ma; hs = timHS(ma); d.mahs = ma; }
+    else if (ch.length) return {ok: false, chon: ch, msg: 'Chon ten'};
+  }
   if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
   const ketqua = [];
   const X = {gtMap: null, nxMap: docNhanXet(), tlMap: null, llMap: null, ktMap: null};
@@ -597,7 +604,7 @@ function xemLaiTiep(ma, hs, ketqua) {
       bang.push({madot: c.madot, ten: c.ten, luc: b.luc, diem: b.diem, giay: !!c.giay, xem: !!c.xemlai});
     });
   } catch (e) {}
-  return {ok: true, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  return {ok: true, mahs: ma, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -3661,6 +3668,16 @@ function tcVao(d) {
   return Object.assign({ok: true, phut: t.phut, ten: t.ten, tt: t.tt, xp: t.xp, bayGio: Date.now(), boCau: bo, lan: lan, mahs: sbdV}, k);
 }
 // Lop gop: tim SBD trong DANHSACH theo 2 so cuoi + ho ten (bo dau, khong phan biet hoa thuong)
+// Lop gop (12AFTER...): em go 2 so cuoi -> cac ban trong danh sach co cung 2 so cuoi de em bam chon ten minh
+function hsTheoDuoi(duoi) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_DS), kq = [];
+  if (!sh || sh.getLastRow() < 2 || !/^\d{2}$/.test(duoi)) return kq;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) {
+    const m = String(r[0]).trim().replace(/^'/, '');
+    if (/^\d{8}$/.test(m) && m.slice(-2) === duoi && String(r[1]).trim()) kq.push({ma: m, ten: String(r[1]).trim()});
+  });
+  return kq.slice(0, 8);
+}
 function timSbdTheoTen(duoi, ten) {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_DS), kq = [], tn = khongDau(String(ten || '')).replace(/\s+/g, ' ').trim();
   if (!sh || sh.getLastRow() < 2 || !tn) return kq;

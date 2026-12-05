@@ -257,6 +257,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       .then(function (r) { return r.json(); })
       .then(function (j) {
         $('btnTim').disabled = false;
+        if (!j.ok && j.chon && j.chon.length) {   // lop gop (12AFTER): trung 2 so cuoi -> em bam dung ten minh
+          var m0 = $('msg'); m0.className = 'msg'; m0.innerHTML = '<div style="margin:6px 0 8px;font-weight:700">Em bấm đúng tên mình:</div>';
+          j.chon.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn2'; b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:left;font-size:17px;padding:10px 12px'; b.textContent = x.ten + ' · SBD ' + x.ma; b.onclick = function () { m0.textContent = ''; $('sbd').value = x.ma; $('btnTim').click(); }; m0.appendChild(b); });
+          return;
+        }
         if (!j.ok) return loi('Không tìm thấy SBD ' + ma + ' trong danh sách lớp.');
         if (!j.dot || !j.dot.length) return loi('Hiện chưa có bài kiểm tra nào đang mở.');
         hocSinh = { lop: lopChon.ten, url: lopChon.url, mahs: ma, hoten: j.hoten };

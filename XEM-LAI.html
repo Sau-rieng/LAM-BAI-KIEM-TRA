@@ -456,6 +456,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('lop').value = i; $('lop').onchange(); $('sbd').value = x.sbd; $('maxem').value = x.mx; $('btnXem').click();
   }, 0);
 
+  // Lop gop (12AFTER): nhieu ban trung 2 so cuoi -> em bam dung ten minh
+  function chonTenHS(ds, chon) {
+    var m = $('msg'); m.className = 'msg'; m.innerHTML = '<div style="margin:6px 0 8px;font-weight:700">Lớp có nhiều bạn trùng 2 số cuối – em bấm đúng tên mình:</div>';
+    ds.forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn2'; b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:left';
+      b.textContent = x.ten + ' · SBD ' + x.ma; b.onclick = function () { m.textContent = ''; chon(x.ma); }; m.appendChild(b);
+    });
+  }
   $('btnXem').onclick = function () {
     $('msg').className = 'msg'; $('msg').textContent = '';
     var s2 = $('sbd').value.trim();
@@ -473,11 +481,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       fetch(url, { method: 'POST', body: JSON.stringify(du) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
+          if (!j.ok && j.chon && j.chon.length) { $('btnXem').disabled = false; return chonTenHS(j.chon, function (m) { $('sbd').value = m; $('btnXem').click(); }); }
           if (!j.ok && /SBD hoac ma xem/i.test(j.msg || '')) { $('btnXem').disabled = false; try { localStorage.removeItem('hs_nho'); localStorage.removeItem('hs_dl'); } catch (e) {} if (window.__nen) { window.__nen = false; var t0 = $('tbNen'); if (t0) t0.remove(); duLieu = null; man('scrLogin'); } return loi('SBD hoặc mã xem bài chưa đúng.'); }
           if (!j.ok && /Tài khoản GV/.test(j.msg || '')) { $('btnXem').disabled = false; return loi(j.msg); }
           if (!j.ok && /Mã quản lý|Tạm khóa|chỉ để xem/.test(j.msg || '')) { $('btnXem').disabled = false; return loi(j.msg); }
           if (!j.ok) throw new Error(j.msg || 'loi');
           $('btnXem').disabled = false;
+          if (j.mahs && j.mahs !== du.mahs) { du.mahs = j.mahs; s2 = j.mahs; }   // lop gop: may tu nhan SBD that theo 2 so cuoi + ma xem
           try { if (window.__XEMHS) {} else if ($('nhoDN').checked) localStorage.setItem('hs_nho', JSON.stringify({ lop: lopChon.ten, sbd: s2, mx: mx })); else localStorage.removeItem('hs_nho'); } catch (e) {}
           // máy riêng đã Ghi nhớ: lưu bản sao để lần sau mở app hiện ngay, rồi mới cập nhật ngầm
           try { if (!window.__XEMHS && $('nhoDN').checked) localStorage.setItem('hs_dl', JSON.stringify({ sbd: s2, lop: lopChon.ten, mahs: du.mahs, t: Date.now(), j: j })); else localStorage.removeItem('hs_dl'); } catch (e) { try { localStorage.removeItem('hs_dl'); } catch (e2) {} }
