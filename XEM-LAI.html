@@ -228,6 +228,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <label class="nhoDN" style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="nhoDN" style="width:22px;height:22px;flex:none;margin:2px 0 0"> <span>Ghi nhớ đăng nhập trên máy này<br><small style="font-weight:400;color:var(--sub,#5b6475)">Lần sau tự vào. Chỉ tick trên máy riêng của em, <b>không tick trên iPad dùng chung</b>. Bấm Thoát là quên.</small></span></label>
   <button class="btn" id="btnXem">Đăng nhập</button>
   <p style="text-align:center;margin:10px 0 0"><button class="btn2" id="quenMK" type="button">🔑 Quên mật khẩu?</button></p>
+  <p class="caiApp" style="text-align:center;margin:10px 0 0"><a class="btn2" href="CAI-APP.html" style="display:inline-block;text-decoration:none">📲 Cài app lên điện thoại / máy tính</a></p>
   <div id="qmBox" hidden style="margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:12px">
     <p class="sub" style="margin-top:0">Chọn lớp và gõ SBD ở trên, rồi bấm Gửi mã. Mã 6 số sẽ gửi về <b>email trường</b> của em (hạn 10 phút).</p>
     <button class="btn2" id="qmGui" type="button">📧 Gửi mã về email</button>
@@ -258,6 +259,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       <button id="moTX" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moTX" hidden></i><b>Điểm TX</b><span id="soTX">Điểm thầy/cô cho trên lớp</span></button>
       <button id="moKT" class="ktBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>Kiến thức cần ôn</b><span id="soKT">Em yếu phần nào, câu nào sai</span></button>
       <button id="moLuyen" class="luyenBtn"><span class="ic" aria-hidden="true" data-bt="ong"></span><b>Luyện lại phần yếu</b><span>10 câu đúng phần em còn sai, có lời giải ngay</span></button>
+      <button id="moCai" class="txBtn caiApp" type="button"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>📲 Cài app lên máy</b><span>iPhone, Android, máy tính – mở nhanh như app thật</span></button>
       <button id="moMK" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>🔑 Đổi mật khẩu</b><span>Tự đặt mật khẩu (mã xem bài) của riêng em</span></button>
       <button id="moTin" class="tinBtn"><span class="ic" aria-hidden="true" data-bt="tin"></span><i class="dem" id="demTin" hidden></i><b>Hỏi thầy/cô</b><span id="soTin">Nhắn thắc mắc, xem trả lời</span></button>
     </div>
@@ -464,6 +466,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       b.textContent = x.ten + ' · SBD ' + x.ma; b.onclick = function () { m.textContent = ''; chon(x.ma); }; m.appendChild(b);
     });
   }
+  // Cai app: trinh duyet ho tro (Chrome, Edge, Coc Coc, Android) -> hoi cai ngay; khong thi mo trang huong dan
+  (function () {
+    var hoiCai = null, daCai = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (daCai) [].forEach.call(document.querySelectorAll('.caiApp'), function (x) { x.hidden = true; });
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoiCai = e; });
+    var mo = function (ev) { if (hoiCai) { if (ev) ev.preventDefault(); hoiCai.prompt(); hoiCai.userChoice.then(function () { hoiCai = null; }); } else location.href = 'CAI-APP.html'; };
+    var a = document.querySelector('p.caiApp a'); if (a) a.onclick = function (ev) { if (hoiCai) mo(ev); };
+    var b = $('moCai'); if (b) b.onclick = function () { mo(); };
+  })();
   $('btnXem').onclick = function () {
     $('msg').className = 'msg'; $('msg').textContent = '';
     var s2 = $('sbd').value.trim();
