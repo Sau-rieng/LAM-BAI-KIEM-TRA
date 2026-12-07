@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơ đồ tư duy KHTN 9 – Bài 22: Giới thiệu về hợp chất hữu cơ (KNTT)</title>
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif; color:var(--ink);
+         background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f7fb 70%); min-height:100vh; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:10px 18px; }
+  .bar h1 { font-size:17px; margin:0; color:#334155; }
+  .bar h1 small { font-weight:400; color:var(--muted); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:600; cursor:pointer; color:#334155; }
+  .btn:hover { background:#f1f5f9; }
+  .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .btn.primary:hover { background:#1d4ed8; }
+  .btn.labbtn { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .btn.labbtn:hover { background:#0284c7; }
+  .wrap { width:100%; max-width:1500px; margin:0 auto; padding:0 8px 8px; }
+  svg#map { width:100%; height:auto; display:block; user-select:none; }
+  .leaf, .trunk, .hubc { cursor:pointer; }
+  .leaf .hit { fill:transparent; }
+  .leaf:hover .lbl, .leaf:focus .lbl { font-size:20px; }
+  .leaf:hover .ico-bg, .leaf:focus .ico-bg { r:36; }
+  .leaf .lbl, .leaf .ico-bg { transition: all .15s; }
+  .leaf:focus, .trunk:focus, .hubc:focus { outline:none; }
+  .branch { transition: opacity .35s; }
+  .branch.hidden { opacity:0; pointer-events:none; }
+  .lbl { font-weight:800; font-size:18px; letter-spacing:.3px; }
+  .tlbl { font-weight:900; font-size:21px; letter-spacing:.5px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; margin:4px 0 14px; padding:0 12px; }
+  .backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .backdrop.open { display:flex; }
+  .panel { background:#fff; border-radius:20px; width:min(860px,100%); max-height:92vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); border-top:10px solid var(--c,#2563eb); }
+  .phead { display:flex; align-items:center; gap:14px; padding:18px 22px 8px; position:sticky; top:0; background:#fff; z-index:2; }
+  .phead .big { font-size:44px; line-height:1; }
+  .phead h2 { margin:0; font-size:23px; color:var(--c); }
+  .phead .crumb { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+  .phead .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:38px; height:38px; font-size:18px; cursor:pointer; }
+  .pbody { padding:6px 26px 20px; font-size:17.5px; line-height:1.6; }
+  .pbody ul { padding-left:22px; margin:6px 0; }
+  .pbody li { margin:6px 0; }
+  .eq { display:block; background:#f8fafc; border-left:5px solid var(--c); border-radius:8px; padding:6px 12px; margin:6px 0; font-family: "Cambria Math", "Times New Roman", serif; font-size:19.5px; }
+  .pbody table { border-collapse:collapse; width:100%; margin:10px 0; font-size:15.5px; }
+  .pbody th, .pbody td { border:1px solid #e2e8f0; padding:7px 9px; vertical-align:top; text-align:left; }
+  .pbody th { background:#f8fafc; color:#0f172a; }
+  .note { background:#fefce8; border-left:4px solid #eab308; padding:8px 12px; border-radius:8px; margin:8px 0; font-size:16px; }
+  .src { font-size:14px; color:var(--muted); margin-top:12px; border-top:1px dashed #e2e8f0; padding-top:8px; }
+  .pfoot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 22px 20px; border-top:1px solid #f1f5f9; }
+  .pfoot .go { background:var(--c); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .lab3d { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .nav { margin-left:auto; display:flex; gap:6px; }
+  .q { border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin:12px 0; }
+  .q .qt { font-weight:700; margin-bottom:6px; }
+  .q label { display:block; padding:6px 10px; border-radius:10px; cursor:pointer; margin:3px 0; border:1.5px solid transparent; }
+  .q label:hover { background:#f8fafc; }
+  .q input { margin-right:8px; }
+  .q label.right { background:#dcfce7; border-color:#22c55e; }
+  .q label.wrong { background:#fee2e2; border-color:#ef4444; }
+  .q .exp { display:none; font-size:15px; background:#f8fafc; border-radius:10px; padding:8px 10px; margin-top:6px; }
+  .q.done .exp { display:block; }
+  .score { font-size:21px; font-weight:800; color:var(--c); }
+  #lab { position:fixed; inset:0; background:#f8fafc; z-index:80; display:none; flex-direction:column; }
+  #lab.open { display:flex; }
+  .lab-head { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:4px solid #0ea5e9; background:#fff; }
+  .lab-head .lab-ic { font-size:32px; }
+  .lab-head h2 { margin:0; font-size:21px; color:#0369a1; }
+  .lab-crumb { font-size:12px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.5px; }
+  .lab-head .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer; }
+  .lab-main { flex:1; display:flex; min-height:0; }
+  .lab-canvas { flex:1; position:relative; min-width:0; background:#ffffff; display:flex; align-items:center; justify-content:center; }
+  .lab-canvas canvas { display:block; width:100%; height:100%; }
+  .lab-side { width:390px; max-width:44%; overflow:auto; padding:14px 18px; background:#fff; border-left:1px solid #e2e8f0; font-size:15.5px; line-height:1.55; }
+  .lab-vars { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .vbtn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; font-weight:600; color:#334155; }
+  .vbtn.on { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .lab-ctrl { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .lab-ctrl .go { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .lab-info h3 { font-size:14.5px; margin:12px 0 4px; color:#0369a1; text-transform:uppercase; letter-spacing:.4px; }
+  .lab-info p { margin:4px 0; }
+  .lab-info .obs { background:#ecfeff; border-radius:10px; padding:9px 11px; }
+  .lab-info .eq { background:#f8fafc; border-left:5px solid #0ea5e9; border-radius:8px; padding:5px 10px; margin:5px 0; font-family:"Cambria Math","Times New Roman",serif; font-size:18.5px; }
+  @media (max-width: 820px) { .lab-main { flex-direction:column; } .lab-side { width:auto; max-width:none; height:48%; border-left:none; border-top:1px solid #e2e8f0; } }
+  @media print { .bar .btns, .hint { display:none; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>KHTN 9 · Bài 22: Giới thiệu về hợp chất hữu cơ <small>· KNTT · SGK tr. 103–106</small></h1>
+  <div class="btns">
+    <button class="btn" id="btnStep">▶ Hiện từng nhánh</button>
+    <button class="btn" id="btnAll">Hiện tất cả</button>
+    <button class="btn labbtn" id="btnLabTop">🔬 Thí nghiệm mô phỏng</button>
+    <button class="btn primary" id="btnQuizAll">📝 Luyện tập cả bài</button>
+  </div>
+</div>
+
+<div class="wrap"><svg id="map" viewBox="0 0 1600 1060" role="img" aria-label="Sơ đồ tư duy Bài 22: Giới thiệu về hợp chất hữu cơ"></svg></div>
+<p class="hint">💡 Nhấp vào vòng tròn giữa, tên nhánh hoặc từng ý (chữ, hình) để xem kiến thức chuẩn SGK KNTT, chạy thí nghiệm mô phỏng và làm trắc nghiệm. Phím ← → chuyển ý khi đang mở.</p>
+
+<div class="backdrop" id="bd"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<div id="lab">
+  <div class="lab-head">
+    <div class="lab-ic">🔬</div>
+    <div>
+      <div class="lab-crumb">Phòng thí nghiệm mô phỏng · KHTN 9 – Bài 22 (KNTT)</div>
+      <h2 id="labTitle">Mô phỏng trực quan</h2>
+    </div>
+    <button class="x" id="labClose" title="Đóng">✕</button>
+  </div>
+  <div class="lab-main">
+    <div class="lab-canvas"><canvas id="simCanvas"></canvas></div>
+    <div class="lab-side">
+      <div class="lab-vars" id="labTabs">
+  <button class="vbtn on" data-sim="cls">🗂️ Phân loại HCHC</button>
+  <button class="vbtn" data-sim="val">⚛️ Kiểm tra hoá trị</button>
+</div>
+      <div class="lab-ctrl" id="labCtrl"></div>
+      <div class="lab-info" id="labInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HUB_LINES = ["KHTN 9 · BÀI 22", "HỢP CHẤT", "HỮU CƠ"];
+const DATA = {"hub": {"id": "hub", "icon": "🧬", "color": "#1e40af", "crumb": "KHTN 9 · Kết nối tri thức với cuộc sống", "title": "Bài 22: Giới thiệu về hợp chất hữu cơ", "html": "<p>Mở đầu Chương VII: nêu được <b>khái niệm hợp chất hữu cơ, hoá học hữu cơ</b>; <b>công thức phân tử, công thức cấu tạo</b> và ý nghĩa; <b>đặc điểm cấu tạo</b> hợp chất hữu cơ; phân biệt chất vô cơ hay hữu cơ theo công thức phân tử; phân loại sơ bộ thành <b>hydrocarbon</b> và <b>dẫn xuất của hydrocarbon</b>.</p><ul><li><b>Nhánh 1:</b> Khái niệm hợp chất hữu cơ &amp; hoá học hữu cơ.</li><li><b>Nhánh 2:</b> Phân loại hợp chất hữu cơ.</li><li><b>Nhánh 3:</b> Công thức phân tử &amp; công thức cấu tạo.</li><li><b>Nhánh 4:</b> Đặc điểm cấu tạo hợp chất hữu cơ.</li></ul><div class='src'>SGK KHTN 9 (KNTT), Bài 22, tr. 103–106.</div>", "lab": "cls"}, "branches": [{"id": "b1", "name": "1. HỢP CHẤT HỮU CƠ", "short": ["1. HỢP CHẤT", "HỮU CƠ"], "color": "#2563eb", "side": -1, "tx": 520, "ty": 265, "icon": "🌿", "html": "<p>Hợp chất của carbon là <b>hợp chất hữu cơ</b>, trừ carbon monoxide, carbon dioxide, các muối carbonate,…</p><div class='src'>SGK KHTN 9 (KNTT), mục I, tr. 103–104.</div>", "leaves": [{"id": "b1_def", "label": "Khái niệm HCHC", "icon": "🧪", "x": 235, "y": 145, "html": "<ul><li>Hợp chất của carbon là hợp chất hữu cơ (trừ CO, CO<sub>2</sub>, muối carbonate,…).</li><li>Ví dụ (Hình 22.1): butane C<sub>4</sub>H<sub>10</sub> (khí hoá lỏng làm nhiên liệu), ethylic alcohol C<sub>2</sub>H<sub>5</sub>OH (trong đồ uống có cồn), acetic acid CH<sub>3</sub>COOH (trong giấm), urea CO(NH<sub>2</sub>)<sub>2</sub> (phân đạm).</li><li>Phân biệt theo CTPT: C<sub>6</sub>H<sub>6</sub>, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, C<sub>2</sub>H<sub>4</sub>, CH<sub>3</sub>Cl, CH<sub>3</sub>OH là hữu cơ; H<sub>2</sub>SO<sub>4</sub>, H<sub>2</sub>CO<sub>3</sub>, CaCO<sub>3</sub>, KNO<sub>3</sub>, NaOH, Al<sub>2</sub>O<sub>3</sub> là vô cơ.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 103–104.</div>"}, {"id": "b1_chem", "label": "Hoá học hữu cơ", "icon": "📚", "x": 215, "y": 365, "html": "<ul><li>Ngành khoa học chuyên nghiên cứu về các hợp chất hữu cơ là một chuyên ngành của Hoá học, gọi là <b>Hoá học hữu cơ</b>.</li><li>Thuật ngữ do Jacob Berzelius đưa ra năm 1806; năm 1828 Friedrich Wöhler tổng hợp urea từ chất vô cơ.</li><li>Số lượng hợp chất hữu cơ lớn hơn rất nhiều số lượng chất vô cơ.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 103–104.</div>"}]}, {"id": "b2", "name": "2. PHÂN LOẠI HCHC", "short": ["2. PHÂN LOẠI", "HCHC"], "color": "#ea580c", "side": 1, "tx": 1080, "ty": 265, "icon": "🗂️", "lab": "cls", "html": "<p>Phân loại phổ biến nhất là dựa trên <b>thành phần nguyên tố</b>: hợp chất hữu cơ chia làm hai loại là <b>hydrocarbon</b> và <b>dẫn xuất của hydrocarbon</b>.</p><div class='src'>SGK KHTN 9 (KNTT), mục IV, tr. 106.</div>", "leaves": [{"id": "b2_hc", "label": "Hydrocarbon", "icon": "⛽", "x": 1365, "y": 145, "lab": "cls", "html": "<ul><li>Thành phần phân tử <b>chỉ chứa các nguyên tố carbon và hydrogen</b>.</li><li>Ví dụ: CH<sub>4</sub>, CH<sub>2</sub>=CH<sub>2</sub>, CH<sub>3</sub>CH<sub>2</sub>CH<sub>3</sub>, CH<sub>3</sub>CH=CH<sub>2</sub>.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 106.</div>"}, {"id": "b2_dx", "label": "Dẫn xuất", "icon": "🧴", "x": 1365, "y": 365, "lab": "cls", "html": "<ul><li>Trong thành phần phân tử, ngoài carbon còn có <b>nguyên tố khác</b> như oxygen, nitrogen, chlorine,… và thường có hydrogen.</li><li>Ví dụ: CH<sub>3</sub>Cl, CH<sub>3</sub>CH<sub>2</sub>OH, CH<sub>3</sub>COOH, CH<sub>3</sub>NH<sub>2</sub>, CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 106.</div>"}]}, {"id": "b3", "name": "3. CTPT & CTCT", "short": ["3. CÔNG THỨC", "PHÂN TỬ & CẤU TẠO"], "color": "#16a34a", "side": -1, "tx": 520, "ty": 795, "icon": "🔗", "lab": "val", "html": "<p>Để hiểu mối liên hệ giữa cấu tạo và tính chất, cần quan tâm cả <b>công thức phân tử</b> và <b>công thức cấu tạo</b>.</p><div class='src'>SGK KHTN 9 (KNTT), mục II, tr. 104–105.</div>", "leaves": [{"id": "b3_ctpt", "label": "Công thức phân tử", "icon": "🔢", "x": 235, "y": 690, "html": "<ul><li>Cho biết <b>thành phần nguyên tố</b> và <b>số lượng nguyên tử của mỗi nguyên tố</b> trong phân tử.</li><li>Ví dụ: C<sub>2</sub>H<sub>6</sub>O gồm 2 nguyên tử C, 6 nguyên tử H, 1 nguyên tử O.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 104.</div>"}, {"id": "b3_ctct", "label": "Công thức cấu tạo", "icon": "🧩", "x": 235, "y": 895, "lab": "val", "html": "<ul><li>Cho biết <b>trật tự liên kết và cách thức liên kết</b> giữa các nguyên tử trong phân tử.</li><li><b>Liên kết đơn</b> (một cặp electron dùng chung): một gạch nối (–). <b>Liên kết đôi</b> (hai cặp electron dùng chung): hai gạch nối (=).</li><li>Dạng <b>thu gọn</b>: viết gộp nguyên tử hydrogen vào nguyên tử liên kết với nó, ví dụ C<sub>2</sub>H<sub>6</sub>: CH<sub>3</sub>–CH<sub>3</sub>; C<sub>2</sub>H<sub>4</sub>: CH<sub>2</sub>=CH<sub>2</sub>.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 104–105.</div>"}]}, {"id": "b4", "name": "4. ĐẶC ĐIỂM CẤU TẠO", "short": ["4. ĐẶC ĐIỂM", "CẤU TẠO"], "color": "#7c3aed", "side": 1, "tx": 1080, "ty": 795, "icon": "⚛️", "lab": "val", "html": "<p>Thành phần phân tử hợp chất hữu cơ <b>nhất thiết phải chứa carbon</b>, thường có hydrogen, oxygen, nitrogen, chlorine, sulfur,…</p><div class='src'>SGK KHTN 9 (KNTT), mục III, tr. 105–106.</div>", "leaves": [{"id": "b4_val", "label": "Hoá trị & liên kết", "icon": "📏", "x": 1365, "y": 650, "lab": "val", "html": "<ul><li>Hợp chất hữu cơ tạo thành chủ yếu từ các nguyên tố phi kim → liên kết hoá học chủ yếu là <b>liên kết cộng hoá trị</b>.</li><li>Trong phân tử hợp chất hữu cơ, <b>carbon luôn có hoá trị IV</b> (H hoá trị I, O hoá trị II).</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 105.</div>"}, {"id": "b4_ch", "label": "Các dạng mạch C", "icon": "⛓️", "x": 1365, "y": 795, "html": "<p>Các nguyên tử carbon có thể liên kết trực tiếp với nhau tạo thành <b>mạch carbon</b> (Hình 22.3):</p><ul><li>Mạch hở, không phân nhánh: CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–CH<sub>3</sub></li><li>Mạch hở, phân nhánh: CH<sub>3</sub>–CH(CH<sub>3</sub>)–CH<sub>3</sub></li><li>Mạch vòng.</li></ul><p>Hệ quả: có nhiều chất hữu cơ khác nhau nhưng <b>cùng công thức phân tử</b>.</p><div class='src'>SGK KHTN 9 (KNTT), tr. 105.</div>"}, {"id": "b4_prop", "label": "Cấu tạo & tính chất", "icon": "🧩", "x": 1365, "y": 940, "html": "<p>Tính chất của hợp chất hữu cơ phụ thuộc đồng thời vào <b>thành phần phân tử</b> và <b>cấu tạo hoá học</b> (Bảng 22.1):</p><table><tr><th>Chất</th><th>CTCT</th><th>Vật lí</th><th>Với natri</th></tr><tr><td>Methyl chloride</td><td>CH<sub>3</sub>–Cl</td><td>Khí, tan rất ít</td><td>Không</td></tr><tr><td>Ethylic alcohol</td><td>CH<sub>3</sub>–CH<sub>2</sub>–OH</td><td>Lỏng, tan vô hạn</td><td>Có</td></tr><tr><td>Dimethyl ether</td><td>CH<sub>3</sub>–O–CH<sub>3</sub></td><td>Khí, tan ít</td><td>Không</td></tr></table><div class='src'>SGK KHTN 9 (KNTT), tr. 106.</div>"}]}]};
+const QUIZZES = [{"b": "b1", "q": "Chất nào sau đây là hợp chất hữu cơ?", "opts": ["CO₂", "CaCO₃", "CH₄", "H₂CO₃"], "a": 2, "exp": "CH₄ là hợp chất hữu cơ; CO₂, CaCO₃, H₂CO₃ là hợp chất vô cơ (tr. 103–104).<br><i>Kiến thức: Khái niệm hợp chất hữu cơ, hóa học hữu cơ; phân biệt chất vô cơ – hữu cơ · Mức độ: Biết</i>"}, {"b": "b1", "q": "Dãy nào chỉ gồm các hợp chất hữu cơ?", "opts": ["CH₄, C₂H₄, CO₂", "C₂H₅OH, CH₃COOH, C₆H₁₂O₆", "C₂H₄, Na₂CO₃, CH₃Cl", "CO, CH₄, C₂H₆"], "a": 1, "exp": "CO₂, Na₂CO₃, CO là chất vô cơ (tr. 103).<br><i>Kiến thức: Khái niệm hợp chất hữu cơ, hóa học hữu cơ; phân biệt chất vô cơ – hữu cơ · Mức độ: Hiểu</i>"}, {"b": "b1", "q": "Urea CO(NH₂)₂ được dùng làm", "opts": ["nhiên liệu", "phân đạm", "giấm ăn", "đồ uống có cồn"], "a": 1, "exp": "Hình 22.1: urea là một loại phân đạm (tr. 103).<br><i>Kiến thức: Khái niệm hợp chất hữu cơ, hóa học hữu cơ; phân biệt chất vô cơ – hữu cơ · Mức độ: Biết</i>"}, {"b": "b2", "q": "Chất nào sau đây là hydrocarbon?", "opts": ["C₂H₅OH", "CH₃COOH", "C₃H₈", "CH₃Cl"], "a": 2, "exp": "Hydrocarbon chỉ chứa C và H (tr. 106).<br><i>Kiến thức: Phân loại hợp chất hữu cơ: hydrocarbon, dẫn xuất của hydrocarbon · Mức độ: Biết</i>"}, {"b": "b2", "q": "Chất nào sau đây là dẫn xuất của hydrocarbon?", "opts": ["CH₄", "C₂H₄", "C₄H₁₀", "CH₃NH₂"], "a": 3, "exp": "CH₃NH₂ ngoài C, H còn có N (tr. 106).<br><i>Kiến thức: Phân loại hợp chất hữu cơ: hydrocarbon, dẫn xuất của hydrocarbon · Mức độ: Biết</i>"}, {"b": "b2", "q": "Nhóm chất nào gồm toàn hydrocarbon?", "opts": ["CH₄, C₂H₄, C₃H₈", "CH₄, CH₃Cl, C₂H₆", "C₂H₄, C₂H₅OH, C₄H₁₀", "C₃H₆, CH₃COOH, C₃H₈"], "a": 0, "exp": "CH₄, C₂H₄, C₃H₈ chỉ chứa C và H.<br><i>Kiến thức: Phân loại hợp chất hữu cơ: hydrocarbon, dẫn xuất của hydrocarbon · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Công thức cấu tạo cho biết", "opts": ["chỉ thành phần nguyên tố", "chỉ số lượng nguyên tử mỗi nguyên tố", "trật tự liên kết và cách thức liên kết giữa các nguyên tử", "khối lượng phân tử"], "a": 2, "exp": "Định nghĩa công thức cấu tạo (tr. 104).<br><i>Kiến thức: Công thức phân tử, công thức cấu tạo và ý nghĩa · Mức độ: Biết</i>"}, {"b": "b3", "q": "Liên kết đôi trong công thức cấu tạo được biểu diễn bằng", "opts": ["một gạch nối (–)", "hai gạch nối (=)", "ba gạch nối", "dấu chấm"], "a": 1, "exp": "Liên kết đôi: hai cặp electron dùng chung, biểu diễn bằng hai gạch nối (tr. 104).<br><i>Kiến thức: Công thức phân tử, công thức cấu tạo và ý nghĩa · Mức độ: Biết</i>"}, {"b": "b3", "q": "Công thức cấu tạo thu gọn của C₂H₆ là", "opts": ["CH₂=CH₂", "CH₃–CH₃", "CH₃–OH", "CH₄"], "a": 1, "exp": "Bảng ví dụ tr. 104: C₂H₆ → CH₃–CH₃.<br><i>Kiến thức: Công thức phân tử, công thức cấu tạo và ý nghĩa · Mức độ: Hiểu</i>"}, {"b": "b4", "q": "Trong phân tử hợp chất hữu cơ, carbon luôn có hoá trị", "opts": ["I", "II", "III", "IV"], "a": 3, "exp": "Carbon luôn có hoá trị IV (tr. 105).<br><i>Kiến thức: Đặc điểm cấu tạo hợp chất hữu cơ: hóa trị, liên kết, mạch carbon · Mức độ: Biết</i>"}, {"b": "b4", "q": "Liên kết hoá học chủ yếu trong hợp chất hữu cơ là", "opts": ["liên kết ion", "liên kết cộng hoá trị", "liên kết kim loại", "không có liên kết"], "a": 1, "exp": "Hợp chất hữu cơ tạo chủ yếu từ phi kim → liên kết cộng hoá trị (tr. 105).<br><i>Kiến thức: Đặc điểm cấu tạo hợp chất hữu cơ: hóa trị, liên kết, mạch carbon · Mức độ: Biết</i>"}, {"b": "b4", "q": "Công thức cấu tạo nào sau đây viết SAI hoá trị?", "opts": ["CH₃–CH₃", "CH₂=CH₂", "CH₃–CH₂–OH", "CH₃–CH₃–CH₃"], "a": 3, "exp": "Ở CH₃–CH₃–CH₃, C ở giữa có 5 liên kết, sai hoá trị IV.<br><i>Kiến thức: Đặc điểm cấu tạo hợp chất hữu cơ: hóa trị, liên kết, mạch carbon · Mức độ: Hiểu</i>"}, {"b": "b4", "q": "Ethylic alcohol và dimethyl ether có cùng CTPT C₂H₆O nhưng tính chất khác nhau vì", "opts": ["khác thành phần nguyên tố", "khác số nguyên tử", "khác cấu tạo hoá học", "khác khối lượng phân tử"], "a": 2, "exp": "Tính chất phụ thuộc thành phần và cấu tạo hoá học (Bảng 22.1, tr. 106).<br><i>Kiến thức: Đặc điểm cấu tạo hợp chất hữu cơ: hóa trị, liên kết, mạch carbon · Mức độ: Vận dụng</i>"}, {"b": "b4", "q": "Số công thức cấu tạo mạch hở có thể có của C₄H₁₀ là", "opts": ["1", "2", "3", "4"], "a": 1, "exp": "CH₃–CH₂–CH₂–CH₃ (không nhánh) và CH₃–CH(CH₃)–CH₃ (phân nhánh) (Hình 22.2, tr. 105).<br><i>Kiến thức: Đặc điểm cấu tạo hợp chất hữu cơ: hóa trị, liên kết, mạch carbon · Mức độ: Vận dụng</i>"}];
+
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const CX = 800, CY = 530;
+const defs = el('defs', {}, svg);
+const f = el('filter', { id:'sh', x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs);
+el('feDropShadow', { dx:0, dy:4, stdDeviation:6, 'flood-opacity':'.14' }, f);
+
+const allNodes = [DATA.hub];
+DATA.branches.forEach(b => {
+  allNodes.push(b);
+  b.leaves.forEach(l => allNodes.push({ ...l, color: b.color, crumb: b.name, branchId: b.id }));
+});
+
+const branchGroups = [];
+DATA.branches.forEach(b => {
+  const g = el('g', { class:'branch', id:'grp_'+b.id }, svg);
+  branchGroups.push(g);
+  const mx = (CX + b.tx) / 2;
+  el('path', { d:`M ${CX} ${CY} C ${mx} ${CY}, ${mx} ${b.ty}, ${b.tx} ${b.ty}`, fill:'none', stroke:b.color, 'stroke-width':14, 'stroke-linecap':'round', opacity:'.9' }, g);
+  b.leaves.forEach(l => {
+    const lx1 = b.tx + b.side * 90, lx2 = l.x - b.side * 90;
+    el('path', { d:`M ${b.tx} ${b.ty} C ${lx1} ${b.ty}, ${lx2} ${l.y}, ${l.x} ${l.y}`, fill:'none', stroke:b.color, 'stroke-width':5, 'stroke-linecap':'round', opacity:'.78' }, g);
+  });
+  const tg = el('g', { class:'trunk', tabindex:'0' }, g);
+  el('rect', { x: b.tx - 118, y: b.ty - 36, width:236, height:72, rx:36, fill:'#fff', stroke:b.color, 'stroke-width':5, filter:'url(#sh)' }, tg);
+  b.short.forEach((line, idx) => {
+    const t = el('text', { x: b.tx, y: b.ty - 6 + idx*24, 'text-anchor':'middle', class:'tlbl', fill:b.color }, tg);
+    t.textContent = line;
+  });
+  tg.addEventListener('click', () => openNode(b.id));
+  b.leaves.forEach(l => {
+    const lg = el('g', { class:'leaf', tabindex:'0' }, g);
+    el('circle', { cx:l.x, cy:l.y, r:32, fill:'#fff', stroke:b.color, 'stroke-width':4, class:'ico-bg', filter:'url(#sh)' }, lg);
+    const ic = el('text', { x:l.x, y:l.y + 10, 'text-anchor':'middle', 'font-size':28 }, lg);
+    ic.textContent = l.icon;
+    const tx = b.side < 0 ? l.x - 44 : l.x + 44;
+    const anchor = b.side < 0 ? 'end' : 'start';
+    const lbl = el('text', { x:tx, y:l.y + 6, 'text-anchor':anchor, class:'lbl', fill:'#1e293b' }, lg);
+    lbl.textContent = l.label;
+    el('rect', { x: b.side < 0 ? l.x - 245 : l.x - 35, y: l.y - 36, width:280, height:72, class:'hit' }, lg);
+    lg.addEventListener('click', () => openNode(l.id));
+  });
+});
+
+const hg = el('g', { class:'hubc', tabindex:'0' }, svg);
+el('circle', { cx:CX, cy:CY, r:112, fill:'#1e40af', stroke:'#ffffff', 'stroke-width':8, filter:'url(#sh)' }, hg);
+el('circle', { cx:CX, cy:CY, r:98, fill:'none', stroke:'#93c5fd', 'stroke-width':2.5, 'stroke-dasharray':'6 5' }, hg);
+const h1 = el('text', { x:CX, y:CY-34, 'text-anchor':'middle', fill:'#dbeafe', 'font-size':15, 'font-weight':800 }, hg);
+h1.textContent = HUB_LINES[0];
+const h2 = el('text', { x:CX, y:CY-4, 'text-anchor':'middle', fill:'#ffffff', 'font-size':21, 'font-weight':900 }, hg);
+h2.textContent = HUB_LINES[1];
+const h3 = el('text', { x:CX, y:CY+24, 'text-anchor':'middle', fill:'#fde047', 'font-size':19, 'font-weight':900 }, hg);
+h3.textContent = HUB_LINES[2];
+const h4 = el('text', { x:CX, y:CY+54, 'text-anchor':'middle', fill:'#bfdbfe', 'font-size':14, 'font-weight':700 }, hg);
+h4.textContent = 'Nhấp xem tổng quan';
+hg.addEventListener('click', () => openNode('hub'));
+
+let stepIdx = branchGroups.length;
+document.getElementById('btnStep').addEventListener('click', () => {
+  if (stepIdx >= branchGroups.length) { stepIdx = 0; branchGroups.forEach(g => g.classList.add('hidden')); }
+  branchGroups[stepIdx].classList.remove('hidden'); stepIdx++;
+});
+document.getElementById('btnAll').addEventListener('click', () => {
+  stepIdx = branchGroups.length; branchGroups.forEach(g => g.classList.remove('hidden'));
+});
+
+const bd = document.getElementById('bd'), panel = document.getElementById('panel');
+let curIdx = 0;
+function openNode(id) {
+  curIdx = allNodes.findIndex(n => n.id === id);
+  if (curIdx < 0) curIdx = 0;
+  renderNode(allNodes[curIdx]);
+  bd.classList.add('open');
+}
+function renderNode(n) {
+  panel.style.setProperty('--c', n.color || '#1e40af');
+  const title = n.title || n.name || n.label;
+  const crumb = n.crumb || 'Bài 22 · KHTN 9 (KNTT)';
+  const branchId = n.branchId || (n.id.startsWith('b') ? n.id : null);
+  panel.innerHTML = `
+    <div class="phead">
+      <div class="big">${n.icon || '📘'}</div>
+      <div><div class="crumb">${crumb}</div><h2>${title}</h2></div>
+      <button class="x" onclick="closePanel()" title="Đóng">✕</button>
+    </div>
+    <div class="pbody">${n.html}</div>
+    <div class="pfoot">
+      ${branchId ? `<button class="go" onclick="openQuiz('${branchId}')">📝 Luyện tập nhánh này</button>` : `<button class="go" onclick="openQuiz(null)">📝 Luyện tập cả bài</button>`}
+      ${n.lab ? `<button class="lab3d" onclick="openLab('${n.lab}')">🔬 Mở thí nghiệm mô phỏng</button>` : ''}
+      <div class="nav">
+        <button class="btn" onclick="navNode(-1)">← Trước</button>
+        <button class="btn" onclick="navNode(1)">Sau →</button>
+      </div>
+    </div>`;
+}
+function navNode(dir) { curIdx = (curIdx + dir + allNodes.length) % allNodes.length; renderNode(allNodes[curIdx]); }
+function closePanel() { bd.classList.remove('open'); }
+bd.addEventListener('click', e => { if (e.target === bd) closePanel(); });
+document.addEventListener('keydown', e => {
+  if (!bd.classList.contains('open')) return;
+  if (e.key === 'Escape') closePanel();
+  if (e.key === 'ArrowLeft') navNode(-1);
+  if (e.key === 'ArrowRight') navNode(1);
+});
+
+document.getElementById('btnQuizAll').addEventListener('click', () => openQuiz(null));
+function openQuiz(branchId) {
+  const list = branchId ? QUIZZES.filter(q => q.b === branchId) : QUIZZES;
+  const c = branchId ? (DATA.branches.find(x => x.id === branchId)?.color || '#2563eb') : '#2563eb';
+  panel.style.setProperty('--c', c);
+  const title = branchId ? 'Luyện tập: ' + DATA.branches.find(x => x.id === branchId).name : 'Luyện tập cả Bài 22 (' + list.length + ' câu)';
+  let html = `<div class="phead"><div class="big">📝</div><div><div class="crumb">Trắc nghiệm KHTN 9 · KNTT</div><h2>${title}</h2></div><button class="x" onclick="closePanel()">✕</button></div><div class="pbody">`;
+  list.forEach((item, i) => {
+    html += `<div class="q" id="q_${i}"><div class="qt">Câu ${i+1}: ${item.q}</div>`;
+    item.opts.forEach((o, oi) => { html += `<label><input type="radio" name="q_${i}" value="${oi}">${String.fromCharCode(65+oi)}. ${o}</label>`; });
+    html += `<div class="exp">💡 <b>Giải thích:</b> ${item.exp}</div></div>`;
+  });
+  html += `</div><div class="pfoot"><button class="go" id="btnCheck">✔ Chấm điểm</button><span class="score" id="qScore"></span><div class="nav"><button class="btn" onclick="openQuiz(${branchId ? `'${branchId}'` : 'null'})">↻ Làm lại</button></div></div>`;
+  panel.innerHTML = html;
+  bd.classList.add('open');
+  document.getElementById('btnCheck').addEventListener('click', () => {
+    let ok = 0;
+    list.forEach((item, i) => {
+      const box = document.getElementById('q_' + i); box.classList.add('done');
+      const labels = box.querySelectorAll('label'); const sel = box.querySelector('input:checked');
+      labels.forEach((lb, oi) => { lb.classList.remove('right','wrong'); if (oi === item.a) lb.classList.add('right'); });
+      if (sel) { const v = Number(sel.value); if (v === item.a) ok++; else labels[v].classList.add('wrong'); }
+    });
+    document.getElementById('qScore').textContent = `Kết quả: ${ok}/${list.length} câu đúng`;
+  });
+}
+
+const lab = document.getElementById('lab'), canvas = document.getElementById('simCanvas'), ctx = canvas.getContext('2d');
+let rafId = null;
+document.getElementById('btnLabTop').addEventListener('click', () => openLab(DEFAULT_SIM));
+document.getElementById('labClose').addEventListener('click', closeLab);
+document.querySelectorAll('#labTabs .vbtn').forEach(btn => btn.addEventListener('click', () => selectSim(btn.dataset.sim)));
+function openLab(simName) { closePanel(); lab.classList.add('open'); selectSim(simName || DEFAULT_SIM); resizeCanvas(); if (!rafId) loop(); }
+function closeLab() { lab.classList.remove('open'); if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+function resizeCanvas() { const r = canvas.parentElement.getBoundingClientRect(); canvas.width = Math.max(300, r.width * devicePixelRatio); canvas.height = Math.max(260, r.height * devicePixelRatio); }
+window.addEventListener('resize', () => { if (lab.classList.contains('open')) resizeCanvas(); });
+
+
+const DEFAULT_SIM = 'cls';
+let curSim = 'cls';
+let simState = { itemIdx: 0, valIdx: 0, t: 0 };
+const ITEMS_22 = [
+  { f:'CH₄', name:'Methane', type:'Hydrocarbon', col:'#2563eb', desc:'Chỉ chứa C và H → Hydrocarbon.' },
+  { f:'C₂H₅OH', name:'Ethylic alcohol', type:'Dẫn xuất hydrocarbon', col:'#16a34a', desc:'Chứa C, H và O → Dẫn xuất của hydrocarbon.' },
+  { f:'CO₂', name:'Carbon dioxide', type:'Hợp chất vô cơ', col:'#dc2626', desc:'Oxide của carbon là ngoại lệ → Hợp chất vô cơ.' },
+  { f:'C₂H₄', name:'Ethylene', type:'Hydrocarbon', col:'#2563eb', desc:'Chỉ chứa C và H → Hydrocarbon.' },
+  { f:'CH₃COOH', name:'Acetic acid', type:'Dẫn xuất hydrocarbon', col:'#16a34a', desc:'Chứa C, H và O → Dẫn xuất của hydrocarbon.' },
+  { f:'CaCO₃', name:'Calcium carbonate', type:'Hợp chất vô cơ', col:'#dc2626', desc:'Muối carbonate là ngoại lệ → Hợp chất vô cơ.' }
+];
+const VALS_22 = [
+  { f:'CH₄', struct:'H – C(H)(H) – H', ok:true, note:'C có 4 liên kết (hoá trị IV), mỗi H có 1 liên kết (hoá trị I) → ĐÚNG.' },
+  { f:'C₂H₅OH', struct:'CH₃ – CH₂ – O – H', ok:true, note:'Mỗi C có 4 liên kết, O có 2 liên kết, H có 1 liên kết → ĐÚNG.' },
+  { f:'CH₃–CH₃–CH₃', struct:'C giữa có 5 liên kết!', ok:false, note:'C giữa liên kết với 3 H và 2 C → hoá trị V → SAI!' }
+];
+
+function selectSim(name) {
+  curSim = name;
+  document.querySelectorAll('#labTabs .vbtn').forEach(b => b.classList.toggle('on', b.dataset.sim === name));
+  const title = document.getElementById('labTitle'), ctrl = document.getElementById('labCtrl'), info = document.getElementById('labInfo');
+  if (name === 'cls') {
+    title.textContent = 'Mô phỏng 1: Phân loại Hợp chất hữu cơ & Vô cơ';
+    ctrl.innerHTML = ITEMS_22.map((x,i) => `<button class="vbtn ${simState.itemIdx===i?'on':''}" onclick="simState.itemIdx=${i};selectSim('cls')">${x.f}</button>`).join('');
+    const it = ITEMS_22[simState.itemIdx];
+    info.innerHTML = `<h3>Chất đang chọn</h3><p><b>${it.f} (${it.name})</b></p><h3>Phân loại</h3><div class="obs"><b>${it.type}</b><br>${it.desc}</div>`;
+  } else {
+    title.textContent = 'Mô phỏng 2: Kiểm tra hoá trị C (IV), H (I), O (II)';
+    ctrl.innerHTML = VALS_22.map((x,i) => `<button class="vbtn ${simState.valIdx===i?'on':''}" onclick="simState.valIdx=${i};selectSim('val')">${x.f}</button>`).join('');
+    const it = VALS_22[simState.valIdx];
+    info.innerHTML = `<h3>Công thức</h3><div class="eq">${it.struct}</div><h3>Nhận xét</h3><div class="obs">${it.note}</div>`;
+  }
+}
+function loop() { simState.t += 0.03; drawSim(); rafId = requestAnimationFrame(loop); }
+function drawSim() {
+  const W = canvas.width, H = canvas.height, s = devicePixelRatio;
+  ctx.clearRect(0,0,W,H); ctx.save(); ctx.scale(s,s);
+  const w = W/s, h = H/s, cx = w/2, cy = h/2;
+  if (curSim === 'cls') {
+    const it = ITEMS_22[simState.itemIdx];
+    const boxes = [
+      { label:'Hydrocarbon', col:'#2563eb', x: cx - 220 },
+      { label:'Dẫn xuất hydrocarbon', col:'#16a34a', x: cx },
+      { label:'Hợp chất vô cơ', col:'#dc2626', x: cx + 220 }
+    ];
+    boxes.forEach(b => {
+      const hit = b.label === it.type;
+      ctx.fillStyle = hit ? b.col : '#f1f5f9';
+      ctx.strokeStyle = b.col; ctx.lineWidth = hit ? 4 : 2;
+      ctx.beginPath(); ctx.roundRect(b.x - 95, cy + 35, 190, 90, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hit ? '#fff' : '#334155'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+      ctx.fillText(b.label, b.x, cy + 86);
+    });
+    const targetX = boxes.find(b => b.label === it.type).x;
+    const yOff = Math.sin(simState.t * 3) * 6;
+    ctx.beginPath(); ctx.arc(targetX, cy - 55 + yOff, 54, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = it.col; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = it.col; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(it.f, targetX, cy - 47 + yOff);
+  } else {
+    const it = VALS_22[simState.valIdx];
+    ctx.fillStyle = it.ok ? '#dcfce7' : '#fee2e2';
+    ctx.strokeStyle = it.ok ? '#16a34a' : '#dc2626'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(cx - 210, cy - 85, 420, 170, 20); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(it.f, cx, cy - 20);
+    ctx.fillStyle = it.ok ? '#15803d' : '#b91c1c'; ctx.font = 'bold 20px Arial';
+    ctx.fillText(it.ok ? '✔ ĐÚNG QUY TẮC HOÁ TRỊ' : '✘ SAI QUY TẮC HOÁ TRỊ', cx, cy + 35);
+  }
+  ctx.restore();
+}
+
+</script>
+</body>
+</html>
