@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơ đồ tư duy KHTN 9 – Bài 19: Dãy hoạt động hóa học (KNTT)</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #e2e8f0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f7fb 70%);
+    min-height: 100vh;
+  }
+
+  /* Thanh công cụ trên cùng */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid #e2e8f0;
+    backdrop-filter: blur(6px);
+  }
+  .bar h1 {
+    font-size: 18px;
+    margin: 0;
+    color: #1e293b;
+    line-height: 1.3;
+  }
+  .bar h1 small {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+  .btn.lab-btn {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.lab-btn:hover { background: #0284c7; }
+    .leaf:hover .lbl { font-size: 18.5px; }
+    .leaf:hover .ico-bg { r: 34; }
+    .phead .x:hover { background: #e2e8f0; }
+    .q label:hover { background: #f8fafc; border-color: #cbd5e1; }
+  }
+
+  /* Vùng sơ đồ SVG */
+  .wrap {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 6px 8px 4px;
+  }
+  svg#map {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .leaf, .trunk, .hubc { cursor: pointer; }
+  .leaf .hit { fill: transparent; }
+  .leaf:focus .lbl { font-size: 18.5px; }
+  .leaf:focus .ico-bg { r: 34; }
+  .leaf .lbl, .leaf .ico-bg { transition: all 0.15s ease; }
+  .leaf:focus, .trunk:focus, .hubc:focus { outline: none; }
+  .branch { transition: opacity 0.35s ease; }
+  .branch.hidden { opacity: 0; pointer-events: none; }
+  .lbl { font-weight: 800; font-size: 16.5px; letter-spacing: 0.2px; }
+  .tlbl { font-weight: 900; font-size: 19px; letter-spacing: 0.3px; }
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin: 4px 12px 16px;
+  }
+
+  /* Modal chi tiết kiến thức & trắc nghiệm */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .backdrop.open { display: flex; }
+  .panel {
+    background: #fff;
+    border-radius: 20px;
+    width: min(920px, 100%);
+    max-height: 92vh;
+    overflow: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border-top: 10px solid var(--c, #2563eb);
+  }
+  .phead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px 10px;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 3;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .phead .big { font-size: 40px; line-height: 1; }
+  .phead h2 { margin: 0; font-size: 22px; color: var(--c, #2563eb); }
+  .phead .crumb {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .phead .x {
+    margin-left: auto;
+    border: none;
+    background: #f1f5f9;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+    cursor: pointer;
+    color: #334155;
+  }
+
+  .pbody {
+    padding: 14px 24px 20px;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .pbody ul { padding-left: 22px; margin: 8px 0; }
+  .pbody li { margin: 6px 0; }
+  .eq {
+    display: block;
+    background: #f8fafc;
+    border-left: 5px solid var(--c, #2563eb);
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin: 8px 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 19px;
+    color: #0f172a;
+  }
+  .series-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: #fff7ed;
+    border: 1.5px solid #fed7aa;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+    justify-content: center;
+  }
+  .el-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 17px;
+    background: #fff;
+    border: 1.5px solid #fdba74;
+    color: #9a3412;
+  }
+  .el-pill.h-pill {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #dc2626;
+  }
+  .el-pill.after-h {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #334155;
+  }
+  .pbody table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 15.5px;
+  }
+  .pbody th, .pbody td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 10px;
+    vertical-align: top;
+    text-align: left;
+  }
+  .pbody th { background: #f8fafc; color: #1e293b; }
+  .src {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 14px;
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 8px;
+  }
+
+  .pfoot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 22px 18px;
+    border-top: 1px solid #f1f5f9;
+    background: #fcfdff;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+  .pfoot .go {
+    background: var(--c, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14.5px;
+  }
+  .pfoot .go:disabled { opacity: 0.55; cursor: default; }
+  .pfoot .lab3d {
+    background: #0ea5e9;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14.5px;
+  }
+  .pfoot .nav {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Thanh lọc & điều khiển trắc nghiệm */
+  .qbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .qfilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fbtn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+  }
+  .fbtn.on {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+
+  /* Nhãn mức độ câu hỏi */
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .b-nb { background: #dcfce7; color: #166534; }
+  .b-th { background: #dbeafe; color: #1e40af; }
+  .b-vd { background: #fef3c7; color: #92400e; }
+  .b-vdc { background: #fee2e2; color: #991b1b; }
+
+  .q {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: #fff;
+  }
+  .q .qt {
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+  .q label {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 5px 0;
+    border: 1.5px solid #f1f5f9;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .q.done label { cursor: default; }
+  .q input { margin-right: 8px; }
+  .q label.right { background: #dcfce7; border-color: #22c55e; font-weight: 600; }
+  .q label.wrong { background: #fee2e2; border-color: #ef4444; }
+  .q .exp {
+    display: none;
+    font-size: 15px;
+    background: #f8fafc;
+    border-left: 4px solid #3b82f6;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    color: #334155;
+  }
+  .q.done .exp { display: block; }
+  .score {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--c, #2563eb);
+  }
+
+  /* Phòng thí nghiệm ảo toàn màn hình */
+  #lab {
+    position: fixed;
+    inset: 0;
+    background: #f8fafc;
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+  }
+  #lab.open { display: flex; }
+  .lab-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 4px solid #0ea5e9;
+    background: #fff;
+  }
+  .lab-head .lab-ic { font-size: 32px; }
+  .lab-head h2 { margin: 0; font-size: 20px; color: #0369a1; }
+  .lab-crumb {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .lab-head .x {
+    margin-left: auto;
+    border: none;
+    background: #f1f5f9;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .lab-main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .lab-canvas {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    background: linear-gradient(180deg, #eef6ff 0%, #f8fafc 70%, #e2e8f0 100%);
+  }
+  .lab-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .lab-tip {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid #e2e8f0;
+    pointer-events: none;
+  }
+  .lab-side {
+    width: 420px;
+    max-width: 44%;
+    overflow: auto;
+    padding: 16px 18px;
+    background: #fff;
+    border-left: 1px solid #e2e8f0;
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .lab-vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .vbtn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #334155;
+  }
+  .vbtn.on {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    color: #fff;
+  }
+  .lab-ctrl {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lab-ctrl .go {
+    background: #0ea5e9;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .lab-ctrl .go:disabled { opacity: 0.55; cursor: default; }
+  .lab-info h3 {
+    font-size: 14px;
+    margin: 12px 0 4px;
+    color: #0369a1;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .lab-info p { margin: 4px 0; }
+  .lab-info .muted { color: var(--muted); }
+  .lab-info .obs {
+    background: #ecfeff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .lab-info .eq {
+    background: #f8fafc;
+    border-left: 5px solid #0ea5e9;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 6px 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 18px;
+  }
+  .lab-info .src {
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 8px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 860px) {
+    .lab-main { flex-direction: column; }
+    .lab-side {
+      width: auto;
+      max-width: none;
+      height: 48%;
+      border-left: none;
+      border-top: 1px solid #e2e8f0;
+    }
+  }
+  @media print {
+    .bar .btns, .hint { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>KHTN 9 · Bài 19: Dãy hoạt động hóa học <small>· KNTT · SGK tr. 92–94</small></h1>
+  <div class="btns">
+    <button class="btn" id="btnStep">▶ Hiện từng nhánh</button>
+    <button class="btn" id="btnAll">Hiện tất cả</button>
+    <button class="btn lab-btn" id="btnOpenLab">🧪 Phòng TN ảo</button>
+    <button class="btn primary" id="btnQuizAll">📝 Luyện tập (20 câu)</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <svg id="map" viewBox="0 0 1600 1060" role="img" aria-label="Sơ đồ tư duy Bài 19: Dãy hoạt động hóa học"></svg>
+</div>
+
+<p class="hint">💡 Nhấp vào vòng tròn trung tâm, tên nhánh hoặc từng ý (chữ, hình) để xem nội dung chi tiết chuẩn SGK, mở Phòng thí nghiệm ảo và luyện tập 20 câu trắc nghiệm (Biết – Hiểu – Vận dụng). Phím ← → chuyển ý, Esc để đóng.</p>
+
+<!-- Modal nội dung chi tiết & Trắc nghiệm -->
+<div class="backdrop" id="bd">
+  <div class="panel" id="panel" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- Modal Phòng thí nghiệm ảo -->
+<div id="lab" role="dialog" aria-modal="true" aria-label="Phòng thí nghiệm ảo Bài 19">
+  <div class="lab-head">
+    <span class="lab-ic">🧪</span>
+    <div>
+      <div class="lab-crumb">Phòng thí nghiệm ảo · Mô phỏng trực quan (HTML5 Canvas)</div>
+      <h2 id="labTitle">Thí nghiệm xây dựng dãy hoạt động hóa học</h2>
+    </div>
+    <button class="x" id="labClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="lab-main">
+    <div class="lab-canvas" id="labCanvasWrap">
+      <canvas id="labCanvas"></canvas>
+      <div class="lab-tip">🔬 Chọn thí nghiệm bên phải rồi bấm "▶ Bắt đầu phản ứng" để quan sát</div>
+    </div>
+    <div class="lab-side">
+      <div class="lab-vars" id="labVars"></div>
+      <div class="lab-ctrl">
+        <button class="go" id="labRun">▶ Bắt đầu phản ứng</button>
+        <button class="btn" id="labReset">↺ Làm lại</button>
+      </div>
+      <div class="lab-info" id="labInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   1. DỮ LIỆU NỘI DUNG BÀI 19: DÃY HOẠT ĐỘNG HÓA HỌC (KHTN 9 - KNTT)
+   ===================================================================== */
+const eq = s => `<span class="eq">${s}</span>`;
+
+const CENTER = {"title": "Bài 19: Dãy hoạt động hóa học", "icon": "⚗️", "color": "#2563eb", "crumb": "Tổng quan & Mục tiêu bài học", "bank": "all", "html": "<b>Mục tiêu (SGK KHTN 9 KNTT, tr. 92):</b><ul><li>Tiến hành được một số thí nghiệm hoặc mô tả được thí nghiệm khi cho kim loại tiếp xúc với nước, hydrochloric acid,…</li><li>Nêu được <b>dãy hoạt động hóa học</b> (K, Na, Ca, Mg, Al, Zn, Fe, Pb, H, Cu, Ag, Au).</li><li>Trình bày được <b>ý nghĩa của dãy hoạt động hóa học</b>.</li></ul><b>Dãy hoạt động hóa học:</b><div class=\"series-box\"><span class=\"el-pill\">K</span><span class=\"el-pill\">Na</span><span class=\"el-pill\">Ca</span><span class=\"el-pill\">Mg</span><span class=\"el-pill\">Al</span><span class=\"el-pill\">Zn</span><span class=\"el-pill\">Fe</span><span class=\"el-pill\">Pb</span><span class=\"el-pill h-pill\">H</span><span class=\"el-pill after-h\">Cu</span><span class=\"el-pill after-h\">Ag</span><span class=\"el-pill after-h\">Au</span></div><ul><li>Từ trái sang phải, mức độ hoạt động hóa học <b>giảm dần</b>.</li><li>Các kim loại hoạt động hóa học mạnh như <b>K, Na, Ca,…</b> tác dụng được với nước ở điều kiện thường, giải phóng khí hydrogen.</li><li>Kim loại đứng trước <b>H</b> có thể tác dụng với dung dịch acid, giải phóng khí hydrogen.</li><li>Kim loại đứng trước (trừ K, Na, Ca,…) có thể đẩy kim loại đứng sau ra khỏi dung dịch muối.</li></ul><div class=\"src\">📖 SGK Khoa học tự nhiên 9 – Kết nối tri thức với cuộc sống, tr. 92–94.</div>"};
+
+const BRANCHES = [{"id": "xd", "name": "I. XÂY DỰNG DÃY", "color": "#2563eb", "side": -1, "bank": "xd", "lab": 0, "html": "Khi quan sát phản ứng của kim loại với các chất khác nhau, có thể sắp xếp các kim loại thành dãy theo thứ tự khả năng phản ứng giảm dần. Dãy này gọi là <b>dãy hoạt động hóa học</b>.<table><tr><th>Thí nghiệm (SGK)</th><th>Hiện tượng</th><th>Kết luận</th></tr><tr><td>1. Na, Fe, Cu với nước</td><td>Na phản ứng với nước; Fe, Cu không có hiện tượng</td><td>Na &gt; Fe, Cu</td></tr><tr><td>2. Fe, Cu với dd HCl</td><td>Fe có bọt khí (đẩy được hydrogen); Cu không</td><td>Fe &gt; H &gt; Cu</td></tr><tr><td>3. Cu với dd AgNO<sub>3</sub> 2%</td><td>Có lớp Ag bám trên dây đồng</td><td>Cu &gt; Ag</td></tr></table>Sắp xếp: <b>Na, Fe, H, Cu, Ag</b>.<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 92–93 · Mục I.</div>", "leaves": [{"t": "1. Kim loại với nước", "i": "💧", "bank": "xd", "lab": 0, "html": "<b>Chuẩn bị:</b> mẩu natri bằng hạt đậu xanh, đinh sắt, dây đồng; 2 ống nghiệm đựng nước (1), (2); chậu thủy tinh đựng nước.<br><b>Tiến hành:</b> cho natri vào chậu nước, đinh sắt vào ống (1), dây đồng vào ống (2) (phản ứng của natri với nước: Hình 18.5, Bài 18).<ul><li><b>Natri</b> phản ứng với nước, giải phóng khí hydrogen.</li><li><b>Sắt, đồng</b> không phản ứng với nước ở điều kiện thường.</li></ul><span class=\"eq\">2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub></span><b>Kết luận:</b> chia thành 2 nhóm; Na hoạt động hóa học mạnh hơn Fe, Cu.<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 92.</div>"}, {"t": "2. Fe, Cu với dd HCl", "i": "🫧", "bank": "xd", "lab": 1, "html": "<b>Tiến hành:</b> cho đinh sắt, dây đồng vào từng ống nghiệm đựng cùng một lượng dung dịch HCl cùng nồng độ (Hình 19.1).<ul><li><b>Đinh sắt:</b> có bọt khí thoát ra → sắt đẩy được hydrogen ra khỏi acid.</li><li><b>Dây đồng:</b> không có hiện tượng.</li></ul><span class=\"eq\">Fe + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub></span><b>Kết luận:</b> Fe hoạt động mạnh hơn H; H mạnh hơn Cu ⇒ <b>Fe &gt; H &gt; Cu</b>.<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 92.</div>"}, {"t": "3. Cu với dd AgNO₃", "i": "✨", "bank": "xd", "lab": 3, "html": "<b>Tiến hành:</b> dùng panh kẹp dây đồng uốn hình lò xo đưa vào ống nghiệm chứa dung dịch AgNO<sub>3</sub> 2% (Hình 19.2).<ul><li>Có lớp kim loại bạc bám trên dây đồng.</li></ul><span class=\"eq\">Cu + 2AgNO<sub>3</sub> → Cu(NO<sub>3</sub>)<sub>2</sub> + 2Ag</span><b>Kết luận:</b> Cu đẩy được Ag ra khỏi dung dịch muối ⇒ <b>Cu hoạt động mạnh hơn Ag</b>.<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93.</div>"}, {"t": "Kết quả: Na, Fe, H, Cu, Ag", "i": "🧩", "bank": "xd", "html": "Qua ba thí nghiệm, sắp xếp theo chiều giảm dần mức độ hoạt động hóa học:<span class=\"eq\">Na, Fe, H, Cu, Ag</span>Bằng nhiều thí nghiệm khác nhau, người ta sắp xếp các kim loại và hydrogen thành dãy hoạt động hóa học.<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93.</div>"}]}, {"id": "yn", "name": "III. Ý NGHĨA", "color": "#16a34a", "side": -1, "bank": "yn", "lab": 1, "html": "Ý nghĩa của dãy hoạt động hóa học (Em đã học).<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93–94 · Mục II.</div>", "leaves": [{"t": "Chiều giảm dần hoạt động", "i": "📉", "bank": "yn", "html": "<ul><li>Từ trái sang phải, mức độ hoạt động hóa học <b>giảm dần</b>.</li><li>Vị trí trong dãy: kim loại hoạt động hóa học <b>mạnh</b> (K, Na, Ca,…), <b>trung bình</b>, <b>yếu</b> (như Cu, Ag, Au).</li></ul><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93–94.</div>"}, {"t": "Tác dụng với nước", "i": "🌊", "bank": "yn", "lab": 0, "html": "<ul><li>Các kim loại hoạt động hóa học mạnh như <b>K, Na, Ca,…</b> tác dụng được với nước ở điều kiện thường, giải phóng khí hydrogen.</li></ul><span class=\"eq\">2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub></span><span class=\"eq\">Ca + 2H<sub>2</sub>O → Ca(OH)<sub>2</sub> + H<sub>2</sub></span><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93–94.</div>"}, {"t": "Tác dụng với acid", "i": "🧪", "bank": "yn", "lab": 1, "html": "<ul><li>Kim loại đứng trước <b>H</b> có thể tác dụng với dung dịch acid (H<sub>2</sub>SO<sub>4</sub> loãng, HCl,…), giải phóng khí hydrogen.</li><li>Kim loại đứng sau H (Cu, Ag, Au) không giải phóng hydrogen từ các dung dịch acid này.</li></ul><span class=\"eq\">Fe + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub></span><span class=\"eq\">Zn + H<sub>2</sub>SO<sub>4</sub> → ZnSO<sub>4</sub> + H<sub>2</sub></span><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93–94.</div>"}, {"t": "Đẩy kim loại khỏi dd muối", "i": "⚗️", "bank": "yn", "lab": 3, "html": "<ul><li>Kim loại đứng trước (<b>trừ K, Na, Ca,…</b>) có thể đẩy kim loại đứng sau ra khỏi dung dịch muối.</li></ul><span class=\"eq\">Cu + 2AgNO<sub>3</sub> → Cu(NO<sub>3</sub>)<sub>2</sub> + 2Ag</span><span class=\"eq\">Zn + 2AgNO<sub>3</sub> → Zn(NO<sub>3</sub>)<sub>2</sub> + 2Ag</span><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 94.</div>"}]}, {"id": "day", "name": "II. THỨ TỰ DÃY", "color": "#ea580c", "side": 1, "bank": "day", "html": "Bằng nhiều thí nghiệm khác nhau, người ta sắp xếp các kim loại và hydrogen thành dãy theo chiều giảm dần mức độ hoạt động hóa học:<div class=\"series-box\"><span class=\"el-pill\">K</span><span class=\"el-pill\">Na</span><span class=\"el-pill\">Ca</span><span class=\"el-pill\">Mg</span><span class=\"el-pill\">Al</span><span class=\"el-pill\">Zn</span><span class=\"el-pill\">Fe</span><span class=\"el-pill\">Pb</span><span class=\"el-pill h-pill\">H</span><span class=\"el-pill after-h\">Cu</span><span class=\"el-pill after-h\">Ag</span><span class=\"el-pill after-h\">Au</span></div><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93.</div>", "leaves": [{"t": "Thứ tự dãy kim loại", "i": "📊", "bank": "day", "html": "Dãy hoạt động hóa học (SGK):<div class=\"series-box\"><span class=\"el-pill\">K</span><span class=\"el-pill\">Na</span><span class=\"el-pill\">Ca</span><span class=\"el-pill\">Mg</span><span class=\"el-pill\">Al</span><span class=\"el-pill\">Zn</span><span class=\"el-pill\">Fe</span><span class=\"el-pill\">Pb</span><span class=\"el-pill h-pill\">H</span><span class=\"el-pill after-h\">Cu</span><span class=\"el-pill after-h\">Ag</span><span class=\"el-pill after-h\">Au</span></div><p>Gồm 11 kim loại và hydrogen (H). Hydrogen không phải kim loại, được đặt vào dãy để so sánh khả năng phản ứng của kim loại với dung dịch acid.</p><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93.</div>"}, {"t": "Mẹo ghi nhớ nhanh", "i": "🧠", "bank": "day", "html": "<div class=\"eq\" style=\"font-family:inherit;font-size:18px;font-weight:700;color:#9a3412;\">\"<b>K</b>hi <b>Na</b>o <b>C</b>ần <b>M</b>ay <b>Á</b>o <b>Z</b>áp <b>S</b>ắt <b>P</b>hải <b>H</b>ỏi <b>C</b>ửa <b>Á</b> <b>Â</b>u\"</div><ul><li>Khi (K) – Nào (Na) – Cần (Ca) – May (Mg) – Áo (Al) – Záp (Zn)</li><li>Sắt (Fe) – Phải (Pb) – Hỏi (H) – Cửa (Cu) – Á (Ag) – Âu (Au)</li></ul><p><i>Câu vần là mẹo học tập, không có trong SGK.</i></p>"}, {"t": "Quy luật giảm dần", "i": "📌", "bank": "day", "html": "<ul><li>Đi từ trái sang phải (<b>K → Au</b>): mức độ hoạt động hóa học giảm dần.</li><li>Kim loại đứng trước H đẩy được hydrogen ra khỏi dung dịch acid; kim loại đứng sau H thì không.</li></ul><div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 93–94.</div>"}]}, {"id": "ud", "name": "IV. DỰ ĐOÁN", "color": "#7c3aed", "side": 1, "bank": "ud", "lab": 1, "html": "<b>Em có thể:</b> dự đoán được phản ứng hóa học của các kim loại với nước, dung dịch acid, dung dịch muối,… (câu hỏi SGK tr. 94).<div class=\"src\">📖 SGK KHTN 9 (KNTT) tr. 94.</div>", "leaves": [{"t": "Mg, Ag, Zn + H₂SO₄ loãng", "i": "🧪", "bank": "ud", "lab": 1, "html": "<ul><li>Mg, Zn đứng trước H → có bọt khí hydrogen.</li><li>Ag đứng sau H → không phản ứng.</li></ul><span class=\"eq\">Mg + H<sub>2</sub>SO<sub>4</sub> → MgSO<sub>4</sub> + H<sub>2</sub></span><span class=\"eq\">Zn + H<sub>2</sub>SO<sub>4</sub> → ZnSO<sub>4</sub> + H<sub>2</sub></span><div class=\"src\">📖 SGK KHTN 9 (KNTT) câu hỏi 1, tr. 94.</div>"}, {"t": "Zn + dd AgNO₃", "i": "✨", "bank": "ud", "lab": 3, "html": "<ul><li>Zn đứng trước Ag → đẩy Ag ra khỏi dung dịch muối; có lớp bạc bám trên viên kẽm.</li></ul><span class=\"eq\">Zn + 2AgNO<sub>3</sub> → Zn(NO<sub>3</sub>)<sub>2</sub> + 2Ag</span><div class=\"src\">📖 SGK KHTN 9 (KNTT) câu hỏi 2, tr. 94.</div>"}, {"t": "Cu, Fe, Ca + nước", "i": "💧", "bank": "ud", "lab": 0, "html": "<ul><li>Ca là kim loại hoạt động mạnh → tác dụng với nước ở điều kiện thường, giải phóng khí hydrogen.</li><li>Cu, Fe không phản ứng với nước ở điều kiện thường.</li></ul><span class=\"eq\">Ca + 2H<sub>2</sub>O → Ca(OH)<sub>2</sub> + H<sub>2</sub></span><div class=\"src\">📖 SGK KHTN 9 (KNTT) câu hỏi 3, tr. 94.</div>"}]}];
+
+const QUESTIONS = [{"id": 1, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "day", "q": "Dãy kim loại nào sau đây được sắp xếp theo chiều giảm dần mức độ hoạt động hóa học?", "opts": ["Na, K, Mg, Fe, Cu, Ag", "K, Na, Mg, Fe, Cu, Ag", "K, Na, Fe, Mg, Cu, Ag", "Ag, Cu, Fe, Mg, Na, K"], "ans": 1, "exp": "Dãy hoạt động hóa học: K, Na, Ca, Mg, Al, Zn, Fe, Pb, H, Cu, Ag, Au (tr. 93).<br><i>Kiến thức: Nêu thứ tự và ý nghĩa dãy hoạt động hóa học của kim loại · Mức độ: Biết</i>"}, {"id": 2, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "xd", "q": "Kim loại nào sau đây tác dụng được với nước ở điều kiện thường, giải phóng khí hydrogen?", "opts": ["Fe", "Cu", "Na", "Ag"], "ans": 2, "exp": "K, Na, Ca,… tác dụng với nước ở điều kiện thường (tr. 94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Biết</i>"}, {"id": 3, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "yn", "q": "Kim loại nào sau đây KHÔNG tác dụng với dung dịch HCl?", "opts": ["Zn", "Cu", "Fe", "Mg"], "ans": 1, "exp": "Cu đứng sau H nên không đẩy được hydrogen ra khỏi acid (tr. 92–94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Biết</i>"}, {"id": 4, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "day", "q": "Trong dãy hoạt động hóa học, mức độ hoạt động hóa học của kim loại", "opts": ["tăng dần từ trái sang phải", "giảm dần từ trái sang phải", "không thay đổi", "chỉ phụ thuộc khối lượng"], "ans": 1, "exp": "Em đã học, tr. 94.<br><i>Kiến thức: Nêu thứ tự và ý nghĩa dãy hoạt động hóa học của kim loại · Mức độ: Biết</i>"}, {"id": 5, "level": "th", "levelName": "Hiểu", "group": "basic", "bank": "xd", "q": "Cho đinh sắt và dây đồng vào hai ống nghiệm đựng dung dịch HCl. Hiện tượng quan sát được là", "opts": ["cả hai ống đều có bọt khí", "chỉ ống có đinh sắt có bọt khí", "chỉ ống có dây đồng có bọt khí", "cả hai ống đều không có hiện tượng"], "ans": 1, "exp": "Fe đứng trước H, Cu đứng sau H (thí nghiệm 2, tr. 92).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Hiểu</i>"}, {"id": 6, "level": "th", "levelName": "Hiểu", "group": "basic", "bank": "xd", "q": "Nhúng dây đồng vào dung dịch AgNO₃, phương trình hóa học xảy ra là", "opts": ["Cu + AgNO₃ → CuNO₃ + Ag", "Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag", "2Ag + Cu(NO₃)₂ → 2AgNO₃ + Cu", "Không xảy ra phản ứng"], "ans": 1, "exp": "Cu đẩy được Ag ra khỏi dung dịch muối (thí nghiệm 3, tr. 93).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Hiểu</i>"}, {"id": 7, "level": "th", "levelName": "Hiểu", "group": "basic", "bank": "yn", "q": "Kim loại Fe đẩy được kim loại nào sau đây ra khỏi dung dịch muối?", "opts": ["Mg", "Zn", "Al", "Cu"], "ans": 3, "exp": "Fe đứng trước Cu, đứng sau Mg, Al, Zn.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Hiểu</i>"}, {"id": 8, "level": "th", "levelName": "Hiểu", "group": "basic", "bank": "day", "q": "Hydrogen được đặt vào dãy hoạt động hóa học để", "opts": ["so sánh khả năng phản ứng của kim loại với dung dịch acid", "so sánh khả năng dẫn điện", "so sánh khối lượng riêng", "xác định kim loại có ánh kim"], "ans": 0, "exp": "Kim loại đứng trước H tác dụng được với dung dịch acid giải phóng hydrogen (tr. 94).<br><i>Kiến thức: Nêu thứ tự và ý nghĩa dãy hoạt động hóa học của kim loại · Mức độ: Hiểu</i>"}, {"id": 9, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "ud", "q": "Theo dãy hoạt động hóa học, kim loại nào sau đây KHÔNG đẩy được Cu ra khỏi dung dịch CuSO₄ theo quy tắc “kim loại đứng trước đẩy kim loại đứng sau”?", "opts": ["Fe", "Zn", "Na", "Al"], "ans": 2, "exp": "Quy tắc đẩy kim loại khỏi muối trừ K, Na, Ca,… (tr. 94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Biết</i>"}, {"id": 10, "level": "nb", "levelName": "Biết", "group": "basic", "bank": "yn", "q": "Cặp chất nào sau đây KHÔNG xảy ra phản ứng?", "opts": ["Cu và dung dịch AgNO₃", "Zn và dung dịch AgNO₃", "Ag và dung dịch Cu(NO₃)₂", "Fe và dung dịch HCl"], "ans": 2, "exp": "Ag đứng sau Cu nên không đẩy được Cu.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Biết</i>"}, {"id": 11, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "day", "q": "X tác dụng mạnh với nước ở điều kiện thường; Y và Z đều giải phóng H₂ với dung dịch HCl, Y đẩy được Z ra khỏi dung dịch muối; T không tác dụng với dung dịch HCl. Thứ tự giảm dần mức độ hoạt động hóa học là", "opts": ["X, Z, Y, T", "X, Y, Z, T", "Y, X, Z, T", "T, Z, Y, X"], "ans": 1, "exp": "X mạnh nhất; Y, Z trước H và Y > Z; T sau H.<br><i>Kiến thức: Nêu thứ tự và ý nghĩa dãy hoạt động hóa học của kim loại · Mức độ: Vận dụng</i>"}, {"id": 12, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "ud", "q": "Dung dịch CuSO₄ KHÔNG nên đựng trong bình làm bằng", "opts": ["thủy tinh", "nhựa", "sắt", "sứ"], "ans": 2, "exp": "Fe đứng trước Cu nên phản ứng với CuSO₄: Fe + CuSO₄ → FeSO₄ + Cu, làm hỏng bình.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Vận dụng</i>"}, {"id": 13, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "ud", "q": "Để làm sạch bột đồng có lẫn bột kẽm và bột sắt, có thể ngâm hỗn hợp vào lượng dư dung dịch nào rồi lọc lấy chất rắn?", "opts": ["Dung dịch AgNO₃", "Dung dịch HCl", "Nước cất", "Dung dịch NaCl"], "ans": 1, "exp": "Zn, Fe đứng trước H tan trong HCl; Cu đứng sau H không tan. Không dùng AgNO₃ vì Cu cũng phản ứng.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}, {"id": 14, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "yn", "q": "Cho 12.0 g hỗn hợp Fe và Cu tác dụng với dung dịch HCl dư, thu được 2.479 L khí H₂ (đkc). Khối lượng Cu trong hỗn hợp là (Fe = 56)", "opts": ["5.6 g", "6.4 g", "4.8 g", "7.2 g"], "ans": 1, "exp": "n(H₂) = 2.479 : 24.79 = 0.1 mol; chỉ Fe phản ứng → m(Fe) = 5.6 g → m(Cu) = 6.4 g.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}, {"id": 15, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "xd", "q": "Chỉ dùng thuốc thử nào sau đây để phân biệt Ag với Al và Fe?", "opts": ["Nước cất", "Dung dịch NaCl", "Dung dịch HCl", "Dung dịch MgCl₂"], "ans": 2, "exp": "Al, Fe đứng trước H nên có bọt khí; Ag không phản ứng.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}, {"id": 16, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "ud", "q": "Rót dung dịch H₂SO₄ loãng vào 3 ống nghiệm, cho lần lượt Mg, Ag, Zn vào. Ống nghiệm nào KHÔNG có bọt khí?", "opts": ["Ống có Mg", "Ống có Zn", "Ống có Ag", "Cả ba ống đều có bọt khí"], "ans": 2, "exp": "Ag đứng sau H (câu hỏi 1, tr. 94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}, {"id": 17, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "yn", "q": "Ngâm đinh sắt vào dung dịch CuSO₄ dư. Sau phản ứng, khối lượng đinh sắt tăng 0.8 g (Cu sinh ra bám hết lên đinh). Khối lượng Fe đã phản ứng là (Fe = 56, Cu = 64)", "opts": ["6.4 g", "2.8 g", "5.6 g", "8.4 g"], "ans": 2, "exp": "Fe + CuSO₄ → FeSO₄ + Cu: 1 mol Fe phản ứng làm khối lượng tăng 8 g → n(Fe) = 0.1 mol → 5.6 g.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Vận dụng</i>"}, {"id": 18, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "ud", "q": "Cho viên kẽm vào ống nghiệm chứa dung dịch AgNO₃. Phương trình hóa học là", "opts": ["Zn + AgNO₃ → ZnNO₃ + Ag", "Zn + 2AgNO₃ → Zn(NO₃)₂ + 2Ag", "2Ag + Zn(NO₃)₂ → 2AgNO₃ + Zn", "Không xảy ra phản ứng"], "ans": 1, "exp": "Zn đứng trước Ag (câu hỏi 2, tr. 94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại đẩy kim loại khỏi muối · Mức độ: Vận dụng</i>"}, {"id": 19, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "ud", "q": "Cho lần lượt Cu, Fe, Ca vào 3 cốc nước cất. Cốc nào có khí thoát ra ở điều kiện thường?", "opts": ["Cốc có Cu", "Cốc có Fe", "Cốc có Ca", "Cả ba cốc"], "ans": 2, "exp": "Ca + 2H₂O → Ca(OH)₂ + H₂ (câu hỏi 3, tr. 94).<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}, {"id": 20, "level": "vd", "levelName": "Vận dụng", "group": "adv", "bank": "yn", "q": "Hòa tan hoàn toàn 11.9 g hỗn hợp Al và Zn bằng dung dịch HCl dư, thu được 9.916 L H₂ (đkc). Khối lượng Al là (Al = 27, Zn = 65)", "opts": ["2.7 g", "8.1 g", "6.5 g", "5.4 g"], "ans": 3, "exp": "n(H₂) = 0.4 mol; 27x + 65y = 11.9 và 1.5x + y = 0.4 → x = 0.2, y = 0.1 → m(Al) = 5.4 g.<br><i>Kiến thức: Vận dụng dãy hoạt động hóa học: kim loại với nước, acid · Mức độ: Vận dụng</i>"}];
+
+/* =====================================================================
+   3. VẼ SƠ ĐỒ TƯ DUY SVG TỎA 4 NHÁNH
+   ===================================================================== */
+const CX = 800, CY = 530, R = 118;
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const LEAF_GAP = 80;
+const GROUP_GAP = 88;
+const items = [];
+
+function layoutSide(side) {
+  const list = BRANCHES.filter(b => b.side === side);
+  const totalLeaves = list.reduce((s, b) => s + b.leaves.length, 0);
+  const span = (totalLeaves - 1) * LEAF_GAP + (list.length - 1) * GROUP_GAP;
+  let y = CY - span / 2;
+  list.forEach(b => {
+    b.ys = b.leaves.map((_, i) => y + i * LEAF_GAP);
+    y += (b.leaves.length - 1) * LEAF_GAP + LEAF_GAP + GROUP_GAP;
+  });
+}
+layoutSide(-1);
+layoutSide(1);
+
+function cubic(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return [
+    u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+    u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+  ];
+}
+function tapered(p0, p1, p2, p3, w0, w1) {
+  const N = 40, L = [], Rr = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = cubic(p0, p1, p2, p3, t);
+    const q = cubic(p0, p1, p2, p3, Math.min(1, t + 0.01));
+    const r = cubic(p0, p1, p2, p3, Math.max(0, t - 0.01));
+    let dx = q[0] - r[0], dy = q[1] - r[1];
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    const w = (w0 + (w1 - w0) * t) / 2;
+    L.push([p[0] - dy * w, p[1] + dx * w]);
+    Rr.push([p[0] + dy * w, p[1] - dx * w]);
+  }
+  return 'M' + L.map(p => p.map(v => v.toFixed(1)).join(',')).join('L')
+       + 'L' + Rr.reverse().map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+}
+
+const defs = el('defs', {}, svg);
+const gBranches = el('g', {}, svg);
+
+BRANCHES.forEach(b => {
+  const s = b.side;
+  const g = el('g', { class: 'branch', 'data-b': b.id }, gBranches);
+  b.g = g;
+  const yc = (b.ys[0] + b.ys[b.ys.length - 1]) / 2;
+  const hub = [CX + s * 305, yc];
+  const ang = Math.atan2(yc - CY, s * 305);
+  const start = [CX + R * 0.92 * Math.cos(ang), CY + R * 0.92 * Math.sin(ang)];
+  const c1 = [CX + s * 170, CY + (yc - CY) * 0.18];
+  const c2 = [CX + s * 215, yc];
+
+  // Thân nhánh chính
+  const trunk = el('g', { class: 'trunk', tabindex: 0, role: 'button', 'aria-label': b.name }, g);
+  el('path', { d: tapered(start, c1, c2, hub, 30, 10), fill: b.color }, trunk);
+  const pid = 'tp-' + b.id;
+  const a = s > 0 ? start : hub, d = s > 0 ? hub : start;
+  const ca = s > 0 ? c1 : c2, cb = s > 0 ? c2 : c1;
+  el('path', { id: pid, d: `M${a}C${ca} ${cb} ${d}`, fill: 'none' }, defs);
+  const tx = el('text', { class: 'tlbl', fill: b.color, dy: -20 }, trunk);
+  const tp = el('textPath', { href: '#' + pid, startOffset: s > 0 ? '54%' : '46%', 'text-anchor': 'middle' }, tx);
+  tp.textContent = b.name;
+
+  trunk.addEventListener('click', () => openItem({ type: 'branch', b }));
+  trunk.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem({ type: 'branch', b }); }
+  });
+  items.push({ type: 'branch', b });
+
+  // Các ý lá
+  b.leaves.forEach((lf, li) => {
+    const y = b.ys[li];
+    const xs = hub[0] + s * 105;
+    const xe = hub[0] + s * 405;
+    const lg = el('g', { class: 'leaf', tabindex: 0, role: 'button', 'aria-label': lf.t }, g);
+    el('path', { d: tapered(hub, [hub[0] + s * 65, hub[1]], [hub[0] + s * 50, y], [xs, y], 9, 5), fill: b.color }, lg);
+    el('path', { d: `M${xs},${y} L${xe},${y}`, stroke: b.color, 'stroke-width': 4.5, 'stroke-linecap': 'round', fill: 'none' }, lg);
+    const lbl = el('text', { class: 'lbl', x: (xs + xe) / 2, y: y - 11, 'text-anchor': 'middle', fill: '#1f2937' }, lg);
+    lbl.textContent = lf.t;
+
+    const ix = xe + s * 40;
+    el('circle', { class: 'ico-bg', cx: ix, cy: y, r: 30, fill: '#fff', stroke: b.color, 'stroke-width': 3 }, lg);
+    const ic = el('text', { x: ix, y: y + 10, 'text-anchor': 'middle', 'font-size': 28 }, lg);
+    ic.textContent = lf.i;
+
+    el('rect', {
+      class: 'hit',
+      x: Math.min(xs, ix + 36 * s) - 6,
+      y: y - 38,
+      width: Math.abs(ix + 36 * s - xs) + 12,
+      height: 64
+    }, lg);
+
+    const it = { type: 'leaf', b, lf };
+    items.push(it);
+    lg.addEventListener('click', () => openItem(it));
+    lg.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(it); }
+    });
+  });
+});
+
+// Vòng tròn trung tâm (4 cung mũi tên tương ứng 4 nhánh)
+const gc = el('g', { class: 'hubc', tabindex: 0, role: 'button', 'aria-label': 'Tổng quan Bài 19' }, svg);
+el('circle', { cx: CX, cy: CY, r: R + 24, fill: '#fff' }, gc);
+const ringCols = ['#2563eb', '#ea580c', '#7c3aed', '#16a34a'];
+const rr = R + 5, segs = ringCols.length;
+ringCols.forEach((c, i) => {
+  const a0 = -Math.PI * 0.75 + i * (2 * Math.PI / segs) + 0.08;
+  const a1 = a0 + (2 * Math.PI / segs) - 0.22;
+  const pt = (a, r) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+  const [x0, y0] = pt(a0, rr), [x1, y1] = pt(a1, rr);
+  el('path', { d: `M${x0},${y0} A${rr},${rr} 0 0 1 ${x1},${y1}`, stroke: c, 'stroke-width': 16, fill: 'none' }, gc);
+  const t1 = pt(a1 + 0.14, rr), t2 = pt(a1, rr + 17), t3 = pt(a1, rr - 17);
+  el('path', { d: `M${t1}L${t2}L${t3}Z`, fill: c }, gc);
+});
+el('circle', { cx: CX, cy: CY, r: R - 12, fill: '#eef5ff', stroke: '#bfdbfe', 'stroke-width': 2.5 }, gc);
+
+[
+  ['⚗️', -54, 28, '#2563eb'],
+  ['DÃY HOẠT ĐỘNG', -16, 20, '#1e3a8a'],
+  ['HÓA HỌC', 18, 25, '#dc2626'],
+  ['(Bài 19)', 52, 20, '#2563eb']
+].forEach(([t, dy, fs, c]) => {
+  const e = el('text', { x: CX, y: CY + dy, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 900, fill: c }, gc);
+  e.textContent = t;
+});
+gc.addEventListener('click', () => openItem({ type: 'center' }));
+gc.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem({ type: 'center' }); }
+});
+items.unshift({ type: 'center' });
+
+/* =====================================================================
+   4. MODAL CHI TIẾT & HỆ THỐNG LUYỆN TẬP 20 CÂU (CÓ BỘ LỌC & TRỘN)
+   ===================================================================== */
+const bd = document.getElementById('bd');
+const panel = document.getElementById('panel');
+let curIdx = -1;
+
+function openItem(it) {
+  curIdx = items.findIndex(x => x.type === it.type && x.b === it.b && x.lf === it.lf);
+  let c, title, icon, crumb, html, bank, labIdx = null;
+  if (it.type === 'center') {
+    ({ color: c, title, icon, crumb, html, bank } = CENTER);
+  } else if (it.type === 'branch') {
+    c = it.b.color; title = it.b.name; icon = '🌿'; crumb = 'Nhánh chính'; html = it.b.html; bank = it.b.bank;
+    if (typeof it.b.lab === 'number') labIdx = it.b.lab;
+  } else {
+    c = it.b.color; title = it.lf.t; icon = it.lf.i; crumb = it.b.name; html = it.lf.html; bank = it.lf.bank;
+    if (typeof it.lf.lab === 'number') labIdx = it.lf.lab;
+  }
+
+  panel.style.setProperty('--c', c);
+  panel.innerHTML = `
+    <div class="phead">
+      <span class="big">${icon}</span>
+      <div><div class="crumb">${crumb}</div><h2>${title}</h2></div>
+      <button class="x" aria-label="Đóng">✕</button>
+    </div>
+    <div class="pbody">${html}</div>
+    <div class="pfoot">
+      ${labIdx !== null ? '<button class="lab3d" id="goLab">🧪 Mở phòng TN ảo</button>' : ''}
+      <button class="go" id="goQuiz">📝 ${bank === 'all' ? 'Luyện tập (20 câu)' : 'Luyện tập nhanh'}</button>
+      <span class="nav">
+        <button class="btn" id="prev">← Trước</button>
+        <button class="btn" id="next">Tiếp →</button>
+      </span>
+    </div>
+  `;
+
+  if (labIdx !== null) {
+    panel.querySelector('#goLab').onclick = () => LAB.open(labIdx);
+  }
+  panel.querySelector('.x').onclick = closePanel;
+  panel.querySelector('#goQuiz').onclick = () => openQuizModal(bank === 'all' ? 'all' : 'bank:' + bank, c, bank === 'all' ? 'Luyện tập Bài 19' : 'Luyện tập: ' + title);
+  panel.querySelector('#prev').onclick = () => stepItem(-1);
+  panel.querySelector('#next').onclick = () => stepItem(1);
+
+  bd.classList.add('open');
+  panel.scrollTop = 0;
+}
+
+function stepItem(d) {
+  if (curIdx < 0) return;
+  openItem(items[(curIdx + d + items.length) % items.length]);
+}
+function closePanel() {
+  bd.classList.remove('open');
+  curIdx = -1;
+}
+bd.addEventListener('click', e => { if (e.target === bd) closePanel(); });
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('lab').classList.contains('open')) {
+    if (e.key === 'Escape') LAB.close();
+    return;
+  }
+  if (!bd.classList.contains('open')) return;
+  if (e.key === 'Escape') closePanel();
+  if (curIdx >= 0 && e.key === 'ArrowRight') stepItem(1);
+  if (curIdx >= 0 && e.key === 'ArrowLeft') stepItem(-1);
+});
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function openQuizModal(mode = 'all', color = '#2563eb', title = 'Luyện tập Bài 19: Dãy hoạt động hóa học', doShuffle = false) {
+  curIdx = -1;
+  let pool;
+  if (mode === 'all') pool = QUESTIONS.slice();
+  else if (mode === 'basic') pool = QUESTIONS.filter(q => q.group === 'basic');
+  else if (mode === 'adv') pool = QUESTIONS.filter(q => q.group === 'adv');
+  else if (mode.startsWith('bank:')) {
+    const bk = mode.slice(5);
+    pool = QUESTIONS.filter(q => q.bank === bk);
+    if (!pool.length) pool = QUESTIONS.slice();
+  } else {
+    pool = QUESTIONS.slice();
+  }
+
+  if (doShuffle) pool = shuffle(pool);
+  const qs = pool.map(q => {
+    const order = shuffle([0, 1, 2, 3]);
+    return {
+      level: q.level,
+      levelName: q.levelName,
+      q: q.q,
+      opts: order.map(i => q.opts[i]),
+      ans: order.indexOf(q.ans),
+      exp: q.exp
+    };
+  });
+
+  panel.style.setProperty('--c', color || '#2563eb');
+  panel.innerHTML = `
+    <div class="phead">
+      <span class="big">📝</span>
+      <div><div class="crumb">Hệ thống luyện tập · ${qs.length} câu trắc nghiệm</div><h2>${title}</h2></div>
+      <button class="x" aria-label="Đóng">✕</button>
+    </div>
+    <div class="pbody">
+      <div class="qbar">
+        <div class="qfilters">
+          <button class="fbtn${mode === 'all' ? ' on' : ''}" data-m="all">Tất cả (20 câu)</button>
+          <button class="fbtn${mode === 'basic' ? ' on' : ''}" data-m="basic">Cơ bản – Biết &amp; Hiểu (10 câu)</button>
+          <button class="fbtn${mode === 'adv' ? ' on' : ''}" data-m="adv">Vận dụng (10 câu)</button>
+        </div>
+        <button class="btn" id="btnShuffle">🔀 Trộn câu hỏi</button>
+      </div>
+      ${qs.map((q, i) => `
+        <div class="q" data-i="${i}">
+          <div class="qt"><span class="badge b-${q.level}">${q.levelName}</span>Câu ${i + 1}. ${q.q}</div>
+          ${q.opts.map((o, j) => `<label data-j="${j}"><input type="radio" name="q${i}" value="${j}">${'ABCD'[j]}. ${o}</label>`).join('')}
+          <div class="exp"><b>Giải thích:</b> ${q.exp}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="pfoot">
+      <button class="go" id="btnSubmit">✅ Nộp bài &amp; Chấm điểm</button>
+      <span class="score" id="score"></span>
+      <span class="nav">
+        <button class="btn" id="btnAgain">↺ Làm lại</button>
+        <button class="btn" id="btnDoneClose">Đóng</button>
+      </span>
+    </div>
+  `;
+
+  panel.querySelector('.x').onclick = closePanel;
+  panel.querySelector('#btnDoneClose').onclick = closePanel;
+  panel.querySelector('#btnAgain').onclick = () => openQuizModal(mode, color, title, false);
+  panel.querySelector('#btnShuffle').onclick = () => openQuizModal(mode, color, title, true);
+  panel.querySelectorAll('.fbtn').forEach(b => {
+    b.onclick = () => openQuizModal(b.dataset.m, '#2563eb', 'Luyện tập Bài 19: Dãy hoạt động hóa học', false);
+  });
+
+  panel.querySelector('#btnSubmit').onclick = () => {
+    let ok = 0, blanks = 0;
+    qs.forEach((q, i) => {
+      const box = panel.querySelector(`.q[data-i="${i}"]`);
+      box.classList.add('done');
+      const ch = panel.querySelector(`input[name="q${i}"]:checked`);
+      if (!ch) blanks++;
+      box.querySelectorAll('label').forEach(lbl => {
+        const j = +lbl.dataset.j;
+        if (j === q.ans) lbl.classList.add('right');
+        else if (ch && +ch.value === j) lbl.classList.add('wrong');
+      });
+      box.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      if (ch && +ch.value === q.ans) ok++;
+    });
+    const pts = (ok * 10 / qs.length).toFixed(1);
+    const note = blanks ? ` (bỏ trống ${blanks} câu)` : '';
+    panel.querySelector('#score').textContent = `Kết quả: ${ok}/${qs.length} câu đúng · ${pts}/10 điểm${note}`;
+    panel.querySelector('#btnSubmit').disabled = true;
+  };
+
+  bd.classList.add('open');
+  panel.scrollTop = 0;
+}
+
+document.getElementById('btnQuizAll').onclick = () => openQuizModal('all', '#2563eb', 'Luyện tập Bài 19: Dãy hoạt động hóa học', false);
+document.getElementById('btnOpenLab').onclick = () => LAB.open(0);
+
+/* =====================================================================
+   5. HIỆN TỪNG NHÁNH (PHỤC VỤ GIẢNG BÀI)
+   ===================================================================== */
+const revealOrder = ['xd', 'day', 'yn', 'ud'];
+let shown = revealOrder.length;
+function applyReveal() {
+  BRANCHES.forEach(b => b.g.classList.toggle('hidden', revealOrder.indexOf(b.id) >= shown));
+  document.getElementById('btnStep').textContent = shown >= revealOrder.length
+    ? '▶ Hiện từng nhánh'
+    : `▶ Nhánh tiếp theo (${shown}/${revealOrder.length})`;
+}
+document.getElementById('btnStep').onclick = () => {
+  shown = shown >= revealOrder.length ? 0 : shown + 1;
+  applyReveal();
+};
+document.getElementById('btnAll').onclick = () => {
+  shown = revealOrder.length;
+  applyReveal();
+};
+
+/* =====================================================================
+   6. PHÒNG THÍ NGHIỆM ẢO HTML5 CANVAS 2D (4 THÍ NGHIỆM SGK BÀI 19)
+   ===================================================================== */
+const LAB = (() => {
+  const modal = document.getElementById('lab');
+  const wrap = document.getElementById('labCanvasWrap');
+  const canvas = document.getElementById('labCanvas');
+  const ctx = canvas.getContext('2d');
+  const varsEl = document.getElementById('labVars');
+  const infoEl = document.getElementById('labInfo');
+  const runBtn = document.getElementById('labRun');
+  const resetBtn = document.getElementById('labReset');
+  const titleEl = document.getElementById('labTitle');
+
+  const EXPS = [{"name": "TN1: Na, Fe + nước", "title": "TN1: Natri, sắt tác dụng với nước", "how": "Cho mẩu natri vào chậu nước; đinh sắt (và dây đồng) vào ống nghiệm đựng nước.", "obs": "Cốc 1 (Na): natri <b>phản ứng</b> với nước, có khí hydrogen thoát ra. Cốc 2 (Fe): <b>không có hiện tượng</b> (dây đồng cũng không có hiện tượng).", "eqs": ["2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub>"], "ccl": "Na hoạt động hóa học mạnh hơn Fe, Cu."}, {"name": "TN2: Fe, Cu + HCl", "title": "TN2: Sắt, đồng tác dụng với dung dịch HCl (Hình 19.1)", "how": "Cho đinh sắt, dây đồng vào từng ống nghiệm đựng cùng một lượng dung dịch HCl cùng nồng độ.", "obs": "Ống 1 (Fe): <b>có bọt khí</b> hydrogen. Ống 2 (Cu): <b>không có hiện tượng</b>.", "eqs": ["Fe + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub>"], "ccl": "Fe đẩy được hydrogen ra khỏi acid, Cu thì không ⇒ Fe &gt; H &gt; Cu."}, {"name": "Mở rộng: Fe + CuSO₄", "title": "Mở rộng (vận dụng ý nghĩa dãy): Fe trong dd CuSO₄ & Cu trong dd FeSO₄", "how": "Nhúng đinh Fe sạch vào dung dịch CuSO<sub>4</sub> và dây Cu vào dung dịch FeSO<sub>4</sub>.", "obs": "Cốc 1 (Fe + CuSO<sub>4</sub>): có lớp <b>đồng màu đỏ</b> bám ngoài đinh sắt. Cốc 2 (Cu + FeSO<sub>4</sub>): <b>không có hiện tượng</b>.", "eqs": ["Fe + CuSO<sub>4</sub> → FeSO<sub>4</sub> + Cu"], "ccl": "Kim loại đứng trước đẩy được kim loại đứng sau ra khỏi dung dịch muối ⇒ Fe &gt; Cu."}, {"name": "TN3: Cu + AgNO₃", "title": "TN3: Dây đồng tác dụng với dung dịch AgNO₃ 2% (Hình 19.2)", "how": "Dùng panh kẹp dây đồng uốn hình lò xo đưa vào ống nghiệm chứa dung dịch AgNO<sub>3</sub> 2%.", "obs": "Có lớp <b>kim loại bạc</b> bám trên dây đồng.", "eqs": ["Cu + 2AgNO<sub>3</sub> → Cu(NO<sub>3</sub>)<sub>2</sub> + 2Ag"], "ccl": "Cu đẩy được Ag ra khỏi dung dịch muối ⇒ Cu &gt; Ag."}];
+
+  let idx = 0, running = false, t = 0, raf = 0, lastTs = 0;
+  let bubbles = [];
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    canvas.width = Math.max(300, Math.floor(w * dpr));
+    canvas.height = Math.max(240, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function renderInfo() {
+    const e = EXPS[idx];
+    const done = t >= 4.2;
+    titleEl.textContent = e.title;
+    infoEl.innerHTML = `
+      <h3>Cách tiến hành</h3>
+      <p>${e.how}</p>
+      <h3>Hiện tượng quan sát</h3>
+      ${done ? `<p class="obs">${e.obs}</p>` : running ? '<p class="muted">⏳ Đang quan sát phản ứng...</p>' : '<p class="muted">🤔 Dự đoán hiện tượng trước, rồi bấm <b>▶ Bắt đầu phản ứng</b>.</p>'}
+      ${done ? `<h3>Phương trình hóa học</h3>${e.eqs.map(s => `<div class="eq">${s}</div>`).join('')}` : ''}
+      ${done ? `<h3>Kết luận</h3><p><b>${e.ccl}</b></p>` : ''}
+      <p class="src">📖 Theo SGK KHTN 9 (KNTT) tr. 92–93. Tốc độ phản ứng được tăng nhanh để dễ quan sát.</p>
+    `;
+  }
+
+  function selectExp(i) {
+    idx = i;
+    running = false;
+    t = 0;
+    bubbles = [];
+    runBtn.disabled = false;
+    varsEl.innerHTML = EXPS.map((e, k) => `<button class="vbtn${k === idx ? ' on' : ''}" data-k="${k}">${e.name}</button>`).join('');
+    varsEl.querySelectorAll('.vbtn').forEach(b => b.onclick = () => selectExp(+b.dataset.k));
+    renderInfo();
+  }
+
+  function lerp(a, b, k) { return a + (b - a) * Math.max(0, Math.min(1, k)); }
+  function lerpRGB(c1, c2, k) {
+    const p = Math.max(0, Math.min(1, k));
+    return `rgba(${Math.round(lerp(c1[0], c2[0], p))},${Math.round(lerp(c1[1], c2[1], p))},${Math.round(lerp(c1[2], c2[2], p))},${lerp(c1[3], c2[3], p).toFixed(2)})`;
+  }
+
+  function drawBeaker(x, y, w, h, liqColor, liqRatio, labelText) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, y + h + 6, w * 0.54, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const lh = h * liqRatio;
+    const ly = y + h - lh;
+    ctx.fillStyle = liqColor;
+    ctx.beginPath();
+    ctx.roundRect(x + 4, ly, w - 8, lh - 3, [0, 0, 12, 12]);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, ly, (w - 8) / 2, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.68)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y);
+    ctx.lineTo(x, y + h - 10);
+    ctx.quadraticCurveTo(x, y + h, x + 12, y + h);
+    ctx.lineTo(x + w - 12, y + h);
+    ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 10);
+    ctx.lineTo(x + w + 4, y);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(x + 10, y + 12, 8, h - 26);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14.5px Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(labelText, x + w / 2, y + h + 28);
+  }
+
+  function drawTube(x, y, w, h, liqColor, liqRatio, labelText) {
+    const lh = h * liqRatio;
+    const ly = y + h - lh;
+    ctx.fillStyle = liqColor;
+    ctx.beginPath();
+    ctx.roundRect(x + 3, ly, w - 6, lh - 3, [0, 0, w / 2, w / 2]);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.75)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y);
+    ctx.lineTo(x, y + h - w / 2);
+    ctx.arc(x + w / 2, y + h - w / 2, w / 2, Math.PI, 0, true);
+    ctx.lineTo(x + w + 3, y);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.fillRect(x + 6, y + 10, 5, h - 28);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14.5px Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(labelText, x + w / 2, y + h + 28);
+  }
+
+  function spawnBubble(x, y, maxY, speed, spread = 22) {
+    bubbles.push({ x: x + (Math.random() - 0.5) * spread, y, maxY, r: 2 + Math.random() * 3.2, vy: speed + Math.random() * 28 });
+  }
+
+  function updateAndDrawBubbles(dt) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+    ctx.lineWidth = 1;
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy * dt;
+      b.x += Math.sin(b.y * 0.1) * 0.4;
+      if (b.y < b.maxY) { bubbles.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawScene(dt) {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const tableY = h * 0.78;
+    ctx.fillStyle = '#d6bfa9';
+    ctx.fillRect(0, tableY, w, h - tableY);
+    ctx.fillStyle = '#c4a484';
+    ctx.fillRect(0, tableY, w, 6);
+
+    const k = running ? Math.min(1, t / 4.5) : 0;
+
+    if (idx === 0) {
+      // TN1: Na & Fe + H2O
+      const bw = Math.min(180, w * 0.28), bh = Math.min(190, h * 0.42);
+      const y0 = tableY - bh - 4;
+      const x1 = w * 0.3 - bw / 2, x2 = w * 0.7 - bw / 2;
+
+      const c1 = 'rgba(191,227,255,0.42)';
+      drawBeaker(x1, y0, bw, bh, c1, 0.65, 'Cốc 1: Na + nước');
+      drawBeaker(x2, y0, bw, bh, 'rgba(191,227,255,0.42)', 0.65, 'Cốc 2: Fe + nước');
+
+      const surfY = y0 + bh * 0.35;
+      const naR = running ? Math.max(2, 12 * (1 - k * 0.85)) : 12;
+      const naX = x1 + bw / 2 + (running ? Math.sin(t * 5.2) * (bw * 0.28) : 0);
+      const naY = running ? surfY : y0 - 26;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(naX, naY, naR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (running && k < 0.96 && Math.random() < 0.65) {
+        spawnBubble(naX, surfY + 4, surfY - 48, 58, 18);
+      }
+
+      const feY = running ? y0 + bh - 16 : y0 - 26;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x2 + bw * 0.3, feY);
+      ctx.lineTo(x2 + bw * 0.7, feY);
+      ctx.stroke();
+
+      updateAndDrawBubbles(dt);
+    } else if (idx === 1) {
+      // TN2: Fe, Cu + HCl (2 ống nghiệm)
+      const tw = 60, th = Math.min(225, h * 0.48);
+      const y0 = tableY - th - 14;
+      const xs = [0, w * 0.35 - tw / 2, w * 0.65 - tw / 2];
+
+      const cFe = lerpRGB([219, 234, 254, 0.45], [167, 243, 208, 0.55], k);
+      drawTube(xs[1], y0, tw, th, cFe, 0.62, 'Ống 1: Fe + HCl');
+      drawTube(xs[2], y0, tw, th, 'rgba(219,234,254,0.45)', 0.62, 'Ống 2: Cu + HCl');
+
+      // Đinh Fe (sủi bọt vừa phải)
+      const feTop = running ? y0 + th - 62 : y0 - 38;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(xs[1] + tw / 2 - 4, feTop);
+      ctx.lineTo(xs[1] + tw / 2 + 6, feTop + 48);
+      ctx.stroke();
+      if (running && Math.random() < 0.4) {
+        spawnBubble(xs[1] + tw / 2, feTop + 34, y0 + th * 0.38, 60, 18);
+      }
+
+      // Mảnh Cu (không hiện tượng)
+      const cuTop = running ? y0 + th - 32 : y0 - 28;
+      ctx.fillStyle = '#c26b3c';
+      ctx.fillRect(xs[2] + tw / 2 - 11, cuTop, 22, 14);
+
+      updateAndDrawBubbles(dt);
+    } else if (idx === 2) {
+      // TN3: Fe + CuSO4 & Cu + FeSO4 (2 cốc)
+      const bw = Math.min(180, w * 0.28), bh = Math.min(190, h * 0.42);
+      const y0 = tableY - bh - 4;
+      const x1 = w * 0.3 - bw / 2, x2 = w * 0.7 - bw / 2;
+
+      const cSol1 = lerpRGB([37, 99, 235, 0.58], [147, 197, 253, 0.34], k);
+      drawBeaker(x1, y0, bw, bh, cSol1, 0.66, 'Cốc 1: Fe + dd CuSO₄');
+      drawBeaker(x2, y0, bw, bh, 'rgba(167, 243, 208, 0.45)', 0.66, 'Cốc 2: Cu + dd FeSO₄');
+
+      const drop = running ? Math.min(1, t / 0.8) : 0;
+
+      // Đinh sắt trong cốc 1
+      const nx1 = x1 + bw * 0.64, ny1 = lerp(y0 - 65, y0 - 8, drop);
+      const nx2 = x1 + bw * 0.38, ny2 = lerp(y0 + 60, y0 + bh - 14, drop);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(nx1, ny1);
+      ctx.lineTo(nx2, ny2);
+      ctx.stroke();
+
+      if (running && k > 0.08) {
+        const mx = lerp(nx1, nx2, 0.42), my = lerp(ny1, ny2, 0.42);
+        ctx.strokeStyle = `rgba(180, 83, 9, ${Math.min(1, k * 1.25)})`;
+        ctx.lineWidth = 10.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(nx2, ny2);
+        ctx.stroke();
+      }
+
+      // Dây đồng trong cốc 2 (không hiện tượng)
+      const cx1 = x2 + bw * 0.64, cy1 = lerp(y0 - 65, y0 - 8, drop);
+      const cx2 = x2 + bw * 0.38, cy2 = lerp(y0 + 60, y0 + bh - 14, drop);
+      ctx.strokeStyle = '#c26b3c';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx1, cy1);
+      ctx.lineTo(cx2, cy2);
+      ctx.stroke();
+    } else {
+      // TN4: Cu + AgNO3
+      const bw = Math.min(210, w * 0.34), bh = Math.min(210, h * 0.46);
+      const x0 = w / 2 - bw / 2, y0 = tableY - bh - 4;
+
+      const cSol = lerpRGB([226, 232, 240, 0.32], [59, 130, 246, 0.56], k);
+      drawBeaker(x0, y0, bw, bh, cSol, 0.68, 'Cốc đựng dung dịch AgNO₃ (không màu → xanh lam)');
+
+      const drop = running ? Math.min(1, t / 0.8) : 0;
+      const cx1 = x0 + bw * 0.52, cy1 = lerp(y0 - 70, y0 - 8, drop);
+      const cx2 = x0 + bw * 0.48, cy2 = lerp(y0 + 70, y0 + bh - 16, drop);
+
+      ctx.strokeStyle = '#c26b3c';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx1, cy1);
+      ctx.lineTo(cx2, cy2);
+      ctx.stroke();
+
+      if (running && k > 0.08) {
+        const mx = lerp(cx1, cx2, 0.4), my = lerp(cy1, cy2, 0.4);
+        ctx.strokeStyle = `rgba(226, 232, 240, ${Math.min(0.96, k * 1.2)})`;
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(cx2, cy2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function loop(ts) {
+    raf = requestAnimationFrame(loop);
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+    if (running) {
+      const prev = t;
+      t += dt;
+      if (prev < 4.2 && t >= 4.2) renderInfo();
+    }
+    drawScene(dt);
+  }
+
+  runBtn.onclick = () => {
+    if (!running) {
+      running = true;
+      runBtn.disabled = true;
+      renderInfo();
+    }
+  };
+  resetBtn.onclick = () => selectExp(idx);
+  document.getElementById('labClose').onclick = () => close();
+
+  function open(expIdx = 0) {
+    modal.classList.add('open');
+    resize();
+    selectExp(expIdx);
+    lastTs = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+  function close() {
+    modal.classList.remove('open');
+    cancelAnimationFrame(raf);
+  }
+
+  window.addEventListener('resize', () => {
+    if (modal.classList.contains('open')) resize();
+  });
+
+  return { open, close };
+})();
+</script>
+</body>
+</html>
