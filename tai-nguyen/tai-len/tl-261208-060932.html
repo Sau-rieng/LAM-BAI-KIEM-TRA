@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơ đồ tư duy KHTN 9 – Bài 23: Alkane (KNTT)</title>
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif; color:var(--ink);
+         background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f7fb 70%); min-height:100vh; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:10px 18px; }
+  .bar h1 { font-size:17px; margin:0; color:#334155; }
+  .bar h1 small { font-weight:400; color:var(--muted); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:600; cursor:pointer; color:#334155; }
+  .btn:hover { background:#f1f5f9; }
+  .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .btn.primary:hover { background:#1d4ed8; }
+  .btn.labbtn { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .btn.labbtn:hover { background:#0284c7; }
+  .wrap { width:100%; max-width:1500px; margin:0 auto; padding:0 8px 8px; }
+  svg#map { width:100%; height:auto; display:block; user-select:none; }
+  .leaf, .trunk, .hubc { cursor:pointer; }
+  .leaf .hit { fill:transparent; }
+  .leaf:hover .lbl, .leaf:focus .lbl { font-size:20px; }
+  .leaf:hover .ico-bg, .leaf:focus .ico-bg { r:36; }
+  .leaf .lbl, .leaf .ico-bg { transition: all .15s; }
+  .leaf:focus, .trunk:focus, .hubc:focus { outline:none; }
+  .branch { transition: opacity .35s; }
+  .branch.hidden { opacity:0; pointer-events:none; }
+  .lbl { font-weight:800; font-size:18px; letter-spacing:.3px; }
+  .tlbl { font-weight:900; font-size:21px; letter-spacing:.5px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; margin:4px 0 14px; padding:0 12px; }
+  .backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .backdrop.open { display:flex; }
+  .panel { background:#fff; border-radius:20px; width:min(860px,100%); max-height:92vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); border-top:10px solid var(--c,#2563eb); }
+  .phead { display:flex; align-items:center; gap:14px; padding:18px 22px 8px; position:sticky; top:0; background:#fff; z-index:2; }
+  .phead .big { font-size:44px; line-height:1; }
+  .phead h2 { margin:0; font-size:23px; color:var(--c); }
+  .phead .crumb { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+  .phead .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:38px; height:38px; font-size:18px; cursor:pointer; }
+  .pbody { padding:6px 26px 20px; font-size:17.5px; line-height:1.6; }
+  .pbody ul { padding-left:22px; margin:6px 0; }
+  .pbody li { margin:6px 0; }
+  .eq { display:block; background:#f8fafc; border-left:5px solid var(--c); border-radius:8px; padding:6px 12px; margin:6px 0; font-family: "Cambria Math", "Times New Roman", serif; font-size:19.5px; }
+  .pbody table { border-collapse:collapse; width:100%; margin:10px 0; font-size:15.5px; }
+  .pbody th, .pbody td { border:1px solid #e2e8f0; padding:7px 9px; vertical-align:top; text-align:left; }
+  .pbody th { background:#f8fafc; color:#0f172a; }
+  .note { background:#fefce8; border-left:4px solid #eab308; padding:8px 12px; border-radius:8px; margin:8px 0; font-size:16px; }
+  .src { font-size:14px; color:var(--muted); margin-top:12px; border-top:1px dashed #e2e8f0; padding-top:8px; }
+  .pfoot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 22px 20px; border-top:1px solid #f1f5f9; }
+  .pfoot .go { background:var(--c); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .lab3d { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .nav { margin-left:auto; display:flex; gap:6px; }
+  .q { border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin:12px 0; }
+  .q .qt { font-weight:700; margin-bottom:6px; }
+  .q label { display:block; padding:6px 10px; border-radius:10px; cursor:pointer; margin:3px 0; border:1.5px solid transparent; }
+  .q label:hover { background:#f8fafc; }
+  .q input { margin-right:8px; }
+  .q label.right { background:#dcfce7; border-color:#22c55e; }
+  .q label.wrong { background:#fee2e2; border-color:#ef4444; }
+  .q .exp { display:none; font-size:15px; background:#f8fafc; border-radius:10px; padding:8px 10px; margin-top:6px; }
+  .q.done .exp { display:block; }
+  .score { font-size:21px; font-weight:800; color:var(--c); }
+  #lab { position:fixed; inset:0; background:#f8fafc; z-index:80; display:none; flex-direction:column; }
+  #lab.open { display:flex; }
+  .lab-head { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:4px solid #0ea5e9; background:#fff; }
+  .lab-head .lab-ic { font-size:32px; }
+  .lab-head h2 { margin:0; font-size:21px; color:#0369a1; }
+  .lab-crumb { font-size:12px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.5px; }
+  .lab-head .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer; }
+  .lab-main { flex:1; display:flex; min-height:0; }
+  .lab-canvas { flex:1; position:relative; min-width:0; background:#ffffff; display:flex; align-items:center; justify-content:center; }
+  .lab-canvas canvas { display:block; width:100%; height:100%; }
+  .lab-side { width:390px; max-width:44%; overflow:auto; padding:14px 18px; background:#fff; border-left:1px solid #e2e8f0; font-size:15.5px; line-height:1.55; }
+  .lab-vars { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .vbtn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; font-weight:600; color:#334155; }
+  .vbtn.on { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .lab-ctrl { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .lab-ctrl .go { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .lab-info h3 { font-size:14.5px; margin:12px 0 4px; color:#0369a1; text-transform:uppercase; letter-spacing:.4px; }
+  .lab-info p { margin:4px 0; }
+  .lab-info .obs { background:#ecfeff; border-radius:10px; padding:9px 11px; }
+  .lab-info .eq { background:#f8fafc; border-left:5px solid #0ea5e9; border-radius:8px; padding:5px 10px; margin:5px 0; font-family:"Cambria Math","Times New Roman",serif; font-size:18.5px; }
+  @media (max-width: 820px) { .lab-main { flex-direction:column; } .lab-side { width:auto; max-width:none; height:48%; border-left:none; border-top:1px solid #e2e8f0; } }
+  @media print { .bar .btns, .hint { display:none; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>KHTN 9 · Bài 23: Alkane <small>· KNTT · SGK tr. 107–110</small></h1>
+  <div class="btns">
+    <button class="btn" id="btnStep">▶ Hiện từng nhánh</button>
+    <button class="btn" id="btnAll">Hiện tất cả</button>
+    <button class="btn labbtn" id="btnLabTop">🔬 Thí nghiệm mô phỏng</button>
+    <button class="btn primary" id="btnQuizAll">📝 Luyện tập cả bài</button>
+  </div>
+</div>
+
+<div class="wrap"><svg id="map" viewBox="0 0 1600 1060" role="img" aria-label="Sơ đồ tư duy Bài 23: Alkane"></svg></div>
+<p class="hint">💡 Nhấp vào vòng tròn giữa, tên nhánh hoặc từng ý (chữ, hình) để xem kiến thức chuẩn SGK KNTT, chạy thí nghiệm mô phỏng và làm trắc nghiệm. Phím ← → chuyển ý khi đang mở.</p>
+
+<div class="backdrop" id="bd"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<div id="lab">
+  <div class="lab-head">
+    <div class="lab-ic">🔬</div>
+    <div>
+      <div class="lab-crumb">Phòng thí nghiệm mô phỏng · KHTN 9 – Bài 23 (KNTT)</div>
+      <h2 id="labTitle">Mô phỏng trực quan</h2>
+    </div>
+    <button class="x" id="labClose" title="Đóng">✕</button>
+  </div>
+  <div class="lab-main">
+    <div class="lab-canvas"><canvas id="simCanvas"></canvas></div>
+    <div class="lab-side">
+      <div class="lab-vars" id="labTabs">
+  <button class="vbtn on" data-sim="mol">⚛️ Mô hình Alkane</button>
+  <button class="vbtn" data-sim="burn">🔥 Đốt cháy butane</button>
+</div>
+      <div class="lab-ctrl" id="labCtrl"></div>
+      <div class="lab-info" id="labInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HUB_LINES = ["KHTN 9 · BÀI 23", "ALKANE", "CₙH₂ₙ₊₂"];
+const DATA = {"hub": {"id": "hub", "icon": "🔥", "color": "#1e40af", "crumb": "KHTN 9 · Kết nối tri thức với cuộc sống", "title": "Bài 23: Alkane", "html": "<p>Khí mỏ dầu hoá lỏng (bật lửa, bếp gas), xăng, dầu (xe máy, ô tô, máy bay,…) đều có thành phần chính là <b>alkane</b>. Bài học: khái niệm hydrocarbon, alkane; công thức cấu tạo và tên gọi alkane C1–C4; phản ứng cháy (thí nghiệm đốt butane); ứng dụng làm nhiên liệu.</p><ul><li><b>Nhánh 1:</b> Khái niệm hydrocarbon, alkane.</li><li><b>Nhánh 2:</b> Cấu tạo và tên gọi (C1–C4).</li><li><b>Nhánh 3:</b> Phản ứng cháy của alkane.</li><li><b>Nhánh 4:</b> Ứng dụng làm nhiên liệu.</li></ul><div class='src'>SGK KHTN 9 (KNTT), Bài 23, tr. 107–110.</div>", "lab": "burn"}, "branches": [{"id": "b1", "name": "1. KHÁI NIỆM", "short": ["1. HYDROCARBON", "& ALKANE"], "color": "#2563eb", "side": -1, "tx": 520, "ty": 265, "icon": "⚛️", "html": "<p>Hydrocarbon gồm nhiều loại khác nhau như alkane, alkene,…; alkane là loại hydrocarbon chỉ có liên kết đơn.</p><div class='src'>SGK KHTN 9 (KNTT), mục I, tr. 107–108.</div>", "leaves": [{"id": "b1_hc", "label": "Hydrocarbon", "icon": "🧪", "x": 235, "y": 145, "html": "<ul><li><b>Hydrocarbon</b> là hợp chất hữu cơ mà thành phần phân tử <b>chỉ chứa các nguyên tố carbon và hydrogen</b>.</li><li>Ví dụ (Hình 23.1): methane (có trong khí bùn ao), propane (có trong bình gas), ethylene (có trong khí sinh ra từ một số loại quả chín).</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 107.</div>"}, {"id": "b1_def", "label": "Alkane", "icon": "📐", "x": 215, "y": 365, "html": "<ul><li><b>Alkane</b> là những hydrocarbon <b>mạch hở</b>, phân tử <b>chỉ chứa các liên kết đơn</b>.</li><li>Ethylene CH<sub>2</sub>=CH<sub>2</sub> có liên kết đôi nên <b>không</b> thuộc loại alkane.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 107–108.</div>"}]}, {"id": "b2", "name": "2. CẤU TẠO & TÊN GỌI", "short": ["2. CẤU TẠO", "& TÊN GỌI"], "color": "#ea580c", "side": 1, "tx": 1080, "ty": 265, "icon": "📋", "lab": "mol", "html": "<p>Cấu tạo phân tử và danh pháp của các alkane từ C1 đến C4 (Bảng 23.1).</p><div class='src'>SGK KHTN 9 (KNTT), mục II, tr. 108.</div>", "leaves": [{"id": "b2_tbl", "label": "Alkane C1–C4", "icon": "📋", "x": 1365, "y": 145, "lab": "mol", "html": "<table><tr><th>CTPT</th><th>CTCT thu gọn</th><th>Tên gọi</th></tr><tr><td>CH<sub>4</sub></td><td>CH<sub>4</sub></td><td><b>Methane</b></td></tr><tr><td>C<sub>2</sub>H<sub>6</sub></td><td>CH<sub>3</sub>–CH<sub>3</sub></td><td><b>Ethane</b></td></tr><tr><td>C<sub>3</sub>H<sub>8</sub></td><td>CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>3</sub></td><td><b>Propane</b></td></tr><tr><td>C<sub>4</sub>H<sub>10</sub></td><td>CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–CH<sub>3</sub></td><td><b>Butane</b></td></tr></table><p>Tên gọi các alkane đều có đuôi <b>-ane</b>.</p><div class='src'>SGK KHTN 9 (KNTT), Bảng 23.1, tr. 108.</div>"}, {"id": "b2_gen", "label": "Công thức chung", "icon": "📐", "x": 1365, "y": 365, "lab": "mol", "html": "<ul><li>Thành phần phân tử các alkane <b>hơn kém nhau một hay nhiều nhóm CH<sub>2</sub></b>.</li><li>Công thức chung: <span class='eq'>C<sub>n</sub>H<sub>2n+2</sub> (n ≥ 1, n là số nguyên dương)</span></li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 108.</div>"}]}, {"id": "b3", "name": "3. PHẢN ỨNG CHÁY", "short": ["3. PHẢN ỨNG", "CHÁY"], "color": "#16a34a", "side": -1, "tx": 520, "ty": 795, "icon": "🔥", "lab": "burn", "html": "<p>Khi đốt cháy alkane trong không khí thu được sản phẩm chủ yếu là <b>carbon dioxide và hơi nước</b>; phản ứng <b>toả nhiệt mạnh</b>.</p><div class='src'>SGK KHTN 9 (KNTT), mục III, tr. 109.</div>", "leaves": [{"id": "b3_exp", "label": "Đốt butane", "icon": "🧪", "x": 235, "y": 690, "lab": "burn", "html": "<p><b>Chuẩn bị:</b> bật lửa gas (chứa butane) loại dài; bình tam giác thuỷ tinh chịu nhiệt, sạch và khô, có nút; nước vôi trong.</p><ul><li>Đốt butane ở miệng bình tam giác úp ngược → <b>thành bình mờ đi</b> → có hơi nước.</li><li>Quay xuôi bình, đổ nước vôi trong, lắc đều → <b>nước vôi trong vẩn đục</b> → có carbon dioxide.</li></ul><div class='src'>SGK KHTN 9 (KNTT), Hình 23.2, tr. 109.</div>"}, {"id": "b3_eq", "label": "PTHH & lưu ý", "icon": "♨️", "x": 235, "y": 895, "lab": "burn", "html": "<span class='eq'>C<sub>3</sub>H<sub>8</sub> + 5O<sub>2</sub> →<sup>t°</sup> 3CO<sub>2</sub> + 4H<sub>2</sub>O</span><span class='eq'>C<sub>4</sub>H<sub>10</sub> + 13/2 O<sub>2</sub> →<sup>t°</sup> 4CO<sub>2</sub> + 5H<sub>2</sub>O</span><ul><li>Một phần alkane cháy không hoàn toàn tạo lượng nhỏ <b>muội than</b> và <b>carbon monoxide</b>.</li><li>Alkane khá bền: ở điều kiện thường <b>không phản ứng với acid, base</b> và nhiều chất khác.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 109.</div>"}]}, {"id": "b4", "name": "4. ỨNG DỤNG NHIÊN LIỆU", "short": ["4. ỨNG DỤNG", "NHIÊN LIỆU"], "color": "#7c3aed", "side": 1, "tx": 1080, "ty": 795, "icon": "🛢️", "html": "<p>Phản ứng cháy của alkane toả nhiệt mạnh nên alkane được dùng làm <b>nhiên liệu</b> dưới nhiều hình thức: khí hoá lỏng, nhiên liệu lỏng, nhiên liệu rắn.</p><div class='src'>SGK KHTN 9 (KNTT), mục IV, tr. 110.</div>", "leaves": [{"id": "b4_app", "label": "Khí – lỏng – rắn", "icon": "⛽", "x": 1365, "y": 690, "html": "<table><tr><th>Khí hoá lỏng</th><th>Nhiên liệu lỏng</th><th>Nhiên liệu rắn</th></tr><tr><td>Propane, butane dễ hoá lỏng → bật lửa, bếp gas,…</td><td>Xăng, dầu hoả, dầu diesel, nhiên liệu phản lực</td><td>Nến paraffin</td></tr></table><p>Nhiệt lượng khi đốt 1 mol: methane 891 kJ; ethane 1 561 kJ; propane 2 220 kJ; butane 2 878 kJ.</p><div class='src'>SGK KHTN 9 (KNTT), Bảng 23.2, tr. 110.</div>"}, {"id": "b4_safe", "label": "Dùng hợp lí", "icon": "🧯", "x": 1365, "y": 895, "html": "<ul><li>Em có thể: nêu ứng dụng làm nhiên liệu của các alkane; <b>sử dụng nhiên liệu như gas, xăng, dầu hoả tiết kiệm, hiệu quả</b>.</li><li>Gas dễ cháy, toả nhiệt mạnh: khoá van gas sau khi dùng; khi ngửi thấy mùi gas thì khoá van, mở cửa cho thoáng, không bật lửa hay công tắc điện.</li></ul><div class='note'>Ý an toàn gas là vận dụng thực tế (danh mục kiến thức của tổ), SGK Bài 23 chỉ nêu “sử dụng tiết kiệm, hiệu quả”.</div><div class='src'>SGK KHTN 9 (KNTT), Em có thể, tr. 110.</div>"}]}]};
+const QUIZZES = [{"b": "b1", "q": "Hydrocarbon là hợp chất hữu cơ mà phân tử chỉ chứa các nguyên tố", "opts": ["C và O", "C và H", "C, H và O", "C, H và N"], "a": 1, "exp": "Định nghĩa hydrocarbon (tr. 107).<br><i>Kiến thức: Khái niệm hydrocarbon, alkane; công thức chung CₙH₂ₙ₊₂ · Mức độ: Biết</i>"}, {"b": "b1", "q": "Alkane là những hydrocarbon", "opts": ["mạch vòng, có liên kết đôi", "mạch hở, chỉ chứa liên kết đơn", "mạch hở, có một liên kết đôi", "có chứa oxygen"], "a": 1, "exp": "Alkane là hydrocarbon mạch hở, phân tử chỉ chứa các liên kết đơn (tr. 107).<br><i>Kiến thức: Khái niệm hydrocarbon, alkane; công thức chung CₙH₂ₙ₊₂ · Mức độ: Biết</i>"}, {"b": "b1", "q": "Chất nào sau đây KHÔNG phải là alkane?", "opts": ["CH₄", "C₂H₆", "CH₂=CH₂", "C₃H₈"], "a": 2, "exp": "CH₂=CH₂ (ethylene) có liên kết đôi (Hình 23.1, tr. 107).<br><i>Kiến thức: Khái niệm hydrocarbon, alkane; công thức chung CₙH₂ₙ₊₂ · Mức độ: Hiểu</i>"}, {"b": "b1", "q": "Công thức chung của alkane là", "opts": ["CₙH₂ₙ (n ≥ 2)", "CₙH₂ₙ₊₂ (n ≥ 1)", "CₙH₂ₙ₋₂ (n ≥ 2)", "CₙH₂ₙO (n ≥ 1)"], "a": 1, "exp": "Alkane có công thức chung CₙH₂ₙ₊₂ (n ≥ 1) (tr. 108).<br><i>Kiến thức: Khái niệm hydrocarbon, alkane; công thức chung CₙH₂ₙ₊₂ · Mức độ: Biết</i>"}, {"b": "b2", "q": "Tên gọi của alkane C₃H₈ là", "opts": ["Methane", "Ethane", "Propane", "Butane"], "a": 2, "exp": "Bảng 23.1 (tr. 108).<br><i>Kiến thức: Công thức cấu tạo và tên gọi alkane (C1–C4) · Mức độ: Biết</i>"}, {"b": "b2", "q": "Công thức cấu tạo thu gọn của butane là", "opts": ["CH₃–CH₃", "CH₃–CH₂–CH₃", "CH₃–CH₂–CH₂–CH₃", "CH₂=CH–CH₃"], "a": 2, "exp": "Bảng 23.1 (tr. 108).<br><i>Kiến thức: Công thức cấu tạo và tên gọi alkane (C1–C4) · Mức độ: Biết</i>"}, {"b": "b2", "q": "Trong công thức phân tử alkane, khi tăng thêm một nguyên tử carbon thì số nguyên tử hydrogen tăng thêm", "opts": ["1", "2", "3", "4"], "a": 1, "exp": "Các alkane hơn kém nhau nhóm CH₂ (tr. 108).<br><i>Kiến thức: Công thức cấu tạo và tên gọi alkane (C1–C4) · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Trong thí nghiệm đốt butane, thành bình tam giác úp ngược mờ đi chứng tỏ sản phẩm có", "opts": ["khí CO₂", "hơi nước", "muội than", "khí O₂"], "a": 1, "exp": "Hơi nước ngưng tụ làm mờ thành bình (Hình 23.2, tr. 109).<br><i>Kiến thức: Phản ứng cháy của alkane; viết phương trình đốt cháy · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Đổ nước vôi trong vào bình sau khi đốt butane, lắc đều thấy nước vôi trong vẩn đục. Chất làm vẩn đục là", "opts": ["H₂O", "CO₂", "O₂", "C₄H₁₀"], "a": 1, "exp": "Carbon dioxide làm vẩn đục nước vôi trong (tr. 109).<br><i>Kiến thức: Phản ứng cháy của alkane; viết phương trình đốt cháy · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Đốt cháy hoàn toàn 1 mol propane cần bao nhiêu mol O₂?", "opts": ["3", "4", "5", "6"], "a": 2, "exp": "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O (tr. 109).<br><i>Kiến thức: Phản ứng cháy của alkane; viết phương trình đốt cháy · Mức độ: Vận dụng</i>"}, {"b": "b3", "q": "Khi alkane cháy không hoàn toàn, ngoài CO₂ và H₂O còn tạo một lượng nhỏ", "opts": ["muội than và carbon monoxide", "hydrogen", "oxygen", "sulfur dioxide"], "a": 0, "exp": "SGK tr. 109.<br><i>Kiến thức: Phản ứng cháy của alkane; viết phương trình đốt cháy · Mức độ: Biết</i>"}, {"b": "b4", "q": "Alkane được dùng làm nhiên liệu vì", "opts": ["tan tốt trong nước", "phản ứng cháy toả nhiệt mạnh", "không cháy được", "phản ứng với acid"], "a": 1, "exp": "Phản ứng cháy của alkane toả nhiệt mạnh (tr. 109).<br><i>Kiến thức: Ứng dụng làm nhiên liệu của alkane; sử dụng nhiên liệu an toàn · Mức độ: Hiểu</i>"}, {"b": "b4", "q": "Khí dễ hoá lỏng, dùng làm nhiên liệu cho bật lửa, bếp gas là", "opts": ["methane và ethane", "propane và butane", "ethylene", "carbon dioxide"], "a": 1, "exp": "Bảng 23.2 (tr. 110).<br><i>Kiến thức: Ứng dụng làm nhiên liệu của alkane; sử dụng nhiên liệu an toàn · Mức độ: Biết</i>"}, {"b": "b4", "q": "Alkane ở trạng thái rắn được dùng làm nhiên liệu dưới dạng", "opts": ["xăng", "dầu diesel", "nến paraffin", "bình gas"], "a": 2, "exp": "Bảng 23.2 (tr. 110).<br><i>Kiến thức: Ứng dụng làm nhiên liệu của alkane; sử dụng nhiên liệu an toàn · Mức độ: Biết</i>"}, {"b": "b4", "q": "Đốt cháy 1 gam chất nào toả nhiều nhiệt nhất? (methane 891 kJ/mol, M = 16; butane 2 878 kJ/mol, M = 58)", "opts": ["Methane", "Butane", "Bằng nhau", "Không so sánh được"], "a": 0, "exp": "1 gam methane: 891 : 16 ≈ 55.7 kJ; 1 gam butane: 2 878 : 58 ≈ 49.6 kJ (bài tập tr. 110).<br><i>Kiến thức: Ứng dụng làm nhiên liệu của alkane; sử dụng nhiên liệu an toàn · Mức độ: Vận dụng</i>"}];
+
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const CX = 800, CY = 530;
+const defs = el('defs', {}, svg);
+const f = el('filter', { id:'sh', x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs);
+el('feDropShadow', { dx:0, dy:4, stdDeviation:6, 'flood-opacity':'.14' }, f);
+
+const allNodes = [DATA.hub];
+DATA.branches.forEach(b => {
+  allNodes.push(b);
+  b.leaves.forEach(l => allNodes.push({ ...l, color: b.color, crumb: b.name, branchId: b.id }));
+});
+
+const branchGroups = [];
+DATA.branches.forEach(b => {
+  const g = el('g', { class:'branch', id:'grp_'+b.id }, svg);
+  branchGroups.push(g);
+  const mx = (CX + b.tx) / 2;
+  el('path', { d:`M ${CX} ${CY} C ${mx} ${CY}, ${mx} ${b.ty}, ${b.tx} ${b.ty}`, fill:'none', stroke:b.color, 'stroke-width':14, 'stroke-linecap':'round', opacity:'.9' }, g);
+  b.leaves.forEach(l => {
+    const lx1 = b.tx + b.side * 90, lx2 = l.x - b.side * 90;
+    el('path', { d:`M ${b.tx} ${b.ty} C ${lx1} ${b.ty}, ${lx2} ${l.y}, ${l.x} ${l.y}`, fill:'none', stroke:b.color, 'stroke-width':5, 'stroke-linecap':'round', opacity:'.78' }, g);
+  });
+  const tg = el('g', { class:'trunk', tabindex:'0' }, g);
+  el('rect', { x: b.tx - 118, y: b.ty - 36, width:236, height:72, rx:36, fill:'#fff', stroke:b.color, 'stroke-width':5, filter:'url(#sh)' }, tg);
+  b.short.forEach((line, idx) => {
+    const t = el('text', { x: b.tx, y: b.ty - 6 + idx*24, 'text-anchor':'middle', class:'tlbl', fill:b.color }, tg);
+    t.textContent = line;
+  });
+  tg.addEventListener('click', () => openNode(b.id));
+  b.leaves.forEach(l => {
+    const lg = el('g', { class:'leaf', tabindex:'0' }, g);
+    el('circle', { cx:l.x, cy:l.y, r:32, fill:'#fff', stroke:b.color, 'stroke-width':4, class:'ico-bg', filter:'url(#sh)' }, lg);
+    const ic = el('text', { x:l.x, y:l.y + 10, 'text-anchor':'middle', 'font-size':28 }, lg);
+    ic.textContent = l.icon;
+    const tx = b.side < 0 ? l.x - 44 : l.x + 44;
+    const anchor = b.side < 0 ? 'end' : 'start';
+    const lbl = el('text', { x:tx, y:l.y + 6, 'text-anchor':anchor, class:'lbl', fill:'#1e293b' }, lg);
+    lbl.textContent = l.label;
+    el('rect', { x: b.side < 0 ? l.x - 245 : l.x - 35, y: l.y - 36, width:280, height:72, class:'hit' }, lg);
+    lg.addEventListener('click', () => openNode(l.id));
+  });
+});
+
+const hg = el('g', { class:'hubc', tabindex:'0' }, svg);
+el('circle', { cx:CX, cy:CY, r:112, fill:'#1e40af', stroke:'#ffffff', 'stroke-width':8, filter:'url(#sh)' }, hg);
+el('circle', { cx:CX, cy:CY, r:98, fill:'none', stroke:'#93c5fd', 'stroke-width':2.5, 'stroke-dasharray':'6 5' }, hg);
+const h1 = el('text', { x:CX, y:CY-34, 'text-anchor':'middle', fill:'#dbeafe', 'font-size':15, 'font-weight':800 }, hg);
+h1.textContent = HUB_LINES[0];
+const h2 = el('text', { x:CX, y:CY-4, 'text-anchor':'middle', fill:'#ffffff', 'font-size':21, 'font-weight':900 }, hg);
+h2.textContent = HUB_LINES[1];
+const h3 = el('text', { x:CX, y:CY+24, 'text-anchor':'middle', fill:'#fde047', 'font-size':19, 'font-weight':900 }, hg);
+h3.textContent = HUB_LINES[2];
+const h4 = el('text', { x:CX, y:CY+54, 'text-anchor':'middle', fill:'#bfdbfe', 'font-size':14, 'font-weight':700 }, hg);
+h4.textContent = 'Nhấp xem tổng quan';
+hg.addEventListener('click', () => openNode('hub'));
+
+let stepIdx = branchGroups.length;
+document.getElementById('btnStep').addEventListener('click', () => {
+  if (stepIdx >= branchGroups.length) { stepIdx = 0; branchGroups.forEach(g => g.classList.add('hidden')); }
+  branchGroups[stepIdx].classList.remove('hidden'); stepIdx++;
+});
+document.getElementById('btnAll').addEventListener('click', () => {
+  stepIdx = branchGroups.length; branchGroups.forEach(g => g.classList.remove('hidden'));
+});
+
+const bd = document.getElementById('bd'), panel = document.getElementById('panel');
+let curIdx = 0;
+function openNode(id) {
+  curIdx = allNodes.findIndex(n => n.id === id);
+  if (curIdx < 0) curIdx = 0;
+  renderNode(allNodes[curIdx]);
+  bd.classList.add('open');
+}
+function renderNode(n) {
+  panel.style.setProperty('--c', n.color || '#1e40af');
+  const title = n.title || n.name || n.label;
+  const crumb = n.crumb || 'Bài 23 · KHTN 9 (KNTT)';
+  const branchId = n.branchId || (n.id.startsWith('b') ? n.id : null);
+  panel.innerHTML = `
+    <div class="phead">
+      <div class="big">${n.icon || '📘'}</div>
+      <div><div class="crumb">${crumb}</div><h2>${title}</h2></div>
+      <button class="x" onclick="closePanel()" title="Đóng">✕</button>
+    </div>
+    <div class="pbody">${n.html}</div>
+    <div class="pfoot">
+      ${branchId ? `<button class="go" onclick="openQuiz('${branchId}')">📝 Luyện tập nhánh này</button>` : `<button class="go" onclick="openQuiz(null)">📝 Luyện tập cả bài</button>`}
+      ${n.lab ? `<button class="lab3d" onclick="openLab('${n.lab}')">🔬 Mở thí nghiệm mô phỏng</button>` : ''}
+      <div class="nav">
+        <button class="btn" onclick="navNode(-1)">← Trước</button>
+        <button class="btn" onclick="navNode(1)">Sau →</button>
+      </div>
+    </div>`;
+}
+function navNode(dir) { curIdx = (curIdx + dir + allNodes.length) % allNodes.length; renderNode(allNodes[curIdx]); }
+function closePanel() { bd.classList.remove('open'); }
+bd.addEventListener('click', e => { if (e.target === bd) closePanel(); });
+document.addEventListener('keydown', e => {
+  if (!bd.classList.contains('open')) return;
+  if (e.key === 'Escape') closePanel();
+  if (e.key === 'ArrowLeft') navNode(-1);
+  if (e.key === 'ArrowRight') navNode(1);
+});
+
+document.getElementById('btnQuizAll').addEventListener('click', () => openQuiz(null));
+function openQuiz(branchId) {
+  const list = branchId ? QUIZZES.filter(q => q.b === branchId) : QUIZZES;
+  const c = branchId ? (DATA.branches.find(x => x.id === branchId)?.color || '#2563eb') : '#2563eb';
+  panel.style.setProperty('--c', c);
+  const title = branchId ? 'Luyện tập: ' + DATA.branches.find(x => x.id === branchId).name : 'Luyện tập cả Bài 23 (' + list.length + ' câu)';
+  let html = `<div class="phead"><div class="big">📝</div><div><div class="crumb">Trắc nghiệm KHTN 9 · KNTT</div><h2>${title}</h2></div><button class="x" onclick="closePanel()">✕</button></div><div class="pbody">`;
+  list.forEach((item, i) => {
+    html += `<div class="q" id="q_${i}"><div class="qt">Câu ${i+1}: ${item.q}</div>`;
+    item.opts.forEach((o, oi) => { html += `<label><input type="radio" name="q_${i}" value="${oi}">${String.fromCharCode(65+oi)}. ${o}</label>`; });
+    html += `<div class="exp">💡 <b>Giải thích:</b> ${item.exp}</div></div>`;
+  });
+  html += `</div><div class="pfoot"><button class="go" id="btnCheck">✔ Chấm điểm</button><span class="score" id="qScore"></span><div class="nav"><button class="btn" onclick="openQuiz(${branchId ? `'${branchId}'` : 'null'})">↻ Làm lại</button></div></div>`;
+  panel.innerHTML = html;
+  bd.classList.add('open');
+  document.getElementById('btnCheck').addEventListener('click', () => {
+    let ok = 0;
+    list.forEach((item, i) => {
+      const box = document.getElementById('q_' + i); box.classList.add('done');
+      const labels = box.querySelectorAll('label'); const sel = box.querySelector('input:checked');
+      labels.forEach((lb, oi) => { lb.classList.remove('right','wrong'); if (oi === item.a) lb.classList.add('right'); });
+      if (sel) { const v = Number(sel.value); if (v === item.a) ok++; else labels[v].classList.add('wrong'); }
+    });
+    document.getElementById('qScore').textContent = `Kết quả: ${ok}/${list.length} câu đúng`;
+  });
+}
+
+const lab = document.getElementById('lab'), canvas = document.getElementById('simCanvas'), ctx = canvas.getContext('2d');
+let rafId = null;
+document.getElementById('btnLabTop').addEventListener('click', () => openLab(DEFAULT_SIM));
+document.getElementById('labClose').addEventListener('click', closeLab);
+document.querySelectorAll('#labTabs .vbtn').forEach(btn => btn.addEventListener('click', () => selectSim(btn.dataset.sim)));
+function openLab(simName) { closePanel(); lab.classList.add('open'); selectSim(simName || DEFAULT_SIM); resizeCanvas(); if (!rafId) loop(); }
+function closeLab() { lab.classList.remove('open'); if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+function resizeCanvas() { const r = canvas.parentElement.getBoundingClientRect(); canvas.width = Math.max(300, r.width * devicePixelRatio); canvas.height = Math.max(260, r.height * devicePixelRatio); }
+window.addEventListener('resize', () => { if (lab.classList.contains('open')) resizeCanvas(); });
+
+
+const DEFAULT_SIM = 'mol';
+let curSim = 'mol';
+let simState = { alk: 1, step: 0, t: 0 };
+const ALKS = {
+  1: { name:'Methane', f:'CH₄', nC:1 },
+  2: { name:'Ethane', f:'C₂H₆', nC:2 },
+  3: { name:'Propane', f:'C₃H₈', nC:3 },
+  4: { name:'Butane', f:'C₄H₁₀', nC:4 }
+};
+const STEPS = [
+  { t:'Chuẩn bị', obs:'Bật lửa gas (chứa butane) loại dài; bình tam giác thuỷ tinh chịu nhiệt, sạch và khô, có nút; ống nghiệm đựng dung dịch nước vôi trong. Nhấn <b>▶ Bước tiếp</b>.' },
+  { t:'Bước 1: Đốt butane', obs:'Đưa đầu bật lửa vào miệng bình tam giác <b>úp ngược</b>, đánh lửa và giữ lửa cháy.' },
+  { t:'Bước 1: Thành bình mờ đi', obs:'Thành bình tam giác <b>mờ đi</b> → dừng đốt. Dự đoán: sản phẩm có <b>hơi nước</b>.' },
+  { t:'Bước 2: Đổ nước vôi trong, lắc đều', obs:'Quay xuôi bình, đổ nước vôi trong vào, đậy nút và lắc đều: nước vôi trong <b>vẩn đục</b> → sản phẩm có khí <b>carbon dioxide</b>.<br>PTHH: <b>C₄H₁₀ + 13/2 O₂ →<sup>t°</sup> 4CO₂ + 5H₂O</b> (hay 2C₄H₁₀ + 13O₂ → 8CO₂ + 10H₂O).' }
+];
+function selectSim(name) {
+  curSim = name;
+  document.querySelectorAll('#labTabs .vbtn').forEach(b => b.classList.toggle('on', b.dataset.sim === name));
+  const title = document.getElementById('labTitle'), ctrl = document.getElementById('labCtrl'), info = document.getElementById('labInfo');
+  if (name === 'mol') {
+    const a = ALKS[simState.alk];
+    title.textContent = 'Mô phỏng 1: Cấu tạo 4 alkane C1–C4 (Bảng 23.1)';
+    ctrl.innerHTML = [1,2,3,4].map(n => `<button class="vbtn ${simState.alk===n?'on':''}" onclick="simState.alk=${n};selectSim('mol')">${ALKS[n].f} (${ALKS[n].name})</button>`).join('');
+    info.innerHTML = `<h3>Phân tử đang xem</h3><p><b>${a.name} (${a.f})</b></p><h3>Đặc điểm</h3><div class="obs">Số nguyên tử C = ${a.nC}, số nguyên tử H = ${2*a.nC+2}. Phân tử chỉ chứa liên kết đơn. Thêm 1 nguyên tử C thì thêm 2 nguyên tử H (hơn kém nhau nhóm CH₂).</div>`;
+  } else {
+    const st = STEPS[simState.step];
+    title.textContent = 'Thí nghiệm: Phản ứng cháy của butane (Hình 23.2)';
+    ctrl.innerHTML = `<button class="go" onclick="if(simState.step<3){simState.step++;simState.t=0;}selectSim('burn')" ${simState.step>=3?'disabled':''}>▶ Bước tiếp</button>
+      <button class="vbtn" onclick="simState.step=0;simState.t=0;selectSim('burn')">↻ Làm lại</button>`;
+    info.innerHTML = `<h3>${st.t}</h3><div class="obs">${st.obs}</div><h3>Kết luận SGK</h3><p>Đốt cháy alkane trong không khí thu được sản phẩm chủ yếu là carbon dioxide và hơi nước; phản ứng toả nhiệt mạnh.</p>`;
+  }
+}
+function loop() { simState.t += 0.04; drawSim(); rafId = requestAnimationFrame(loop); }
+function flask(cx, top, inverted) {
+  // Erlenmeyer: neck 30 wide, body 150 wide, height 170
+  const H = 170, nw = 16, bw = 75, nh = 40;
+  ctx.beginPath();
+  if (!inverted) {
+    ctx.moveTo(cx - nw, top); ctx.lineTo(cx - nw, top + nh); ctx.lineTo(cx - bw, top + H); ctx.lineTo(cx + bw, top + H); ctx.lineTo(cx + nw, top + nh); ctx.lineTo(cx + nw, top);
+  } else {
+    ctx.moveTo(cx - nw, top + H); ctx.lineTo(cx - nw, top + H - nh); ctx.lineTo(cx - bw, top); ctx.lineTo(cx + bw, top); ctx.lineTo(cx + nw, top + H - nh); ctx.lineTo(cx + nw, top + H);
+  }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.stroke();
+}
+function drawSim() {
+  const W = canvas.width, H = canvas.height, s = devicePixelRatio;
+  ctx.clearRect(0,0,W,H); ctx.save(); ctx.scale(s,s);
+  const w = W/s, h = H/s, cx = w/2, cy = h/2;
+  ctx.textAlign = 'center';
+  if (curSim === 'mol') {
+    const n = simState.alk, gap = 95, startX = cx - (n-1)*gap/2;
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 6;
+    for (let i=0; i<n-1; i++) { ctx.beginPath(); ctx.moveTo(startX+i*gap, cy); ctx.lineTo(startX+(i+1)*gap, cy); ctx.stroke(); }
+    const hAt = (x, y, fx, fy) => {
+      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(x,y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fillStyle='#e2e8f0'; ctx.fill(); ctx.strokeStyle='#64748b'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle='#0f172a'; ctx.font='bold 13px Arial'; ctx.fillText('H', x, y+5);
+    };
+    for (let i=0; i<n; i++) {
+      const x = startX + i*gap;
+      hAt(x, cy-62, x, cy); hAt(x, cy+62, x, cy);
+      if (i===0) hAt(x-62, cy, x, cy);
+      if (i===n-1) hAt(x+62, cy, x, cy);
+      ctx.beginPath(); ctx.arc(x,cy,26,0,Math.PI*2); ctx.fillStyle='#1e293b'; ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold 18px Arial'; ctx.fillText('C', x, cy+6);
+    }
+  } else {
+    const st = simState.step, top = cy - 150;
+    if (st <= 2) {
+      // inverted flask
+      if (st === 2) { // mist on walls
+        ctx.fillStyle = 'rgba(148,163,184,0.35)';
+        ctx.beginPath(); ctx.moveTo(cx-16, top+170); ctx.lineTo(cx-16, top+130); ctx.lineTo(cx-75, top); ctx.lineTo(cx+75, top); ctx.lineTo(cx+16, top+130); ctx.lineTo(cx+16, top+170); ctx.fill();
+        ctx.fillStyle = 'rgba(71,85,105,0.55)';
+        for (let i=0;i<40;i++){ const yy = top + 8 + (i*37)%120; const half = 75 - (yy-top)*59/130; const xx = cx - half + 6 + ((i*53)%Math.max(8,2*half-12)); ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI*2); ctx.fill(); }
+      }
+      flask(cx, top, true);
+      // lighter
+      ctx.fillStyle = '#64748b'; ctx.fillRect(cx - 5, top + 175, 10, 90);
+      ctx.fillStyle = '#334155'; ctx.fillRect(cx - 18, top + 265, 36, 60);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial'; ctx.fillText('Bật lửa gas (butane)', cx + 120, top + 300);
+      if (st === 1) {
+        const fl = Math.sin(simState.t*10)*5;
+        const g = ctx.createRadialGradient(cx, top+160, 3, cx, top+150, 34+fl);
+        g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.5,'rgba(250,204,21,0.9)'); g.addColorStop(1,'rgba(249,115,22,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, top+150, 12, 30+fl, 0, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial';
+      ctx.fillText(st === 2 ? 'Thành bình mờ đi (hơi nước)' : 'Bình tam giác úp ngược', cx, top - 14);
+    } else {
+      flask(cx, top + 20, false);
+      // milky lime water
+      ctx.fillStyle = 'rgba(226,232,240,0.95)';
+      ctx.beginPath(); ctx.moveTo(cx-60, top+152); ctx.lineTo(cx-73, top+188); ctx.lineTo(cx+73, top+188); ctx.lineTo(cx+60, top+152); ctx.fill();
+      ctx.fillStyle = 'rgba(100,116,139,0.6)';
+      for (let i=0;i<30;i++){ ctx.beginPath(); ctx.arc(cx-60+((i*37)%120), top+158+((i*13)%26)+Math.sin(simState.t*3+i)*2, 1.8, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial';
+      ctx.fillText('Nước vôi trong vẩn đục (CO₂)', cx, top + 225);
+    }
+  }
+  ctx.restore();
+}
+
+</script>
+</body>
+</html>
