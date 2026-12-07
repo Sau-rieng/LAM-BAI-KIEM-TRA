@@ -611,6 +611,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-08",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261208-060854",
+  "file": "tai-len/tl-261208-060854.html",
+  "anh": "",
+  "ten": "Sơ đồ tư duy KHTN 9 – Bài 21: Sự khác nhau cơ bản giữa phi kim và kim loại (KNTT)",
+  "khoi": "9",
+  "bai": "Bài 21: Sự khác nhau cơ bản giữa phi kim và kim loại",
+  "loai": "Mô phỏng",
+  "kenh": "mp",
+  "ngay": "2026-12-08",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
