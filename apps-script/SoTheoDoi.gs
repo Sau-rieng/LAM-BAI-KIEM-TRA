@@ -510,7 +510,7 @@ function gvLlCT(d) {
       const md = (kt[m + '|' + q.cau] || {}).md || '', x = ll[h + '|' + m + '|' + q.cau] || {d: 0, t: 0, luc: ''};
       cau.push({cau: q.cau, md: md, can: canLamLai(md, so), dung: x.d, thu: x.t, luc: x.luc});
     });
-    hs[h] = {madot: m, cau: cau};   // lan nop sau ghi de lan truoc
+    hs[h] = {madot: m, cau: cau, ten: String(r[3] || '')};   // lan nop sau ghi de lan truoc
   });
   return {ok: true, lop: lopNay(), hs: hs, so: so};
 }
