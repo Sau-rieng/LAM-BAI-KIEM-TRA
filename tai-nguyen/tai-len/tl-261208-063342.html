@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<title>Saccharose và maltose tác dụng với copper(II) hydroxide</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600&display=swap">
+<style>
+
+/* Layout: dark lab bench; 3D stage left, notebook-style panel right, stacks on narrow screens */
+:root{
+  --bg:#0f1517; --panel:#151d20; --raise:#1c262a; --line:#2b383d;
+  --fg:#e7eeec; --muted:#9aaba8;
+  --heat:#ff8a3d; --na:#b896ff; --cl:#7fd879; --gas:#d6e85c; --metal:#cfd6dd; --e:#ffd54a;
+  --ox:#ffb35c; --red:#7fc4ff; --ok:#6fd6a0; --bad:#ff8b7e;
+  --display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1280px;margin:0 auto}
+.eyebrow{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(22px,3.2vw,32px);line-height:1.2;margin:0 0 14px;text-wrap:balance}
+h1 .hot{color:var(--heat)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stagecol{display:flex;flex-direction:column;gap:14px;min-width:0}
+#stage{position:relative;height:min(72vh,720px);min-height:380px;border-radius:14px;overflow:hidden;background:#11181b;border:1px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:rgba(15,21,23,.8);border:1px solid var(--line);color:var(--fg)}
+.lbl.an{border-color:var(--ox);color:#ffd7ad}.lbl.cat{border-color:var(--red);color:#cfe8ff}
+.lbl.gas{border-color:var(--gas);color:var(--gas)}.lbl.na{border-color:var(--metal);color:var(--metal)}.lbl.heat{border-color:var(--heat);color:#ffc49c}
+.toast{position:absolute;left:0;top:0;pointer-events:none}
+.toast span{display:block;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;animation:rise 2s ease-out forwards}
+.toast.ox span{background:rgba(60,36,10,.92);color:var(--ox);border:1px solid var(--ox)}
+.toast.red span{background:rgba(10,32,56,.92);color:var(--red);border:1px solid var(--red)}
+@keyframes rise{0%{opacity:0;margin-top:6px}12%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-26px}}
+@media (prefers-reduced-motion:reduce){.toast span{animation-duration:.01s;animation-fill-mode:none}}
+.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hud button,.hud select{font:inherit;font-size:13px;font-weight:600;color:var(--fg);background:rgba(21,29,32,.92);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+.hud button.on{border-color:var(--e);color:var(--e)}
+.hint{position:absolute;top:10px;right:12px;margin:0;font-size:12px;color:var(--muted);pointer-events:none}
+.status{position:absolute;top:10px;left:12px;right:12px;max-width:56%;margin:0;font-size:13.5px;font-weight:600;color:var(--e);pointer-events:none;text-shadow:0 1px 3px #000}
+@media (max-width:560px){.hint{display:none}.status{max-width:none}}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--e);outline-offset:2px}
+
+/* controls under the stage */
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:640px){.controls{grid-template-columns:1fr}}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:0}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.ctl label{font-weight:600}
+.ctl output{font-family:var(--display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+#tOut{color:var(--heat)}#uOut{color:var(--e)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:2px}
+.chip.liq{color:#1b1206;background:var(--heat);border-color:var(--heat)}
+.chip.melt{color:var(--heat);border-color:var(--heat)}
+.chip.on{color:#1a1800;background:var(--e);border-color:var(--e)}
+input[type=range]{width:100%;height:34px;margin:4px 0 0;accent-color:var(--heat);touch-action:manipulation}
+#uSlider{accent-color:var(--e)}
+.ticks{position:relative;height:16px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.ticks .mk{color:var(--fg);font-weight:600}
+.elbtn{margin-top:10px;width:100%;font:inherit;font-weight:700;font-size:14.5px;color:#14100c;background:var(--metal);border:0;border-radius:9px;padding:10px 12px;cursor:pointer;min-height:44px}
+.elbtn.down{background:transparent;color:var(--metal);border:1px solid var(--metal)}
+
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-family:var(--display);font-weight:500;font-size:17px;margin:0 0 6px}
+.card h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.steps li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
+.steps li.done i{background:var(--ok);border-color:var(--ok);color:#06180f}
+.steps li.done span{color:var(--muted)}
+.eq{display:grid;gap:8px}
+.eqrow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:8px 10px;border-radius:8px;background:var(--raise)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.tag.pl{color:#14100c;background:var(--metal)}.tag.ox{color:#1b1206;background:var(--ox)}.tag.red{color:#06121e;background:var(--red)}.tag.all{color:#1b1206;background:var(--heat)}
+.eqrow b{font-size:16px;font-weight:600}
+.eqrow small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.eqrow .ph{color:var(--muted);font-weight:500;font-size:14px;font-style:italic}
+.eqrow.locked .ans,.eqrow.locked small{display:none}
+.eqrow:not(.locked) .ph{display:none}
+.linkbtn{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:6px 0 0;text-decoration:underline;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;margin:0}
+.stats dt{color:var(--muted)}.stats dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13.5px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.quiz{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:q}
+.quiz>li{counter-increment:q}
+.quiz .q{margin:0 0 8px;font-weight:600}
+.quiz .q::before{content:"Câu " counter(q) ". ";color:var(--heat)}
+.opts{display:grid;gap:6px}
+.opts button{font:inherit;font-size:14.5px;text-align:left;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;min-height:44px}
+.opts button b{color:var(--muted);margin-right:6px}
+.opts button.correct{border-color:var(--ok);background:rgba(111,214,160,.14)}
+.opts button.wrong{border-color:var(--bad);background:rgba(255,139,126,.12)}
+.opts button:disabled{cursor:default}
+.meta{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.fb{margin:8px 0 0;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--raise)}
+.fb.ok{border-left:3px solid var(--ok)}.fb.no{border-left:3px solid var(--bad)}
+.score{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.score button{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+details.card summary{cursor:pointer;font-family:var(--display);font-weight:500;font-size:16px}
+details.card ol,details.card ul{margin:10px 0 0;padding-left:20px;display:grid;gap:10px}
+details.card li p{margin:2px 0 0;color:var(--muted)}
+details.card li strong{color:var(--fg)}
+.note li{color:var(--muted);font-size:14px}
+sup,sub{font-size:.7em;line-height:0}
+
+/* bổ sung cho bộ khung ống nghiệm */
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:6px}
+.acts button{font:inherit;font-size:14px;font-weight:600;text-align:left;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;min-height:46px;touch-action:manipulation}
+.acts button:disabled{opacity:.42;cursor:default}
+.acts button.done{border-color:var(--ok);color:var(--ok)}
+.acts button.done::after{content:" ✓"}
+.ctl.wide{grid-column:1/-1}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
+.info dt{color:var(--muted)}.info dd{margin:0}
+.lbl.tb{border-color:var(--muted);color:var(--fg);transform:translate(-50%,0)}
+.lbl.th{border-color:var(--heat);color:#ffc49c;font-variant-numeric:tabular-nums}
+.toast.ok span{background:rgba(10,44,28,.92);color:var(--ok);border:1px solid var(--ok)}
+.toast.warn span{background:rgba(60,20,16,.92);color:var(--bad);border:1px solid var(--bad)}
+.toast span{white-space:normal;max-width:260px;text-align:center}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="eyebrow" id="eyebrow"></p>
+  <h1 id="h1"></h1>
+</header>
+
+<main class="wrap layout">
+  <section class="stagecol">
+    <div id="stage">
+      <div id="labels"></div>
+      <p class="status" id="status"></p>
+      <p class="hint">Kéo để xoay · chụm hai ngón để phóng to</p>
+      <div class="hud">
+        <button id="btnPlay" type="button">⏸ Tạm dừng</button>
+        <button id="btnReset" type="button">↺ Làm lại</button>
+        <select id="speed" aria-label="Tốc độ">
+          <option value="0.5">Chậm ×0.5</option>
+          <option value="1" selected>Tốc độ ×1</option>
+          <option value="2">Nhanh ×2</option>
+          <option value="4">Rất nhanh ×4</option>
+        </select>
+        <button id="btnLabels" type="button" class="on">Nhãn: bật</button>
+      </div>
+    </div>
+    <div class="controls" id="controls">
+      <div class="ctl wide"><div class="top"><label>Thao tác thí nghiệm</label></div><div class="acts" id="acts"></div></div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="card"><h2>Thí nghiệm theo SGK</h2><ol class="steps" id="steps"></ol></div>
+    <div class="card"><h3>Phương trình, hiện tượng (hiện dần khi quan sát được)</h3><div class="eq" id="eqs"></div>
+      <button class="linkbtn" id="btnShowEq" type="button">Hiện tất cả (giáo viên)</button></div>
+    <div class="card"><h3>Theo dõi trong mô hình</h3><dl class="stats" id="stats"></dl></div>
+  </aside>
+</main>
+
+<section class="wrap layout" style="margin-top:20px">
+  <div class="card" style="min-width:0">
+    <h2>Câu hỏi khám phá</h2>
+    <p style="color:var(--muted)">Làm thí nghiệm trên mô hình rồi chọn đáp án. Mỗi câu chỉ chọn một lần; bấm “Làm lại câu hỏi” để chọn lại.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="score"><span id="score"></span><button id="btnQuizReset" type="button">Làm lại câu hỏi</button></div>
+  </div>
+  <div class="panel">
+    <details class="card" open><summary>Giải thích hiện tượng</summary><div id="giaithich"></div></details>
+    <details class="card note"><summary>Mô hình đã đơn giản hoá những gì?</summary><ul id="dongian"></ul></details>
+    <details class="card"><summary>Thông tin tài nguyên</summary><dl class="info" id="thongtin" style="margin-top:10px"></dl></details>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Hóa 12 – Bài 5: Saccharose và maltose. Phản ứng với Cu(OH)2 ở nhiệt độ thường và khi đun nóng.
+const KT_S='Saccharose, maltose; bài toán thủy phân disaccharide';
+const ML=0.1,C_CUSO4=0x6fb4f0,C_NAOH=0xb9dcff,C_CUOH2=0x3d8ce0,C_LAM=0x1748c8,C_SUG=0xeef4ff;
+function mix(a,b,f){return new THREE.Color(a).lerp(new THREE.Color(b),Math.max(0,Math.min(1,f))).getHex();}
+window.TN={
+  ten:'Saccharose và maltose tác dụng với copper(II) hydroxide',
+  eyebrow:'Hoá học 12 · Bài 5: Saccharose và maltose',
+  h1:'Saccharose, maltose + Cu(OH)<sub>2</sub>: <span class="hot">giống và khác</span>',
+  buoc:[
+    'Cho vào mỗi ống nghiệm 5 giọt dung dịch CuSO<sub>4</sub> 5% và 1 mL dung dịch NaOH 10%, lắc nhẹ.',
+    'Ống (1): thêm 2 mL dung dịch saccharose 5%. Ống (2): thêm 2 mL dung dịch maltose 5%. Lắc đều.',
+    'Đun nóng lần lượt từng ống, so sánh.'
+  ],
+  pt:[
+    {id:'lam',tag:'Nhiệt độ thường',cls:'red',ans:'2C<sub>12</sub>H<sub>22</sub>O<sub>11</sub> + Cu(OH)<sub>2</sub> → (C<sub>12</sub>H<sub>21</sub>O<sub>11</sub>)<sub>2</sub>Cu + 2H<sub>2</sub>O',ph:'Thêm dung dịch đường, lắc…',small:'Cả saccharose và maltose đều có nhiều nhóm –OH liền kề nên hoà tan Cu(OH)<sub>2</sub> tạo dung dịch xanh lam.'},
+    {id:'sac',tag:'Ống 1 đun',cls:'pl',ans:'Saccharose: không tạo Cu<sub>2</sub>O',ph:'Đun ống saccharose…',small:'Phân tử saccharose (α-glucose + β-fructose nối qua C1–O–C2) không còn nhóm –OH hemiacetal, không mở vòng tạo –CHO được nên không có tính khử.'},
+    {id:'mal',tag:'Ống 2 đun',cls:'ox',ans:'Maltose: kết tủa đỏ gạch Cu<sub>2</sub>O',ph:'Đun ống maltose…',small:'Maltose (hai gốc α-glucose nối qua C1–O–C4) còn một nhóm –OH hemiacetal, mở vòng tạo –CHO nên khử được Cu(OH)<sub>2</sub> khi đun nóng.'}
+  ],
+  thanhtruot:[
+    {id:'T',label:'Nhiệt độ đun',min:40,max:100,step:1,val:90,fmt:v=>v+' °C',ticks:[[0,'40 °C'],[100,'sôi ~100 °C',1]]}
+  ],
+  theodoi:[
+    {id:'t',label:'Nhiệt độ ống (1) / (2)',val:E=>E.tubes.length?Math.round(E.tubes[0].T)+' °C / '+Math.round(E.tubes[1].T)+' °C':'–'},
+    {id:'m1',label:'Màu ống (1) saccharose',val:E=>!E.s.cu?'–':!E.s.d1?'Kết tủa xanh nhạt':E.s.y1>.4?'Xanh lam, có vẩn đen nhẹ':'Dung dịch xanh lam'},
+    {id:'m2',label:'Màu ống (2) maltose',val:E=>{const s=E.s;if(!s.cu)return '–';if(!s.d2)return 'Kết tủa xanh nhạt';if(s.x2<.03)return 'Dung dịch xanh lam';if(s.x2<.6)return 'Chuyển xanh lục → vàng';return 'Kết tủa đỏ gạch';}}
+  ],
+  batdau:'Bấm ① để tạo Cu(OH)₂.',
+  setup(E){
+    Object.assign(E.s,{cu:false,d1:false,d2:false,x2:0,y1:0,dun:-1});
+    E.addTube({x:-.8,ten:'(1) saccharose'});E.addTube({x:.8,ten:'(2) maltose'});
+  },
+  thaotac:[
+    {id:'cu',label:'① Tạo Cu(OH)<sub>2</sub>',motlan:1,lam(E){
+      E.tubes.forEach(t=>{E.drop(t,C_CUSO4,5,()=>E.setLayers(t,[{h:.3*ML,c:C_CUSO4,o:.7}]),'CuSO₄ 5%');
+        E.pour(t,C_NAOH,()=>{E.setLayers(t,[{h:1.3*ML,c:0xa8d0f5,o:.45}]);E.setPpt(t,{p:.45,c:C_CUOH2,mode:'suspend',settle:.5});},'NaOH 10%');});
+      E.run(d=>{E.s.cu=true;E.step(0);d();});}},
+    {id:'dg',label:'② Thêm saccharose (1), maltose (2) rồi lắc',motlan:1,duoc:E=>E.s.cu,lam(E){
+      E.pour(E.tubes[0],C_SUG,null,'Saccharose 5%');E.pour(E.tubes[1],C_SUG,null,'Maltose 5%');
+      E.tubes.forEach(t=>E.shake(t));
+      E.run(d=>{E.tubes.forEach(t=>{E.setPpt(t,{p:0});E.setLayers(t,[{h:3.3*ML,c:C_LAM,o:.8}]);});E.s.d1=E.s.d2=true;E.step(1);E.reveal('lam');
+        E.toast(E.tubes[0],'Xanh lam','ok');E.toast(E.tubes[1],'Xanh lam','ok');E.status('Ở nhiệt độ thường, hai ống giống nhau: dung dịch xanh lam.');d();});}},
+    {id:'h1',label:E=>E.s.dun===0?'③ Ngừng đun ống (1)':'③ Đun ống (1) saccharose',duoc:E=>E.s.d1,lam(E){const on=E.s.dun!==0;E.s.dun=on?0:-1;E.heat(E.tubes[0],on,'lamp');if(on)E.step(2);}},
+    {id:'h2',label:E=>E.s.dun===1?'③ Ngừng đun ống (2)':'③ Đun ống (2) maltose',duoc:E=>E.s.d2,lam(E){const on=E.s.dun!==1;E.s.dun=on?1:-1;E.heat(E.tubes[1],on,'lamp');if(on)E.step(2);}}
+  ],
+  tick(dt,E){
+    const s=E.s;if(!s.d1)return;const sim=dt*10,[t1,t2]=E.tubes;
+    if(t1.T>80&&!s.r1){s.ht1=(s.ht1||0)+sim;if(s.ht1>90){s.r1=1;E.reveal('sac');E.toast(t1,'Không có kết tủa đỏ gạch','warn');}}
+    if(t2.T>45){const k=0.011*Math.pow(2,(t2.T-85)/10);s.x2+=k*(1-s.x2)*sim;const x=s.x2;
+      E.setLayer(t2,0,{c:x<.35?mix(C_LAM,0x3aa05a,x/.35):mix(0x3aa05a,0xd9c27a,(x-.35)/.65),o:.8-.35*x});
+      E.setPpt(t2,{p:Math.min(.6,x*.75),c:x<.5?mix(0xe0b020,0xd46a22,x/.5):mix(0xd46a22,0xa8331a,(x-.5)/.5),mode:'suspend',settle:t2.heat?.15:Math.min(1,.15+x)});
+      if(x>.4)E.reveal('mal');if(x>.8&&!s.m2){s.m2=1;E.toast(t2,'Kết tủa đỏ gạch Cu₂O','ok');}}
+    [t1,t2].forEach(t=>{t.bub=t.heat&&t.T>96?3:0;});
+    if(s.r1&&s.m2&&!s.done){s.done=1;E.status('Saccharose không có tính khử; maltose có tính khử (giống glucose).');}
+  },
+  cauhoi:[
+    {hoi:'Ở nhiệt độ thường, thêm dung dịch saccharose vào Cu(OH)<sub>2</sub> rồi lắc, hiện tượng là',pa:['Kết tủa không tan','Kết tủa tan, tạo dung dịch xanh lam','Xuất hiện kết tủa đỏ gạch','Có khí thoát ra'],da:1,kt:KT_S,md:'Biết',giai:'Saccharose có nhiều nhóm –OH liền kề nên hoà tan Cu(OH)<sub>2</sub> tạo dung dịch xanh lam.'},
+    {hoi:'Đun nóng ống (1), saccharose không tạo kết tủa đỏ gạch. Nguyên nhân là',pa:['Saccharose không tan trong nước','Phân tử saccharose không có nhóm –OH hemiacetal nên không mở vòng tạo nhóm –CHO','Saccharose có nhóm –COOH','Nhiệt độ chưa đủ cao'],da:1,kt:KT_S,md:'Hiểu',giai:'Liên kết C1–O–C2 khoá cả hai nhóm –OH hemiacetal của gốc glucose và fructose, nên saccharose không có tính khử.'},
+    {hoi:'Maltose tạo kết tủa đỏ gạch khi đun với Cu(OH)<sub>2</sub>/NaOH vì',pa:['Maltose có hai gốc fructose','Phân tử maltose còn một nhóm –OH hemiacetal, mở vòng được tạo nhóm –CHO','Maltose bị thuỷ phân bởi NaOH','Maltose có liên kết β-1,4'],da:1,kt:KT_S,md:'Hiểu',giai:'Maltose gồm hai gốc α-glucose nối qua liên kết α-1,4-glycoside; gốc glucose thứ hai còn –OH hemiacetal nên maltose có tính khử.'},
+    {hoi:'Dùng thuốc thử nào (có đun nóng) để phân biệt dung dịch saccharose và dung dịch maltose?',pa:['Cu(OH)<sub>2</sub>/NaOH, đun nóng','Cu(OH)<sub>2</sub> ở nhiệt độ thường','Quỳ tím','Dung dịch NaCl'],da:0,kt:KT_S,md:'Vận dụng',giai:'Ở nhiệt độ thường cả hai đều cho xanh lam; khi đun nóng chỉ maltose cho kết tủa đỏ gạch.'},
+    {hoi:'Thuỷ phân hoàn toàn 34,2 g saccharose, thu được dung dịch X. Cho X tác dụng với lượng dư thuốc thử Tollens, khối lượng Ag thu được là',pa:['21,6 g','43,2 g','10,8 g','32,4 g'],da:1,kt:KT_S,md:'Vận dụng',giai:'n saccharose = 0,1 mol → 0,1 mol glucose + 0,1 mol fructose; cả hai đều tráng bạc → n Ag = 2 × 0,2 = 0,4 mol → 43,2 g.'}
+  ],
+  giaithich:'<ol><li><strong>Nhiệt độ thường</strong><p>Saccharose và maltose đều có nhiều nhóm –OH liền kề: hoà tan Cu(OH)<sub>2</sub> tạo dung dịch xanh lam.</p></li><li><strong>Đun nóng</strong><p>Saccharose không có tính khử nên không tạo Cu<sub>2</sub>O. Maltose còn –OH hemiacetal, mở vòng tạo –CHO, khử Cu(OH)<sub>2</sub> thành Cu<sub>2</sub>O đỏ gạch.</p></li></ol>',
+  dongian:[
+    'Ống maltose và bước đun nóng được thêm để so sánh hai disaccharide; SGK chỉ yêu cầu thí nghiệm saccharose với Cu(OH)<sub>2</sub>.',
+    'Đun rất lâu trong kiềm, một phần Cu(OH)<sub>2</sub> có thể bị nhiệt phân thành CuO đen; mô hình bỏ qua.',
+    'Màu sắc và tốc độ đổi màu ở ống maltose được ước lượng; mỗi giây trên mô hình ứng với khoảng 10 giây thật.'
+  ],
+  thongtin:{ten:'Saccharose và maltose tác dụng với copper(II) hydroxide',bai:'Hóa 12 – Bài 5: Saccharose và maltose',loai:'Thí nghiệm',kt:[KT_S]}
+};
+
+</script>
+<script>
+// Bộ khung mô phỏng thí nghiệm ống nghiệm (Three.js r128) – dùng chung cho các file Hóa 12.
+// Cấu hình thí nghiệm nằm trong window.TN (xem cauhinh/*.js).
+(function(){
+'use strict';
+const C=window.TN, $=id=>document.getElementById(id);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- Nội dung trang ---------- */
+document.title=C.ten;
+$('eyebrow').innerHTML=C.eyebrow;
+$('h1').innerHTML=C.h1;
+$('steps').innerHTML=C.buoc.map((s,i)=>'<li id="st'+i+'"><i>'+(i+1)+'</i><span>'+s+'</span></li>').join('');
+$('eqs').innerHTML=C.pt.map(p=>'<div class="eqrow locked" id="eq_'+p.id+'"><span class="tag '+(p.cls||'all')+'">'+p.tag+'</span><b class="ans">'+p.ans+'</b><span class="ph">'+p.ph+'</span><small>'+(p.small||'')+'</small></div>').join('');
+$('stats').innerHTML=C.theodoi.map(s=>'<dt>'+s.label+'</dt><dd id="sd_'+s.id+'">–</dd>').join('');
+$('giaithich').innerHTML=C.giaithich;
+$('dongian').innerHTML=C.dongian.map(x=>'<li>'+x+'</li>').join('');
+const TT=C.thongtin;
+$('thongtin').innerHTML='<dt>Tên</dt><dd>'+TT.ten+'</dd><dt>Khối/Bài</dt><dd>'+TT.bai+'</dd><dt>Loại</dt><dd>'+TT.loai+'</dd><dt>Kiến thức</dt><dd>'+TT.kt.join('<br>')+'</dd>';
+$('btnShowEq').onclick=()=>C.pt.forEach(p=>reveal(p.id));
+
+// thanh trượt
+const SL={};
+(C.thanhtruot||[]).forEach(s=>{
+  const d=document.createElement('div');d.className='ctl';
+  d.innerHTML='<div class="top"><label for="sl_'+s.id+'">'+s.label+'</label><span><output id="so_'+s.id+'" style="color:'+(s.mau||'var(--heat)')+'"></output></span></div>'+
+   '<input id="sl_'+s.id+'" type="range" min="'+s.min+'" max="'+s.max+'" step="'+s.step+'" value="'+s.val+'" style="accent-color:'+(s.mau||'var(--heat)')+'">'+
+   '<div class="ticks">'+(s.ticks||[]).map(t=>'<span style="left:'+t[0]+'%"'+(t[2]?' class="mk"':'')+'>'+t[1]+'</span>').join('')+'</div>';
+  $('controls').appendChild(d);
+  const inp=d.querySelector('input');
+  const upd=()=>{SL[s.id]=+inp.value;$('so_'+s.id).textContent=s.fmt?s.fmt(+inp.value):inp.value;if(s.doi)s.doi(E,+inp.value);};
+  inp.addEventListener('input',upd);SL[s.id]=+s.val;$('so_'+s.id).textContent=s.fmt?s.fmt(+s.val):s.val;
+});
+// đưa ô thao tác xuống cuối
+$('controls').appendChild($('controls').firstElementChild);
+
+/* ---------- Câu hỏi ---------- */
+(function quiz(){
+  const Q=C.cauhoi,list=$('quiz'),scoreEl=$('score');let right=0;
+  function render(){
+    right=0;list.innerHTML='';scoreEl.textContent='Đúng 0/'+Q.length;
+    Q.forEach((c,qi)=>{
+      const li=document.createElement('li');
+      li.innerHTML='<p class="q">'+c.hoi+'</p><div class="opts"></div><p class="meta">Kiến thức: '+c.kt+' · Mức độ: '+c.md+'</p>';
+      const opts=li.querySelector('.opts');
+      c.pa.forEach((p,i)=>{
+        const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+'ABCD'[i]+'.</b>'+p;
+        b.onclick=()=>{
+          opts.querySelectorAll('button').forEach(x=>x.disabled=true);
+          const ok=i===c.da;b.classList.add(ok?'correct':'wrong');
+          if(!ok)opts.children[c.da].classList.add('correct');
+          if(ok)right++;
+          const fb=document.createElement('p');fb.className='fb '+(ok?'ok':'no');
+          fb.innerHTML=(ok?'<strong>Đúng.</strong> ':'<strong>Chưa đúng.</strong> Đáp án '+'ABCD'[c.da]+'. ')+c.giai;
+          li.appendChild(fb);scoreEl.textContent='Đúng '+right+'/'+Q.length;
+        };
+        opts.appendChild(b);
+      });
+      list.appendChild(li);
+    });
+  }
+  $('btnQuizReset').onclick=render;render();
+})();
+
+/* ---------- 3D ---------- */
+const stage=$('stage'),labelsEl=$('labels');
+if(!window.THREE){$('status').textContent='Không tải được Three.js – kiểm tra kết nối mạng.';return;}
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+stage.insertBefore(renderer.domElement,labelsEl);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x11181b);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;
+controls.minDistance=3;controls.maxDistance=18;controls.maxPolarAngle=Math.PI*.55;
+scene.add(new THREE.HemisphereLight(0xe8f2ff,0x30261c,.75));
+const key=new THREE.DirectionalLight(0xffffff,.8);key.position.set(4,8,6);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fc8ff,.35);rim.position.set(-5,4,-6);scene.add(rim);
+// bàn thí nghiệm
+const bench=new THREE.Mesh(new THREE.BoxGeometry(14,.3,6),new THREE.MeshPhongMaterial({color:0x2a2420,shininess:12}));
+bench.position.y=-.15;scene.add(bench);
+const world=new THREE.Group();scene.add(world);
+
+function mat(col,op,extra){return new THREE.MeshPhongMaterial(Object.assign({color:col,transparent:op<1,opacity:op,shininess:60,depthWrite:op>=1},extra||{}));}
+function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o;}
+
+/* nhãn + toast */
+const labels=[],toasts=[];
+function makeLabel(html,obj,off,cls){const el=document.createElement('div');el.className='lbl '+(cls||'');el.innerHTML=html;labelsEl.appendChild(el);const l={el,obj,off:off||V(0,0,0),html};labels.push(l);return l;}
+function setLabel(l,html){if(l.html!==html){l.html=html;l.el.innerHTML=html;}}
+let showLabels=true;
+function toast(html,pos,kind){const el=document.createElement('div');el.className='toast '+(kind||'ok');el.innerHTML='<span>'+html+'</span>';labelsEl.appendChild(el);toasts.push({el,pos:pos.clone(),t:0});}
+const tmpV=V(0,0,0);
+function project(p){tmpV.copy(p).project(camera);return [(tmpV.x*.5+.5)*stage.clientWidth,(-tmpV.y*.5+.5)*stage.clientHeight,tmpV.z<1];}
+
+/* ---------- Ống nghiệm ---------- */
+const TUBE_R=.3,TUBE_H=2.7,BOT=1.05,LIQ_MAX=2.2,NP=150;
+const tubes=[];
+const glassMat=new THREE.MeshPhongMaterial({color:0xcfe6ff,transparent:true,opacity:.16,shininess:120,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false});
+const sphGeo=new THREE.SphereGeometry(.034,8,6);
+function rnd(a,b){return a+Math.random()*(b-a);}
+function addTube(o){
+  const t={x:o.x||0,z:o.z||0,name:o.ten||'',g:new THREE.Group(),L:[],T:25,heat:false,bath:false,shakeT:0,bub:0,bubCol:0xffffff,bubs:[],k:o.k||1.4,
+    p:0,pt:0,pc:new THREE.Color(0xffffff),pct:new THREE.Color(0xffffff),settle:1,settleT:1,mode:'bottom',m:0,mt:0,gas:0,gast:0,gasc:new THREE.Color(0xffffff),gasct:new THREE.Color(0xffffff),data:{}};
+  t.g.position.set(t.x,0,t.z);world.add(t.g);
+  // thủy tinh
+  const wall=mesh(new THREE.CylinderGeometry(TUBE_R,TUBE_R,TUBE_H,28,1,true),glassMat,0,BOT+TUBE_H/2,0);wall.renderOrder=5;
+  const bot=mesh(new THREE.SphereGeometry(TUBE_R,28,12,0,Math.PI*2,Math.PI/2,Math.PI/2),glassMat,0,BOT,0);bot.renderOrder=5;
+  const lip=mesh(new THREE.TorusGeometry(TUBE_R+.015,.025,8,28),glassMat,0,BOT+TUBE_H,0);lip.rotation.x=Math.PI/2;
+  t.g.add(wall,bot,lip);
+  // 3 lớp chất lỏng (lớp 0 ở dưới)
+  for(let k=0;k<3;k++){
+    const m=mat(0xffffff,.5);m.depthWrite=false;
+    const cyl=mesh(new THREE.CylinderGeometry(TUBE_R*.93,TUBE_R*.93,1,24),m,0,0,0);cyl.renderOrder=2+k*.1;
+    const L={h:0,ht:0,c:new THREE.Color(0xffffff),ct:new THREE.Color(0xffffff),o:.5,ot:.5,mesh:cyl,m};
+    if(k===0){L.cap=mesh(new THREE.SphereGeometry(TUBE_R*.93,24,10,0,Math.PI*2,Math.PI/2,Math.PI/2),m,0,BOT,0);L.cap.renderOrder=2;t.g.add(L.cap);}
+    t.g.add(cyl);t.L.push(L);
+  }
+  // kết tủa / hạt rắn
+  const pm=new THREE.MeshPhongMaterial({color:0xffffff,shininess:20});
+  t.pm=pm;t.pmesh=new THREE.InstancedMesh(sphGeo,pm,NP);t.pmesh.count=0;t.pmesh.renderOrder=3;t.g.add(t.pmesh);
+  t.pseed=[];for(let i=0;i<NP;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*TUBE_R*.82;t.pseed.push({x:Math.cos(a)*r,z:Math.sin(a)*r,u:Math.random(),v:Math.random(),s:rnd(.7,1.5)});}
+  // lớp gương bạc
+  t.mm=new THREE.MeshPhongMaterial({color:0xdfe5ea,specular:0xffffff,shininess:160,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+  t.mirror=mesh(new THREE.CylinderGeometry(TUBE_R*.985,TUBE_R*.985,1,28,1,true),t.mm,0,0,0);t.mirror.renderOrder=4;t.g.add(t.mirror);
+  t.mirrorB=mesh(new THREE.SphereGeometry(TUBE_R*.985,28,10,0,Math.PI*2,Math.PI/2,Math.PI/2),t.mm,0,BOT,0);t.mirrorB.renderOrder=4;t.g.add(t.mirrorB);
+  // khí phía trên
+  t.gm=mat(0xffffff,0);t.gm.depthWrite=false;t.gasM=mesh(new THREE.CylinderGeometry(TUBE_R*.93,TUBE_R*.93,1,20),t.gm,0,0,0);t.gasM.renderOrder=1;t.g.add(t.gasM);
+  // nhãn
+  t.lbl=makeLabel(t.name,t.g,V(0,BOT+TUBE_H+.2,0),'');
+  t.thLbl=makeLabel('',t.g,V(TUBE_R+.42,BOT+TUBE_H*.78,0),'th');t.thLbl.hide=true;
+  tubes.push(t);
+  if(o.lop)setLayers(t,o.lop,true);
+  return t;
+}
+function liquidTop(t){if(t.topY!=null)return t.topY;let h=0;for(const L of t.L)h+=L.h;return BOT+h*LIQ_MAX;}
+function setLayers(t,arr,instant){ // arr: [{h (0..1), c, o}] từ dưới lên
+  for(let k=0;k<3;k++){const a=arr[k];const L=t.L[k];
+    if(a){L.ht=a.h;if(a.c!=null)L.ct.set(a.c);if(a.o!=null)L.ot=a.o;}else L.ht=0;
+    if(instant){L.h=L.ht;L.c.copy(L.ct);L.o=L.ot;}}
+}
+function setLayer(t,k,a,instant){const L=t.L[k];if(a.h!=null)L.ht=a.h;if(a.c!=null)L.ct.set(a.c);if(a.o!=null)L.ot=a.o;if(instant){L.h=L.ht;L.c.copy(L.ct);L.o=L.ot;}}
+function setPpt(t,o){if(o.p!=null)t.pt=o.p;if(o.c!=null)t.pct.set(o.c);if(o.mode)t.mode=o.mode;if(o.settle!=null)t.settleT=o.settle;if(o.now){t.p=t.pt;t.pc.copy(t.pct);t.settle=t.settleT;}}
+function lerp(a,b,f){return a+(b-a)*f;}
+function stepTube(t,dt){
+  const f=Math.min(1,dt*t.k);
+  let y=BOT-TUBE_R*.93*.0;
+  for(let k=0;k<3;k++){const L=t.L[k];L.h=lerp(L.h,L.ht,f);L.c.lerp(L.ct,f);L.o=lerp(L.o,L.ot,f);
+    const hh=Math.max(L.h*LIQ_MAX,.0001);L.mesh.visible=L.h>.004;L.mesh.scale.y=hh;L.mesh.position.y=y+hh/2;y+=L.h*LIQ_MAX;
+    L.m.color.copy(L.c);L.m.emissive.copy(L.c).multiplyScalar(.28);L.m.opacity=L.o;if(L.cap){L.cap.visible=L.h>.004;}}
+  const top=y;
+  // khí
+  t.gas=lerp(t.gas,t.gast,f);t.gasc.lerp(t.gasct,f);const gh=BOT+TUBE_H-top;t.gasM.visible=t.gas>.01;t.gasM.scale.y=Math.max(gh,.01);t.gasM.position.y=top+gh/2;t.gm.opacity=t.gas;t.gm.color.copy(t.gasc);
+  // gương
+  t.m=lerp(t.m,t.mt,f*.5);t.mm.opacity=t.m*.95;const mh=Math.max(top-BOT,.01);t.mirror.scale.y=mh;t.mirror.position.y=BOT+mh/2;t.mirror.visible=t.mirrorB.visible=t.m>.01;
+  // kết tủa
+  t.p=lerp(t.p,t.pt,f);t.pc.lerp(t.pct,f);t.settle=lerp(t.settle,t.settleT,Math.min(1,dt*.35));t.pm.color.copy(t.pc);
+  const n=Math.round(t.p*NP);t.pmesh.count=n;
+  if(n){const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=V(1,1,1),pos=V(0,0,0),liq=Math.max(top-BOT,.2),tm=performance.now()/1000;
+    for(let i=0;i<n;i++){const s=t.pseed[i];let py;
+      const bottomY=BOT-TUBE_R*.6+s.u*Math.min(.45,.12+t.p*.5);
+      if(t.mode==='top'){py=top-.03-s.u*.22;}
+      else{const susp=BOT-TUBE_R*.5+s.v*(liq+TUBE_R*.4)+Math.sin(tm*.7+i)*.02;py=lerp(susp,bottomY,t.settle);}
+      let px=s.x,pz=s.z;if(py<BOT){const rr=Math.sqrt(Math.max(0,(TUBE_R*.88)**2-(BOT-py)**2));const r0=Math.hypot(px,pz)||1;const k2=Math.min(1,rr/r0);px*=k2;pz*=k2;}
+      pos.set(px,py,pz);sc.setScalar(s.s*(t.mode==='floc'?1.8:1));m4.compose(pos,q,sc);t.pmesh.setMatrixAt(i,m4);}
+    t.pmesh.instanceMatrix.needsUpdate=true;}
+  // bọt khí
+  if(t.bub>0&&top>BOT+.05){t.bacc=(t.bacc||0)+dt*t.bub;while(t.bacc>1){t.bacc--;spawnBub(t);}}
+  for(const b of t.bubs){b.y+=dt*(.5+b.s*.6);b.m.position.set(b.x+Math.sin(b.y*9+b.s*5)*.02,b.y,b.z);if(b.y>top){b.dead=true;t.g.remove(b.m);}}
+  t.bubs=t.bubs.filter(b=>!b.dead);
+  // nhiệt độ
+  const Tset=t.heat?(t.heatTo||(SL.T!=null?SL.T:80)):(t.coolTo||25);
+  t.T+= (Tset-t.T)*Math.min(1,dt*(t.heat?.25:.12));
+  // lắc
+  if(t.shakeT>0){t.shakeT-=dt;t.g.rotation.z=Math.sin(t.shakeT*28)*.14*Math.min(1,t.shakeT);}else t.g.rotation.z=0;
+  t.thLbl.hide=!(t.heat||Math.abs(t.T-25)>3);setLabel(t.thLbl,Math.round(t.T)+' °C');
+}
+const bubGeo=new THREE.SphereGeometry(.03,8,6);
+function spawnBub(t){const m=new THREE.Mesh(bubGeo,new THREE.MeshPhongMaterial({color:t.bubCol,transparent:true,opacity:.7,depthWrite:false}));const a=Math.random()*6.28,r=Math.random()*TUBE_R*.7;
+  const b={x:Math.cos(a)*r,z:Math.sin(a)*r,y:BOT-.15,s:Math.random(),m};m.scale.setScalar(.6+Math.random()*.9);m.renderOrder=3;t.g.add(m);t.bubs.push(b);}
+
+/* giá ống nghiệm */
+function buildRack(xs){
+  const min=Math.min(...xs)-.75,max=Math.max(...xs)+.75,w=max-min,cx=(min+max)/2;
+  const wood=new THREE.MeshPhongMaterial({color:0x6b4f33,shininess:10});
+  const g=new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(w,.1,.9),wood,cx,.05,0));
+  const top=mesh(new THREE.BoxGeometry(w,.08,.7),wood,cx,2.55,0);g.add(top);
+  g.add(mesh(new THREE.BoxGeometry(.1,2.55,.7),wood,min+.05,1.3,0),mesh(new THREE.BoxGeometry(.1,2.55,.7),wood,max-.05,1.3,0));
+  world.add(g);return {cx,w};
+}
+
+/* đèn cồn (một cái, trượt tới ống được đun) */
+const lamp=new THREE.Group();
+(function(){const body=mesh(new THREE.SphereGeometry(.38,24,16,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshPhongMaterial({color:0xbfd9e8,transparent:true,opacity:.55,shininess:100,depthWrite:false}),0,.08,0);body.scale.y=.95;
+ const alc=mesh(new THREE.SphereGeometry(.34,20,12,0,Math.PI*2,Math.PI*.45,Math.PI*.55),new THREE.MeshPhongMaterial({color:0x9fd0ff,transparent:true,opacity:.35,depthWrite:false}),0,.12,0);
+ const neck=mesh(new THREE.CylinderGeometry(.09,.11,.18,16),new THREE.MeshPhongMaterial({color:0x777777}),0,.42,0);
+ const wick=mesh(new THREE.CylinderGeometry(.025,.025,.1,8),new THREE.MeshPhongMaterial({color:0xf0efe0}),0,.55,0);
+ lamp.add(body,alc,neck,wick);
+ const fm=new THREE.MeshBasicMaterial({color:0xffa640,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending});
+ const fi=new THREE.MeshBasicMaterial({color:0x6fa8ff,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending});
+ lamp.flame=mesh(new THREE.ConeGeometry(.09,.38,16),fm,0,.78,0);lamp.inner=mesh(new THREE.ConeGeometry(.05,.16,12),fi,0,.66,0);
+ lamp.add(lamp.flame,lamp.inner);lamp.light=new THREE.PointLight(0xff9a40,0,3);lamp.light.position.y=.9;lamp.add(lamp.light);
+})();
+lamp.position.set(0,0,1.4);lamp.tx=0;lamp.tz=1.4;lamp.on=false;scene.add(lamp);
+
+/* cốc nước nóng (đun cách thủy) */
+const bath=new THREE.Group();
+(function(){const gl=mesh(new THREE.CylinderGeometry(.62,.58,1.5,32,1,true),glassMat,0,.75,0);gl.renderOrder=6;
+ const w=mesh(new THREE.CylinderGeometry(.58,.56,1.15,32),new THREE.MeshPhongMaterial({color:0x8fc6ff,transparent:true,opacity:.1,depthWrite:false}),0,.58,0);w.renderOrder=1;
+ bath.add(gl,w);bath.visible=false;bath.steam=[];
+ for(let i=0;i<0;i++){const s=mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false}),0,0,0);s.ph=Math.random();bath.add(s);bath.steam.push(s);}
+})();
+scene.add(bath);
+
+/* ống nhỏ giọt */
+const dropper=new THREE.Group();
+(function(){const gl=mesh(new THREE.CylinderGeometry(.06,.02,1.1,12),new THREE.MeshPhongMaterial({color:0xdfefff,transparent:true,opacity:.45,depthWrite:false}),0,.55,0);
+ const bulb=mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshPhongMaterial({color:0xd04848,shininess:30}),0,1.2,0);bulb.scale.y=1.4;
+ dropper.liq=mesh(new THREE.CylinderGeometry(.045,.02,.5,10),new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.8}),0,.28,0);
+ dropper.add(gl,bulb,dropper.liq);dropper.visible=false;})();
+scene.add(dropper);
+const drops=[];const dropGeo=new THREE.SphereGeometry(.045,10,8);
+
+/* hàng đợi hoạt ảnh: chỉ một thao tác chạy một lúc */
+let busy=false;const queue=[];
+function run(fn){queue.push(fn);if(!busy)next();}
+function next(){const fn=queue.shift();if(!fn){busy=false;refresh();return;}busy=true;refresh();fn(()=>next());}
+let anim=null;
+function drop(t,col,n,cb,lbl){ // nhỏ n giọt vào ống t
+  run(done=>{
+    dropper.visible=true;dropper.liq.material.color.set(col);
+    const top=t.dropY!=null?t.dropY:BOT+TUBE_H+.35;let ph=0,sent=0,tm=0;
+    const l=lbl?makeLabel(lbl,dropper,V(0,1.55,0),'heat'):null;
+    anim=dt=>{tm+=dt;
+      if(ph===0){const k=Math.min(1,tm/0.6);dropper.position.set(lerp(t.x+1.4,t.x,k),lerp(top+1,top,k),t.z);if(k>=1){ph=1;tm=0;}}
+      else if(ph===1){if(tm>0.28*sent&&sent<n){sent++;const d=mesh(dropGeo,new THREE.MeshPhongMaterial({color:col,transparent:true,opacity:.85}),t.x,top-.05,t.z);scene.add(d);drops.push({m:d,t,vy:0});}
+        if(sent>=n&&tm>0.28*n+.6){ph=2;tm=0;}}
+      else{const k=Math.min(1,tm/0.5);dropper.position.set(lerp(t.x,t.x+1.4,k),lerp(top,top+1,k),t.z);if(k>=1){dropper.visible=false;if(l){l.el.remove();labels.splice(labels.indexOf(l),1);}anim=null;cb&&cb();done();}}
+    };
+  });
+}
+function pour(t,col,cb,lbl){ // rót (nhanh hơn, nhiều giọt)
+  drop(t,col,7,cb,lbl);
+}
+function wait(sec,cb){run(done=>{let tm=0;anim=dt=>{tm+=dt;if(tm>=sec){anim=null;cb&&cb();done();}};});}
+function shake(t,cb){run(done=>{t.shakeT=1.2;let tm=0;anim=dt=>{tm+=dt;if(tm>1.25){anim=null;cb&&cb();done();}};});}
+function heat(t,on,mode){bath.scale.set(1,1,1); // mode: 'lamp' | 'bath'
+  tubes.forEach(x=>{if(x!==t&&on){x.heat=false;}});
+  t.heat=on;
+  if((mode||'lamp')==='bath'){bath.visible=on;bath.position.set(t.x,BOT-.55,t.z);lamp.on=false;}
+  else{lamp.on=on;lamp.used=true;bath.visible=false;lamp.tx=on?t.x:lamp.tx;lamp.tz=on?t.z:1.4;}
+  refresh();
+}
+
+function heatAll(on,mode){tubes.forEach(t=>t.heat=on);
+  if((mode||'bath')==='bath'){bath.visible=on;const xs=tubes.map(t=>t.x);const cx=(Math.min(...xs)+Math.max(...xs))/2,sp=Math.max(...xs)-Math.min(...xs);
+    bath.position.set(cx,BOT-.55,0);bath.scale.set(1+sp/1.2,1,1);}
+  refresh();}
+/* lửa + khói (đốt mẫu) */
+const fires=[];const fGeo=new THREE.SphereGeometry(.07,8,6);
+function makeFire(pos,o){o=o||{};const g=new THREE.Group();g.position.copy(pos);world.add(g);
+  const f={g,I:0,size:o.size||1,col:new THREE.Color(o.col||0xffa030),smoke:0,smokeCol:new THREE.Color(o.smokeCol||0x555555),fl:[],sm:[]};
+  for(let i=0;i<46;i++){const m=new THREE.Mesh(fGeo,new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.renderOrder=8;g.add(m);f.fl.push({m,l:Math.random(),v:.8+Math.random(),x:0,z:0});}
+  for(let i=0;i<30;i++){const m=new THREE.Mesh(fGeo,new THREE.MeshBasicMaterial({color:0x555555,transparent:true,opacity:0,depthWrite:false}));m.renderOrder=7;g.add(m);f.sm.push({m,l:Math.random(),v:.3+Math.random()*.3,x:0,z:0});}
+  f.light=new THREE.PointLight(0xff9a40,0,4);f.light.position.y=.4;g.add(f.light);
+  f.tick=dt=>{const sz=f.size;
+    for(const p of f.fl){p.l+=dt*p.v*1.8;if(p.l>1){p.l=0;const a=Math.random()*6.28,r=Math.random()*.12*sz;p.x=Math.cos(a)*r;p.z=Math.sin(a)*r;}
+      const k=p.l;p.m.position.set(p.x*(1-k),k*.55*sz,p.z*(1-k));p.m.scale.setScalar(Math.max(.01,(1-k)*1.6*sz));
+      p.m.material.opacity=f.I*(1-k)*.55;p.m.material.color.copy(f.col).lerp(new THREE.Color(0xfff2b0),Math.max(0,.5-k));}
+    for(const p of f.sm){p.l+=dt*p.v;if(p.l>1){p.l=0;p.x=(Math.random()-.5)*.15;p.z=(Math.random()-.5)*.15;}
+      p.m.position.set(p.x+Math.sin(p.l*4+p.v*9)*.08,.4*sz+p.l*1.6,p.z);p.m.scale.setScalar((.8+p.l*3)*sz);p.m.material.opacity=f.smoke*.3*(1-p.l);p.m.material.color.copy(f.smokeCol);}
+    f.light.intensity=f.I*1.6;};
+  fires.push(f);return f;}
+/* ---------- Trạng thái chung và giao diện ---------- */
+const E={THREE,scene,world,camera,tubes,addTube,setLayers,setLayer,setPpt,drop,pour,wait,shake,heat,heatAll,run,fire:makeFire,toast:(t,h,k)=>toast(h,V(t.x,liquidTop(t)+.4,t.z),k),toastAt:(p,h,k)=>toast(h,p,k),
+  lampAt:(x,on)=>{lamp.used=true;lamp.on=on;lamp.tx=x;refresh();},reveal,step:i=>{const li=$('st'+i);if(li)li.classList.add('done');},status:s=>{$('status').innerHTML=s;},v:id=>SL[id],label:makeLabel,setLabel,
+  liquidTop,BOT,TUBE_H,TUBE_R,LIQ_MAX,s:{},onTick:null,refresh:()=>refresh(),mesh,mat,V,bath,lamp,get busy(){return busy;}};
+window.E=E;
+function reveal(id){const el=$('eq_'+id);if(el)el.classList.remove('locked');}
+
+const actsEl=$('acts');const btns={};
+function buildActs(){actsEl.innerHTML='';
+  C.thaotac.forEach(a=>{const b=document.createElement('button');b.type='button';b.innerHTML=a.label;b.onclick=()=>{if(busy&&!a.ngay)return;a.lam(E);if(a.motlan)E.s['_d_'+a.id]=1;refresh();};actsEl.appendChild(b);btns[a.id]={b,a};});}
+function refresh(){for(const id in btns){const {b,a}=btns[id];const lb=typeof a.label==='function'?a.label(E):a.label;if(b._l!==lb){b._l=lb;b.innerHTML=lb;}
+  const doneOnce=a.motlan&&E.s['_d_'+a.id];b.classList.toggle('done',!!doneOnce);b.disabled=!!doneOnce||(busy&&!a.ngay)||(a.duoc?!a.duoc(E):false);}}
+C.thaotac.forEach(a=>{if(typeof a.label==='function'){a._lf=a.label;}});
+function buildActs2(){actsEl.innerHTML='';C.thaotac.forEach(a=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{if(b.disabled)return;a.lam(E);if(a.motlan)E.s['_d_'+a.id]=1;refresh();};actsEl.appendChild(b);btns[a.id]={b,a};});}
+
+let tubeXs=[];
+function setup(){
+  // dọn
+  while(world.children.length)world.remove(world.children[0]);
+  tubes.length=0;labels.splice(0).forEach(l=>l.el.remove());toasts.splice(0).forEach(t=>t.el.remove());drops.splice(0).forEach(d=>scene.remove(d.m));
+  queue.length=0;busy=false;anim=null;dropper.visible=false;lamp.on=false;lamp.used=false;lamp.tx=0;lamp.tz=1.4;lamp.position.set(0,0,1.4);bath.visible=false;
+  E.s={};E.onTick=null;fires.length=0;
+  document.querySelectorAll('.steps li').forEach(li=>li.classList.remove('done'));
+  document.querySelectorAll('.eqrow').forEach(e=>e.classList.add('locked'));
+  C.setup(E);
+  tubeXs=tubes.map(t=>t.x);
+  if(tubes.length&&!C.khongGia)buildRack(tubeXs);
+  buildActs2();refresh();fitView();
+  E.status(C.batdau||'');
+}
+function fitView(){
+  const span=tubes.length?Math.max(...tubeXs)-Math.min(...tubeXs)+2.4:(C.khung||5);
+  const cx=tubes.length?(Math.max(...tubeXs)+Math.min(...tubeXs))/2:0;
+  const asp=stage.clientWidth/Math.max(1,stage.clientHeight);
+  const d=C.camD||Math.max(8.5,(span/2)/Math.tan(THREE.MathUtils.degToRad(19))/Math.min(asp,1.6)*1.05);
+  const ty=C.tamY||2.2;
+  const ey=C.camY||.2;camera.position.set(cx+d*.16,ty+d*ey,d);controls.target.set(cx,ty,0);controls.update();
+}
+
+/* ---------- vòng lặp ---------- */
+let running=true,speed=1,last=performance.now(),statAcc=0;
+$('btnPlay').onclick=()=>{running=!running;$('btnPlay').textContent=running?'⏸ Tạm dừng':'▶ Chạy';};
+$('btnReset').onclick=()=>setup();
+$('speed').onchange=e=>speed=+e.target.value;
+$('btnLabels').onclick=()=>{showLabels=!showLabels;$('btnLabels').textContent='Nhãn: '+(showLabels?'bật':'tắt');$('btnLabels').classList.toggle('on',showLabels);};
+function step(dt){
+  if(anim)anim(dt);
+  for(const t of tubes)stepTube(t,dt);
+  for(const d of drops){d.vy+=dt*9;d.m.position.y-=d.vy*dt;if(d.m.position.y<liquidTop(d.t)){d.dead=true;scene.remove(d.m);}}
+  for(let i=drops.length-1;i>=0;i--)if(drops[i].dead)drops.splice(i,1);
+  // đèn
+  lamp.position.x=lerp(lamp.position.x,lamp.on?lamp.tx:lamp.tx,Math.min(1,dt*4));lamp.position.z=lerp(lamp.position.z,lamp.on?0:1.4,Math.min(1,dt*3));
+  const tm=performance.now()/1000;
+  lamp.flame.visible=lamp.inner.visible=lamp.on;lamp.visible=!!lamp.used;lamp.light.intensity=lamp.on?1.1+Math.sin(tm*23)*.15:0;
+  lamp.flame.scale.set(1,1+Math.sin(tm*17)*.08+Math.sin(tm*29)*.05,1);
+  if(false)bath.steam.forEach(s=>{s.ph=(s.ph+dt*.25)%1;s.position.set(Math.sin(s.ph*9+s.id)*.35,1.2+s.ph*1.4,Math.cos(s.ph*7)*.3);s.material.opacity=.18*(1-s.ph);});
+  for(const f of fires)f.tick(dt);
+  if(E.onTick)E.onTick(dt,E);
+  if(C.tick)C.tick(dt,E);
+}
+function updateDOM(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of labels){const p=V(0,0,0);if(l.obj){l.obj.updateMatrixWorld();p.copy(l.off).applyMatrix4(l.obj.matrixWorld);}else p.copy(l.off);
+    const [x,y,vis]=project(p);const show=showLabels&&vis&&!l.hide&&x>-40&&x<w+40;l.el.style.display=show?'':'none';if(show)l.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,'+(l.el.classList.contains('tb')?'0':'-100%')+')';}
+  for(const t of toasts){const [x,y]=project(t.pos);t.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';}
+}
+function frame(){
+  const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running){dt*=speed;step(dt);}
+  for(const t of toasts)t.t+=dt;
+  for(let i=toasts.length-1;i>=0;i--)if(toasts[i].t>2.6/Math.max(speed,1)+.2){toasts[i].el.remove();toasts.splice(i,1);}
+  statAcc+=dt;if(statAcc>.2){statAcc=0;refresh();C.theodoi.forEach(s=>{const el=$('sd_'+s.id);const v=s.val(E);if(el._v!==v){el._v=v;el.innerHTML=v;}});}
+  controls.update();renderer.render(scene,camera);updateDOM();
+  requestAnimationFrame(frame);
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',()=>{resize();fitView();});
+resize();setup();frame();
+})();
+
+</script>
+</body>
+</html>
