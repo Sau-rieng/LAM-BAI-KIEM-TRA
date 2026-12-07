@@ -365,7 +365,7 @@ function batDau(d) {
     const deKhoa = docDe(c.madot).map(function (q) {
       return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: anhDataUri(q.hinh), chu: laTLNChu(q)};
     });
-    return {ok: true, cho: true, hoten: hs.ten, madot: c.madot, ten: c.ten, phut: c.phut, lan: lan,
+    return {ok: true, cho: true, hoten: hs.ten, madot: c.madot, ten: c.ten, phut: c.phut, khao: !!c.khao, lan: lan,
       goi: maHoa(deKhoa, khoaDot(c.madot))};
   }
   // Gio ket thuc chung = luc GV bam Bat dau + thoi gian lam bai (lan lam lai: tinh rieng)
@@ -378,7 +378,7 @@ function batDau(d) {
     return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: anhDataUri(q.hinh), chu: laTLNChu(q)};
   });
   ghiDong(TAB_BD, HEAD_BD, [new Date(), c.madot, ma, lan]);
-  return {ok: true, hoten: hs.ten, madot: c.madot, ten: c.ten, phut: c.phut, lan: lan, cau: de,
+  return {ok: true, hoten: hs.ten, madot: c.madot, ten: c.ten, phut: c.phut, khao: !!c.khao, lan: lan, cau: de,
     hetLuc: hetLuc, bayGio: Date.now()};
 }
 
@@ -417,6 +417,7 @@ function nopBai(d) {
     if (cu2 && cu2.lan >= lan) return {ok: true, hoten: hs.ten, diem: cu2.diem, socaudung: cu2.socaudung, tongsocau: cu2.tongsocau, danop: true};
     layTab(TAB_BL, HEAD_BL).appendRow([now, madot, ma, hs.ten, 'XAO', diem, dung, tong, giay,
       ct.map(function (x) { return String(x.chon || '-').replace(/\|/g, '/'); }).join('|'), url, lan, ghiChu]);
+    if (c.khao) try { ghiTxKhao(c, ma, diem, now); } catch (e) {}
   } finally {
     lock.releaseLock();
   }
@@ -1562,7 +1563,7 @@ function gvDot() {
     return {madot: String(r[0]).trim(), ten: String(r[1] || r[0]).trim(), phut: Number(r[2]) || 15,
       tt: tt, mo: tt === 'MO', xemlai: khongDau(r[4]) === 'CO', lop: String(r[5] || 'TAT CA').trim(),
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0, ca: String(r[7] || '').trim(),
-      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]) ? Utilities.formatDate(new Date(hanNV(r[11])), Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''};
+      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]) ? Utilities.formatDate(new Date(hanNV(r[11])), Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''};
   }), doima: docDoiMa(), bayGio: Date.now(), solamlai: soLamLai()};
 }
 // Doi TrangThai (MO/DONG) hoac ChoXemLai (CO/KHONG) cua 1 dot trong KHO DE
@@ -1584,7 +1585,11 @@ function gvDat(d) {
     if (String(d.giatri || '') && !/^\d{4}-\d{2}-\d{2}$/.test(String(d.giatri))) return {ok: false, msg: 'Han khong hop le'};
     if (!String(sh.getRange(1, 12).getValue()).trim()) sh.getRange(1, 12).setValue('NhiemVu').setFontWeight('bold');
   }
-  if (['trangthai', 'mo', 'xemlai', 'ten', 'phut', 'lop', 'lamlai', 'nhiemvu'].indexOf(d.truong) < 0) return {ok: false, msg: 'Truong khong hop le'};
+  if (d.truong === 'khaobai') {
+    if (khongDau(sh.getRange(i0 + 1, 9).getValue()) === 'GIAY') return {ok: false, msg: 'De giay khong dung che do khao bai'};
+    if (!String(sh.getRange(1, 9).getValue()).trim()) sh.getRange(1, 9).setValue('Kieu').setFontWeight('bold');
+  }
+  if (['trangthai', 'mo', 'xemlai', 'ten', 'phut', 'lop', 'lamlai', 'nhiemvu', 'khaobai'].indexOf(d.truong) < 0) return {ok: false, msg: 'Truong khong hop le'};
   if (d.truong === 'trangthai' && ['MO', 'CHO'].indexOf(String(d.giatri)) >= 0 && khongDau(sh.getRange(i0 + 1, 9).getValue()) === 'GIAY')
     return {ok: false, msg: 'De giay khong mo tren iPad duoc'};
   hang.forEach(function (i) {
@@ -1601,6 +1606,7 @@ function gvDat(d) {
     } else if (d.truong === 'mo') sh.getRange(i + 1, 4).setValue(d.giatri ? 'MO' : 'DONG');
     else if (d.truong === 'xemlai') sh.getRange(i + 1, 5).setValue(d.giatri ? 'CO' : 'KHONG');
     else if (d.truong === 'lamlai') sh.getRange(i + 1, 11).setValue(d.giatri ? 'CO' : 'KHONG');
+    else if (d.truong === 'khaobai') sh.getRange(i + 1, 9).setValue(d.giatri ? 'KHAOBAI' : '');
     else if (d.truong === 'nhiemvu') { const g = String(d.giatri || ''); sh.getRange(i + 1, 12).setValue(g ? new Date(Number(g.slice(0, 4)), Number(g.slice(5, 7)) - 1, Number(g.slice(8, 10)), 23, 59) : ''); }
     else if (d.truong === 'ten') sh.getRange(i + 1, 2).setValue(String(d.giatri).trim());
     else if (d.truong === 'phut') sh.getRange(i + 1, 3).setValue(Math.round(Number(d.giatri)));
@@ -2908,6 +2914,19 @@ function docTX() {
   const ds = Object.keys(cot).map(function (k) { return cot[k]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
   return {cot: ds.filter(function (c) { return !laVo(c.id); }), diem: diem, nop: nop, vocot: ds.filter(function (c) { return laVo(c.id); }).map(function (c) { c.tab = tabVo(c.id); return c; })};
 }
+// Khao bai (Kieu = KHAOBAI): diem tu ghi vao 1 cot Diem TX moi lan khao (1 cot / ma de / ngay); goi trong lock cua nopBai
+function ghiTxKhao(c, ma, diem, now) {
+  const tz = Session.getScriptTimeZone(), ngay = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  const P = PropertiesService.getScriptProperties(), khoa = 'kb|' + (c.ca || c.madot) + '|' + ngay;
+  const sh = layTab(TAB_TX, HEAD_TX), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 4).getValues() : [];
+  let id = P.getProperty(khoa) || '';
+  if (!id || !v.some(function (r) { return String(r[0]).trim() === id; })) {   // cot moi (hoac GV da xoa cot cu)
+    let so = 0; v.forEach(function (r) { const m = String(r[0]).match(/^(\d{4}-\d{2}-\d{2})#(\d+)$/); if (m && m[1] === ngay) so = Math.max(so, Number(m[2])); });
+    id = ngay + '#' + (so + 1); P.setProperty(khoa, id);
+  }
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === id && String(v[i][3]).trim().replace(/^'/, '') === ma) sh.deleteRow(i + 2);
+  sh.appendRow([id, new Date(ngay + 'T07:00:00'), ('Khảo bài: ' + (c.ten || c.madot)).slice(0, 80), "'" + ma, Math.round(Number(diem) * 100) / 100, now, '']);
+}
 function gvTxLuu(d) {
   const ngay = String(d.ngay || '').trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay)) return {ok: false, msg: 'Ngay khong hop le'};
@@ -4211,7 +4230,7 @@ function docCauHinhGoc() {
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0,
       ca: String(r[7] || '').trim(),
       // Cot I Kieu = GIAY: de in giay (khong lam tren iPad); cot J ThangDS: thang cau dung/sai rieng cua de
-      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11])
+      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11])
     };
   });
 }

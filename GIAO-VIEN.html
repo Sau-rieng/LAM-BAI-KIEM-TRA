@@ -1758,7 +1758,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       h += '<button data-gt="DONG" class="bat"><b>③ ■ Đóng đề</b>Không cho vào thêm</button>';
     }
     h += '<button data-t="xemlai" class="' + (d.xemlai ? 'bat' : '') + '"><b>' + (d.xemlai ? '● Cho xem lại' : '○ Chưa cho xem lại') + '</b>' + (d.xemlai ? 'Bấm để tắt' : 'Bấm khi các lớp đã thi xong') + '</button>' +
-      '<button data-t="lamlai" class="' + (d.lamlai ? 'bat' : '') + '"><b>' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</b>Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần</button></div>';
+      '<button data-t="lamlai" class="' + (d.lamlai ? 'bat' : '') + '"><b>' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</b>Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần</button>' +
+      '<button data-t="khao" class="' + (d.khao ? 'bat' : '') + '"><b>' + (d.khao ? '⚡ Khảo bài: BẬT' : '⚡ Khảo bài: tắt') + '</b>' + (d.khao ? d.phut + ' phút chia cho từng câu, không quay lại · điểm tự vào Điểm TX' : 'Bật: từng câu có giờ riêng, điểm tự ghi Điểm TX') + '</button></div>';
     h += '<div class="nvKhoi"></div>';
     if (d.tt !== 'DONG' && d.xemlai) h += '<div class="canh">⚠ Đề đang mở và đang cho xem lại cùng lúc: học sinh đã nộp có thể xem đáp án trong khi bạn khác còn làm.</div>';
     if (coNutTheo) h += '<button class="theo">Theo dõi ' + (d.tt === 'CHO' ? 'phòng chờ' : 'nộp bài') + ' ▶</button>';
@@ -1771,7 +1772,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         var du;
         if (b.getAttribute('data-t') === 'xemlai') du = { truong: 'xemlai', giatri: !d.xemlai };
         else if (b.getAttribute('data-t') === 'lamlai') du = { truong: 'lamlai', giatri: !d.lamlai };
-        else {
+        else if (b.getAttribute('data-t') === 'khao') {
+          if (d.tt === 'MO') { alert('Đề đang mở: đóng đề rồi mới đổi chế độ khảo bài.'); return; }
+          if (!d.khao && !confirm('Bật chế độ KHẢO BÀI cho "' + d.ten + '"?\n\n• Mỗi câu có giờ riêng (tổng ' + d.phut + ' phút, câu Đúng/Sai và Trả lời ngắn được gấp đôi), hết giờ tự sang câu, không quay lại.\n• Nộp xong điểm tự ghi vào 1 cột Điểm TX hôm nay ("Khảo bài: ' + d.ten + '").\n• Câu sai vẫn vào Kiến thức cần ôn như bình thường.')) return;
+          du = { truong: 'khaobai', giatri: !d.khao };
+        } else {
           var gt = b.getAttribute('data-gt');
           if (gt === 'MO' && !confirm('Bắt đầu làm bài "' + d.ten + '"?\nĐồng hồ ' + d.phut + ' phút bắt đầu chạy cho tất cả học sinh.')) return;
           if (gt === 'DONG' && d.tt === 'MO' && !confirm('Đóng đề? Học sinh chưa vào sẽ không vào được nữa (em đang làm vẫn nộp được).')) return;

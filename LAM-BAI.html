@@ -315,7 +315,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
               thuTu: xepThuTu(j.cau),
               xao: j.cau.map(function (q) { return q.loai && q.loai !== 'TN' ? ['A', 'B', 'C', 'D'] : tron(['A', 'B', 'C', 'D']); }),
               chon: {}, batDau: Date.now(), roi: 0, khoa: false, vt: 0, daNop: false,
-              hetLuc: j.hetLuc || 0, lech: (j.bayGio || Date.now()) - Date.now() };
+              hetLuc: j.hetLuc || 0, lech: (j.bayGio || Date.now()) - Date.now(), khao: !!j.khao };
         $('magv').value = '';
         luu(); vaoBai();
       })
@@ -343,7 +343,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var de = giaiMa(j.goi, t.khoa);
           if (de) {
             dangVao = true;
-            vaoTuDe({ madot: madot, ten: j.ten, lan: j.lan, phut: j.phut, cau: de,
+            vaoTuDe({ madot: madot, ten: j.ten, lan: j.lan, phut: j.phut, cau: de, khao: j.khao,
                       hetLuc: (j.lan || 1) === 1 ? t.hetLuc : 0, bayGio: t.bayGio });
             goi(hocSinh.url, { action: 'vaobai', mahs: hocSinh.mahs, madot: madot, lan: j.lan || 1 }).catch(function () {});
             return;
@@ -378,7 +378,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           thuTu: xepThuTu(j.cau),
           xao: j.cau.map(function (q) { return q.loai && q.loai !== 'TN' ? ['A', 'B', 'C', 'D'] : tron(['A', 'B', 'C', 'D']); }),
           chon: {}, batDau: Date.now(), roi: 0, khoa: false, vt: 0, daNop: false,
-          hetLuc: j.hetLuc || 0, lech: (j.bayGio || Date.now()) - Date.now() };
+          hetLuc: j.hetLuc || 0, lech: (j.bayGio || Date.now()) - Date.now(), khao: !!j.khao };
     luu(); vaoBai();
   }
 
@@ -398,7 +398,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function vaoBai() {
     hinhMo(S.hs.hoten + ' · ' + S.hs.mahs);
     man('scrQuiz'); $('tenTop').textContent = S.hs.hoten + ' – ' + S.ten;
-    veLuoi(); veCau(); chayGio();
+    $('luoi').style.display = S.khao ? 'none' : ''; $('truoc').style.display = S.khao ? 'none' : ''; $('btnNop').style.display = S.khao ? 'none' : '';
+    veLuoi(); veCau(); if (S.khao) chayKhao(); else chayGio();
     if (S.khoa) $('ovKhoa').classList.add('on');
     batKiemThu();
   }
@@ -459,7 +460,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('noidung').innerHTML = q.hoi;
     $('hinh').innerHTML = q.hinh ? '<img src="' + q.hinh + '" alt="Hình câu hỏi">' : '';
     var box = $('pa'); box.innerHTML = '';
-    $('truoc').disabled = k === 0; $('sau').disabled = k === S.de.length - 1;
+    $('truoc').disabled = k === 0; $('sau').disabled = !S.khao && k === S.de.length - 1;
+    if (S.khao) $('sau').textContent = k === S.de.length - 1 ? 'Nộp bài ✓' : 'Câu tiếp ▶';
     if (q.loai === 'DS') {
       var cur = String(S.chon[q.cau] || '----');
       ['A', 'B', 'C', 'D'].forEach(function (goc, y) {
@@ -510,7 +512,34 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     });
   }
   $('truoc').onclick = function () { if (S.vt > 0) { S.vt--; luu(); veLuoi(); veCau(); } };
-  $('sau').onclick = function () { if (S.vt < S.de.length - 1) { S.vt++; luu(); veLuoi(); veCau(); } };
+  $('sau').onclick = function () { if (S.khao) return sangCauKhao(); if (S.vt < S.de.length - 1) { S.vt++; luu(); veLuoi(); veCau(); } };
+
+  // ---------- Khao bai: moi cau co gio rieng, 1 chieu (khong quay lai), het gio tu sang cau ----------
+  // Gio moi cau = tong phut chia theo trong so (TN 1, Dung/Sai 2, Tra loi ngan 2)
+  function giayCau(k) {
+    var w = function (q) { return q.loai === 'DS' || q.loai === 'TLN' ? 2 : 1; };
+    var tong = S.de.reduce(function (t, q) { return t + w(q); }, 0) || 1;
+    return Math.max(10, Math.round(S.phut * 60 * w(S.de[S.thuTu[k]]) / tong));
+  }
+  function sangCauKhao() {
+    if (!S || S.daNop) return;
+    if (S.vt >= S.de.length - 1) { nopBai(); return; }
+    S.vt++; S.cauLuc = Date.now(); luu(); veLuoi(); veCau(); chayKhao();
+  }
+  function chayKhao() {
+    clearInterval(dongHo);
+    if (!S.cauLuc) { S.cauLuc = Date.now(); luu(); }
+    var f = function () {
+      if (!S || S.daNop) { clearInterval(dongHo); return; }
+      var t = giayCau(S.vt) - Math.floor((Date.now() - S.cauLuc) / 1000);
+      // Mo lai may giua chung: bo qua cac cau da het gio
+      while (t <= 0 && S.vt < S.de.length - 1) { S.cauLuc += giayCau(S.vt) * 1000; S.vt++; t = giayCau(S.vt) - Math.floor((Date.now() - S.cauLuc) / 1000); luu(); veLuoi(); veCau(); }
+      if (t <= 0) { $('gio').textContent = '0s'; clearInterval(dongHo); nopBai(); return; }
+      $('gio').textContent = '⏱ ' + t + 's';
+      $('gio').classList.toggle('low', t <= 5);
+    };
+    f(); dongHo = setInterval(f, 500);
+  }
 
   // Co gio ket thuc chung (GV bam Bat dau) thi dem nguoc theo gio do; khong thi tinh tu luc em vao bai
   function conLai() {
@@ -625,7 +654,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   if (treo) guiBai(treo);
   else {
     var s = doc(KEY);
-    if (s && !s.daNop && s.de) { S = s; vaoBai(); if (conLai() <= 0) nopBai(); }
+    if (s && !s.daNop && s.de) { S = s; vaoBai(); if (!S.khao && conLai() <= 0) nopBai(); }
     else man('scrLogin');
   }
 })();
