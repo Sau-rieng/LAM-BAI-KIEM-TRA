@@ -676,6 +676,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-08",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261208-063043",
+  "file": "tai-len/tl-261208-063043.html",
+  "anh": "anh/tl-261208-063043.jpg",
+  "ten": "Glucose khử copper(II) hydroxide khi đun nóng",
+  "khoi": "12",
+  "bai": "",
+  "loai": "Thí nghiệm",
+  "kenh": "mp",
+  "ngay": "2026-12-08",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
