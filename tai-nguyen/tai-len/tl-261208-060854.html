@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơ đồ tư duy KHTN 9 – Bài 21: Sự khác nhau cơ bản giữa phi kim và kim loại (KNTT)</title>
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif; color:var(--ink);
+         background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f7fb 70%); min-height:100vh; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:10px 18px; }
+  .bar h1 { font-size:17px; margin:0; color:#334155; }
+  .bar h1 small { font-weight:400; color:var(--muted); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:600; cursor:pointer; color:#334155; }
+  .btn:hover { background:#f1f5f9; }
+  .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .btn.primary:hover { background:#1d4ed8; }
+  .btn.labbtn { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .btn.labbtn:hover { background:#0284c7; }
+  .wrap { width:100%; max-width:1500px; margin:0 auto; padding:0 8px 8px; }
+  svg#map { width:100%; height:auto; display:block; user-select:none; }
+  .leaf, .trunk, .hubc { cursor:pointer; }
+  .leaf .hit { fill:transparent; }
+  .leaf:hover .lbl, .leaf:focus .lbl { font-size:20px; }
+  .leaf:hover .ico-bg, .leaf:focus .ico-bg { r:36; }
+  .leaf .lbl, .leaf .ico-bg { transition: all .15s; }
+  .leaf:focus, .trunk:focus, .hubc:focus { outline:none; }
+  .branch { transition: opacity .35s; }
+  .branch.hidden { opacity:0; pointer-events:none; }
+  .lbl { font-weight:800; font-size:18px; letter-spacing:.3px; }
+  .tlbl { font-weight:900; font-size:21px; letter-spacing:.5px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; margin:4px 0 14px; padding:0 12px; }
+  /* panel */
+  .backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .backdrop.open { display:flex; }
+  .panel { background:#fff; border-radius:20px; width:min(860px,100%); max-height:92vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); border-top:10px solid var(--c,#2563eb); }
+  .phead { display:flex; align-items:center; gap:14px; padding:18px 22px 8px; position:sticky; top:0; background:#fff; z-index:2; }
+  .phead .big { font-size:44px; line-height:1; }
+  .phead h2 { margin:0; font-size:23px; color:var(--c); }
+  .phead .crumb { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+  .phead .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:38px; height:38px; font-size:18px; cursor:pointer; }
+  .pbody { padding:6px 26px 20px; font-size:17.5px; line-height:1.6; }
+  .pbody ul { padding-left:22px; margin:6px 0; }
+  .pbody li { margin:6px 0; }
+  .eq { display:block; background:#f8fafc; border-left:5px solid var(--c); border-radius:8px; padding:6px 12px; margin:6px 0; font-family: "Cambria Math", "Times New Roman", serif; font-size:19.5px; }
+  .pbody table { border-collapse:collapse; width:100%; margin:10px 0; font-size:15.5px; }
+  .pbody th, .pbody td { border:1px solid #e2e8f0; padding:7px 9px; vertical-align:top; text-align:left; }
+  .pbody th { background:#f8fafc; color:#0f172a; }
+  .note { background:#fefce8; border-left:4px solid #eab308; padding:8px 12px; border-radius:8px; margin:8px 0; font-size:16px; }
+  .src { font-size:14px; color:var(--muted); margin-top:12px; border-top:1px dashed #e2e8f0; padding-top:8px; }
+  .pfoot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 22px 20px; border-top:1px solid #f1f5f9; }
+  .pfoot .go { background:var(--c); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .lab3d { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .pfoot .nav { margin-left:auto; display:flex; gap:6px; }
+  /* quiz */
+  .q { border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin:12px 0; }
+  .q .qt { font-weight:700; margin-bottom:6px; }
+  .q label { display:block; padding:6px 10px; border-radius:10px; cursor:pointer; margin:3px 0; border:1.5px solid transparent; }
+  .q label:hover { background:#f8fafc; }
+  .q input { margin-right:8px; }
+  .q label.right { background:#dcfce7; border-color:#22c55e; }
+  .q label.wrong { background:#fee2e2; border-color:#ef4444; }
+  .q .exp { display:none; font-size:15px; background:#f8fafc; border-radius:10px; padding:8px 10px; margin-top:6px; }
+  .q.done .exp { display:block; }
+  .score { font-size:21px; font-weight:800; color:var(--c); }
+  /* Interactive Lab */
+  #lab { position:fixed; inset:0; background:#f8fafc; z-index:80; display:none; flex-direction:column; }
+  #lab.open { display:flex; }
+  .lab-head { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:4px solid #0ea5e9; background:#fff; }
+  .lab-head .lab-ic { font-size:32px; }
+  .lab-head h2 { margin:0; font-size:21px; color:#0369a1; }
+  .lab-crumb { font-size:12px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.5px; }
+  .lab-head .x { margin-left:auto; border:none; background:#f1f5f9; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer; }
+  .lab-main { flex:1; display:flex; min-height:0; }
+  .lab-canvas { flex:1; position:relative; min-width:0; background:#ffffff; display:flex; align-items:center; justify-content:center; }
+  .lab-canvas canvas { display:block; width:100%; height:100%; }
+  .lab-side { width:390px; max-width:44%; overflow:auto; padding:14px 18px; background:#fff; border-left:1px solid #e2e8f0; font-size:15.5px; line-height:1.55; }
+  .lab-vars { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .vbtn { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; font-weight:600; color:#334155; }
+  .vbtn.on { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .lab-ctrl { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .lab-ctrl .go { background:#0ea5e9; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font-size:15px; }
+  .lab-info h3 { font-size:14.5px; margin:12px 0 4px; color:#0369a1; text-transform:uppercase; letter-spacing:.4px; }
+  .lab-info p { margin:4px 0; }
+  .lab-info .obs { background:#ecfeff; border-radius:10px; padding:9px 11px; }
+  .lab-info .eq { background:#f8fafc; border-left:5px solid #0ea5e9; border-radius:8px; padding:5px 10px; margin:5px 0; font-family:"Cambria Math","Times New Roman",serif; font-size:18.5px; }
+  @media (max-width: 820px) { .lab-main { flex-direction:column; } .lab-side { width:auto; max-width:none; height:48%; border-left:none; border-top:1px solid #e2e8f0; } }
+  @media print { .bar .btns, .hint { display:none; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>KHTN 9 · Bài 21: Sự khác nhau cơ bản giữa phi kim và kim loại <small>· KNTT · SGK tr. 100–102</small></h1>
+  <div class="btns">
+    <button class="btn" id="btnStep">▶ Hiện từng nhánh</button>
+    <button class="btn" id="btnAll">Hiện tất cả</button>
+    <button class="btn labbtn" id="btnLabTop">🔬 Thí nghiệm mô phỏng</button>
+    <button class="btn primary" id="btnQuizAll">📝 Luyện tập cả bài</button>
+  </div>
+</div>
+
+<div class="wrap"><svg id="map" viewBox="0 0 1600 1060" role="img" aria-label="Sơ đồ tư duy Bài 21 KHTN 9"></svg></div>
+<p class="hint">💡 Nhấp vào vòng tròn giữa, tên nhánh hoặc từng ý (chữ, hình) để xem kiến thức chuẩn SGK KNTT, chạy thí nghiệm mô phỏng và làm trắc nghiệm. Phím ← → chuyển ý khi đang mở.</p>
+
+<div class="backdrop" id="bd"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<div id="lab">
+  <div class="lab-head">
+    <div class="lab-ic">🔬</div>
+    <div>
+      <div class="lab-crumb">Phòng thí nghiệm mô phỏng · KHTN 9 – Bài 21 (KNTT)</div>
+      <h2 id="labTitle">Thử tính dẫn điện</h2>
+    </div>
+    <button class="x" id="labClose" title="Đóng">✕</button>
+  </div>
+  <div class="lab-main">
+    <div class="lab-canvas"><canvas id="simCanvas"></canvas></div>
+    <div class="lab-side">
+      <div class="lab-vars" id="labTabs">
+        <button class="vbtn on" data-sim="cond">⚡ Tính dẫn điện</button>
+        <button class="vbtn" data-sim="ox">🔥 Tác dụng với O₂</button>
+        <button class="vbtn" data-sim="ion">⚛️ Nhường – nhận e</button>
+      </div>
+      <div class="lab-ctrl" id="labCtrl"></div>
+      <div class="lab-info" id="labInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"hub": {"id": "hub", "icon": "⚗️", "color": "#1e40af", "crumb": "KHTN 9 · Kết nối tri thức với cuộc sống", "title": "Bài 21: Sự khác nhau cơ bản giữa phi kim và kim loại", "html": "<p>Bài học giúp nêu được <b>ứng dụng của một số phi kim thiết thực</b> (than, lưu huỳnh, khí chlorine) và chỉ ra <b>sự khác nhau cơ bản giữa phi kim và kim loại</b>: khả năng dẫn điện, nhiệt độ nóng chảy, nhiệt độ sôi, khối lượng riêng; khả năng tạo ion dương, ion âm; phản ứng với oxygen tạo oxide acid, oxide base.</p><ul><li><b>Nhánh 1 (Xanh dương):</b> Ứng dụng của carbon, lưu huỳnh, chlorine.</li><li><b>Nhánh 2 (Cam):</b> Khác nhau về tính chất vật lí.</li><li><b>Nhánh 3 (Xanh lá):</b> Khác nhau về tính chất hoá học.</li><li><b>Nhánh 4 (Tím):</b> Bảng so sánh &amp; điểm cần lưu ý.</li></ul><div class='src'>SGK KHTN 9 (KNTT), Bài 21, tr. 100–102.</div>", "lab": "cond"}, "branches": [{"id": "b1", "name": "1. ỨNG DỤNG PHI KIM", "short": ["1. ỨNG DỤNG", "PHI KIM"], "color": "#2563eb", "side": -1, "tx": 520, "ty": 265, "icon": "🏭", "html": "<p>Các phi kim như <b>carbon, lưu huỳnh, chlorine</b> là những chất không thể thiếu trong công nghiệp cũng như cuộc sống hằng ngày.</p><div class='src'>SGK KHTN 9 (KNTT), mục I, tr. 100–101.</div>", "leaves": [{"id": "b1_c", "label": "Carbon (C)", "icon": "💎", "x": 230, "y": 120, "html": "<p>Trong tự nhiên, đơn chất carbon tồn tại ở các dạng chính: <b>kim cương, than chì (graphite), carbon vô định hình</b> (than gỗ, than xương, mồ hóng,…).</p><ul><li><b>Tính hấp phụ:</b> than gỗ, than xương,… giữ trên bề mặt các phân tử chất khí, chất tan trong dung dịch (thí nghiệm Hình 21.1: nước màu chảy qua bột than gỗ bị mất màu). Than hoạt tính dùng trong <b>mặt nạ phòng độc, chất khử màu, khử mùi</b>.</li><li><b>Than cốc:</b> nhiên liệu, nguyên liệu trong công nghiệp luyện kim.</li><li><b>Than chì:</b> làm điện cực, chất bôi trơn, ruột bút chì.</li><li><b>Kim cương:</b> đồ trang sức, mũi khoan, dao cắt kính.</li></ul><div class='note'>💡 Em có thể: biết ưu điểm của khẩu trang than hoạt tính so với khẩu trang thường; vai trò của than hoạt tính trong máy lọc nước.</div><div class='src'>SGK KHTN 9 (KNTT), tr. 100, 102.</div>"}, {"id": "b1_s", "label": "Lưu huỳnh (S)", "icon": "🌋", "x": 185, "y": 265, "html": "<p>Lưu huỳnh là nguyên liệu quan trọng cho nhiều ngành công nghiệp (Hình 21.2):</p><ul><li>Sản xuất <b>sulfuric acid</b>.</li><li><b>Lưu hoá cao su</b> (tạo cầu nối lưu huỳnh giữa các mạch cao su → chắc chắn, đàn hồi hơn; dùng làm lốp xe, ống dẫn, dây cáp,…).</li><li>Sản xuất dược phẩm, thuốc diệt nấm, pháo hoa, diêm.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 101.</div>"}, {"id": "b1_cl", "label": "Chlorine (Cl₂)", "icon": "🧪", "x": 235, "y": 410, "html": "<p>Chlorine có nhiều ứng dụng trong cuộc sống và trong các ngành công nghiệp:</p><ul><li>Khử trùng nước sinh hoạt.</li><li>Sản xuất nước Javel, chất tẩy rửa,…</li><li>Tẩy trắng vải, sợi, bột giấy,…</li><li>Sản xuất chất dẻo (nhựa), hydrochloric acid,…</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 101–102.</div>"}]}, {"id": "b2", "name": "2. TÍNH CHẤT VẬT LÍ", "short": ["2. TÍNH CHẤT", "VẬT LÍ"], "color": "#ea580c", "side": 1, "tx": 1080, "ty": 265, "icon": "⚡", "lab": "cond", "html": "<p>Kim loại và phi kim khác nhau về <b>tính dẫn điện</b>, <b>nhiệt độ nóng chảy, nhiệt độ sôi</b> và <b>khối lượng riêng</b>.</p><div class='src'>SGK KHTN 9 (KNTT), mục II.1, tr. 101–102.</div>", "leaves": [{"id": "b2_elec", "label": "Tính dẫn điện", "icon": "💡", "x": 1365, "y": 120, "lab": "cond", "html": "<ul><li><b>Kim loại:</b> dẫn điện tốt.</li><li><b>Phi kim:</b> thường không dẫn điện.</li><li><b>Silicon</b> tinh khiết là chất bán dẫn.</li><li><b>Than chì</b> có tính dẫn điện nhưng <b>yếu hơn kim loại</b>.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 101.</div>"}, {"id": "b2_mp", "label": "Nóng chảy, sôi", "icon": "🌡️", "x": 1365, "y": 265, "html": "<ul><li>Phần lớn phi kim có nhiệt độ nóng chảy, nhiệt độ sôi <b>thấp hơn</b> kim loại.</li><li>Ở nhiệt độ thường, hầu hết kim loại ở <b>thể rắn</b> (riêng thuỷ ngân ở thể lỏng).</li><li>Phi kim có thể ở <b>thể khí</b> (hydrogen, nitrogen, oxygen, fluorine, chlorine,…), <b>thể lỏng</b> (bromine) hay <b>thể rắn</b> (carbon, silicon, phosphorus, lưu huỳnh,…).</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 101–102.</div>"}, {"id": "b2_den", "label": "Khối lượng riêng", "icon": "⚖️", "x": 1355, "y": 410, "html": "<p>Phần lớn phi kim có <b>khối lượng riêng nhỏ hơn</b> kim loại.</p><div class='src'>SGK KHTN 9 (KNTT), tr. 102.</div>"}]}, {"id": "b3", "name": "3. TÍNH CHẤT HOÁ HỌC", "short": ["3. TÍNH CHẤT", "HOÁ HỌC"], "color": "#16a34a", "side": -1, "tx": 520, "ty": 795, "icon": "🔥", "lab": "ox", "html": "<p>Khác nhau về <b>khả năng tạo ion</b> (kim loại nhường electron, phi kim nhận electron) và <b>loại oxide</b> tạo thành khi tác dụng với oxygen.</p><div class='src'>SGK KHTN 9 (KNTT), mục II.2, tr. 102.</div>", "leaves": [{"id": "b3_ox", "label": "Phản ứng với O₂", "icon": "💨", "x": 235, "y": 650, "lab": "ox", "html": "<ul><li>Kim loại tác dụng với oxygen thường tạo thành <b>oxide base</b>: <span class='eq'>2Mg + O<sub>2</sub> →<sup>t°</sup> 2MgO</span></li><li>Phi kim tác dụng với oxygen thường tạo thành <b>oxide acid</b>: <span class='eq'>S + O<sub>2</sub> →<sup>t°</sup> SO<sub>2</sub></span></li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 102.</div>"}, {"id": "b3_ion", "label": "Ion dương, ion âm", "icon": "⚛️", "x": 215, "y": 795, "lab": "ion", "html": "<p>Trong phản ứng hoá học, <b>kim loại dễ nhường electron</b> để tạo ra <b>ion dương</b>, còn <b>phi kim dễ nhận electron</b> tạo <b>ion âm</b>.</p><span class='eq'>Na → Na<sup>+</sup> + 1e</span><span class='eq'>Cl + 1e → Cl<sup>−</sup></span><div class='src'>SGK KHTN 9 (KNTT), tr. 102.</div>"}, {"id": "b3_salt", "label": "Kim loại + phi kim", "icon": "🧂", "x": 235, "y": 940, "lab": "ion", "html": "<p>Ví dụ phản ứng của kim loại với phi kim (Na nhường electron, Cl nhận electron):</p><span class='eq'>2Na + Cl<sub>2</sub> → 2NaCl</span><p>Trong phản ứng giữa kim loại và phi kim, <b>kim loại là chất nhường electron, phi kim là chất nhận electron</b>.</p><div class='src'>SGK KHTN 9 (KNTT), tr. 102.</div>"}]}, {"id": "b4", "name": "4. SO SÁNH & LƯU Ý", "short": ["4. SO SÁNH", "& LƯU Ý"], "color": "#7c3aed", "side": 1, "tx": 1080, "ty": 795, "icon": "📊", "html": "<p>Tổng hợp các điểm khác nhau cơ bản giữa kim loại và phi kim theo mục Em đã học.</p><div class='src'>SGK KHTN 9 (KNTT), tr. 101–102.</div>", "leaves": [{"id": "b4_tbl", "label": "Bảng so sánh nhanh", "icon": "📋", "x": 1365, "y": 690, "html": "<table><tr><th>Tiêu chí</th><th>Kim loại</th><th>Phi kim</th></tr><tr><td><b>Tính dẫn điện</b></td><td>Dẫn điện tốt</td><td>Hầu hết không dẫn điện</td></tr><tr><td><b>t° nóng chảy, t° sôi</b></td><td>Cao hơn</td><td>Phần lớn thấp hơn</td></tr><tr><td><b>Khối lượng riêng</b></td><td>Lớn hơn</td><td>Phần lớn nhỏ hơn</td></tr><tr><td><b>Tạo ion</b></td><td>Nhường e → ion dương</td><td>Nhận e → ion âm</td></tr><tr><td><b>Tác dụng với O₂</b></td><td>Nhiều kim loại tạo oxide base</td><td>Thường tạo oxide acid</td></tr></table><div class='src'>SGK KHTN 9 (KNTT), Em đã học, tr. 102.</div>"}, {"id": "b4_exc", "label": "Điểm cần lưu ý", "icon": "⭐", "x": 1365, "y": 895, "html": "<ul><li><b>Thuỷ ngân</b> là kim loại nhưng ở <b>thể lỏng</b> ở nhiệt độ thường.</li><li><b>Bromine</b> là phi kim ở <b>thể lỏng</b>.</li><li><b>Than chì</b> là phi kim có tính dẫn điện, nhưng <b>yếu hơn kim loại</b>.</li><li><b>Silicon</b> tinh khiết là <b>chất bán dẫn</b>.</li><li>Dùng chữ <b>“thường”, “phần lớn”</b> như SGK, không khẳng định tuyệt đối.</li></ul><div class='src'>SGK KHTN 9 (KNTT), tr. 101–102.</div>"}]}]};
+
+const QUIZZES = [{"b": "b1", "q": "Dạng carbon nào được dùng trong mặt nạ phòng độc, chất khử màu, khử mùi?", "opts": ["Kim cương", "Than chì", "Than hoạt tính", "Than cốc"], "a": 2, "exp": "Dựa vào tính hấp phụ, carbon ở dạng than hoạt tính được dùng trong mặt nạ phòng độc, chất khử màu, khử mùi (tr. 100).<br><i>Kiến thức: Các dạng thù hình của carbon, tính hấp phụ của than · Mức độ: Biết</i>"}, {"b": "b1", "q": "Ứng dụng nào sau đây là của kim cương?", "opts": ["Làm điện cực", "Làm mũi khoan, dao cắt kính", "Làm ruột bút chì", "Khử trùng nước"], "a": 1, "exp": "Kim cương làm đồ trang sức, mũi khoan, dao cắt kính (tr. 100).<br><i>Kiến thức: Nêu ứng dụng của một số phi kim (C, S, Cl₂) · Mức độ: Biết</i>"}, {"b": "b1", "q": "Lưu huỳnh là nguyên liệu để sản xuất chất nào sau đây?", "opts": ["Sulfuric acid", "Nước Javel", "Than hoạt tính", "Hydrochloric acid"], "a": 0, "exp": "Lưu huỳnh là nguyên liệu sản xuất sulfuric acid (tr. 101, 102).<br><i>Kiến thức: Nêu ứng dụng của một số phi kim (C, S, Cl₂) · Mức độ: Biết</i>"}, {"b": "b1", "q": "Khí chlorine KHÔNG có ứng dụng nào sau đây?", "opts": ["Khử trùng nước sinh hoạt", "Sản xuất chất dẻo", "Sản xuất nước Javel", "Làm nhiên liệu trong luyện kim"], "a": 3, "exp": "Than cốc (carbon) mới dùng làm nhiên liệu, nguyên liệu luyện kim. Chlorine dùng khử trùng nước, sản xuất nước Javel, tẩy trắng, sản xuất chất dẻo (tr. 101).<br><i>Kiến thức: Nêu ứng dụng của một số phi kim (C, S, Cl₂) · Mức độ: Hiểu</i>"}, {"b": "b1", "q": "Cho nước màu chảy qua lớp bột than gỗ, dung dịch thu được bị mất màu. Nguyên nhân là do", "opts": ["than gỗ phản ứng với chất màu", "than gỗ giữ lại các phân tử chất màu trên bề mặt", "chất màu bay hơi", "than gỗ tan vào nước"], "a": 1, "exp": "Thí nghiệm Hình 21.1: than gỗ có tính hấp phụ, giữ lại các phân tử chất màu trên bề mặt (tr. 100).<br><i>Kiến thức: Các dạng thù hình của carbon, tính hấp phụ của than · Mức độ: Hiểu</i>"}, {"b": "b2", "q": "Ở nhiệt độ thường, phi kim có thể tồn tại ở những thể nào?", "opts": ["Chỉ thể rắn", "Chỉ thể khí", "Thể rắn và thể khí", "Thể rắn, thể lỏng hoặc thể khí"], "a": 3, "exp": "Phi kim ở thể khí (hydrogen, oxygen, chlorine,…), lỏng (bromine) hay rắn (carbon, lưu huỳnh,…) (tr. 102).<br><i>Kiến thức: So sánh tính chất vật lí của kim loại và phi kim · Mức độ: Biết</i>"}, {"b": "b2", "q": "Phát biểu nào sau đây về than chì là đúng?", "opts": ["Không dẫn điện", "Dẫn điện tốt hơn kim loại", "Có tính dẫn điện nhưng yếu hơn kim loại", "Là chất bán dẫn"], "a": 2, "exp": "SGK: Than chì có tính dẫn điện nhưng yếu hơn kim loại; silicon tinh khiết mới là chất bán dẫn (tr. 101).<br><i>Kiến thức: So sánh tính chất vật lí của kim loại và phi kim · Mức độ: Biết</i>"}, {"b": "b2", "q": "Ở nhiệt độ thường, kim loại nào ở thể lỏng?", "opts": ["Nhôm", "Sắt", "Thuỷ ngân", "Đồng"], "a": 2, "exp": "Hầu hết kim loại ở thể rắn, riêng thuỷ ngân ở thể lỏng (tr. 101).<br><i>Kiến thức: So sánh tính chất vật lí của kim loại và phi kim · Mức độ: Biết</i>"}, {"b": "b2", "q": "Nhận xét nào đúng về phần lớn phi kim so với kim loại?", "opts": ["Dẫn điện tốt hơn kim loại", "Có nhiệt độ nóng chảy, nhiệt độ sôi và khối lượng riêng nhỏ hơn", "Đều ở thể rắn ở nhiệt độ thường", "Có khối lượng riêng lớn hơn"], "a": 1, "exp": "Phần lớn phi kim có nhiệt độ nóng chảy, nhiệt độ sôi và khối lượng riêng nhỏ hơn so với kim loại (Em đã học, tr. 102).<br><i>Kiến thức: So sánh tính chất vật lí của kim loại và phi kim · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Đốt cháy lưu huỳnh trong oxygen thu được SO₂. SO₂ thuộc loại", "opts": ["oxide base", "oxide acid", "muối", "base"], "a": 1, "exp": "S + O₂ → SO₂ (t°). Phi kim tác dụng với oxygen thường tạo thành oxide acid (tr. 102).<br><i>Kiến thức: So sánh tính chất hóa học của kim loại và phi kim (ion, oxide) · Mức độ: Biết</i>"}, {"b": "b3", "q": "Trong phản ứng hoá học, nguyên tử kim loại có xu hướng", "opts": ["nhường electron tạo ion dương", "nhận electron tạo ion âm", "nhường electron tạo ion âm", "nhận electron tạo ion dương"], "a": 0, "exp": "Kim loại dễ nhường electron để tạo ra ion dương, ví dụ Na → Na⁺ + 1e (tr. 102).<br><i>Kiến thức: So sánh tính chất hóa học của kim loại và phi kim (ion, oxide) · Mức độ: Biết</i>"}, {"b": "b3", "q": "Trong phản ứng 2Na + Cl₂ → 2NaCl, nguyên tử chlorine", "opts": ["nhường 1 electron tạo Cl⁺", "nhận 1 electron tạo Cl⁻", "nhường 2 electron", "không thay đổi số electron"], "a": 1, "exp": "Phi kim dễ nhận electron tạo ion âm: Cl + 1e → Cl⁻ (tr. 102).<br><i>Kiến thức: So sánh tính chất hóa học của kim loại và phi kim (ion, oxide) · Mức độ: Hiểu</i>"}, {"b": "b3", "q": "Đốt cháy magnesium trong oxygen tạo thành MgO. MgO thuộc loại", "opts": ["oxide acid", "oxide base", "muối", "acid"], "a": 1, "exp": "2Mg + O₂ → 2MgO (t°). Kim loại tác dụng với oxygen thường tạo thành oxide base (tr. 102).<br><i>Kiến thức: So sánh tính chất hóa học của kim loại và phi kim (ion, oxide) · Mức độ: Biết</i>"}, {"b": "b4", "q": "Cặp chất nào sau đây đều là phi kim?", "opts": ["Fe và S", "Cu và C", "S và Cl₂", "Al và O₂"], "a": 2, "exp": "Lưu huỳnh và chlorine đều là phi kim.<br><i>Kiến thức: So sánh tính chất vật lí của kim loại và phi kim · Mức độ: Biết</i>"}, {"b": "b4", "q": "Một đơn chất X ở thể rắn, không dẫn điện; đốt X trong oxygen thu được oxide acid. X có thể là", "opts": ["Lưu huỳnh", "Magnesium", "Thuỷ ngân", "Đồng"], "a": 0, "exp": "X không dẫn điện và tạo oxide acid → X là phi kim, ở thể rắn → lưu huỳnh (tr. 101–102).<br><i>Kiến thức: So sánh tính chất hóa học của kim loại và phi kim (ion, oxide) · Mức độ: Vận dụng</i>"}];
+
+// ===== RENDER SVG MIND MAP =====
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const CX = 800, CY = 530;
+const defs = el('defs', {}, svg);
+const f = el('filter', { id:'sh', x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs);
+el('feDropShadow', { dx:0, dy:4, stdDeviation:6, 'flood-opacity':'.14' }, f);
+
+const allNodes = [DATA.hub];
+DATA.branches.forEach(b => {
+  allNodes.push(b);
+  b.leaves.forEach(l => allNodes.push({ ...l, color: b.color, crumb: b.name, branchId: b.id }));
+});
+
+const branchGroups = [];
+DATA.branches.forEach((b, bi) => {
+  const g = el('g', { class:'branch', id:'grp_'+b.id }, svg);
+  branchGroups.push(g);
+
+  // Trunk curve
+  const mx = (CX + b.tx) / 2;
+  const dTrunk = `M ${CX} ${CY} C ${mx} ${CY}, ${mx} ${b.ty}, ${b.tx} ${b.ty}`;
+  el('path', { d: dTrunk, fill:'none', stroke:b.color, 'stroke-width':14, 'stroke-linecap':'round', opacity:'.9' }, g);
+
+  // Leaf curves
+  b.leaves.forEach(l => {
+    const lx1 = b.tx + b.side * 90;
+    const lx2 = l.x - b.side * 90;
+    const dLeaf = `M ${b.tx} ${b.ty} C ${lx1} ${b.ty}, ${lx2} ${l.y}, ${l.x} ${l.y}`;
+    el('path', { d: dLeaf, fill:'none', stroke:b.color, 'stroke-width':5, 'stroke-linecap':'round', opacity:'.78' }, g);
+  });
+
+  // Trunk pill
+  const tg = el('g', { class:'trunk', tabindex:'0' }, g);
+  el('rect', { x: b.tx - 115, y: b.ty - 36, width:230, height:72, rx:36, fill:'#fff', stroke:b.color, 'stroke-width':5, filter:'url(#sh)' }, tg);
+  b.short.forEach((line, idx) => {
+    const t = el('text', { x: b.tx, y: b.ty - 6 + idx*24, 'text-anchor':'middle', class:'tlbl', fill:b.color }, tg);
+    t.textContent = line;
+  });
+  tg.addEventListener('click', () => openNode(b.id));
+
+  // Leaves
+  b.leaves.forEach(l => {
+    const lg = el('g', { class:'leaf', tabindex:'0' }, g);
+    el('circle', { cx:l.x, cy:l.y, r:32, fill:'#fff', stroke:b.color, 'stroke-width':4, class:'ico-bg', filter:'url(#sh)' }, lg);
+    const ic = el('text', { x:l.x, y:l.y + 10, 'text-anchor':'middle', 'font-size':28 }, lg);
+    ic.textContent = l.icon;
+    const tx = b.side < 0 ? l.x - 44 : l.x + 44;
+    const anchor = b.side < 0 ? 'end' : 'start';
+    const lbl = el('text', { x:tx, y:l.y + 6, 'text-anchor':anchor, class:'lbl', fill:'#1e293b' }, lg);
+    lbl.textContent = l.label;
+    el('rect', { x: b.side < 0 ? l.x - 240 : l.x - 35, y: l.y - 36, width:275, height:72, class:'hit' }, lg);
+    lg.addEventListener('click', () => openNode(l.id));
+  });
+});
+
+// Center Hub
+const hg = el('g', { class:'hubc', tabindex:'0' }, svg);
+el('circle', { cx:CX, cy:CY, r:112, fill:'#1e40af', stroke:'#ffffff', 'stroke-width':8, filter:'url(#sh)' }, hg);
+el('circle', { cx:CX, cy:CY, r:98, fill:'none', stroke:'#93c5fd', 'stroke-width':2.5, 'stroke-dasharray':'6 5' }, hg);
+const h1 = el('text', { x:CX, y:CY-34, 'text-anchor':'middle', fill:'#dbeafe', 'font-size':15, 'font-weight':800 }, hg);
+h1.textContent = 'KHTN 9 · BÀI 21';
+const h2 = el('text', { x:CX, y:CY-4, 'text-anchor':'middle', fill:'#ffffff', 'font-size':22, 'font-weight':900 }, hg);
+h2.textContent = 'PHI KIM';
+const h3 = el('text', { x:CX, y:CY+24, 'text-anchor':'middle', fill:'#fde047', 'font-size':19, 'font-weight':900 }, hg);
+h3.textContent = 'vs KIM LOẠI';
+const h4 = el('text', { x:CX, y:CY+54, 'text-anchor':'middle', fill:'#bfdbfe', 'font-size':14, 'font-weight':700 }, hg);
+h4.textContent = 'Nhấp xem tổng quan';
+hg.addEventListener('click', () => openNode('hub'));
+
+// ===== STEP BY STEP =====
+let stepIdx = branchGroups.length;
+document.getElementById('btnStep').addEventListener('click', () => {
+  if (stepIdx >= branchGroups.length) {
+    stepIdx = 0;
+    branchGroups.forEach(g => g.classList.add('hidden'));
+  }
+  branchGroups[stepIdx].classList.remove('hidden');
+  stepIdx++;
+});
+document.getElementById('btnAll').addEventListener('click', () => {
+  stepIdx = branchGroups.length;
+  branchGroups.forEach(g => g.classList.remove('hidden'));
+});
+
+// ===== MODAL PANEL =====
+const bd = document.getElementById('bd');
+const panel = document.getElementById('panel');
+let curIdx = 0;
+
+function openNode(id) {
+  curIdx = allNodes.findIndex(n => n.id === id);
+  if (curIdx < 0) curIdx = 0;
+  renderNode(allNodes[curIdx]);
+  bd.classList.add('open');
+}
+
+function renderNode(n) {
+  const c = n.color || '#1e40af';
+  panel.style.setProperty('--c', c);
+  const title = n.title || n.name || n.label;
+  const crumb = n.crumb || 'Bài 21 · KHTN 9 (KNTT)';
+  const branchId = n.branchId || (n.id.startsWith('b') ? n.id : null);
+  panel.innerHTML = `
+    <div class="phead">
+      <div class="big">${n.icon || '📘'}</div>
+      <div>
+        <div class="crumb">${crumb}</div>
+        <h2>${title}</h2>
+      </div>
+      <button class="x" onclick="closePanel()" title="Đóng">✕</button>
+    </div>
+    <div class="pbody">${n.html}</div>
+    <div class="pfoot">
+      ${branchId ? `<button class="go" onclick="openQuiz('${branchId}')">📝 Luyện tập nhánh này</button>` : `<button class="go" onclick="openQuiz(null)">📝 Luyện tập cả bài</button>`}
+      ${n.lab ? `<button class="lab3d" onclick="openLab('${n.lab}')">🔬 Mở thí nghiệm mô phỏng</button>` : ''}
+      <div class="nav">
+        <button class="btn" onclick="navNode(-1)">← Trước</button>
+        <button class="btn" onclick="navNode(1)">Sau →</button>
+      </div>
+    </div>
+  `;
+}
+
+function navNode(dir) {
+  curIdx = (curIdx + dir + allNodes.length) % allNodes.length;
+  renderNode(allNodes[curIdx]);
+}
+function closePanel() { bd.classList.remove('open'); }
+bd.addEventListener('click', e => { if (e.target === bd) closePanel(); });
+document.addEventListener('keydown', e => {
+  if (!bd.classList.contains('open')) return;
+  if (e.key === 'Escape') closePanel();
+  if (e.key === 'ArrowLeft') navNode(-1);
+  if (e.key === 'ArrowRight') navNode(1);
+});
+
+// ===== QUIZ =====
+document.getElementById('btnQuizAll').addEventListener('click', () => openQuiz(null));
+function openQuiz(branchId) {
+  const list = branchId ? QUIZZES.filter(q => q.b === branchId) : QUIZZES;
+  const c = branchId ? (DATA.branches.find(x => x.id === branchId)?.color || '#2563eb') : '#2563eb';
+  panel.style.setProperty('--c', c);
+  const title = branchId ? 'Luyện tập: ' + DATA.branches.find(x => x.id === branchId).name : 'Luyện tập cả Bài 21 (' + list.length + ' câu)';
+  let html = `
+    <div class="phead">
+      <div class="big">📝</div>
+      <div>
+        <div class="crumb">Trắc nghiệm KHTN 9 · KNTT</div>
+        <h2>${title}</h2>
+      </div>
+      <button class="x" onclick="closePanel()">✕</button>
+    </div>
+    <div class="pbody" id="quizBody">
+  `;
+  list.forEach((item, i) => {
+    html += `<div class="q" id="q_${i}"><div class="qt">Câu ${i+1}: ${item.q}</div>`;
+    item.opts.forEach((o, oi) => {
+      html += `<label><input type="radio" name="q_${i}" value="${oi}">${String.fromCharCode(65+oi)}. ${o}</label>`;
+    });
+    html += `<div class="exp">💡 <b>Giải thích:</b> ${item.exp}</div></div>`;
+  });
+  html += `</div>
+    <div class="pfoot">
+      <button class="go" id="btnCheck">✔ Chấm điểm</button>
+      <span class="score" id="qScore"></span>
+      <div class="nav"><button class="btn" onclick="openQuiz(${branchId ? `'${branchId}'` : 'null'})">↻ Làm lại</button></div>
+    </div>`;
+  panel.innerHTML = html;
+  bd.classList.add('open');
+
+  document.getElementById('btnCheck').addEventListener('click', () => {
+    let ok = 0;
+    list.forEach((item, i) => {
+      const box = document.getElementById('q_' + i);
+      box.classList.add('done');
+      const labels = box.querySelectorAll('label');
+      const sel = box.querySelector('input:checked');
+      labels.forEach((lb, oi) => {
+        lb.classList.remove('right', 'wrong');
+        if (oi === item.a) lb.classList.add('right');
+      });
+      if (sel) {
+        const v = Number(sel.value);
+        if (v === item.a) ok++;
+        else labels[v].classList.add('wrong');
+      }
+    });
+    document.getElementById('qScore').textContent = `Kết quả: ${ok}/${list.length} câu đúng`;
+  });
+}
+
+// ===== INTERACTIVE LAB (100% OFFLINE CANVAS) =====
+const lab = document.getElementById('lab');
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let curSim = 'cond';
+let simState = { mat:'Cu', ox:'Mg', burning:false, ionStep:0, t:0 };
+let rafId = null;
+
+document.getElementById('btnLabTop').addEventListener('click', () => openLab('cond'));
+document.getElementById('labClose').addEventListener('click', closeLab);
+document.querySelectorAll('#labTabs .vbtn').forEach(btn => {
+  btn.addEventListener('click', () => selectSim(btn.dataset.sim));
+});
+
+function openLab(simName) {
+  closePanel();
+  lab.classList.add('open');
+  selectSim(simName || 'cond');
+  resizeCanvas();
+  if (!rafId) loop();
+}
+function closeLab() {
+  lab.classList.remove('open');
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(300, rect.width * devicePixelRatio);
+  canvas.height = Math.max(260, rect.height * devicePixelRatio);
+}
+window.addEventListener('resize', () => { if (lab.classList.contains('open')) resizeCanvas(); });
+
+function selectSim(name) {
+  curSim = name;
+  document.querySelectorAll('#labTabs .vbtn').forEach(b => b.classList.toggle('on', b.dataset.sim === name));
+  const title = document.getElementById('labTitle');
+  const ctrl = document.getElementById('labCtrl');
+  const info = document.getElementById('labInfo');
+
+  if (name === 'cond') {
+    title.textContent = 'Thí nghiệm 1: Thử tính dẫn điện của Kim loại & Phi kim';
+    ctrl.innerHTML = `
+      <button class="vbtn ${simState.mat==='Cu'?'on':''}" onclick="setMat('Cu')">Đồng (Cu)</button>
+      <button class="vbtn ${simState.mat==='Al'?'on':''}" onclick="setMat('Al')">Nhôm (Al)</button>
+      <button class="vbtn ${simState.mat==='S'?'on':''}" onclick="setMat('S')">Lưu huỳnh (S)</button>
+      <button class="vbtn ${simState.mat==='C'?'on':''}" onclick="setMat('C')">Than chì (C)</button>
+    `;
+    updateCondInfo();
+  } else if (name === 'ox') {
+    title.textContent = 'Thí nghiệm 2: Đốt cháy Kim loại & Phi kim trong khí O₂';
+    ctrl.innerHTML = `
+      <button class="vbtn ${simState.ox==='Mg'?'on':''}" onclick="setOx('Mg')">Magnesium (Mg)</button>
+      <button class="vbtn ${simState.ox==='S'?'on':''}" onclick="setOx('S')">Lưu huỳnh (S)</button>
+      <button class="go" onclick="toggleBurn()">${simState.burning?'⏹ Dừng đốt':'🔥 Đốt cháy'}</button>
+    `;
+    updateOxInfo();
+  } else {
+    title.textContent = 'Thí nghiệm 3: Mô phỏng nhường – nhận electron (Na + Cl → NaCl)';
+    ctrl.innerHTML = `
+      <button class="go" onclick="toggleIon()">${simState.ionStep===0?'▶ Bắt đầu phản ứng':'↻ Làm lại'}</button>
+    `;
+    updateIonInfo();
+  }
+}
+
+function setMat(m) { simState.mat = m; selectSim('cond'); }
+function updateCondInfo() {
+  const map = {
+    Cu: { ok:true, t:'Đồng (Cu) – Kim loại', obs:'Bóng đèn <b>sáng</b>: đồng là kim loại, dẫn điện tốt.' },
+    Al: { ok:true, t:'Nhôm (Al) – Kim loại', obs:'Bóng đèn <b>sáng</b>: nhôm là kim loại, dẫn điện tốt.' },
+    S:  { ok:false, t:'Lưu huỳnh (S) – Phi kim', obs:'Bóng đèn <b>không sáng</b>: lưu huỳnh là phi kim, không dẫn điện.' },
+    C:  { ok:true, t:'Than chì (C) – Phi kim', obs:'Bóng đèn <b>sáng yếu</b>: than chì có tính dẫn điện nhưng yếu hơn kim loại.' }
+  };
+  const d = map[simState.mat];
+  document.getElementById('labInfo').innerHTML = `
+    <h3>Mẫu vật đang thử</h3><p><b>${d.t}</b></p>
+    <h3>Hiện tượng quan sát</h3><div class="obs">${d.obs}</div>
+    <h3>Kết luận SGK</h3><p>Kim loại dẫn điện tốt; phi kim thường không dẫn điện. Than chì dẫn điện nhưng yếu hơn kim loại; silicon tinh khiết là chất bán dẫn.</p>
+  `;
+}
+
+function setOx(o) { simState.ox = o; simState.burning = false; selectSim('ox'); }
+function toggleBurn() { simState.burning = !simState.burning; selectSim('ox'); }
+function updateOxInfo() {
+  if (simState.ox === 'Mg') {
+    document.getElementById('labInfo').innerHTML = `
+      <h3>Phản ứng của Kim loại với O₂</h3>
+      <div class="eq">2Mg + O<sub>2</sub> →<sup>t°</sup> 2MgO</div>
+      <h3>Hiện tượng</h3>
+      <div class="obs">${simState.burning ? 'Magnesium cháy trong oxygen tạo thành <b>MgO</b>. MgO là <b>oxide base</b>: kim loại tác dụng với oxygen thường tạo thành oxide base.' : 'Nhấn <b>🔥 Đốt cháy</b> để quan sát phản ứng của Mg trong bình khí O₂.'}</div>
+    `;
+  } else {
+    document.getElementById('labInfo').innerHTML = `
+      <h3>Phản ứng của Phi kim với O₂</h3>
+      <div class="eq">S + O<sub>2</sub> →<sup>t°</sup> SO<sub>2</sub></div>
+      <h3>Hiện tượng</h3>
+      <div class="obs">${simState.burning ? 'Lưu huỳnh cháy trong oxygen tạo thành khí <b>SO<sub>2</sub></b>. SO<sub>2</sub> là <b>oxide acid</b>: phi kim tác dụng với oxygen thường tạo thành oxide acid.' : 'Nhấn <b>🔥 Đốt cháy</b> để quan sát phản ứng của S trong bình khí O₂.'}</div>
+    `;
+  }
+}
+
+function toggleIon() { simState.ionStep = simState.ionStep === 0 ? 1 : 0; simState.t = 0; selectSim('ion'); }
+function updateIonInfo() {
+  document.getElementById('labInfo').innerHTML = `
+    <h3>Quá trình tạo ion</h3>
+    <div class="eq">Na → Na<sup>+</sup> + 1e</div>
+    <div class="eq">Cl + 1e → Cl<sup>−</sup></div>
+    <h3>Giải thích</h3>
+    <div class="obs">${simState.ionStep ? 'Nguyên tử <b>Na</b> nhường 1 electron lớp ngoài cùng cho <b>Cl</b> → tạo ion dương <b>Na⁺</b> và ion âm <b>Cl⁻</b> tạo thành <b>NaCl</b>.' : 'Nhấn <b>▶ Bắt đầu phản ứng</b> để xem sự chuyển electron từ kim loại Na sang phi kim Cl.'}</div>
+  `;
+}
+
+function loop() {
+  simState.t += 0.025;
+  drawSim();
+  rafId = requestAnimationFrame(loop);
+}
+
+function drawSim() {
+  const W = canvas.width, H = canvas.height;
+  const s = devicePixelRatio;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.scale(s, s);
+  const w = W / s, h = H / s;
+
+  if (curSim === 'cond') {
+    const conducts = simState.mat !== 'S'; const weak = simState.mat === 'C';
+    const cx = w / 2, cy = h / 2;
+    // Circuit wires
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 5;
+    ctx.strokeRect(cx - 170, cy - 95, 340, 190);
+    // Battery left
+    ctx.fillStyle = '#fff'; ctx.fillRect(cx - 195, cy - 35, 50, 70);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 185, cy - 25, 30, 22);
+    ctx.fillStyle = '#3b82f6'; ctx.fillRect(cx - 185, cy + 3, 30, 22);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('+', cx - 170, cy - 9); ctx.fillText('−', cx - 170, cy + 19);
+    // Bulb top
+    ctx.beginPath(); ctx.arc(cx, cy - 95, 34, 0, Math.PI*2);
+    ctx.fillStyle = conducts ? (weak ? '#fef9c3' : '#fef08a') : '#e2e8f0'; ctx.fill();
+    ctx.strokeStyle = conducts ? '#eab308' : '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
+    if (conducts && !weak) {
+      ctx.beginPath(); ctx.arc(cx, cy - 95, 48 + Math.sin(simState.t*6)*4, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.25)'; ctx.fill();
+    }
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 15px Arial';
+    ctx.fillText(conducts ? (weak ? 'ĐÈN SÁNG YẾU' : 'ĐÈN SÁNG') : 'ĐÈN TẮT', cx, cy - 142);
+    // Sample bottom
+    const cols = { Cu:'#d97706', Al:'#94a3b8', S:'#eab308', C:'#334155' };
+    ctx.fillStyle = cols[simState.mat];
+    ctx.fillRect(cx - 75, cy + 75, 150, 40);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.strokeRect(cx - 75, cy + 75, 150, 40);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Arial';
+    ctx.fillText('Mẫu: ' + simState.mat, cx, cy + 101);
+    // Moving electrons
+    if (conducts) {
+      ctx.fillStyle = '#2563eb';
+      for (let i = 0; i < (weak ? 3 : 8); i++) {
+        const p = ((simState.t * 0.4 + i / 8) % 1);
+        let ex, ey;
+        if (p < 0.25) { ex = cx - 170 + (p/0.25)*340; ey = cy - 95; }
+        else if (p < 0.5) { ex = cx + 170; ey = cy - 95 + ((p-0.25)/0.25)*190; }
+        else if (p < 0.75) { ex = cx + 170 - ((p-0.5)/0.25)*340; ey = cy + 95; }
+        else { ex = cx - 170; ey = cy + 95 - ((p-0.75)/0.25)*190; }
+        ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  } else if (curSim === 'ox') {
+    const cx = w / 2, cy = h / 2 + 20;
+    // Jar
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+    ctx.fillRect(cx - 90, cy - 120, 180, 220);
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 4;
+    ctx.strokeRect(cx - 90, cy - 120, 180, 220);
+    ctx.fillStyle = '#0369a1'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Bình khí O₂', cx, cy + 125);
+    // Spoon
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 155); ctx.lineTo(cx, cy + 15); ctx.stroke();
+    ctx.fillStyle = simState.ox === 'Mg' ? '#cbd5e1' : '#facc15';
+    ctx.beginPath(); ctx.arc(cx, cy + 18, 16, 0, Math.PI*2); ctx.fill();
+
+    if (simState.burning) {
+      const pulse = 1 + Math.sin(simState.t * 14) * 0.15;
+      if (simState.ox === 'Mg') {
+        const grd = ctx.createRadialGradient(cx, cy+10, 5, cx, cy+10, 75*pulse);
+        grd.addColorStop(0, 'rgba(255,255,255,1)');
+        grd.addColorStop(0.4, 'rgba(254,240,138,0.85)');
+        grd.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy+10, 75*pulse, 0, Math.PI*2); ctx.fill();
+      } else {
+        const grd = ctx.createRadialGradient(cx, cy+5, 5, cx, cy+5, 60*pulse);
+        grd.addColorStop(0, 'rgba(224,242,254,1)');
+        grd.addColorStop(0.45, 'rgba(56,189,248,0.85)');
+        grd.addColorStop(1, 'rgba(37,99,235,0)');
+        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy+5, 60*pulse, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  } else {
+    const cx = w / 2, cy = h / 2;
+    const p = simState.ionStep ? Math.min(1, simState.t * 0.6) : 0;
+    const xNa = cx - 135 + p * 35;
+    const xCl = cx + 135 - p * 35;
+    // Na atom
+    ctx.beginPath(); ctx.arc(xNa, cy, 56, 0, Math.PI*2);
+    ctx.fillStyle = '#dbeafe'; ctx.fill(); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(p > 0.8 ? 'Na⁺' : 'Na', xNa, cy + 7);
+    // Cl atom
+    ctx.beginPath(); ctx.arc(xCl, cy, 64, 0, Math.PI*2);
+    ctx.fillStyle = '#dcfce7'; ctx.fill(); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#14532d'; ctx.font = 'bold 22px Arial';
+    ctx.fillText(p > 0.8 ? 'Cl⁻' : 'Cl', xCl, cy + 7);
+    // Moving electron
+    const ex = (xNa + 56) * (1 - p) + (xCl - 64) * p;
+    const ey = cy - Math.sin(p * Math.PI) * 55;
+    ctx.beginPath(); ctx.arc(ex, ey, 11, 0, Math.PI*2);
+    ctx.fillStyle = '#ef4444'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.fillText('e⁻', ex, ey + 4);
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 16px Arial';
+    ctx.fillText(p > 0.8 ? 'Tạo thành NaCl (Na⁺ và Cl⁻)' : 'Kim loại Na nhường 1e cho phi kim Cl', cx, cy + 115);
+  }
+  ctx.restore();
+}
+</script>
+</body>
+</html>
