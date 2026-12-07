@@ -637,6 +637,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-08",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261208-061011",
+  "file": "tai-len/tl-261208-061011.html",
+  "anh": "",
+  "ten": "Sơ đồ tư duy KHTN 9 – Bài 24: Alkene (KNTT)",
+  "khoi": "9",
+  "bai": "Bài 24: Alkene",
+  "loai": "Mô phỏng",
+  "kenh": "mp",
+  "ngay": "2026-12-08",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
