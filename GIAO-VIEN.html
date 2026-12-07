@@ -1759,11 +1759,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }
     h += '<button data-t="xemlai" class="' + (d.xemlai ? 'bat' : '') + '"><b>' + (d.xemlai ? '● Cho xem lại' : '○ Chưa cho xem lại') + '</b>' + (d.xemlai ? 'Bấm để tắt' : 'Bấm khi các lớp đã thi xong') + '</button>' +
       '<button data-t="lamlai" class="' + (d.lamlai ? 'bat' : '') + '"><b>' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</b>Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần</button></div>';
+    h += '<div class="nvKhoi"></div>';
     if (d.tt !== 'DONG' && d.xemlai) h += '<div class="canh">⚠ Đề đang mở và đang cho xem lại cùng lúc: học sinh đã nộp có thể xem đáp án trong khi bạn khác còn làm.</div>';
     if (coNutTheo) h += '<button class="theo">Theo dõi ' + (d.tt === 'CHO' ? 'phòng chờ' : 'nộp bài') + ' ▶</button>';
     return h;
   }
   function ganCongTac(el, d, sau) {
+    var nk = el.querySelector('.nvKhoi'); if (nk) ganNVKhoi(nk, d, sau);
     [].forEach.call(el.querySelectorAll('.sw button'), function (b) {
       b.onclick = function () {
         var du;
@@ -1783,6 +1785,48 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         }).catch(function (e) { alertLoi(el, e.message); });
       };
     });
+  }
+  // ---------- 🎯 NHIỆM VỤ LUYỆN TẬP sau bài kiểm tra: giao + hạn + theo dõi ----------
+  function ngayVN(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '/' + m[2] : s; }
+  function ganNVKhoi(box, d, sau) {
+    if (!box) return;
+    var k = d.ca || d.madot;
+    box.innerHTML = '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px">' +
+      '<button class="btn2 nvG' + (d.nv ? ' on' : '') + '" title="Mỗi câu HS sai: làm đúng câu tương tự cùng YCCĐ (Biết 3 · Hiểu 2 · Vận dụng 1), rồi kiểm tra lại 5 câu">' + (d.nv ? '🎯 Nhiệm vụ luyện tập: hạn ' + ngayVN(d.nv) : '🎯 Giao nhiệm vụ luyện tập') + '</button>' +
+      (d.nv ? '<button class="btn2 nvTD">📊 Theo dõi nhiệm vụ</button>' : '') + '</div><div class="nvBang"></div>';
+    box.querySelector('.nvG').onclick = function () {
+      var bt = this, s = prompt(d.nv ? 'Nhiệm vụ đang có hạn ' + ngayVN(d.nv) + '.\nNhập số ngày (tính từ hôm nay) để đổi hạn, hoặc gõ 0 để TẮT nhiệm vụ:' :
+        'Giao nhiệm vụ luyện tập cho "' + d.ten + '"\n\nMỗi câu học sinh làm sai → phải làm đúng câu tương tự cùng yêu cầu cần đạt (Biết 3 câu · Hiểu 2 · Vận dụng 1), xong thì kiểm tra lại 5 câu. Không tính điểm.\n\nHọc sinh có bao nhiêu ngày để hoàn thành?', d.nv ? '0' : '3');
+      if (s === null) return;
+      var n = Math.round(Number(String(s).trim())); if (!(n >= 0 && n <= 60)) { alert('Nhập số ngày từ 0 đến 60.'); return; }
+      var gt = ''; if (n > 0) { var h = new Date(Date.now() + n * 864e5); gt = h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); }
+      bt.disabled = true; bt.textContent = 'Đang lưu…';
+      goiBatKy({ action: 'gv_dat', ma: MA, madot: d.madot, truong: 'nhiemvu', giatri: gt }).then(function (j) {
+        if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới rồi Triển khai → Phiên bản mới)' : j.msg || 'lỗi');
+        if (j.dot) DOT = j.dot; DOT.forEach(function (x) { if ((x.ca || x.madot) === k) x.nv = gt; }); d.nv = gt; sau();
+      }).catch(function (e) { bt.disabled = false; alert('Chưa lưu được: ' + e.message); ganNVKhoi(box, d, sau); });
+    };
+    var td = box.querySelector('.nvTD'); if (td) td.onclick = function () { theoDoiNV(d, k, box.querySelector('.nvBang'), td); };
+  }
+  function theoDoiNV(d, k, o, bt) {
+    if (o.innerHTML && !bt.disabled) { o.innerHTML = ''; return; }
+    var lops = lopCuaDot(d); bt.disabled = true; o.innerHTML = '<p class="sub">Đang tải ' + lops.length + ' lớp…</p>';
+    Promise.all(lops.map(function (l) { return goi(l.url, { action: 'gv_nv_ct', ma: MA, ca: k }).then(function (j) { j.l = l; return j; }, function (e) { return { ok: false, msg: e.message, l: l }; }); })).then(function (ks) {
+      o.innerHTML = ks.map(function (j) {
+        if (!j.ok) return '<div class="card"><b>' + esc(j.l.ten) + '</b><p class="sub">' + (/khong hop le/i.test(j.msg || '') ? 'Sổ chưa cập nhật bản mới (dán SoTheoDoi.gs mới).' : esc(j.msg || 'lỗi')) + '</p></div>';
+        var co = j.hs.filter(function (h) { return !h.chua; }), can = co.filter(function (h) { return h.can > 0; });
+        if (!co.length) return '';
+        var xong = can.filter(function (h) { return h.xong >= h.can && h.ktl; }), dang = can.filter(function (h) { return h.thu > 0 && !(h.xong >= h.can && h.ktl); }), chua = can.filter(function (h) { return !h.thu; });
+        var cap = xong.filter(function (h) { return h.truoc != null; }), tTruoc = cap.length ? Math.round(cap.reduce(function (s, h) { return s + h.truoc; }, 0) / cap.length) : null, tSau = cap.length ? Math.round(cap.reduce(function (s, h) { return s + h.ktl.sau; }, 0) / cap.length) : null;
+        var rows = can.slice().sort(function (a, b) { var r = function (h) { return h.xong >= h.can && h.ktl ? 2 : h.thu ? 1 : 0; }; return r(a) - r(b) || (b.can - b.xong) - (a.can - a.xong); }).map(function (h) {
+          var tt = h.xong >= h.can && h.ktl ? '<span style="color:var(--ok,#1e8e3e);font-weight:700">✓ Hoàn thành</span>' : h.xong >= h.can ? '<span style="color:#b06000;font-weight:700">Chưa KT lại</span>' : h.thu ? '<span style="color:#1a56c4;font-weight:700">Đang làm</span>' : '<span style="color:#c5221f;font-weight:700">Chưa làm</span>';
+          var ts = h.ktl ? (h.truoc == null ? '–' : h.truoc + '%') + ' → <b style="color:' + (h.truoc == null || h.ktl.sau >= h.truoc ? '#1e8e3e' : '#c5221f') + '">' + h.ktl.sau + '%</b>' : (h.truoc == null ? '' : h.truoc + '% → ?');
+          return '<tr><td>' + esc(h.hoten) + '</td><td>' + (h.diem === '' || h.diem == null ? '' : String(h.diem).replace(',', '.')) + '</td><td>' + Math.min(h.xong, h.can) + '/' + h.can + '</td><td>' + h.thu + '</td><td>' + (h.ktl ? h.ktl.dung + '/' + h.ktl.tong : '') + '</td><td>' + ts + '</td><td>' + tt + '</td></tr>';
+        }).join('');
+        return '<div class="card"><b>Lớp ' + esc(j.lop || j.l.ten) + '</b><p class="sub" style="margin:4px 0 8px">' + can.length + ' em cần luyện · <b>' + xong.length + '</b> hoàn thành · ' + dang.length + ' đang làm · <b style="color:#c5221f">' + chua.length + ' chưa làm</b>' + (co.length - can.length ? ' · ' + (co.length - can.length) + ' em không sai câu nào' : '') + (tTruoc != null ? ' · TB đúng (các em đã KT lại): <b>' + tTruoc + '% → ' + tSau + '%</b>' : '') + '</p>' +
+          (rows ? '<div class="bangCuon"><table class="bangLL"><thead><tr><th>Học sinh</th><th>Điểm bài</th><th>Câu tương tự đã đúng</th><th>Lần thử</th><th>KT lại</th><th>Đúng trước → sau</th><th>Trạng thái</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</div>';
+      }).join('') || '<p class="sub">Chưa lớp nào có bài.</p>';
+    }).then(function () { bt.disabled = false; });
   }
   function alertLoi(el, m) {
     var x = document.createElement('div'); x.className = 'loi'; x.textContent = 'Chưa lưu được: ' + (m || '') + '. Thử lại.';
@@ -1995,7 +2039,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var muc = !x.n ? 'chua' : x.siso && x.n >= x.siso ? 'du' : 'do';
           return '<span class="ktC ' + muc + (x.da ? ' da' : '') + '"><button class="ktTich" data-l="' + esc(x.lop) + '" aria-pressed="' + x.da + '" title="' + (x.da ? 'Bỏ tích đã kiểm tra' : 'Tích đã kiểm tra') + '">' + (x.da ? '☑' : '☐') + '</button><b>' + esc(x.lop) + '</b> ' + (DATHI ? '📷 ' + x.n + (x.siso ? '/' + x.siso : '') : '…') + (DATHI && x.n && (x.moXem || x.xem) ? ' <span class="ktXem" title="Số em đã mở xem lại bài">👁 ' + x.xem + '/' + x.n + '</span>' : '') + (x.tay ? ' <small>(tay)</small>' : '') + '</span>';
         }).join('') + '</div>' +
-        '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn2 diemG">🎯 Điểm từng phần</button><button class="btn2 quetG">📷 Quét chấm phiếu</button><button class="btn2 lopG">🏫 Lớp làm bài</button><button class="btn2 kqG">📋 Kết quả</button><button class="btn2 xhG" title="Mở trang Xem lại bài đúng như một em đang thấy (chỉ xem, không ghi)">👁 Xem như HS</button><button class="btn2 dcG">📄 Đề chuẩn + đáp án</button><button class="btn2 mtG">📐 Ma trận – Đặc tả</button>' + (Number(d.phut) >= 45 ? '<button class="btn2 tlG">✍ Chấm tự luận</button>' : '') + '<button class="btn2 xlG' + (d.xemlai ? ' on' : '') + '">' + (d.xemlai ? '● Cho HS xem lại' : '○ Chưa cho HS xem lại') + '</button><button class="btn2 llG' + (d.lamlai ? ' on' : '') + '" title="HS làm lại câu sai: Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần">' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</button></div>' +
+        '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn2 diemG">🎯 Điểm từng phần</button><button class="btn2 quetG">📷 Quét chấm phiếu</button><button class="btn2 lopG">🏫 Lớp làm bài</button><button class="btn2 kqG">📋 Kết quả</button><button class="btn2 xhG" title="Mở trang Xem lại bài đúng như một em đang thấy (chỉ xem, không ghi)">👁 Xem như HS</button><button class="btn2 dcG">📄 Đề chuẩn + đáp án</button><button class="btn2 mtG">📐 Ma trận – Đặc tả</button>' + (Number(d.phut) >= 45 ? '<button class="btn2 tlG">✍ Chấm tự luận</button>' : '') + '<button class="btn2 xlG' + (d.xemlai ? ' on' : '') + '">' + (d.xemlai ? '● Cho HS xem lại' : '○ Chưa cho HS xem lại') + '</button><button class="btn2 llG' + (d.lamlai ? ' on' : '') + '" title="HS làm lại câu sai: Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần">' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</button></div><div class="nvKhoi"></div>' +
         '<div class="xhO"></div><div class="lopO"></div><div class="dauDeO"></div><div class="diemO"></div><div class="giayKQ"></div>';
       var o = el.querySelector('.dauDeO'), kq = el.querySelector('.giayKQ');
       [].forEach.call(el.querySelectorAll('.ktTich'), function (b) {
@@ -2076,6 +2120,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           .then(function () { g.forEach(function (x) { x.lamlai = moi; }); veDot(); })
           .catch(function (e) { bt.disabled = false; alert('Chưa lưu được: ' + e.message); veDot(); });
       };
+      ganNVKhoi(el.querySelector('.nvKhoi'), d, veDot);
       el.querySelector('.xlG').onclick = function () {
         var bt = this, moi = !d.xemlai;
         if (moi && !confirm('Cho học sinh xem lại bài đề giấy này (ảnh phiếu đã chấm, đáp án, lời giải)?\nNên bật khi các lớp đã thi xong.')) return;
@@ -6649,7 +6694,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       o.innerHTML = (cu ? '<p class="sub" style="color:var(--warn)">' + cu + ' sổ chưa cập nhật bản mới (dán SoTheoDoi.gs mới) nên chưa có số liệu.</p>' : '') +
         '<p class="sub">Mỗi câu sai em phải làm đúng <b>' + can + ' câu khác cùng yêu cầu cần đạt</b> trong bộ câu (trong tài khoản HS, trò phải bật “Cho HS xem lại”). ' +
         '<b>' + coLuyen + '/' + ds.length + '</b> em có câu sai đã bắt đầu luyện · <b>' + soXong + '</b> em luyện xong hết.</p>' +
-        (ds.length ? '<div class="bangCuon"><table class="bang"><thead><tr><th>Học sinh</th><th>Câu sai</th><th>Đã xong</th><th>Đang luyện</th><th>Lần thử</th></tr></thead><tbody>' +
+        (ds.length ? '<div class="bangCuon"><table class="bangLL"><thead><tr><th>Học sinh</th><th>Câu sai</th><th>Đã xong</th><th>Đang luyện</th><th>Lần thử</th></tr></thead><tbody>' +
           ds.map(function (e) { return '<tr><td>' + esc(e.ten) + '</td><td>' + e.sai + '</td><td' + (e.xong >= e.sai ? ' style="color:var(--ok,#1e8e3e);font-weight:700"' : '') + '>' + e.xong + '/' + e.sai + '</td><td>' + (e.dang || '') + '</td><td>' + (e.thu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có em nào sai câu ở trò này.</p>');
     }).catch(function (e) { o.innerHTML = '<p class="sub">Chưa tải được: ' + esc(e.message) + '</p>'; }).then(function () { nut.disabled = false; });
   }

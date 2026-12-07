@@ -92,6 +92,10 @@ function doPost(e) {
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
       case 'hs_luyen_nop': return json(hsLuyenNop(d));
+      case 'hs_nv_lay': return json(hsNvLay(d));
+      case 'hs_nv_nop': return json(hsNvNop(d));
+      case 'hs_nv_ktl': return json(hsNvKtl(d));
+      case 'hs_nv_ktl_nop': return json(hsNvKtlNop(d));
       case 'hs_ks_nop': return json(hsKSNop(d));
       case 'hs_doima': return json(hsDoiMa(d));
       case 'hs_quenmk': return json(hsQuenMK(d));
@@ -173,6 +177,7 @@ function doPost(e) {
       case 'gv_ds_lop':
       case 'gv_ll_ct':
       case 'gv_tt_ct':
+      case 'gv_nv_ct':
       case 'gv_kq_lay':
       case 'gv_kq_chep':
       case 'gv_giay_nop':
@@ -303,6 +308,7 @@ function doPost(e) {
         if (d.action === 'gv_ds_lop') return json(gvDsLop());
         if (d.action === 'gv_ll_ct') return json(gvLlCT(d));
         if (d.action === 'gv_tt_ct') return json(gvTuongTu(d));
+        if (d.action === 'gv_nv_ct') return json(gvNvCT(d));
         if (d.action === 'gv_kq_lay') return json(gvKqLay(d));
         if (d.action === 'gv_kq_chep') return json(gvKqChep(d));
         if (d.action === 'gv_tc_xoakhung') return json(gvTcXoaKhung(d));
@@ -604,7 +610,8 @@ function xemLaiTiep(ma, hs, ketqua) {
       bang.push({madot: c.madot, ten: c.ten, luc: b.luc, diem: b.diem, giay: !!c.giay, xem: !!c.xemlai});
     });
   } catch (e) {}
-  return {ok: true, mahs: ma, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  let nv = []; try { nv = nvCuaHS(ma); } catch (e) {}
+  return {ok: true, mahs: ma, nv: nv, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -1555,7 +1562,7 @@ function gvDot() {
     return {madot: String(r[0]).trim(), ten: String(r[1] || r[0]).trim(), phut: Number(r[2]) || 15,
       tt: tt, mo: tt === 'MO', xemlai: khongDau(r[4]) === 'CO', lop: String(r[5] || 'TAT CA').trim(),
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0, ca: String(r[7] || '').trim(),
-      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO'};
+      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]) ? Utilities.formatDate(new Date(hanNV(r[11])), Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''};
   }), doima: docDoiMa(), bayGio: Date.now(), solamlai: soLamLai()};
 }
 // Doi TrangThai (MO/DONG) hoac ChoXemLai (CO/KHONG) cua 1 dot trong KHO DE
@@ -1573,7 +1580,11 @@ function gvDat(d) {
   if (d.truong === 'ten' && !String(d.giatri || '').trim()) return {ok: false, msg: 'Ten bai khong duoc de trong'};
   if (d.truong === 'phut') { const ph = Math.round(Number(d.giatri)); if (!(ph >= 1 && ph <= 180)) return {ok: false, msg: 'Thoi gian phai tu 1 den 180 phut'}; }
   if (d.truong === 'lamlai' && !String(sh.getRange(1, 11).getValue()).trim()) sh.getRange(1, 11).setValue('LamLai').setFontWeight('bold');
-  if (['trangthai', 'mo', 'xemlai', 'ten', 'phut', 'lop', 'lamlai'].indexOf(d.truong) < 0) return {ok: false, msg: 'Truong khong hop le'};
+  if (d.truong === 'nhiemvu') {
+    if (String(d.giatri || '') && !/^\d{4}-\d{2}-\d{2}$/.test(String(d.giatri))) return {ok: false, msg: 'Han khong hop le'};
+    if (!String(sh.getRange(1, 12).getValue()).trim()) sh.getRange(1, 12).setValue('NhiemVu').setFontWeight('bold');
+  }
+  if (['trangthai', 'mo', 'xemlai', 'ten', 'phut', 'lop', 'lamlai', 'nhiemvu'].indexOf(d.truong) < 0) return {ok: false, msg: 'Truong khong hop le'};
   if (d.truong === 'trangthai' && ['MO', 'CHO'].indexOf(String(d.giatri)) >= 0 && khongDau(sh.getRange(i0 + 1, 9).getValue()) === 'GIAY')
     return {ok: false, msg: 'De giay khong mo tren iPad duoc'};
   hang.forEach(function (i) {
@@ -1590,6 +1601,7 @@ function gvDat(d) {
     } else if (d.truong === 'mo') sh.getRange(i + 1, 4).setValue(d.giatri ? 'MO' : 'DONG');
     else if (d.truong === 'xemlai') sh.getRange(i + 1, 5).setValue(d.giatri ? 'CO' : 'KHONG');
     else if (d.truong === 'lamlai') sh.getRange(i + 1, 11).setValue(d.giatri ? 'CO' : 'KHONG');
+    else if (d.truong === 'nhiemvu') { const g = String(d.giatri || ''); sh.getRange(i + 1, 12).setValue(g ? new Date(Number(g.slice(0, 4)), Number(g.slice(5, 7)) - 1, Number(g.slice(8, 10)), 23, 59) : ''); }
     else if (d.truong === 'ten') sh.getRange(i + 1, 2).setValue(String(d.giatri).trim());
     else if (d.truong === 'phut') sh.getRange(i + 1, 3).setValue(Math.round(Number(d.giatri)));
     else if (d.truong === 'lop') sh.getRange(i + 1, 6).setValue(chuanDsLop(d.giatri));
@@ -4199,7 +4211,7 @@ function docCauHinhGoc() {
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0,
       ca: String(r[7] || '').trim(),
       // Cot I Kieu = GIAY: de in giay (khong lam tren iPad); cot J ThangDS: thang cau dung/sai rieng cua de
-      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO'
+      giay: khongDau(r[8]) === 'GIAY', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11])
     };
   });
 }
@@ -4762,6 +4774,191 @@ function hsLuyen(d) {
   const thieu = yeu.filter(function (x) { return (theoKT[x.kt] || []).length < 3; }).map(function (x) { return x.kt; });
   if (thieu.length) ghiCanThem(khoi, thieu);
   return {ok: true, id: id, pham: pham, kt: yeu.map(function (x) { return {kt: x.kt, md: x.md, p: Math.round(x.p * 100) / 100, co: (theoKT[x.kt] || []).length}; }), cau: cau, thieu: thieu};
+}
+// =====================================================================
+//  NHIEM VU LUYEN TAP sau bai kiem tra (GV bat + dat han o tung de / ca thi, cot L "NhiemVu" cua CAU HINH)
+//  Moi cau em sai -> phai lam DUNG cau tuong tu cung yeu cau can dat (lay tu de cu da dong, bo cau tro choi, kho luyen them):
+//  cau Biet 3 cau, Hieu 2, Van dung 1. Xong het -> kiem tra lai 5 cau moi -> so ti le dung truoc (bai KT) va sau.
+//  Tab NV LUYEN: ThoiGian | MaHS | NhiemVu | Loai (LUYEN/KTL) | KienThuc | Nguon | Dung | ChiTiet
+// =====================================================================
+const TAB_NV = 'NV LUYEN', HEAD_NV = ['ThoiGian', 'MaHS', 'NhiemVu', 'Loai', 'KienThuc', 'Nguon', 'Dung', 'ChiTiet'], NV_KTL = 5, NV_LO = 5;
+function hanNV(v) { if (v instanceof Date) return v.getTime(); const s = String(v || '').trim(); if (!s) return 0; const x = Date.parse(s); return isNaN(x) ? 0 : x; }
+function soCanNV(md) { const m = khongDau(md); return /^BIET|NHAN BIET/.test(m) ? 3 : /^HIEU|THONG HIEU/.test(m) ? 2 : /^VAN DUNG/.test(m) ? 1 : 2; }
+// Cac nhiem vu dang giao (nhom theo ca thi): {k: {ten, han, madots:[], c}}
+function nvDangGiao() {
+  const o = {};
+  docCauHinh().forEach(function (c) {
+    if (!c.nv || !hopLop(c)) return;
+    const k = c.ca || c.madot, g = o[k] = o[k] || {k: k, ten: c.ten, han: c.nv, madots: [], giay: c.giay};
+    g.madots.push(c.madot); if (c.nv > g.han) g.han = c.nv;
+  });
+  return o;
+}
+// Cau sai cua 1 em trong 1 nhiem vu -> can luyen theo yeu cau can dat; truoc = ti le dung trong bai KT (cac YCCD do)
+function nvCanHS(ma, g, kt, deMap) {
+  let bai = null, md0 = '';
+  g.madots.some(function (m) { const b = timBaiDaNop(m, ma); if (b) { bai = b; md0 = m; return true; } return false; });
+  if (!bai) return null;
+  let de = deMap && deMap[md0]; if (!de) { try { de = docDe(md0); } catch (e) { return null; } if (deMap) deMap[md0] = de; }
+  const chon = tachChiTiet(bai.chitiet), kq = chamBai(de, function (q, i) { return chon[i]; });
+  const can = {}, truoc = {}, md = {};
+  kq.ct.forEach(function (r) {
+    const x = kt[md0 + '|' + r.cau]; if (!x || !x.kt) return;
+    const v = r.loai === 'DS' ? r.soY / 4 : (r.dung ? 1 : 0), o = truoc[x.kt] = truoc[x.kt] || [0, 0];
+    o[0] += v; o[1]++;
+    if (v < 1) { can[x.kt] = (can[x.kt] || 0) + soCanNV(x.md); md[x.kt] = x.md || ''; }
+  });
+  return {madot: md0, can: can, truoc: truoc, md: md, diem: bai.diem};
+}
+function docNVRows(ma) {   // {k: {dung: {kt: {nguon:1}}, thu: n, ktl: [...]}}
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_NV), o = {};
+  if (!sh || sh.getLastRow() < 2) return o;
+  sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_NV.length).getValues().forEach(function (r) {
+    const m = String(r[1]).trim().replace(/^'/, ''); if (!m || (ma && m !== ma)) return;
+    const g0 = ma ? o : (o[m] = o[m] || {}), k = String(r[2]).trim(), x = g0[k] = g0[k] || {dung: {}, thu: 0, ktl: [], luc: 0};
+    const luc = r[0] instanceof Date ? r[0].getTime() : 0; if (luc > x.luc) x.luc = luc;
+    if (String(r[3]) === 'KTL') { let ct = {}; try { ct = JSON.parse(r[7] || '{}'); } catch (e) {} x.ktl.push({luc: luc, dung: Number(r[6]) || 0, tong: ct.tong || NV_KTL, kt: ct.kt || {}}); return; }
+    x.thu++;
+    if (r[6] === true) { const kt = String(r[4]).trim(); (x.dung[kt] = x.dung[kt] || {})[String(r[5]).trim()] = 1; }
+  });
+  return o;
+}
+function nvTomTat(c, r, g) {   // c = nvCanHS, r = docNVRows()[k]
+  r = r || {dung: {}, thu: 0, ktl: []};
+  let can = 0, xong = 0;
+  const kt = Object.keys(c.can).map(function (t) { const n = c.can[t], d = Math.min(n, Object.keys(r.dung[t] || {}).length); can += n; xong += d; return {kt: t, md: c.md[t], can: n, xong: d}; });
+  const l = r.ktl.length ? r.ktl[r.ktl.length - 1] : null;
+  let td = 0, tn = 0; Object.keys(c.can).forEach(function (t) { const o = c.truoc[t]; if (o) { td += o[0]; tn += o[1]; } });
+  return {k: g.k, ten: g.ten, han: g.han, can: can, xong: xong, thu: r.thu, kt: kt, truoc: tn ? Math.round(td / tn * 100) : null,
+    ktl: l ? {dung: l.dung, tong: l.tong, sau: Math.round(l.dung / l.tong * 100), luc: l.luc} : null};
+}
+function nvCuaHS(ma) {
+  const G = nvDangGiao(), ks = Object.keys(G); if (!ks.length) return [];
+  const kt = docKienThuc(), R = docNVRows(ma), out = [];
+  ks.forEach(function (k) { const c = nvCanHS(ma, G[k], kt); if (c && Object.keys(c.can).length) out.push(nvTomTat(c, R[k], G[k])); });
+  return out;
+}
+function nvXacThuc(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {loi: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const g = nvDangGiao()[String(d.k || '').trim()]; if (!g) return {loi: 'Nhiệm vụ này đã kết thúc hoặc chưa giao.'};
+  const c = nvCanHS(ma, g, docKienThuc()); if (!c) return {loi: 'Em chưa có bài kiểm tra này.'};
+  return {ma: ma, hs: hs, g: g, c: c, r: docNVRows(ma)[g.k] || {dung: {}, thu: 0, ktl: []}};
+}
+// Kho cau cung YCCD (bo cac de cua chinh nhiem vu): {kt: [cau]}
+function nvKho(canKT, boMa) {
+  const khoi = khoiLop(), ch = docCauHinh(), ktM = docKienThuc(), gtM = docGiaiThich(), cacDe = {}, boText = {}, theoKT = {}, daCo = {};
+  ch.forEach(function (c) { if (!c.mo && !c.cho && (!khoi || khoiMaDe(c.madot) === khoi)) cacDe[c.madot] = c; });
+  const khoa = function (q) { return String(q.hoi).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); };
+  boMa.forEach(function (m) { try { docDe(m).forEach(function (q) { boText[khoa(q)] = 1; }); } catch (e) {} });
+  const them = function (q) { const t = canKT[chuKT(q.kt)]; if (!t) return; const k = khoa(q); if (!k || boText[k] || daCo[k]) return; daCo[k] = 1; q.kt = t; (theoKT[t] = theoKT[t] || []).push(q); };
+  const deCan = {};
+  Object.keys(ktM).forEach(function (k) { const md = k.split('|')[0]; if (cacDe[md] && boMa.indexOf(md) < 0 && canKT[chuKT(ktM[k].kt)]) deCan[md] = 1; });
+  Object.keys(deCan).forEach(function (md) { try { docDe(md).forEach(function (q) { them(cauLuyenTuDe(q, md, ktM, gtM)); }); } catch (e) {} });
+  const layBo = boDem();
+  docDsBo().forEach(function (b) { if (khoi && b.khoi !== khoi) return; const bo = layBo(b.ma); if (!bo) return; const m = cauTroMap(bo); Object.keys(m).forEach(function (id) { if (canKT[chuKT(m[id].kt)]) them(cauLuyenTuBo(b.ma, id, m[id])); }); });
+  try { docLuyenThem(khoi, true).forEach(function (x) { them({nguon: 'LT:' + x.ma, loai: x.loai, hoi: x.hoi, pa: x.pa, da: x.loai === 'DS' ? chuanDS(x.da) : x.loai === 'TN' ? String(x.da).toUpperCase() : x.da, hinh: x.hinh, gt: x.gt, kt: x.kt, md: x.md}); }); } catch (e) {}
+  return theoKT;
+}
+function nvTronPA(q) {   // tron phuong an TN, doi chu trong loi giai theo
+  let pa = q.pa, da = q.da, gt = q.gt;
+  if (q.loai === 'TN' && 'ABCD'.indexOf(da) >= 0) {
+    const co = ['A', 'B', 'C', 'D'].filter(function (k) { return String(q.pa[k]).trim() !== ''; });
+    if (co.length > 1) { const moi = tron(co.slice()), map = {}, pa2 = {A: '', B: '', C: '', D: ''}; moi.forEach(function (cu, j) { pa2[co[j]] = q.pa[cu]; map[cu] = co[j]; }); pa = pa2; da = map[q.da]; gt = doiChuGT(gt, map); }
+  }
+  return {nguon: q.nguon, loai: q.loai, hoi: q.hoi, pa: pa, da: da, hinh: q.hinh, gt: gt, kt: q.kt, md: q.md};
+}
+function nvGuiCau(ds, loai, X) {
+  const id = Utilities.getUuid().slice(0, 12);
+  try { CacheService.getScriptCache().put('nv_' + id, JSON.stringify({ma: X.ma, k: X.g.k, loai: loai, xong: {}, cau: ds.map(function (q) { return {nguon: q.nguon, loai: q.loai, da: q.da, kt: q.kt, gt: q.gt}; })}), 21600); } catch (e) {}
+  return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md}; })};
+}
+function hsNvLay(d) {
+  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const T = nvTomTat(X.c, X.r, X.g), con = T.kt.filter(function (x) { return x.xong < x.can; });
+  if (!con.length) return {ok: true, xong: true, nv: T};
+  const canKT = {}; con.forEach(function (x) { canKT[chuKT(x.kt)] = x.kt; });
+  const kho = nvKho(canKT, X.g.madots), hang = [];
+  con.forEach(function (x) {
+    const da = X.r.dung[x.kt] || {}, ds = kho[x.kt] || [];
+    const moi = tron(ds.filter(function (q) { return !da[q.nguon]; }));
+    for (let i = 0; i < Math.min(x.can - x.xong, moi.length); i++) hang.push(moi[i]);
+  });
+  const het = con.filter(function (x) { return !(kho[x.kt] || []).some(function (q) { return !(X.r.dung[x.kt] || {})[q.nguon]; }); }).map(function (x) { return x.kt; });
+  if (het.length) ghiCanThem(khoiLop(), het);
+  if (!hang.length) return {ok: true, het: true, nv: T, msg: 'Kho chưa đủ câu cùng yêu cầu cần đạt. Em báo thầy/cô nhé.'};
+  const lo = tron(hang).slice(0, NV_LO).map(nvTronPA);
+  return Object.assign({ok: true, nv: T, thieu: het}, nvGuiCau(lo, 'LUYEN', X));
+}
+function hsNvNop(d) {
+  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const c = CacheService.getScriptCache(); let p = null; try { p = JSON.parse(c.get('nv_' + String(d.id || '')) || 'null'); } catch (e) {}
+  if (!p || p.ma !== X.ma || p.k !== X.g.k || p.loai !== 'LUYEN') return {ok: false, msg: 'Lượt luyện đã hết hạn, em bấm Làm tiếp để lấy câu mới.'};
+  const i = Number(d.i), q = p.cau[i]; if (!q) return {ok: false, msg: 'Câu không hợp lệ'};
+  if (p.xong[i]) return {ok: false, msg: 'Câu này em đã nộp'};
+  const r = chamCau({loai: q.loai, da: q.da, w: 1}, String(d.chon == null ? '' : d.chon).slice(0, 30));
+  p.xong[i] = 1; try { c.put('nv_' + d.id, JSON.stringify(p), 21600); } catch (e) {}
+  if (!XEM_GV && !X.hs.gv) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_NV);
+      if (!sh) { sh = ss.insertSheet(TAB_NV); sh.getRange(1, 1, 1, HEAD_NV.length).setValues([HEAD_NV]).setFontWeight('bold'); sh.setFrozenRows(1); }
+      sh.appendRow([new Date(), "'" + X.ma, X.g.k, 'LUYEN', q.kt, q.nguon, r.dung, String(r.chon || '').slice(0, 30)]);
+    } finally { lock.releaseLock(); }
+    if (r.dung) { (X.r.dung[q.kt] = X.r.dung[q.kt] || {})[q.nguon] = 1; } X.r.thu++;
+  }
+  return {ok: true, dung: r.dung, dapan: q.da, gt: q.gt, nv: nvTomTat(X.c, X.r, X.g)};
+}
+function hsNvKtl(d) {
+  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const T = nvTomTat(X.c, X.r, X.g);
+  if (T.xong < T.can) return {ok: false, msg: 'Em làm xong phần luyện tập trước rồi mới kiểm tra lại nhé.'};
+  const canKT = {}; T.kt.forEach(function (x) { canKT[chuKT(x.kt)] = x.kt; });
+  const kho = nvKho(canKT, X.g.madots), daGap = {};
+  Object.keys(X.r.dung).forEach(function (t) { Object.keys(X.r.dung[t]).forEach(function (n) { daGap[n] = 1; }); });
+  const hang = T.kt.map(function (x) { const ds = kho[x.kt] || []; return tron(ds.filter(function (q) { return !daGap[q.nguon]; })).concat(tron(ds.filter(function (q) { return daGap[q.nguon]; }))); });
+  const chon = [];
+  while (chon.length < NV_KTL && hang.some(function (h) { return h.length; })) hang.forEach(function (h) { if (h.length && chon.length < NV_KTL) chon.push(h.shift()); });
+  if (!chon.length) return {ok: false, msg: 'Kho chưa đủ câu để kiểm tra lại.'};
+  return Object.assign({ok: true, nv: T}, nvGuiCau(chon.map(nvTronPA), 'KTL', X));
+}
+function hsNvKtlNop(d) {
+  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const c = CacheService.getScriptCache(); let p = null; try { p = JSON.parse(c.get('nv_' + String(d.id || '')) || 'null'); } catch (e) {}
+  if (!p || p.ma !== X.ma || p.k !== X.g.k || p.loai !== 'KTL') return {ok: false, msg: 'Bài kiểm tra lại đã hết hạn, em làm lại nhé.'};
+  const ch = Array.isArray(d.chon) ? d.chon : [], kt = {}, ct = [];
+  let dung = 0;
+  p.cau.forEach(function (q, i) {
+    const r = chamCau({loai: q.loai, da: q.da, w: 1}, String(ch[i] == null ? '' : ch[i]).slice(0, 30)), v = r.dung ? 1 : 0;
+    dung += v; const o = kt[q.kt] = kt[q.kt] || [0, 0]; o[0] += v; o[1]++;
+    ct.push({dung: r.dung, dapan: q.da, gt: q.gt});
+  });
+  try { c.remove('nv_' + d.id); } catch (e) {}
+  if (!XEM_GV && !X.hs.gv) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_NV);
+      if (!sh) { sh = ss.insertSheet(TAB_NV); sh.getRange(1, 1, 1, HEAD_NV.length).setValues([HEAD_NV]).setFontWeight('bold'); sh.setFrozenRows(1); }
+      sh.appendRow([new Date(), "'" + X.ma, X.g.k, 'KTL', '', '', dung, JSON.stringify({tong: p.cau.length, kt: kt})]);
+    } finally { lock.releaseLock(); }
+    X.r.ktl.push({luc: Date.now(), dung: dung, tong: p.cau.length, kt: kt});
+  }
+  return {ok: true, dung: dung, tong: p.cau.length, ct: ct, nv: nvTomTat(X.c, X.r, X.g)};
+}
+// GV: theo doi nhiem vu 1 de / ca thi cua lop nay
+function gvNvCT(d) {
+  MEMO = {};
+  const k = String(d.ca || '').trim(), G = nvDangGiao();
+  let g = G[k];
+  if (!g) { const cs = docCauHinh().filter(function (c) { return (c.ca || c.madot) === k; }); if (!cs.length) return {ok: false, msg: 'Khong tim thay de'}; g = {k: k, ten: cs[0].ten, han: 0, madots: cs.map(function (c) { return c.madot; })}; }
+  const kt = docKienThuc(), R = docNVRows(''), deMap = {}, hs = [];
+  dsLopTX().forEach(function (h) {
+    if (laGV(h.mahs)) return;
+    const c = nvCanHS(h.mahs, g, kt, deMap);
+    if (!c) { hs.push({mahs: h.mahs, hoten: h.hoten, chua: true}); return; }
+    const T = nvTomTat(c, (R[h.mahs] || {})[k], g); T.mahs = h.mahs; T.hoten = h.hoten; T.diem = c.diem; delete T.ten; hs.push(T);
+  });
+  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs};
 }
 // Kien thuc thieu cau luyen: ghi vao cache chung de GV thay va nho AI soan (khong chan HS)
 function ghiCanThem(khoi, ds) {
