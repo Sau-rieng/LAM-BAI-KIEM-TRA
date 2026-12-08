@@ -474,7 +474,7 @@ body.rong main{max-width:1200px}
 .vach .cu{font-size:13.5px;color:var(--bad)}
 .troNut .btn2,.troNut a.btn2{flex:1 1 auto;padding:8px 12px;font-size:14px;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border-radius:10px;font-weight:600;white-space:nowrap}
 .troNut .btn2.on{border-color:var(--pri);color:var(--pri);background:#eef4fd}
-.chinhKhung{margin-top:12px;padding:12px 14px;border:2px solid var(--pri);border-radius:12px;background:#f7faff}
+.chinhKhung{margin-top:12px;padding:12px 14px;border:2px solid var(--pri);border-radius:12px;background:#f7faff}.tronKhung .tChk{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:600;text-align:left}.tronKhung input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;padding:0}.tronKhung .tDs{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0}.tronKhung .tPhan{position:sticky;top:0;background:#eef3fb;font-weight:800;padding:4px 10px}.tronKhung .tCau{display:flex;gap:6px;align-items:baseline;padding:5px 10px;border-top:1px solid #eef1f5;font-size:14px;line-height:1.35}.tronKhung .tCau input{flex:none}.tronKhung .tCau span{color:var(--muted)}.tronKhung .tCau b{flex:none}.tronKhung .tCau input:checked~span{color:var(--pri);font-weight:800}.tronKhung .tTen{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 .chinhKhung .nhan{font-size:14px;font-weight:700;color:var(--muted);margin:4px 0 6px}
 .chinhKhung .nhan~.nhan{margin-top:12px}
 .chinhKhung input.tenDe{font-size:16px;padding:9px 12px}
@@ -1914,6 +1914,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         el.insertBefore(cab, el.querySelector('.dtWrap'));
       }
     }
+    if (gon && d.tt === 'DONG' && !d.giay && (!d.ca || d.ca === d.madot)) {
+      if (DE_TRON === d.madot) el.insertBefore(khungTron(d), el.querySelector('.dtWrap'));
+      else {
+        var trb = document.createElement('button'); trb.className = 'suaDe'; trb.textContent = '🖨 Trộn thành đề giấy nhiều mã';
+        trb.onclick = function () { DE_TRON = d.madot; veDot(); };
+        el.insertBefore(trb, el.querySelector('.dtWrap'));
+      }
+    }
     if (gon && d.tt === 'DONG') {
       if (DE_SUA === d.madot) el.insertBefore(khungSuaDe(d), el.querySelector('.dtWrap'));
       else {
@@ -2072,6 +2080,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         }).join('') + '</div>' +
         '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn2 diemG">🎯 Điểm từng phần</button><button class="btn2 quetG">📷 Quét chấm phiếu</button><button class="btn2 lopG">🏫 Lớp làm bài</button><button class="btn2 kqG">📋 Kết quả</button><button class="btn2 xhG" title="Mở trang Xem lại bài đúng như một em đang thấy (chỉ xem, không ghi)">👁 Xem như HS</button><button class="btn2 dcG">📄 Đề chuẩn + đáp án</button><button class="btn2 mtG">📐 Ma trận – Đặc tả</button>' + (Number(d.phut) >= 45 ? '<button class="btn2 tlG">✍ Chấm tự luận</button>' : '') + '<button class="btn2 xlG' + (d.xemlai ? ' on' : '') + '">' + (d.xemlai ? '● Cho HS xem lại' : '○ Chưa cho HS xem lại') + '</button><button class="btn2 llG' + (d.lamlai ? ' on' : '') + '" title="HS làm lại câu sai: Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần">' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</button></div><div class="nvKhoi"></div>' +
         '<div class="xhO"></div><div class="lopO"></div><div class="dauDeO"></div><div class="diemO"></div><div class="giayKQ"></div>';
+      if (g.length === 1 && /-201$/.test(d.madot)) {
+        var tg = document.createElement('div');
+        if (DE_TRON === d.madot) tg.appendChild(khungTron(d));
+        else { tg.innerHTML = '<button class="suaDe">🔀 Trộn thêm mã đề (202, 203…) từ mã 201</button>'; tg.firstChild.onclick = function () { DE_TRON = d.madot; veDot(); }; }
+        el.appendChild(tg);
+      }
       var o = el.querySelector('.dauDeO'), kq = el.querySelector('.giayKQ');
       [].forEach.call(el.querySelectorAll('.ktTich'), function (b) {
         b.onclick = function () {
@@ -7200,7 +7214,65 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   // =====================================================================
   // SUA CAU HINH DE (ten, thoi gian, lop) – trong the de dang mo rong
   // =====================================================================
-  var DE_SUA = null;
+  var DE_SUA = null, DE_TRON = null, TRON_XEM = {};
+  // 🖨 TRỘN ĐỀ GIẤY: từ 1 đề trong kho tạo các mã 2xx (nạp luôn vào kho, kiểu đề giấy) → in đề/đáp án/phiếu, quét chấm như đề giấy thường
+  function khungTron(d) {
+    var k = document.createElement('div'); k.className = 'chinhKhung tronKhung';
+    var x = TRON_XEM[d.madot];
+    if (!x) {
+      k.innerHTML = '<p class="sub">Đang đọc đề ' + esc(d.madot) + '…</p>';
+      goiBatKy({ action: 'gv_tronde', ma: MA, madot: d.madot, xem: true }).then(function (j) {
+        if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới rồi Triển khai → Phiên bản mới).' : j.msg || 'lỗi');
+        TRON_XEM[d.madot] = j; veDot();
+      }).catch(function (e) { k.innerHTML = '<div class="xdBox xau">Chưa đọc được đề: ' + esc(e.message) + '</div><div class="hangNut"><button class="btn2 huy">Đóng</button></div>'; k.querySelector('.huy').onclick = function () { DE_TRON = null; veDot(); }; });
+      return k;
+    }
+    var them = x.giay, PH = { TN: 'Phần I', DS: 'Phần II', TLN: 'Phần III' }, lien = {}; x.lien.forEach(function (c) { lien[c] = 1; });
+    var trung = them ? [] : x.coMa;
+    var h = '<b>' + (them ? '🔀 Trộn thêm mã đề cho ' + esc(x.tien) : '🖨 Trộn đề ' + esc(d.madot) + ' thành đề giấy') + '</b>' +
+      '<p class="sub">' + (them ? 'Mã 201 giữ nguyên; tạo thêm 202, 203… cùng bài kiểm tra.' : 'Tạo các mã <b>' + esc(x.tien) + '-201, 202…</b> kiểu đề giấy. Đề iPad gốc giữ nguyên.') +
+      ' Trộn thứ tự câu trong từng phần và phương án A–D Phần I; câu có phương án kiểu "Cả A và B" (🔒) giữ nguyên phương án. Lời giải tự đổi chữ cái theo phương án mới.</p>' +
+      (trung.length ? '<div class="xdBox xau">Kho đã có ' + esc(trung.join(', ')) + ' – xóa hoặc đổi mã các đề đó trước.</div>' : '') +
+      '<div class="nhan">Số mã đề' + (them ? ' (tính cả 201)' : '') + '</div><div class="oSo tSo"></div>' +
+      (them ? '' : '<label class="tChk"><input type="checkbox" class="tGiu" checked> Mã 201 giữ nguyên thứ tự câu gốc (dễ chiếu sửa bài)</label>' +
+        '<div class="nhan">Tên bài</div><input type="text" class="tTen" maxlength="140">' +
+        '<div class="nhan">Thời gian làm bài</div><div class="oSo tPhut"></div>' +
+        '<div class="nhan">Lớp làm bài</div><div class="loc lopChon tLop"></div>') +
+      (x.cau.some(function (q) { return q.loai === 'DS'; }) ? '<label class="tChk"><input type="checkbox" class="tY" checked> Trộn thứ tự ý a–d Phần II</label>' : '') +
+      '<div class="nhan">Câu chung dữ kiện (đi liền nhau, không tách khi trộn)</div><div class="sub">Tích <b>↳</b> ở câu phải đi liền ngay sau câu trên. Máy đã tích sẵn câu cùng hình hoặc có chữ "thông tin trên…" – xem lại.</div><div class="tDs">';
+    var truoc = '';
+    x.cau.forEach(function (q, i) {
+      if (q.loai !== truoc) { h += '<div class="tPhan">' + PH[q.loai] + '</div>'; truoc = q.loai; }
+      var dau = i === 0 || x.cau[i - 1].loai !== q.loai;
+      h += '<label class="tCau"><input type="checkbox" data-c="' + esc(q.cau) + '"' + (lien[q.cau] ? ' checked' : '') + (dau ? ' disabled' : '') + ' title="Đi liền câu trên"><span>↳</span><b>' + esc(q.cau) + '</b> ' + (q.khoa ? '🔒 ' : '') + esc(q.hoi) + '</label>';
+    });
+    h += '</div><div class="hangNut"><button class="btn2 huy">Hủy</button><button class="luu"' + (trung.length ? ' disabled' : '') + '>🔀 Trộn & nạp vào kho</button></div><div class="tKQ"></div>';
+    k.innerHTML = h;
+    var docSo = oSo(k.querySelector('.tSo'), 4, 2, 9); [].forEach.call(k.querySelector('.tSo').childNodes, function (n) { if (n.nodeType === 3 || n.tagName === 'SPAN') n.textContent = n.textContent.replace('phút', 'mã'); }); k.querySelector('.tSo input').setAttribute('aria-label', 'Số mã đề'); var docPhut = them ? null : oSo(k.querySelector('.tPhut'), d.phut, 1, 180), docLop = them ? null : chonLop(k.querySelector('.tLop'), d.lop, DS);
+    if (!them) k.querySelector('.tTen').value = d.ten;
+    k.querySelector('.huy').onclick = function () { DE_TRON = null; delete TRON_XEM[d.madot]; veDot(); };
+    k.querySelector('.luu').onclick = function () {
+      var b = this, so = docSo(), ten = them ? '' : k.querySelector('.tTen').value.trim();
+      if (!(so >= 2 && so <= 9)) { alert('Số mã đề từ 2 đến 9.'); return; }
+      if (!them && !ten) { alert('Tên bài không được để trống.'); return; }
+      var ln = [].map.call(k.querySelectorAll('.tCau input:checked'), function (c) { return c.getAttribute('data-c'); });
+      var tham = { action: 'gv_tronde', ma: MA, madot: d.madot, soMa: so, lien: ln, tronY: k.querySelector('.tY') ? k.querySelector('.tY').checked : true };
+      if (!them) { tham.giuGoc = k.querySelector('.tGiu').checked; tham.ten = ten; tham.phut = docPhut(); tham.lop = docLop(); }
+      if (!confirm('Tạo ' + (them ? so - 1 : so) + ' mã đề giấy mới trong kho từ ' + d.madot + '?')) return;
+      b.disabled = true; b.textContent = 'Đang trộn…';
+      goiBatKy(tham).then(function (j) {
+        if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới.' : j.msg || 'lỗi');
+        DOT = j.dot; if (j.solamlai) SO_LL = j.solamlai;
+        var t = j.tron || { ma: [], canh: [] };
+        DE_TRON = null; delete TRON_XEM[d.madot]; GIAY_TO[t.ca] = true;
+        var x0 = DOT.filter(function (z) { return z.madot === t.ca; })[0]; if (x0) { khoiChon = khoiCua(x0); try { var lo = JSON.parse(localStorage.getItem('gv_loai') || '{}'); lo[khoiChon] = 'giay'; localStorage.setItem('gv_loai', JSON.stringify(lo)); } catch (e2) {} } LOC_GIAY = 'tat';
+        veDot();
+        alert('✓ Đã tạo ' + t.ma.length + ' mã: ' + t.ma.map(function (m) { return m.slice(-3); }).join(', ') + '.\n\nĐề nằm ở tab 🖨 Đề giấy của khối: in đề, đáp án, phiếu trả lời; đặt 🎯 Điểm từng phần nếu cần; sau khi thi bấm 📷 Quét chấm phiếu.' +
+          (t.canh && t.canh.length ? '\n\nLưu ý:\n• ' + t.canh.join('\n• ') : ''));
+      }).catch(function (e) { b.disabled = false; b.textContent = '🔀 Trộn & nạp vào kho'; k.querySelector('.tKQ').innerHTML = '<div class="xdBox xau">Chưa trộn được: ' + esc(e.message) + '</div>'; });
+    };
+    return k;
+  }
   function khungSuaDe(d) {
     var k = document.createElement('div'); k.className = 'chinhKhung';
     k.innerHTML = '<div class="nhan">Tên bài</div><input type="text" class="tenDe" maxlength="140">' +

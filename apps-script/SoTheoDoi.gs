@@ -196,6 +196,7 @@ function doPost(e) {
       case 'gv_tin_gui':
       case 'gv_tin_goiy':
       case 'gv_napde':
+      case 'gv_tronde':
       case 'gv_xemde':
       case 'gv_degiay':
       case 'gv_dechuan':
@@ -301,6 +302,7 @@ function doPost(e) {
         if (d.action === 'gv_tin_gui') return json(gvTinGui(d));
         if (d.action === 'gv_tin_goiy') return json(gvTinGoiY(d));
         if (d.action === 'gv_napde') return json(gvNapDe(d));
+        if (d.action === 'gv_tronde') return json(gvTronDe(d));
         if (d.action === 'gv_bocau_nap') return json(gvBoCauNap(d));
         if (d.action === 'gv_bocau_ds') return json({ok: true, ds: docDsBo()});
         if (d.action === 'gv_bocau_xoa') return json(gvBoCauXoa(d));
@@ -2352,6 +2354,125 @@ function chuyenHinhDoiMa(x, goc, moi) {
   x.tl = (x.tl || []).map(function (r) { return Array.isArray(r) ? r.map(doi) : r; });
   x.gt = (x.gt || []).map(function (r) { return Array.isArray(r) ? r.map(doi) : r; });
   return {so: Object.keys(xong).length, loi: hong.length ? hong.length + ' hinh chua chep duoc (' + hong.slice(0, 5).join(', ') + '), van lay o hinh/' + goc + '/' : ''};
+}
+// ---------------------------------------------------------------------
+// TRON DE GIAY ngay tren trang GV: tu 1 de trong kho tao cac ma 2xx (Kieu GIAY), roi nap qua gvNapDe.
+//  - De iPad (hoac de khac): tao <tien>-201..20n (201 co the giu nguyen thu tu goc); ca = <tien>-201
+//  - De giay chi co 1 ma (vd ...-201): tao them 202..20n cung ca
+//  Tron: thu tu cau trong tung phan (nhom cau chung du kien di lien), phuong an A-D phan I (tru "ca A va B"...), y a-d phan II (tuy chon)
+//  Cot Goc = cau goc (+ ':bcad' neu tron y), loi giai doi chu cai theo phuong an moi. Hinh tro ve hinh/<ma goc>/ (khong chep)
+//  d.xem = true: chi tra danh sach cau + goi y nhom de GV xem truoc
+const TRON_KHOA = /(cả\s+[ABCD]\b|[ABCD]\s+(và|hoặc)\s+[ABCD]\b|tất cả|cả hai|cả ba|đều đúng|đều sai|không có (phương án|đáp án))/i;
+function gvTronDe(d) {
+  const goc = String(d.madot || '').trim(), c = timDot(goc);
+  if (!c) return {ok: false, msg: 'Khong tim thay de ' + goc};
+  const sh = kho().getSheetByName(goc); if (!sh) return {ok: false, msg: 'Kho chua co tab ' + goc};
+  const v = sh.getDataRange().getValues(); v.shift();
+  const rows = v.filter(function (r) { return String(r[0]).trim() && String(r[1]).trim(); }).map(function (r) { const o = []; for (let j = 0; j < 11; j++) o.push(r[j] === undefined || r[j] === null ? '' : String(r[j])); return o; });
+  if (!rows.length) return {ok: false, msg: 'De ' + goc + ' khong co cau nao'};
+  const loaiR = function (r) { const l = khongDau(r[8]); return l === 'DS' || l === 'TLN' ? l : 'TN'; };
+  const tien = goc.replace(/-\d{3}$/, ''), cungCa = docCauHinh().filter(function (x) { return x.giay && (x.ca || x.madot) === (c.ca || c.madot); });
+  if (c.giay && cungCa.length > 1) return {ok: false, msg: 'De giay ' + goc + ' da co ' + cungCa.length + ' ma'};
+  if (c.giay && !/-201$/.test(goc)) return {ok: false, msg: 'Chi tron them tu de giay ma 201'};
+  // Goi y nhom cau chung du kien: cung hinh voi cau truoc, hoac cau nhac "thong tin/du kien/doan … tren/o cau truoc"
+  const nhacTruoc = /(thông tin|dữ kiện|đoạn|bảng|hình|sơ đồ|đồ thị|thí nghiệm)\s+(ở\s+)?(trên|câu trước|câu \d+)|câu (trên|trước)/i;
+  const goiY = [];
+  rows.forEach(function (r, i) {
+    const tr = rows[i - 1];
+    if (tr && loaiR(tr) === loaiR(r) && ((String(r[7]).trim() && String(r[7]).trim() !== '-' && String(r[7]).trim() === String(tr[7]).trim()) || nhacTruoc.test(String(r[1])))) goiY.push(String(r[0]).trim());
+  });
+  if (d.xem) return {ok: true, madot: goc, ten: c.ten, phut: c.phut, lop: c.lop, giay: !!c.giay, thang: c.thang || '', tien: tien,
+    cau: rows.map(function (r) { return {cau: String(r[0]).trim(), loai: loaiR(r), hoi: String(r[1]).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140), khoa: loaiR(r) === 'TN' && TRON_KHOA.test(r.slice(2, 6).join(' '))}; }),
+    lien: goiY, coMa: docCauHinh().filter(function (x) { return x.madot.indexOf(tien + '-2') === 0; }).map(function (x) { return x.madot; })};
+  const soMa = Math.round(Number(d.soMa));
+  if (!(soMa >= 2 && soMa <= 9)) return {ok: false, msg: 'So ma de tu 2 den 9'};
+  const giuGoc = c.giay ? true : !!d.giuGoc, tronY = d.tronY !== false;
+  const lien = {}; (Array.isArray(d.lien) ? d.lien : []).forEach(function (x) { lien[String(x).trim()] = 1; });
+  // Du lieu kem: kien thuc (6 cot), loi giai, tu luan, huong dan cham
+  const ss = kho(), ktSh = ss.getSheetByName('KIEN THUC'), kt = {};
+  if (ktSh && ktSh.getLastRow() > 1) ktSh.getRange(2, 1, ktSh.getLastRow() - 1, 6).getValues().forEach(function (r) { if (String(r[0]).trim() === goc) kt[String(r[1]).trim()] = r.slice(2).map(String); });
+  const gtAll = docGiaiThich(), tl = (docTuLuan()[goc] || []).map(function (t) { return [t.cau, t.hoi, hinhGoc(t.hinh, goc), t.diem, t.gt]; });
+  const rbM = docRubric(c.giay ? (c.ca || c.madot) : goc), rb = [];
+  Object.keys(rbM).forEach(function (cau) { rbM[cau].buoc.forEach(function (b, i) { rb.push([cau, i + 1, b.nd, b.diem]); }); });
+  const PH = {TN: 'I', DS: 'II', TLN: 'III'}, canh = {};
+  const tron = function (a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const tao = function (giu) {
+    const out = [];
+    ['TN', 'DS', 'TLN'].forEach(function (L) {
+      const khoi = [];
+      rows.filter(function (r) { return loaiR(r) === L; }).forEach(function (r) {
+        if (khoi.length && lien[String(r[0]).trim()]) khoi[khoi.length - 1].push(r); else khoi.push([r]);
+      });
+      if (!giu) tron(khoi);
+      [].concat.apply([], khoi).forEach(function (r0, n) {
+        const r = r0.slice(), cauGoc = String(r0[0]).trim();
+        let g = String(r0[10] || '').trim() && String(r0[10]).indexOf(':') < 0 ? String(r0[10]).trim() : cauGoc, gt = String(gtAll[goc + '|' + cauGoc] || '');
+        r[0] = PH[L] + '.' + (n + 1); r[7] = hinhGoc(r[7], goc);
+        if (L === 'TN') {
+          const khoa = TRON_KHOA.test(r0.slice(2, 6).join(' '));
+          if (khoa && !giu) canh['Câu gốc ' + cauGoc + ' có phương án kiểu "cả A và B / tất cả…": giữ nguyên thứ tự phương án'] = 1;
+          const per = giu || khoa ? [0, 1, 2, 3] : tron([0, 1, 2, 3]), cu = 'ABCD'.indexOf(String(r0[6]).trim().toUpperCase());
+          if (cu < 0) throw new Error('Câu gốc ' + cauGoc + ': đáp án không phải A–D');
+          for (let j = 0; j < 4; j++) r[2 + j] = r0[2 + per[j]];
+          r[6] = 'ABCD'[per.indexOf(cu)];
+          const moi = {}; for (let j = 0; j < 4; j++) moi['ABCD'[per[j]]] = 'ABCD'[j];
+          if (!giu && !khoa) gt = doiGtTN(gt, moi, cauGoc, canh);
+        } else if (L === 'DS') {
+          const per = giu || !tronY ? [0, 1, 2, 3] : tron([0, 1, 2, 3]), da = chuanDS(r0[6]);
+          for (let j = 0; j < 4; j++) r[2 + j] = r0[2 + per[j]];
+          r[6] = per.map(function (k) { return da[k]; }).join('');
+          if (per.join('') !== '0123') { g += ':' + per.map(function (k) { return 'abcd'[k]; }).join(''); gt = doiGtDS(gt, per, cauGoc, canh); }
+        }
+        r[10] = g;
+        out.push({r: r, kt: kt[cauGoc], gt: gt});
+      });
+    });
+    return out;
+  };
+  if (rows.some(function (r) { return String(r[10] || '').indexOf(':') >= 0; })) canh['Đề gốc đã trộn ý a–d ở Phần II: cột Goc của mã mới chỉ chỉ tới câu của đề ' + goc] = 1;
+  const ma = [];
+  for (let i = c.giay ? 2 : 1; i <= soMa; i++) ma.push(tien + '-2' + ('0' + i).slice(-2));
+  const trung = ma.filter(function (m) { return timDot(m) || kho().getSheetByName(m); });
+  if (trung.length) return {ok: false, msg: 'Kho da co ma ' + trung.join(', ')};
+  const caMoi = c.giay ? (c.ca || c.madot) : tien + '-201';
+  const ten = String(d.ten || c.ten).trim() || c.ten, phut = Number(d.phut) || c.phut, lop = String(d.lop || c.lop || '');
+  const thang = String(d.thang || c.thang || (khoiMaDe(goc) === 10 ? 'K10' : 'K12'));
+  let ds;
+  try { ds = ma.map(function (m, k) {
+    const q = tao(!c.giay && k === 0 && giuGoc);
+    return {madot: m, ten: ten, phut: phut, lop: lop, kieu: 'GIAY', thang: thang, ca: caMoi,
+      cau: q.map(function (x) { return x.r; }),
+      kt: q.filter(function (x) { return x.kt; }).map(function (x) { return [x.r[0]].concat(x.kt); }),
+      gt: q.filter(function (x) { return x.gt; }).map(function (x) { return [x.r[0], x.gt]; }),
+      tl: tl, rb: c.giay ? [] : rb};
+  }); } catch (e) { return {ok: false, msg: String(e.message || e)}; }
+  const r = gvNapDe({de: ds});
+  if (r && r.ok !== false) { r.tron = {ma: ma, ca: caMoi, canh: Object.keys(canh), giuGoc: !c.giay && giuGoc}; }
+  return r;
+}
+function hinhGoc(h, goc) {   // ten file tran (image1.png) -> hinh/<ma goc>/image1.png de ma moi van lay hinh cua de goc
+  h = String(h || '').trim();
+  return /^(?:\.?\/)?[A-Za-z0-9_.\-]+\.(?:png|jpe?g|gif|webp|svg)$/i.test(h) ? 'hinh/' + goc + '/' + h.replace(/^\.?\//, '') : h;
+}
+function doiGtTN(gt, moi, goc, canh) {
+  if (!gt) return gt;
+  let thay = false;
+  const ra = String(gt).split('\n').map(function (ln) {
+    if (/\b(Chọn|chọn|Đáp án|đáp án|phương án|Phương án)\s+[ABCD]\b|^\s*[ABCD](\s+(sai|đúng)\b|\s*[.:)–-]\s)/.test(ln)) thay = true;
+    return ln.replace(/\b(Chọn|chọn|Đáp án|đáp án|phương án|Phương án)\s+([ABCD])\b/g, function (m, a, b) { return a + ' ' + moi[b]; })
+      .replace(/^(\s*)([ABCD])(\s+(sai|đúng)\b|\s*[.:)–-]\s)/, function (m, a, b, c2) { return a + moi[b] + c2; });
+  });
+  if (!thay) canh['Lời giải câu gốc ' + goc + ' không nhận ra chữ cái phương án – xem lại lời giải ở các mã trộn'] = 1;
+  const laSai = function (l) { return /^\s*[ABCD]\s+sai\b/.test(l); };
+  return ra.filter(function (l) { return !laSai(l); }).concat(ra.filter(laSai).sort(function (a, b) { return a.trim()[0] < b.trim()[0] ? -1 : 1; })).join('\n');
+}
+function doiGtDS(gt, per, goc, canh) {
+  if (!gt) return gt;
+  const y = String(gt).replace(/\|/g, '\n').split(/(?:^|\n|\s)([abcd])\)\s/);
+  if (y.length < 9) { canh['Lời giải câu gốc ' + goc + ' chưa tách được 4 ý a) b) c) d) – xem lại'] = 1; return gt; }
+  const m = {}; for (let i = 1; i < y.length; i += 2) m[y[i]] = String(y[i + 1] || '').trim();
+  const mo = String(y[0]).trim();
+  return (mo ? [mo] : []).concat([0, 1, 2, 3].map(function (j) { return 'abcd'[j] + ') ' + (m['abcd'[per[j]]] || ''); })).join('\n');
 }
 function gvNapDe(d) {
   const ds = Array.isArray(d.de) ? d.de : [];
