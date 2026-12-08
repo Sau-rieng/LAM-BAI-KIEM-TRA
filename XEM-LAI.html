@@ -1195,14 +1195,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       hien.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) { return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td>' + txO(c) + '</td></tr>'; }).join('') + '</tbody></table>' + voHS();
   };
   // Nộp vở (riêng, không tính vào điểm TX): từng loại vở, từng lần nộp
-  var VO_HS = { V: ['X', 'Nộp đúng hạn', ''], T: ['X', 'Nộp trễ', 'background:#ffe066'], R: ['Tr', 'Nộp vở trống (chưa làm bài)', 'background:#c5cae9'], K: ['KN', 'Không nộp', 'background:#fbd5d5;color:#a52714'] };
+  var VO_HS = { V: ['X', 'Nộp đúng hạn', ''], T: ['X', 'Nộp trễ', 'background:#ffe066'], R: ['Tr', 'Nộp vở trống (chưa làm bài)', 'background:#c5cae9'], D: ['X−', 'Nộp không đủ bài – em bổ sung cho đủ', 'background:#ffc9a3'], K: ['KN', 'Không nộp', 'background:#fbd5d5;color:#a52714'] };
   function voHS() {
     var v = duLieu.vo || []; if (!v.length) return '';
     var nhom = {}, thu = []; v.forEach(function (c) { if (!nhom[c.tab]) { nhom[c.tab] = []; thu.push(c.tab); } nhom[c.tab].push(c); });
     function ng(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }
     return '<h2 style="margin-top:18px">📗 Nộp vở</h2><p class="sub">Theo dõi riêng, không tính vào điểm TX.</p>' + thu.map(function (t) {
-      var ds = nhom[t], d = { V: 0, T: 0, R: 0, K: 0 }; ds.forEach(function (c) { d[c.tt] = (d[c.tt] || 0) + 1; });
-      return '<div class="txTB">' + String(t).replace(/</g, '&lt;') + ': đúng hạn <b>' + d.V + '</b> · trễ <b>' + d.T + '</b> · vở trống <b>' + d.R + '</b> · không nộp <b>' + d.K + '</b></div>' +
+      var ds = nhom[t], d = { V: 0, T: 0, R: 0, D: 0, K: 0 }; ds.forEach(function (c) { d[c.tt] = (d[c.tt] || 0) + 1; });
+      return '<div class="txTB">' + String(t).replace(/</g, '&lt;') + ': đúng hạn <b>' + d.V + '</b> · trễ <b>' + d.T + '</b> · vở trống <b>' + d.R + '</b>' + (d.D ? ' · thiếu bài <b>' + d.D + '</b>' : '') + ' · không nộp <b>' + d.K + '</b></div>' +
         '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>' + ds.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) {
           var k = VO_HS[c.tt] || VO_HS.V; return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td><b style="padding:0 6px;border-radius:6px;' + k[2] + '">' + k[0] + '</b> <small>' + k[1] + '</small></td></tr>';
         }).join('') + '</tbody></table>';
@@ -1213,11 +1213,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function txO(c) {
     if (c.diem !== null && c.diem !== undefined) return '<b>' + String(c.diem) + '</b>';
     var t = voTT(c);
-    return t === 'K' ? '<b style="background:#fbd5d5;color:#a52714;padding:0 6px;border-radius:6px">KN</b> <small>Không nộp vở (−1)</small>' : t === 'T' ? '<b style="background:#ffe066;padding:0 6px;border-radius:6px">X</b> <small>Nộp vở trễ (+0.5)</small>' : '<b>X</b> <small>Nộp vở đúng hạn (+1)</small>';
+    return t === 'K' ? '<b style="background:#fbd5d5;color:#a52714;padding:0 6px;border-radius:6px">KN</b> <small>Không nộp vở (−1)</small>' : t === 'T' ? '<b style="background:#ffe066;padding:0 6px;border-radius:6px">X</b> <small>Nộp vở trễ (+0.5)</small>' : t === 'D' ? '<b style="background:#ffc9a3;padding:0 6px;border-radius:6px">X−</b> <small>Nộp không đủ bài (−0.3)</small>' : t === 'R' ? '<b style="background:#c5cae9;padding:0 6px;border-radius:6px">Tr</b> <small>Nộp vở trống</small>' : '<b>X</b> <small>Nộp vở đúng hạn (+1)</small>';
   }
   function txVoChu() {
     var v = (duLieu.tx || []).filter(function (c) { return c.vo && voTT(c); }); if (!v.length) return '';
-    var n = v.filter(function (c) { return voTT(c) !== 'K'; }).length, d = Math.round(v.reduce(function (a, c) { return a + ({ V: 1, T: 0.5, K: -1 }[voTT(c)] || 0); }, 0) * 100) / 100;
+    var n = v.filter(function (c) { return voTT(c) !== 'K'; }).length, d = Math.round(v.reduce(function (a, c) { return a + ({ V: 1, T: 0.5, D: -0.3, K: -1 }[voTT(c)] || 0); }, 0) * 100) / 100;
     return ' · 📗 nộp vở ' + n + '/' + v.length + ' lần · Điểm vở ' + (d > 0 ? '+' : '') + d;
   }
   // ---------- Nhan vo (ma QR): HS tai ve, in, dan len vo; GV quet o trang giao vien -> ghi ✓ nop vo vao diem TX ----------

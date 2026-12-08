@@ -2875,8 +2875,8 @@ function dsLopTX() {
   return hs;
 }
 const TAB_TX = 'DIEM TX', HEAD_TX = ['Cot', 'Ngay', 'GhiChu', 'MaHS', 'Diem', 'ThoiGian', 'Anh'];
-// NOP VO (tach rieng khoi diem TX): cot id 'yyyy-mm-dd#v' (tab dau) hoac 'yyyy-mm-dd#v<k>' (tab khac); trang thai V dung han, T tre, R vo trong (chua lam), K khong nop
-const VO_RE = /#(v[a-z0-9]*)$/, VO_TT = /^[VTRK]$/i;
+// NOP VO (tach rieng khoi diem TX): cot id 'yyyy-mm-dd#v' (tab dau) hoac 'yyyy-mm-dd#v<k>' (tab khac); trang thai V dung han, T tre, R vo trong (chua lam), D thieu bai, K khong nop
+const VO_RE = /#(v[a-z0-9]*)$/, VO_TT = /^[VTRKD]$/i;   // D: nop khong du bai
 function laVo(id) { return VO_RE.test(String(id || '')); }
 function tabVo(id) { const m = VO_RE.exec(String(id || '')); return m ? m[1] : ''; }
 function voTabs() {
@@ -2995,16 +2995,16 @@ function gvTxVo(d) {
   const tab = /^v[a-z0-9]*$/.test(String(d.tab || '')) ? String(d.tab) : 'v', id = ngay + '#' + tab;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const tt = /^[VTR]$/.test(String(d.tt || '')) ? String(d.tt) : d.tre ? 'T' : 'V';
+    const tt = /^[VTRD]$/.test(String(d.tt || '')) ? String(d.tt) : d.tre ? 'T' : 'V';
     const sh = layTab(TAB_TX, HEAD_TX), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 5).getValues() : [];
     for (let i = 0; i < v.length; i++) if (String(v[i][0]).trim() === id && String(v[i][3]).trim().replace(/^'/, '') === ma) {
       const cu = String(v[i][4]).trim().toUpperCase();
-      if (cu !== 'K') return {ok: true, trung: true, tt: /^[VTR]$/.test(cu) ? cu : 'V', mahs: ma, hoten: hs.ten, lop: lopNay()};
+      if (cu !== 'K') return {ok: true, trung: true, tt: /^[VTRD]$/.test(cu) ? cu : 'V', mahs: ma, hoten: hs.ten, lop: lopNay()};
       sh.getRange(i + 2, 5, 1, 2).setValues([[tt, new Date()]]);   // truoc da chot "khong nop", nay mang vo toi
       nkGhi([['NOP_VO', ma, hs.ten, 'TX ' + id, 'K', tt, 'TX|' + id + '|' + ma]]);
       return {ok: true, tt: tt, doi: true, mahs: ma, hoten: hs.ten, lop: lopNay(), siso: dsLopTX().length};
     }
-    sh.appendRow([id, new Date(ngay + 'T07:00:00'), 'Nộp vở', "'" + ma, tt, new Date(), '']);
+    sh.appendRow([id, new Date(ngay + 'T07:00:00'), String(d.ghichu || '').trim().slice(0, 80) || 'Nộp vở', "'" + ma, tt, new Date(), '']);
     const so = v.filter(function (r) { return String(r[0]).trim() === id && String(r[3]).trim(); }).length + 1;
     return {ok: true, tt: tt, mahs: ma, hoten: hs.ten, lop: lopNay(), so: so, siso: dsLopTX().length};
   } finally { lock.releaseLock(); }
