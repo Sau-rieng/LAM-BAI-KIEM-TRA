@@ -649,7 +649,7 @@ select.chon{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px 
 .thLoai{display:block;font-size:11px;font-weight:600;color:#6b7a90;white-space:nowrap;margin-top:1px}
 .qDiemD{line-height:1.7}
 .tlBanD{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#eef6ff;border:1px solid #c9dbf3;font-size:15px}.tlBanD .btn2{padding:5px 10px;margin-left:6px}
-.qKQ::after{content:'✕';position:absolute;right:10px;top:6px;font-size:15px;opacity:.75}.qMay{margin-top:14px;border:1.5px solid #c9dbf3;border-radius:14px;padding:12px 14px;background:#f5f9ff}.qMay h3{margin:0 0 4px;font-size:16px}.qMay .hangNut{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}.qMayDs{display:grid;gap:4px;margin-top:6px;font-size:14px}.qMayDs div{padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #e3ebf6}.qMayDs .nhanCanh{color:#b3261e;font-size:13px}.qMayTong{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f1d58a;font-size:14px}.qMayTong button{font:inherit;color:var(--xanhDam,#1a56db);background:none;border:0;padding:2px 0;text-decoration:underline;cursor:pointer;text-align:left}
+.qKQ::after{content:'✕';position:absolute;right:10px;top:6px;font-size:15px;opacity:.75}.qMayNut{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}.qMayNut .btn2{padding:6px 12px;font-size:14px}.qSuaSbd{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}.qSuaSbd select{font:inherit;font-weight:400;max-width:230px}.qNhay{outline:3px solid #f5a524;border-radius:10px;transition:outline .3s}#guiNen .gnX{float:right;margin:-4px -6px 0 8px;background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.8}.qMay{margin-top:14px;border:1.5px solid #c9dbf3;border-radius:14px;padding:12px 14px;background:#f5f9ff}.qMay h3{margin:0 0 4px;font-size:16px}.qMay .hangNut{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}.qMayDs{display:grid;gap:4px;margin-top:6px;font-size:14px}.qMayDs div{padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #e3ebf6}.qMayDs .nhanCanh{color:#b3261e;font-size:13px}.qMayTong{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f1d58a;font-size:14px}.qMayTong button{font:inherit;color:var(--xanhDam,#1a56db);background:none;border:0;padding:2px 0;text-decoration:underline;cursor:pointer;text-align:left}
 .qKQ{position:absolute;left:10px;right:10px;top:10px;border-radius:12px;padding:12px 30px 12px 14px;cursor:pointer;font-size:19px;line-height:1.35;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);text-align:center}.qKQ small{display:block;font-size:14px;opacity:.9}.qKQ.cho{background:#b06000}.qKQ.ok{background:#137333}.qKQ.loi{background:#c5221f}.qKQ.xanh{background:#1a56db}
 .qKhung.khongCam video,.qKhung.khongCam canvas{display:none}.qKhung.khongCam{min-height:120px}
 .qMoi{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#e6f4ea;border-radius:10px;padding:10px 12px;font-size:16px}.qMoi b.d{font-size:20px}
@@ -2498,12 +2498,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (sT) { bip(true); Q.cuoi = { sbd: x.sbd, madot: x.madot }; hienKQ('ok', '✓ ' + esc(Q.ten[sT] || sT) + ' đã chấm rồi', 'Giống lần trước – bỏ qua · lật sang tờ tiếp theo'); return; }
     // Không biết em nào / mã đề nào: chưa vào sổ được → ảnh để ở Kết quả › Chờ xử lý
     // Đúng em nhưng tô mã đề sai (không có mã đó): vẫn lưu bài 0 điểm kèm ảnh, ghi chú ⚠ để GV chọn lại mã ở Kết quả
-    if (x.sbd && Q.ten[x.sbd] && !x.de && !Q.da[x.sbd]) {
-      var mt = String(x.made || '').replace(/_/g, '□') || '?';
-      x.de = Q.de[0]; x.madot = x.de.madot; x.chon = {}; x.ghi = []; x.khongMa = mt;
-      x.canhLuu = 'Mã đề tô ' + mt + ' – không có mã đề này, tạm ghi 0 điểm';
-      bip(false); guiPhieu(x, false); return;
-    }
+    if (x.sbd && Q.ten[x.sbd] && !x.de && !Q.da[x.sbd]) { ganKhongMa(x); bip(false); guiPhieu(x, false); return; }
     if (!x.sbd || !Q.ten[x.sbd] || !x.de) { bip(false); guiAnh(x, canvas, true); return; }
     var cu = Q.da[x.sbd], ghide = false;
     x.canh = x.canh.filter(function (c) { return c.k !== 'trung'; });
@@ -2598,6 +2593,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     x.de = de; x.madot = de ? de.madot : '';
     if (de) docTraLoi(x, r, de);
     return x;
+  }
+  // Tô sai / tô thiếu mã đề: vẫn lưu bài, phần tô (trắc nghiệm) 0 điểm, ghi chú "Tô sai mã đề"; GV chọn lại mã ở 📋 Kết quả nếu muốn
+  function ganKhongMa(x) {
+    var mt = String(x.made || '').replace(/_/g, '□').replace(/\*/g, '✱') || '?';
+    x.de = Q.de[0]; x.madot = x.de.madot; x.chon = {}; x.ghi = []; x.khongMa = mt;
+    x.canhLuu = 'Tô sai mã đề (' + mt + ') – không có mã đề này, phần tô 0 điểm';
   }
   function docTraLoi(x, r, de) {
     var p = phanDe(de);
@@ -2731,7 +2732,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     veCau();
     box.querySelector('.qLuu').onclick = function () {
       if (!x.sbd || !Q.ten[x.sbd]) { alert('Chọn học sinh (SBD) trước khi lưu.'); return; }
-      if (!x.de) { alert('Chọn mã đề trước khi lưu.'); return; }
+      if (!x.de) {
+        if (!confirm('Em ' + Q.ten[x.sbd] + ' tô sai/thiếu mã đề.\n\nGhi là "Tô sai mã đề" và chấm 0 điểm phần tô?\n(Bấm Hủy để tự chọn mã đề ở ô Mã đề.)')) return;
+        ganKhongMa(x);
+      }
       if (JSON.stringify(x.chon) !== suaCu) x.daSua = 'có';
       var ghide = !!Q.da[x.sbd];
       if (Q.cheDo === 'ketqua') { x.canhLuu = ''; x.gvXem = 1; box.innerHTML = ''; if (x.anhCho) Q.choDs = (Q.choDs || []).filter(function (z) { return z.id !== x.anhId; }); guiPhieu(x, ghide); return; }
@@ -2979,16 +2983,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     KM.tatCa().then(function (v) {
       var ds = v.filter(function (z) { return z.ca === ca && z.lop === lopTen; }), cg = ds.filter(canGui), dg = ds.filter(function (z) { return !canGui(z); });
       var coTL = DOT.some(function (d) { return d.giay && (d.ca || d.madot) === ca && Number(d.phut) >= 45; }), tenL = docTenLop(lopTen);
-      var thieuSau = coTL ? ds.filter(function (z) { return z.sbd && z.anh && !z.sau; }) : [];
+      var ghep = ghepMS(ds);
+      var thieuSau = coTL ? ds.filter(function (z) { return z.sbd && z.anh && !z.sau && !ghep[z.id]; }) : [];
       o.innerHTML = '<h3>📦 Bài quét trong máy · lớp ' + esc(lopTen) + '</h3>' +
-        (thieuSau.length ? '<div class="ptCanh">⚠ <b>' + thieuSau.length + ' tờ chưa có mặt sau (tự luận):</b> ' + thieuSau.map(function (z) { return esc(tenL[z.sbd] || ('SBD ' + z.sbd)); }).join('; ') + '<br><small>Kiểm tra em có nộp thiếu tờ không. Có tờ thì quét lại mặt sau, hoặc chụp ở ✍ Chấm tự luận.</small></div>' : '') +
+        (thieuSau.length ? '<div class="ptCanh">⚠ <b>' + thieuSau.length + ' tờ chưa có mặt sau (tự luận):</b> ' + thieuSau.map(function (z) { return '<button type="button" class="lienKet qToi" data-id="' + esc(z.id) + '">' + esc(tenL[z.sbd] || ('SBD ' + String(z.sbd).replace(/_/g, '□').replace(/\*/g, '✱'))) + '</button>'; }).join('; ') + '<br><small>Kiểm tra em có nộp thiếu tờ không. Có tờ thì quét lại mặt sau, hoặc chụp ở ✍ Chấm tự luận.</small></div>' : '') +
         (ds.length ? veDsMay(ds, tenL, false) : '<p class="sub">Chưa có tờ nào. Bấm ⚡ Quét nhanh để quét.</p>') +
         '<div class="hangNut">' + (cg.length ? '<button class="btn2 qMayGui">☁ Gửi ' + cg.length + ' tờ lên Drive</button>' : '') +
         '<button class="btn2 qMayCham">🗂 Chấm tất cả bài đã gửi</button>' + (dg.length ? '<button class="btn2 qMayXoa">🗑 Xóa ' + dg.length + ' tờ đã gửi khỏi máy</button>' : '') + '</div><div class="qMayKQ sub"></div>';
       var kq = o.querySelector('.qMayKQ');
       [].forEach.call(o.querySelectorAll('.qMayXoa1'), function (b) { b.onclick = function () { var id = b.parentNode.getAttribute('data-id'); if (!confirm('Xóa tờ này khỏi máy? Tờ chưa gửi, xóa là mất.')) return; KM.xoa(id).then(function () { veMay(ca, lopTen, loiO); }); }; });
+      ganNutMay(o, ds, ca, lopTen, loiO, coTL, tenL, ghep);
       var g = o.querySelector('.qMayGui'); if (g) g.onclick = function () {
-        g.disabled = true; kq.textContent = 'Đang gửi… có thể chuyển sang mục khác, máy vẫn gửi tiếp.';
+        GN.an = false; g.disabled = true; kq.textContent = 'Đang gửi… có thể chuyển sang mục khác, máy vẫn gửi tiếp.';
         guiNenThem(ca, lopTen, function () { if (document.body.contains(o)) veMay(ca, lopTen, loiO); });
       };
       o.querySelector('.qMayCham').onclick = function () {
@@ -3001,6 +3007,65 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
     }).catch(function (e) { o.innerHTML = '<div class="sub">Không đọc được bài lưu trong máy: ' + esc(e.message) + '</div>'; });
   }
+  // Tờ mặt trước tô sai SBD (có ✱/□) ↔ tờ chỉ có mặt sau (SBD đọc đúng ở mặt sau): khớp đúng 1 em thì coi là cùng 1 bài
+  function ghepMS(ds) {
+    var g = {}, sau = ds.filter(function (z) { return !z.anh && z.sau && /^\d{8}$/.test(z.sbd || ''); });
+    ds.forEach(function (z) {
+      if (!z.anh || z.sau || /^\d{8}$/.test(z.sbd || '') || !z.sbd) return;
+      var re = new RegExp('^' + String(z.sbd).replace(/[*_]/g, '\\d') + '$'), k = sau.filter(function (y) { return re.test(y.sbd); });
+      if (k.length === 1) { g[z.id] = k[0]; g[k[0].id] = z; }
+    });
+    return g;
+  }
+  // Nút trên từng tờ ở 📦: chụp mặt sau, sửa SBD (tờ không gửi được), ghi chú tờ đã ghép
+  function ganNutMay(o, ds, ca, lopTen, loiO, coTL, tenL, ghep) {
+    var lai = function () { veMay(ca, lopTen, loiO); };
+    var dsSbd = Object.keys(tenL).sort();
+    [].forEach.call(o.querySelectorAll('.qMayDs > div[data-id]'), function (row) {
+      var z = ds.filter(function (y) { return y.id === row.getAttribute('data-id'); })[0]; if (!z) return;
+      var hien = function (t) { return String(t).replace(/_/g, '□').replace(/\*/g, '✱'); };
+      var them = document.createElement('div'); them.className = 'qMayNut';
+      var p = ghep[z.id];
+      if (p && z.anh) them.innerHTML = '<span class="sub">🔗 Mặt sau ở tờ SBD ' + esc(p.sbd) + ' · ' + esc(tenL[p.sbd] || '') + ' – khi chấm, chọn SBD này cho tờ này.</span>';
+      else if (p) { var nc = row.querySelector('.nhanCanh'); if (nc && /Chưa quét mặt trước/.test(nc.textContent)) nc.outerHTML = '<div class="sub">🔗 Mặt trước là tờ tô sai SBD ' + esc(hien(p.sbd)) + ' – khi chấm, chọn SBD ' + esc(z.sbd) + '.</div>'; }
+      else if (!z.anh && z.sau) them.innerHTML = '<span class="sub">Quét lại mặt trước của em bằng ⚡ Quét nhanh – máy tự ghép với mặt sau này.</span>';
+      if (coTL && z.anh && !z.sau && !p) them.insertAdjacentHTML('beforeend', '<button type="button" class="btn2 qChupSau">📷 Chụp mặt sau</button>');
+      if (z.loiGui || (z.anh && !/^\d{8}$/.test(z.sbd || '') && !p && dsSbd.length)) {
+        them.insertAdjacentHTML('beforeend', (z.loiGui ? '<div class="nhanCanh">⚠ Không gửi được: ' + esc(z.loiGui) + '</div>' : '') +
+          '<label class="qSuaSbd">✎ Sửa SBD <select><option value="">– chọn em –</option>' + dsSbd.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m + ' · ' + tenL[m]) + '</option>'; }).join('') + '</select></label>');
+      }
+      if (!them.innerHTML) return;
+      row.appendChild(them);
+      var cs = them.querySelector('.qChupSau'); if (cs) cs.onclick = function () {
+        var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment');
+        f.onchange = function () {
+          var t = f.files && f.files[0]; if (!t) return;
+          cs.disabled = true; cs.textContent = 'Đang lưu…';
+          var im = new Image(); im.onload = function () {
+            var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(im.src);
+            z.sau = anhNen(c); z.guiSau = 0; delete z.loiGui;
+            KM.luu(z).then(function () { GN.an = false; guiNenThem(ca, lopTen, function () { if (document.body.contains(o)) lai(); }); lai(); });
+          };
+          im.onerror = function () { cs.disabled = false; cs.textContent = '📷 Chụp mặt sau'; alert('Không đọc được ảnh.'); };
+          im.src = URL.createObjectURL(t);
+        };
+        f.click();
+      };
+      var sel = them.querySelector('.qSuaSbd select'); if (sel) sel.onchange = function () {
+        var m = sel.value; if (!m) return;
+        if (!confirm('Gán tờ này cho ' + m + ' · ' + tenL[m] + '?')) { sel.value = ''; return; }
+        z.sbd = m; delete z.loiGui; z.canh = (z.canh || []).filter(function (t) { return !/SBD/.test(t); });
+        var dau = ds.filter(function (y) { return y.id !== z.id && !y.anh && y.sau && y.sbd === m; })[0];   // có mặt sau riêng của em này → ghép vào
+        var xong = function () { if (!z.gui || (z.sau && !z.guiSau)) { GN.an = false; guiNenThem(ca, lopTen, function () { if (document.body.contains(o)) lai(); }); } lai(); };
+        if (dau && !z.sau) { z.sau = dau.sau; z.guiSau = dau.guiSau || 0; KM.luu(z).then(function () { return KM.xoa(dau.id); }).then(xong); }
+        else KM.luu(z).then(xong);
+      };
+    });
+    [].forEach.call(o.querySelectorAll('.qToi'), function (b) { b.onclick = function () {
+      var r = o.querySelector('.qMayDs > div[data-id="' + b.getAttribute('data-id') + '"]'), dt = o.querySelector('details'); if (dt) dt.open = true;
+      if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('qNhay'); setTimeout(function () { r.classList.remove('qNhay'); }, 2200); }
+    }; });
+  }
   // ---------- GỬI NỀN: bấm 1 lần, gửi hết các tờ trong máy (chạy tiếp khi chuyển mục; tự gửi tiếp khi mở lại trang) ----------
   var GN = { chay: false, xong: null, khoa: {} };
   try { GN.khoa = JSON.parse(localStorage.getItem('km_guinen') || '{}') || {}; } catch (e) {}
@@ -3008,19 +3073,27 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function guiNenThem(ca, lop, xong) { GN.khoa[ca + '|' + lop] = 1; gnLuu(); if (xong) GN.xong = xong; guiNenChay(); }
   function gnBao(h) {
     var b = $('guiNen'); if (!b) { b = document.createElement('div'); b.id = 'guiNen'; document.body.appendChild(b); }
-    if (!h) { b.hidden = true; return; } b.hidden = false; b.innerHTML = h;
+    if (!h) { b.hidden = true; return; }
+    if (GN.an && !/id="gnLai"|id="gnDong"/.test(h)) return;   // GV đã đóng: gửi tiếp âm thầm, chỉ hiện lại khi xong/lỗi
+    b.hidden = false; b.innerHTML = '<button type="button" class="gnX" aria-label="Đóng">✕</button>' + h;
+    b.querySelector('.gnX').onclick = function () { GN.an = true; b.hidden = true; };
   }
   function guiMot(z, l) {
     var loiSo2 = function (j) { return new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới.' : j.msg || 'lỗi'); };
     return (z.gui ? Promise.resolve() : goi(l.url, { action: 'gv_giay_anh', ma: MA, ca: z.ca, anh: z.anh, sbd: z.sbd, made: z.made, vt: z.vt || '' }).then(function (j) {
-      if (!j.ok) throw loiSo2(j);
+      if (!j.ok) { if (/Khong co SBD/i.test(j.msg || '')) return loiCo(z, 'SBD ' + z.sbd + ' không có trong lớp ' + z.lop); throw loiSo2(j); }
       z.gui = 1; z.anhId = j.id; if (j.trung) { z.trungSv = 1; GN.trungSv = (GN.trungSv || 0) + 1; } return KM.luu(z);
     })).then(function () {
       if (!z.sau || z.guiSau) return;
       if (!/^\d{8}$/.test(z.sbd)) { z.guiSau = 2; (z.canh = z.canh || []).push('Mặt sau chưa ghép được vì SBD tô sai – chụp lại ở ✍ Chấm tự luận'); return KM.luu(z); }
-      return goi(l.url, { action: 'gv_tl_anh', ma: MA, ca: z.ca, mahs: z.sbd, anh: z.sau }).then(function (j) { if (!j.ok) throw loiSo2(j); z.guiSau = 1; return KM.luu(z); });
+      return goi(l.url, { action: 'gv_tl_anh', ma: MA, ca: z.ca, mahs: z.sbd, anh: z.sau }).then(function (j) {
+        if (!j.ok) { if (/Khong co SBD/i.test(j.msg || '')) return loiCo(z, 'Mặt sau: SBD ' + z.sbd + ' không có trong lớp ' + z.lop); throw loiSo2(j); }
+        z.guiSau = 1; return KM.luu(z);
+      });
     });
   }
+  // Lỗi gửi lại cũng không hết (SBD không có trong lớp): ghi nhãn, thôi tự gửi; GV sửa SBD hoặc xóa tờ ở 📦
+  function loiCo(z, t) { z.loiGui = t; GN.loiCo = (GN.loiCo || 0) + 1; return KM.luu(z); }
   function guiNenChay() {
     if (GN.chay || !MA || !DS || !DS.length) return;
     if (!Object.keys(GN.khoa).length) { try { GN.khoa = JSON.parse(localStorage.getItem('km_guinen') || '{}') || {}; } catch (e) { GN.khoa = {}; } }
@@ -3039,7 +3112,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       });
       return Promise.all(bo.map(function (z) { return KM.xoa(z.id); })).then(function () { GN.boTrung = bo.length; return v.filter(function (z) { return bo.indexOf(z) < 0; }); });
     }).then(function (v) {
-      var ds = v.filter(function (z) { return GN.khoa[z.ca + '|' + z.lop] && canGui(z) && DS.some(function (l) { return l.ten === z.lop; }); });
+      var ds = v.filter(function (z) { return GN.khoa[z.ca + '|' + z.lop] && canGui(z) && !z.loiGui && DS.some(function (l) { return l.ten === z.lop; }); });
       var tong = ds.length, xong = 0, loi = 0, loiMsg = '', i = 0;
       var bao = function () { gnBao('☁ Đang gửi bài quét lên Drive: <b>' + xong + '/' + tong + '</b>' + (loi ? ' · <span style="color:#ffb4a8">' + loi + ' lỗi</span>' : '') + '<small>Giữ trang này mở (có thể chuyển mục khác). Thoát trình duyệt hoặc khóa máy thì tạm dừng, mở lại trang sẽ tự gửi tiếp.</small>'); };
       bao();
@@ -3050,11 +3123,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
       return Promise.all([luong(), luong()]).then(function () {
         if (!loi) { Object.keys(GN.khoa).forEach(function (k) { if (!ds.some(function (z) { return z.ca + '|' + z.lop === k && canGui(z); })) delete GN.khoa[k]; }); GN.khoa = {}; gnLuu(); }
-        var them = (GN.boTrung ? ' · đã xóa ' + GN.boTrung + ' tờ trùng trong máy' : '') + (GN.trungSv ? ' · ' + GN.trungSv + ' tờ đã có trên Drive nên không tải lại' : ''); GN.boTrung = 0; GN.trungSv = 0;
+        var them = (GN.boTrung ? ' · đã xóa ' + GN.boTrung + ' tờ trùng trong máy' : '') + (GN.trungSv ? ' · ' + GN.trungSv + ' tờ đã có trên Drive nên không tải lại' : '') + (GN.loiCo ? ' · <b>' + GN.loiCo + ' tờ SBD không có trong lớp</b> – sửa SBD hoặc xóa ở 📦 Bài quét trong máy' : ''); GN.boTrung = 0; GN.trungSv = 0; GN.loiCo = 0; GN.an = false;
         gnBao(tong || them ? (loi ? '⚠ Gửi được ' + (tong - loi) + '/' + tong + ' tờ (' + esc(loiMsg) + ')' + them + '. <button type="button" id="gnLai">Gửi lại</button>' : '✓ Đã gửi xong ' + tong + ' tờ lên Drive' + them + '. <button type="button" id="gnDong">OK</button>') : '');
         var a = $('gnLai'); if (a) a.onclick = function () { guiNenChay(); };
         var d = $('gnDong'); if (d) d.onclick = function () { gnBao(''); };
-        if (!loi) setTimeout(function () { var b = $('guiNen'); if (b && /Đã gửi xong/.test(b.textContent)) gnBao(''); }, 8000);
+        if (!loi) setTimeout(function () { var b = $('guiNen'); if (b && /Đã gửi xong/.test(b.textContent) && !/không có trong lớp/.test(b.textContent)) gnBao(''); }, 8000);
       });
     }).catch(function (e) { gnBao('⚠ Chưa gửi được: ' + esc(e.message) + ' <button type="button" id="gnLai">Gửi lại</button>'); var a = $('gnLai'); if (a) a.onclick = function () { guiNenChay(); }; })
       .then(function () { GN.chay = false; if (giu) try { giu.release(); } catch (e) {} if (GN.xong) { var f = GN.xong; GN.xong = null; f(); } });
@@ -3111,6 +3184,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
             hienKQ('ok', '⏭ Ảnh ' + i + '/' + tong + ': ' + esc(Q.ten[x.sbd] || ('SBD ' + x.sbd)), 'Trùng tờ đã lưu – tự bỏ qua'); sauXet(); return;
           }
           if (!x.canh.length) { Q.daCham++; Q.trangThai = 'doiTo'; guiPhieu(x, false); sauXet(); return; }
+          if (x.sbd && Q.ten[x.sbd] && !x.de && !Q.da[x.sbd] && !x.canh.some(function (c) { return c.k !== 'made'; })) {
+            ganKhongMa(x); Q.daCham++; Q.trangThai = 'doiTo'; guiPhieu(x, false);
+            hienKQ('loi', '⚠ Ảnh ' + i + '/' + tong + ': ' + esc(Q.ten[x.sbd]), 'Tô sai mã đề – đã lưu, phần tô 0 điểm'); sauXet(); return;
+          }
           Q.trangThai = 'xet'; bip(false); hienKQ('loi', '⚠ Ảnh ' + i + '/' + tong + ': ' + esc(Q.ten[x.sbd] || ('SBD ' + x.sbd)), 'Có cảnh báo – xem bên dưới');
           var luu = x; veXet(luu);
           var nutLuu = $('qXet').querySelector('.qLuu'), goc = nutLuu.onclick; nutLuu.onclick = function () { var n0 = $('qXet').innerHTML; goc.call(this); if (!$('qXet').innerHTML && n0) Q.daCham++; };
