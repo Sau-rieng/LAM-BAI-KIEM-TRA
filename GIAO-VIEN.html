@@ -1999,6 +1999,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
 
   // ---------- ĐỀ GIẤY: in đề (PDF trên trình duyệt, 2 cột, đen trắng) + in đáp án ----------
+  var TIEU_DE = {};   // tiêu đề in riêng từng bài giấy (ca → tiêu đề), lưu trong kho tab TIEU DE
   var DAU_DE = { so: 'SỞ GIÁO DỤC VÀ ĐÀO TẠO ĐỒNG NAI', truong: 'TRƯỜNG ', ky: 'KIỂM TRA', nam: '' };
   try { Object.assign(DAU_DE, JSON.parse(localStorage.getItem('gv_daude') || '{}')); } catch (e) {}
   var GIAY_MO = {}, LOC_GIAY = '', GIAY_TO = {}, GIAY_MAY = 0;   // LOC_GIAY '' = chua chon tab nao -> gon, chi hien 3 tab
@@ -2078,12 +2079,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var muc = !x.n ? 'chua' : x.siso && x.n >= x.siso ? 'du' : 'do';
           return '<span class="ktC ' + muc + (x.da ? ' da' : '') + '"><button class="ktTich" data-l="' + esc(x.lop) + '" aria-pressed="' + x.da + '" title="' + (x.da ? 'Bỏ tích đã kiểm tra' : 'Tích đã kiểm tra') + '">' + (x.da ? '☑' : '☐') + '</button><b>' + esc(x.lop) + '</b> ' + (DATHI ? '📷 ' + x.n + (x.siso ? '/' + x.siso : '') : '…') + (DATHI && x.n && (x.moXem || x.xem) ? ' <span class="ktXem" title="Số em đã mở xem lại bài">👁 ' + x.xem + '/' + x.n + '</span>' : '') + (x.tay ? ' <small>(tay)</small>' : '') + '</span>';
         }).join('') + '</div>' +
-        '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn2 inDeG">🖨 In đề ' + (g.length > 1 ? g.length + ' mã' : '') + '</button><button class="btn2 inDaG">🔑 Đáp án các mã</button><button class="btn2 diemG">🎯 Điểm từng phần</button><button class="btn2 quetG">📷 Quét chấm phiếu</button><button class="btn2 lopG">🏫 Lớp làm bài</button><button class="btn2 kqG">📋 Kết quả</button><button class="btn2 xhG" title="Mở trang Xem lại bài đúng như một em đang thấy (chỉ xem, không ghi)">👁 Xem như HS</button><button class="btn2 dcG">📄 Đề chuẩn + đáp án</button><button class="btn2 mtG">📐 Ma trận – Đặc tả</button>' + (Number(d.phut) >= 45 ? '<button class="btn2 tlG">✍ Chấm tự luận</button>' : '') + '<button class="btn2 xlG' + (d.xemlai ? ' on' : '') + '">' + (d.xemlai ? '● Cho HS xem lại' : '○ Chưa cho HS xem lại') + '</button><button class="btn2 llG' + (d.lamlai ? ' on' : '') + '" title="HS làm lại câu sai: Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần">' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</button></div><div class="nvKhoi"></div>' +
+        '<div class="hangNut" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn2 inDeG">🖨 In đề ' + (g.length > 1 ? g.length + ' mã' : '') + '</button><button class="btn2 inDaG">🔑 Đáp án các mã</button><button class="btn2 tdG">✎ Tiêu đề in</button><button class="btn2 diemG">🎯 Điểm từng phần</button><button class="btn2 quetG">📷 Quét chấm phiếu</button><button class="btn2 lopG">🏫 Lớp làm bài</button><button class="btn2 kqG">📋 Kết quả</button><button class="btn2 xhG" title="Mở trang Xem lại bài đúng như một em đang thấy (chỉ xem, không ghi)">👁 Xem như HS</button><button class="btn2 dcG">📄 Đề chuẩn + đáp án</button><button class="btn2 mtG">📐 Ma trận – Đặc tả</button>' + (Number(d.phut) >= 45 ? '<button class="btn2 tlG">✍ Chấm tự luận</button>' : '') + '<button class="btn2 xlG' + (d.xemlai ? ' on' : '') + '">' + (d.xemlai ? '● Cho HS xem lại' : '○ Chưa cho HS xem lại') + '</button><button class="btn2 llG' + (d.lamlai ? ' on' : '') + '" title="HS làm lại câu sai: Biết ' + SO_LL.biet + ' · Hiểu ' + SO_LL.hieu + ' · khác ' + SO_LL.khac + ' lần">' + (d.lamlai ? '🔁 Làm lại câu sai: BẬT' : '🔁 Làm lại câu sai: tắt') + '</button></div><div class="nvKhoi"></div>' +
         '<div class="xhO"></div><div class="lopO"></div><div class="dauDeO"></div><div class="diemO"></div><div class="giayKQ"></div>';
-      if (g.length === 1 && /-201$/.test(d.madot)) {
+      if (g.length === 1 && /-2\d\d$/.test(d.madot)) {
         var tg = document.createElement('div');
         if (DE_TRON === d.madot) tg.appendChild(khungTron(d));
-        else { tg.innerHTML = '<button class="suaDe">🔀 Trộn thêm mã đề (202, 203…) từ mã 201</button>'; tg.firstChild.onclick = function () { DE_TRON = d.madot; veDot(); }; }
+        else { tg.innerHTML = '<button class="suaDe">🔀 Trộn thêm mã đề từ mã ' + esc(d.madot.slice(-3)) + '</button>'; tg.firstChild.onclick = function () { DE_TRON = d.madot; veDot(); }; }
         el.appendChild(tg);
       }
       var o = el.querySelector('.dauDeO'), kq = el.querySelector('.giayKQ');
@@ -2128,6 +2129,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         kq.innerHTML = '<div class="sub">Đang tải nội dung ' + g.length + ' mã đề…</div>';
         goiBatKy({ action: 'gv_degiay', ma: MA, ca: k }).then(function (j) {
           if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới rồi Triển khai → Phiên bản mới).' : j.msg);
+          if (j.tieude !== undefined) TIEU_DE[k] = j.tieude;
           var html = loai === 'de' ? htmlDeGiay(j, DAU_DE) : htmlDapAnGiay(j, DAU_DE);
           if (!w || w.closed) { w = window.open('', '_blank'); }
           if (!w) { kq.innerHTML = '<div class="xdBox xau">Trình duyệt chặn cửa sổ mới. Cho phép cửa sổ bật lên (pop-up) rồi bấm lại.</div>'; return; }
@@ -2137,6 +2139,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }
       el.querySelector('.inDeG').onclick = function () { mo('de'); };
       el.querySelector('.inDaG').onclick = function () { mo('da'); };
+      el.querySelector('.tdG').onclick = function () {
+        var bt = this, cu = TIEU_DE[k] || ((DAU_DE.ky || 'KIỂM TRA') + (DAU_DE.nam ? ' – NĂM HỌC ' + DAU_DE.nam : ''));
+        var v = prompt('Tiêu đề in trên đầu đề của bài này (để trống = dùng tiêu đề chung):', cu); if (v === null) return;
+        bt.disabled = true;
+        goiBatKy({ action: 'gv_tieude', ma: MA, ca: k, tieude: v.trim() }).then(function (j) {
+          if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới.' : j.msg || 'lỗi');
+          TIEU_DE[k] = j.tieude; kq.innerHTML = '<div class="sub">✓ Đã lưu tiêu đề: ' + esc(j.tieude || '(dùng tiêu đề chung)') + '</div>';
+        }).catch(function (e) { kq.innerHTML = '<div class="xdBox xau">Chưa lưu được: ' + esc(e.message) + '</div>'; }).then(function () { bt.disabled = false; });
+      };
       el.querySelector('.diemG').onclick = function () { var o2 = el.querySelector('.diemO'); if (o2.innerHTML) { o2.innerHTML = ''; return; } diemGiay(k, o2); };
       el.querySelector('.quetG').onclick = function () { DOT_CUON = window.scrollY; moQuet(k, '', null, 'dot'); };
       el.querySelector('.dcG').onclick = function () {
@@ -3262,7 +3273,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return h + '</div>';
   }
   function htmlDeGiay(j, dd) {
-    var m0 = j.ma[0], ky = (dd.ky || 'KIỂM TRA') + (dd.nam ? ' – NĂM HỌC ' + dd.nam : '');
+    var m0 = j.ma[0], ky = j.tieude || TIEU_DE[j.ca] || ((dd.ky || 'KIỂM TRA') + (dd.nam ? ' – NĂM HỌC ' + dd.nam : ''));
     var css = CSS_IN + '.dau{width:100%;margin-bottom:6px}.dau td{vertical-align:top;text-align:center;padding:0 4px}.dau .tr{width:42%}.dau .gach{width:40%;margin:3px auto 0;border-top:1px solid #000}' +
       '.ts{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}.made{border:1.5px solid #000;padding:3px 10px;font-weight:700}' +
       '.than{column-count:2;column-gap:7mm;column-rule:.6pt solid #000}.ph{font-weight:700;margin:6px 0 3px;break-after:avoid}.ph span{font-weight:400;font-style:italic}' +
@@ -7309,11 +7320,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var them = x.giay, PH = { TN: 'Phần I', DS: 'Phần II', TLN: 'Phần III' }, lien = {}; x.lien.forEach(function (c) { lien[c] = 1; });
     var trung = them ? [] : x.coMa;
     var h = '<b>' + (them ? '🔀 Trộn thêm mã đề cho ' + esc(x.tien) : '🖨 Trộn đề ' + esc(d.madot) + ' thành đề giấy') + '</b>' +
-      '<p class="sub">' + (them ? 'Mã 201 giữ nguyên; tạo thêm 202, 203… cùng bài kiểm tra.' : 'Tạo các mã <b>' + esc(x.tien) + '-201, 202…</b> kiểu đề giấy. Đề iPad gốc giữ nguyên.') +
+      '<p class="sub">' + (them ? 'Mã ' + esc(d.madot.slice(-3)) + ' giữ nguyên; tạo thêm các mã khác cùng bài kiểm tra.' : 'Tạo các mã đề giấy <b>' + esc(x.tien) + '-2xx</b>. Đề gốc giữ nguyên.') +
       ' Trộn thứ tự câu trong từng phần và phương án A–D Phần I; câu có phương án kiểu "Cả A và B" (🔒) giữ nguyên phương án. Lời giải tự đổi chữ cái theo phương án mới.</p>' +
       (trung.length ? '<div class="xdBox xau">Kho đã có ' + esc(trung.join(', ')) + ' – xóa hoặc đổi mã các đề đó trước.</div>' : '') +
-      '<div class="nhan">Số mã đề' + (them ? ' (tính cả 201)' : '') + '</div><div class="oSo tSo"></div>' +
-      (them ? '' : '<label class="tChk"><input type="checkbox" class="tGiu" checked> Mã 201 giữ nguyên thứ tự câu gốc (dễ chiếu sửa bài)</label>' +
+      '<div class="nhan">Tiêu đề bài kiểm tra (in trên đầu đề)</div><input type="text" class="tTen tTd" maxlength="120" placeholder="vd: KIỂM TRA GIỮA KÌ I – NĂM HỌC 2026–2027">' +
+      '<div class="nhan">Số mã đề' + (them ? ' (tính cả mã ' + esc(d.madot.slice(-3)) + ')' : '') + '</div><div class="oSo tSo"></div>' +
+      '<div class="nhan">Mã đề ' + (them ? 'mới ' : '') + 'bắt đầu từ <small style="font-weight:400">(201–299, đánh liên tiếp)</small></div><div class="oSo tBd"></div><div class="sub tMaXem"></div>' +
+      (them ? '' : '<label class="tChk"><input type="checkbox" class="tGiu" checked> Mã đầu tiên giữ nguyên thứ tự câu gốc (dễ chiếu sửa bài)</label>' +
         '<div class="nhan">Tên bài</div><input type="text" class="tTen" maxlength="140">' +
         '<div class="nhan">Thời gian làm bài</div><div class="oSo tPhut"></div>' +
         '<div class="nhan">Lớp làm bài</div><div class="loc lopChon tLop"></div>') +
@@ -7327,17 +7340,30 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     });
     h += '</div><div class="hangNut"><button class="btn2 huy">Hủy</button><button class="luu"' + (trung.length ? ' disabled' : '') + '>🔀 Trộn & nạp vào kho</button></div><div class="tKQ"></div>';
     k.innerHTML = h;
+    var maGoc = Number(d.madot.slice(-3)), docBd = oSo(k.querySelector('.tBd'), them ? maGoc + 1 : 201, 201, 299);
+    k.querySelector('.tBd input').setAttribute('aria-label', 'Mã đề bắt đầu');
+    [].forEach.call(k.querySelector('.tBd').childNodes, function (n) { if (n.nodeType === 3 || n.tagName === 'SPAN') n.textContent = n.textContent.replace('phút', ''); });
+    k.querySelector('.tTd').value = x.tieude || ((DAU_DE.ky || 'KIỂM TRA') + (DAU_DE.nam ? ' – NĂM HỌC ' + DAU_DE.nam : ''));
+    var dsMa = function () { var n = docSo(), b = docBd(), o = []; for (var i = 0; i < (them ? n - 1 : n); i++) o.push(b + i); return o; };
+    var xemMa = function () {
+      var m = dsMa(), cu = (x.coMa || []).map(function (z) { return Number(z.slice(-3)); }).concat(them ? [maGoc] : []);
+      var tr = m.filter(function (v) { return cu.indexOf(v) >= 0; }), qua = m.some(function (v) { return v > 299; });
+      k.querySelector('.tMaXem').innerHTML = qua ? '<span style="color:var(--bad)">Vượt quá 299 – chọn số bắt đầu nhỏ hơn.</span>' : tr.length ? '<span style="color:var(--bad)">Trùng mã đã có: ' + tr.join(', ') + '</span>' : '→ ' + (them ? 'mã ' + maGoc + ' (có sẵn), ' : '') + 'mã mới: <b>' + m.join(', ') + '</b>';
+      return !qua && !tr.length;
+    };
     var docSo = oSo(k.querySelector('.tSo'), 4, 2, 9); [].forEach.call(k.querySelector('.tSo').childNodes, function (n) { if (n.nodeType === 3 || n.tagName === 'SPAN') n.textContent = n.textContent.replace('phút', 'mã'); }); k.querySelector('.tSo input').setAttribute('aria-label', 'Số mã đề'); var docPhut = them ? null : oSo(k.querySelector('.tPhut'), d.phut, 1, 180), docLop = them ? null : chonLop(k.querySelector('.tLop'), d.lop, DS);
-    if (!them) k.querySelector('.tTen').value = d.ten;
+    if (!them) k.querySelector('.tTen:not(.tTd)').value = d.ten;
+    k.addEventListener('click', function (e) { if (e.target.closest('.oSo')) setTimeout(xemMa, 0); }); k.addEventListener('input', function (e) { if (e.target.closest('.oSo')) xemMa(); }); xemMa();
     k.querySelector('.huy').onclick = function () { DE_TRON = null; delete TRON_XEM[d.madot]; veDot(); };
     k.querySelector('.luu').onclick = function () {
-      var b = this, so = docSo(), ten = them ? '' : k.querySelector('.tTen').value.trim();
+      var b = this, so = docSo(), ten = them ? '' : k.querySelector('.tTen:not(.tTd)').value.trim();
+      if (!xemMa()) { alert('Mã đề chưa hợp lệ – xem dòng báo đỏ.'); return; }
       if (!(so >= 2 && so <= 9)) { alert('Số mã đề từ 2 đến 9.'); return; }
       if (!them && !ten) { alert('Tên bài không được để trống.'); return; }
       var ln = [].map.call(k.querySelectorAll('.tCau input:checked'), function (c) { return c.getAttribute('data-c'); });
-      var tham = { action: 'gv_tronde', ma: MA, madot: d.madot, soMa: so, lien: ln, tronY: k.querySelector('.tY') ? k.querySelector('.tY').checked : true };
+      var tham = { action: 'gv_tronde', ma: MA, madot: d.madot, soMa: so, batDau: docBd(), tieude: k.querySelector('.tTd').value.trim(), lien: ln, tronY: k.querySelector('.tY') ? k.querySelector('.tY').checked : true };
       if (!them) { tham.giuGoc = k.querySelector('.tGiu').checked; tham.ten = ten; tham.phut = docPhut(); tham.lop = docLop(); }
-      if (!confirm('Tạo ' + (them ? so - 1 : so) + ' mã đề giấy mới trong kho từ ' + d.madot + '?')) return;
+      if (!confirm('Tạo ' + (them ? so - 1 : so) + ' mã đề giấy mới (' + dsMa().join(', ') + ') trong kho từ ' + d.madot + '?')) return;
       b.disabled = true; b.textContent = 'Đang trộn…';
       goiBatKy(tham).then(function (j) {
         if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới.' : j.msg || 'lỗi');

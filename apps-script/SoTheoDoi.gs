@@ -199,6 +199,7 @@ function doPost(e) {
       case 'gv_tronde':
       case 'gv_xemde':
       case 'gv_degiay':
+      case 'gv_tieude':
       case 'gv_dechuan':
       case 'gv_giay_diem':
       case 'gv_hinh':
@@ -316,6 +317,7 @@ function doPost(e) {
         if (d.action === 'gv_tc_xoakhung') return json(gvTcXoaKhung(d));
         if (d.action === 'gv_xemde') return json(gvXemDe(d));
         if (d.action === 'gv_degiay') return json(gvDeGiay(d));
+        if (d.action === 'gv_tieude') return json(gvTieuDe(d));
         if (d.action === 'gv_dechuan') return json(gvDeChuan(d));
         if (d.action === 'gv_giay_diem') return json(gvGiayDiem(d));
         if (d.action === 'gv_hinh') return json(gvHinh(d));
@@ -2132,7 +2134,7 @@ function gvDeGiay(d) {
     .sort(function (a, b) { return a.madot < b.madot ? -1 : 1; });
   if (!ds.length) return {ok: false, msg: 'Khong tim thay de giay ' + ca};
   const kt = docKienThuc();
-  return {ok: true, ca: ca, ma: ds.map(function (c) {
+  return {ok: true, ca: ca, tieude: docTieuDe()[ca] || '', ma: ds.map(function (c) {
     return {madot: c.madot, ten: c.ten, phut: c.phut, thang: c.thang || 'K12', lop: c.lop,
       cau: docDe(c.madot).map(function (q) {
         const k = kt[c.madot + '|' + q.cau] || {};
@@ -2373,7 +2375,7 @@ function gvTronDe(d) {
   const loaiR = function (r) { const l = khongDau(r[8]); return l === 'DS' || l === 'TLN' ? l : 'TN'; };
   const tien = goc.replace(/-\d{3}$/, ''), cungCa = docCauHinh().filter(function (x) { return x.giay && (x.ca || x.madot) === (c.ca || c.madot); });
   if (c.giay && cungCa.length > 1) return {ok: false, msg: 'De giay ' + goc + ' da co ' + cungCa.length + ' ma'};
-  if (c.giay && !/-201$/.test(goc)) return {ok: false, msg: 'Chi tron them tu de giay ma 201'};
+  if (c.giay && !/-2\d\d$/.test(goc)) return {ok: false, msg: 'Chi tron them tu de giay ma 2xx'};
   // Goi y nhom cau chung du kien: cung hinh voi cau truoc, hoac cau nhac "thong tin/du kien/doan … tren/o cau truoc"
   const nhacTruoc = /(thông tin|dữ kiện|đoạn|bảng|hình|sơ đồ|đồ thị|thí nghiệm)\s+(ở\s+)?(trên|câu trước|câu \d+)|câu (trên|trước)/i;
   const goiY = [];
@@ -2381,7 +2383,7 @@ function gvTronDe(d) {
     const tr = rows[i - 1];
     if (tr && loaiR(tr) === loaiR(r) && ((String(r[7]).trim() && String(r[7]).trim() !== '-' && String(r[7]).trim() === String(tr[7]).trim()) || nhacTruoc.test(String(r[1])))) goiY.push(String(r[0]).trim());
   });
-  if (d.xem) return {ok: true, madot: goc, ten: c.ten, phut: c.phut, lop: c.lop, giay: !!c.giay, thang: c.thang || '', tien: tien,
+  if (d.xem) return {ok: true, madot: goc, ten: c.ten, phut: c.phut, lop: c.lop, giay: !!c.giay, thang: c.thang || '', tien: tien, tieude: docTieuDe()[c.ca || c.madot] || '',
     cau: rows.map(function (r) { return {cau: String(r[0]).trim(), loai: loaiR(r), hoi: String(r[1]).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140), khoa: loaiR(r) === 'TN' && TRON_KHOA.test(r.slice(2, 6).join(' '))}; }),
     lien: goiY, coMa: docCauHinh().filter(function (x) { return x.madot.indexOf(tien + '-2') === 0; }).map(function (x) { return x.madot; })};
   const soMa = Math.round(Number(d.soMa));
@@ -2430,11 +2432,15 @@ function gvTronDe(d) {
     return out;
   };
   if (rows.some(function (r) { return String(r[10] || '').indexOf(':') >= 0; })) canh['Đề gốc đã trộn ý a–d ở Phần II: cột Goc của mã mới chỉ chỉ tới câu của đề ' + goc] = 1;
-  const ma = [];
-  for (let i = c.giay ? 2 : 1; i <= soMa; i++) ma.push(tien + '-2' + ('0' + i).slice(-2));
+  // Ma de lien tiep tu so GV chon (2xx – may quet doc ma de dang 02xx); de giay: ma goc giu nguyen, ma moi tiep theo
+  const daCo = c.giay ? Number(goc.slice(-3)) : 0;
+  let bd = Math.round(Number(d.batDau)) || (c.giay ? daCo + 1 : 201);
+  const so = c.giay ? soMa - 1 : soMa, ma = [];
+  if (bd < 201 || bd + so - 1 > 299) return {ok: false, msg: 'Ma de phai trong khoang 201-299'};
+  for (let i = 0; i < so; i++) { const n = bd + i; if (c.giay && n === daCo) return {ok: false, msg: 'Trung ma ' + n + ' cua de goc'}; ma.push(tien + '-' + n); }
   const trung = ma.filter(function (m) { return timDot(m) || kho().getSheetByName(m); });
   if (trung.length) return {ok: false, msg: 'Kho da co ma ' + trung.join(', ')};
-  const caMoi = c.giay ? (c.ca || c.madot) : tien + '-201';
+  const caMoi = c.giay ? (c.ca || c.madot) : ma[0];
   const ten = String(d.ten || c.ten).trim() || c.ten, phut = Number(d.phut) || c.phut, lop = String(d.lop || c.lop || '');
   const thang = String(d.thang || c.thang || (khoiMaDe(goc) === 10 ? 'K10' : 'K12'));
   let ds;
@@ -2447,8 +2453,27 @@ function gvTronDe(d) {
       tl: tl, rb: c.giay ? [] : rb};
   }); } catch (e) { return {ok: false, msg: String(e.message || e)}; }
   const r = gvNapDe({de: ds});
+  if (r && r.ok !== false && d.tieude !== undefined) try { ghiTieuDe(caMoi, d.tieude); } catch (e) {}
   if (r && r.ok !== false) { r.tron = {ma: ma, ca: caMoi, canh: Object.keys(canh), giuGoc: !c.giay && giuGoc}; }
   return r;
+}
+// Tieu de dau de in (vd KIEM TRA GIUA KI I – NAM HOC 2026–2027) rieng tung bai giay: tab TIEU DE trong kho [Ca, TieuDe]
+function docTieuDe() {
+  const sh = kho().getSheetByName('TIEU DE'), o = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { if (String(r[0]).trim()) o[String(r[0]).trim()] = String(r[1] || '').trim(); });
+  return o;
+}
+function ghiTieuDe(ca, td) {
+  const ss = kho(); let sh = ss.getSheetByName('TIEU DE');
+  if (!sh) { sh = ss.insertSheet('TIEU DE'); sh.getRange(1, 1, 1, 2).setValues([['Ca', 'TieuDe']]).setFontWeight('bold'); }
+  td = String(td || '').trim().slice(0, 120);
+  const n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]).trim() === ca) { if (td) sh.getRange(i + 2, 2).setValue(td); else sh.deleteRow(i + 2); return; }
+  if (td) sh.appendRow([ca, td]);
+}
+function gvTieuDe(d) {
+  const ca = String(d.ca || '').trim(); if (!ca || !timDot(ca)) return {ok: false, msg: 'Khong tim thay de ' + ca};
+  ghiTieuDe(ca, d.tieude); return {ok: true, tieude: String(d.tieude || '').trim().slice(0, 120)};
 }
 function hinhGoc(h, goc) {   // ten file tran (image1.png) -> hinh/<ma goc>/image1.png de ma moi van lay hinh cua de goc
   h = String(h || '').trim();
