@@ -3256,10 +3256,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     '@media print{.thanh{display:none}}@media screen{.trang{max-width:210mm;margin:12px auto;padding:12mm;box-shadow:0 1px 6px rgba(0,0,0,.25)}}' +
     'img{max-width:100%;filter:grayscale(1)}sub,sup{line-height:0}table{border-collapse:collapse}';
   // Thanh trên trang in: có nút Đóng (điện thoại / ứng dụng trên màn hình chính không có nút đóng thẻ)
-  function thanhIn(tieuDe) {
+  function thanhIn(tieuDe, chonKho) {
     var ve = JSON.stringify(location.href.split('#')[0]).replace(/</g, '\\u003c');
+    // chonKho: đề giấy in được A4 dọc (2 cột) hoặc A4 ngang chia đôi (mỗi nửa là 1 trang A5, gấp/cắt đôi)
+    var kho = chonKho ? '<span class="kho"><button type="button" data-k="doc">A4 dọc</button><button type="button" data-k="ngang">A4 ngang chia đôi</button></span>' +
+      '<script>(function(){function dat(k){document.body.classList.toggle("ngang",k==="ngang");document.getElementById("khoIn").textContent=k==="ngang"?"@page{size:A4 landscape;margin:9mm 10mm 12mm}":"";' +
+      '[].forEach.call(document.querySelectorAll(".kho button"),function(b){b.classList.toggle("on",b.getAttribute("data-k")===k)});try{localStorage.setItem("kho_in",k)}catch(e){}}' +
+      'var k="doc";try{k=localStorage.getItem("kho_in")||"doc"}catch(e){}dat(k);[].forEach.call(document.querySelectorAll(".kho button"),function(b){b.onclick=function(){dat(b.getAttribute("data-k"))}})})()<\/script>' : '<span>Khổ A4 · đen trắng</span>';
     return '<script>function dongIn(){try{window.close()}catch(e){}setTimeout(function(){location.href=' + ve + '},300)}<\/script>' +
-      '<div class="thanh"><button onclick="dongIn()">✕ Đóng</button><b>' + esc(tieuDe) + '</b><button onclick="window.print()">🖨 In / Lưu PDF</button><span>Khổ A4 · đen trắng</span></div>';
+      '<div class="thanh"><button onclick="dongIn()">✕ Đóng</button><b>' + esc(tieuDe) + '</b><button onclick="window.print()">🖨 In / Lưu PDF</button>' + kho + '</div>';
   }
 
   function htmlCau(q, so) {
@@ -3267,8 +3272,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var h = '<div class="cau"><b>Câu ' + so + '.</b> ' + q.hoi + hinh;
     if (q.loai === 'TN') {
       var dai = Math.max.apply(null, ['A', 'B', 'C', 'D'].map(function (k) { return chuSo(q.pa[k]).length + (/<img/i.test(q.pa[k]) ? 40 : 0); }));
-      var cot = dai <= 10 ? 4 : dai <= 24 ? 2 : 1;
-      h += '<div class="pa c' + cot + '">' + ['A', 'B', 'C', 'D'].map(function (k) { return '<div><b>' + k + '.</b> ' + q.pa[k] + '</div>'; }).join('') + '</div>';
+      var cot = dai <= 10 ? 4 : dai <= 24 ? 2 : 1, cotN = dai <= 16 ? 4 : dai <= 40 ? 2 : 1;   // cotN: cột rộng hơn khi in A4 ngang chia đôi
+      h += '<div class="pa c' + cot + ' n' + cotN + '">' + ['A', 'B', 'C', 'D'].map(function (k) { return '<div><b>' + k + '.</b> ' + q.pa[k] + '</div>'; }).join('') + '</div>';
     } else if (q.loai === 'DS') h += '<div class="y">' + ['A', 'B', 'C', 'D'].map(function (k, i) { return '<div><b>' + 'abcd'[i] + ')</b> ' + q.pa[k] + '</div>'; }).join('') + '</div>';
     return h + '</div>';
   }
@@ -3278,7 +3283,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '.ts{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}.made{border:1.5px solid #000;padding:3px 10px;font-weight:700}' +
       '.than{column-count:2;column-gap:7mm;column-rule:.6pt solid #000}.ph{font-weight:700;margin:6px 0 3px;break-after:avoid}.ph span{font-weight:400;font-style:italic}' +
       '.cau{break-inside:avoid;margin:0 0 5px;text-align:justify}.pa{display:grid;gap:1px 6px;margin-top:1px}.pa.c4{grid-template-columns:repeat(4,1fr)}.pa.c2{grid-template-columns:1fr 1fr}.pa.c1{grid-template-columns:1fr}' +
-      '.cau table{max-width:100%;font-size:9.5pt;margin:3px 0}.cau td{padding:1px 3px!important}.y div{margin-left:4px}.hinh{text-align:center;margin:3px 0}.het{text-align:center;font-weight:700;margin-top:8px;column-span:all}.ma{break-before:page}.ma:first-of-type{break-before:auto}';
+      '.cau table{max-width:100%;font-size:9.5pt;margin:3px 0}.cau td{padding:1px 3px!important}.y div{margin-left:4px}.hinh{text-align:center;margin:3px 0}.het{text-align:center;font-weight:700;margin-top:8px;column-span:all}.ma{break-before:page}.ma:first-of-type{break-before:auto}' +
+      // A4 ngang chia đôi: cả mã đề chảy 2 cột (trái rồi phải), mỗi cột như 1 trang A5; vạch đứt ở giữa để gấp/cắt
+      '.kho{display:inline-flex;gap:0;border-radius:8px;overflow:hidden}.kho button{border-radius:0!important;background:#3a4d70!important;color:#fff!important}.kho button.on{background:#fff!important;color:#1a2b4a!important}' +
+      '.ngang .pa.n4{grid-template-columns:repeat(4,1fr)}.ngang .pa.n2{grid-template-columns:1fr 1fr}.ngang .pa.n1{grid-template-columns:1fr}.ngang .ma{column-count:2;column-gap:16mm;column-rule:.6pt dashed #000}.ngang .than{column-count:1;column-rule:none}.ngang .het{column-span:none}.ngang .ts{flex-wrap:wrap;gap:4px 10px}.ngang .dau{font-size:10pt}' +
+      '@media screen{.ngang .trang{max-width:297mm}}';
     var trang = '';
     j.ma.forEach(function (m, i) {
       var so = m.madot.slice(-3), pn = 'p' + so;
@@ -3295,7 +3304,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       h += '<div class="het">------ HẾT ------</div></div></section>';
       trang += h;
     });
-    return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>DE-GIAY-' + esc(j.ca) + '</title><style>' + css + '</style></head><body>' + thanhIn('Đề ' + m0.ten + ' · ' + j.ma.length + ' mã') + '<div class="trang">' + trang + '</div></body></html>';
+    return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>DE-GIAY-' + esc(j.ca) + '</title><style>' + css + '</style></head><body>' + '<style id="khoIn"></style>' + thanhIn('Đề ' + m0.ten + ' · ' + j.ma.length + ' mã', true) + '<div class="trang">' + trang + '</div></body></html>';
   }
   function htmlDapAnGiay(j, dd) {
     var m0 = j.ma[0], phanTen = { TN: 'PHẦN I', DS: 'PHẦN II', TLN: 'PHẦN III' };
