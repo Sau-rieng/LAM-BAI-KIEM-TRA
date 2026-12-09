@@ -1,4 +1,4 @@
-# Bàn giao sang khung chat mới – hệ thống "Khám phá Hóa học"
+# Bàn giao sang khung chat mới – hệ thống "Khám phá Hóa học" (cập nhật 09/12/2026)
 
 Dán file này vào đầu khung chat mới (hoặc đính kèm) để Claude nắm bối cảnh.
 
@@ -59,7 +59,28 @@ Dán file này vào đầu khung chat mới (hoặc đính kèm) để Claude n�
 - Trang chủ GV có thẻ "👁 Xem như học sinh" (chọn lớp, SBD 00, mật khẩu → mở XEM-LAI tự đăng nhập, truyền qua localStorage `gv_xemhs` hết hạn 2 phút). Chỉ mở được trên máy đã đăng nhập trang GV (XEM-LAI gửi kèm `gv_tb`, server so `may_tin` của sổ đó); máy lạ nhập đúng 0000 → chặn + cảnh báo THU_TK_GV.
 - Bài/điểm/trò chơi/luyện tập của SBD …00 bị ẩn khỏi mọi thống kê trang GV (cờ `AN_GV` + `boGV(rows, cột MaHS)`); khảo sát của GV không lưu phiếu; quét vở không nhận …00. Hàm đọc dữ liệu mới cho trang GV phải lọc bằng `boGV`.
 
+## 5e. Tính năng 24/11 → 09/12/2026
+(Chi tiết từng việc: `git log` của repo. Dưới đây là chỗ cần biết khi sửa tiếp.)
+- **Làm lại câu sai** (BAI LAM SoLanLam; Biết 14 · Hiểu 7 · khác 3, đổi ở Cài đặt) + **🔁 Thống kê làm lại**: đề giấy ở 📋 Kết quả; đề iPad/khảo bài ở nút trên thẻ đề (`theoDoiLL`, `veLL` dùng chung, `gv_ll_ct` trả kèm tên HS).
+- **🎯 Nhiệm vụ luyện tập** (tab NV LUYEN, CAU HINH cột L hạn): mỗi câu sai làm đúng câu tương tự cùng YCCĐ (Biết 3 · Hiểu 2 · VD 1) rồi KT lại 5 câu; GV giao hạn + 📊 Theo dõi nhiệm vụ (`gv_nv_ct`). HS: `hs_nv_lay/nop/ktl/ktl_nop`, thẻ #nvBox ở XEM-LAI.
+- **Luyện câu tương tự trong trò chơi** (tab LUYEN TUONG TU, TT_CAN=2).
+- **Lớp gộp** (12AFTER, 12CLB): gõ 2 số cuối → `hsTheoDuoi` tìm bạn trùng đuôi, chọn tên (`j.chon`); kết quả gộp bài làm ở sổ lớp chính.
+- **CAI-APP.html** + manifest-hs.json: cài app HS trên iPhone/Android/máy tính.
+- **⚡ Khảo bài** (CAU HINH cột I Kieu = `KHAOBAI`, gv_dat truong `khaobai`): LAM-BAI từng câu có giờ riêng (tổng phút chia theo trọng số TN 1 · Đ/S 2 · TLN 2, ≥10 giây), không quay lại; `nopBai` gọi `ghiTxKhao` ghi 1 cột Điểm TX/đề/ngày (khóa Script Property `kb|ca|ngày`). Quy ước ra đề: `K-Khao-bai-5-phut.md` (dãy mã 7xx).
+- **Nộp vở**: thêm trạng thái `D` Thiếu bài (X−, −0.3; VO_TT = /^[VTRKD]$/), ô "Lần này nộp bài gì?" trước khi quét = ghi chú cột (HS thấy ở Nội dung).
+- **🖨 Trộn đề giấy trong app** (`gvTronDe`, action `gv_tronde`; xem trước `xem:true`): từ đề iPad trong kho → mã `<tiền tố>-2xx` liên tiếp từ số GV chọn (201–299; ca = mã đầu) hoặc trộn thêm từ đề giấy 1 mã. Trộn câu trong từng phần (nhóm ↳ đi liền), phương án A–D (trừ "cả A và B…" – `TRON_KHOA`), ý a–d tùy chọn; cột Goc, lời giải đổi chữ (`doiGtTN/doiGtDS`), kiến thức theo câu, hình trỏ về `hinh/<mã gốc>/` (`hinhGoc`); nạp qua `gvNapDe` (Kieu GIAY). **Tiêu đề in riêng từng bài**: kho tab `TIEU DE` (Ca|TieuDe), `gv_tieude`, `gv_degiay` trả `tieude`.
+- **Thẻ đề giấy**: 🖨 In đề các mã · 🔑 Đáp án các mã · ✎ Tiêu đề in (hàm `mo('de'|'da')`, `htmlDeGiay`, `htmlDapAnGiay`).
+- **Chấm phiếu (09/12)**: tô sai/thiếu mã đề mà đúng em → `ganKhongMa` lưu 0 điểm phần tô, ghi "Tô sai mã đề" (chế độ chấm ảnh không dừng hỏi). 📦 Bài quét trong máy: `ghepMS` ghép tờ mặt trước tô sai SBD với tờ chỉ có mặt sau; nút 📷 Chụp mặt sau từng tờ, ✎ Sửa SBD; lỗi "Khong co SBD" → `z.loiGui`, thôi tự gửi lại. Băng gửi nền (`gnBao`) có ✕ đóng (`GN.an`).
+
+## 5f. Chia kênh (09/12)
+- **Kênh phát triển app** (phiên có repo `Sau-rieng/LAM-BAI-KIEM-TRA`, và `TRO--CHOI-IPAD` khi sửa trò chơi): sửa lỗi, tính năng mới, máy chủ. Mở chat mới bằng file này; Claude tự đọc code trong repo nên không mất gì khi sang chat mới.
+- **Kênh nội dung** (không sửa code): ra đề/khảo bài/trộn đề (K1, K-Khao-bai-5-phut, Mau-dinh-dang-de, Danh-muc-kien-thuc), bộ câu trò chơi (K1-Bo-cau), mô phỏng (K3–K4), hồ sơ/báo cáo thi (K8, slide), Điểm TX (Kenh-Diem-TX). Các kênh này tải kèm file này để biết app làm được gì; cần sửa app thì chuyển sang kênh phát triển.
+- Mở rộng cho cả tổ: xem `Mo-rong-cho-to.md` (chưa chọn hướng).
+
 ## 6. Việc còn treo / nhắc GV
+- (09/12) Dán SoTheoDoi.gs bản mới (khảo bài, nhiệm vụ luyện tập, thống kê làm lại iPad, nộp vở thiếu bài, trộn đề, tiêu đề in) vào tất cả sổ.
+- Slide báo cáo: số khảo sát trên slide (104 phiếu) chưa khớp ảnh mới (107); chờ GV gửi Excel.
+- Kho DEMO chưa có trò khung Đại dương/Vũ trụ (GV thêm bằng ➕ Thêm trò khung).
 - Dán SoTheoDoi.gs mới vào tất cả sổ (nhiều thay đổi từ 17–19/11 chưa chắc đã triển khai).
 - Đổi tên file sổ 12CLB thành `SO THEO DOI 12CLB` nếu chưa triển khai bản mới.
 - Tải các md đã cập nhật lên kênh (Kenh-Diem-TX.md, K1-Ra-de.md, K1-Tron-de-giay.md, Quy-uoc-chung.md).
