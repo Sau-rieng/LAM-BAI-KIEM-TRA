@@ -72,6 +72,8 @@ Dán file này vào đầu khung chat mới (hoặc đính kèm) để Claude n�
 - **Thẻ đề giấy**: 🖨 In đề các mã · 🔑 Đáp án các mã · ✎ Tiêu đề in (hàm `mo('de'|'da')`, `htmlDeGiay`, `htmlDapAnGiay`).
 - **Chấm phiếu (09/12)**: tô sai/thiếu mã đề mà đúng em → `ganKhongMa` lưu 0 điểm phần tô, ghi "Tô sai mã đề" (chế độ chấm ảnh không dừng hỏi). 📦 Bài quét trong máy: `ghepMS` ghép tờ mặt trước tô sai SBD với tờ chỉ có mặt sau; nút 📷 Chụp mặt sau từng tờ, ✎ Sửa SBD; lỗi "Khong co SBD" → `z.loiGui`, thôi tự gửi lại. Băng gửi nền (`gnBao`) có ✕ đóng (`GN.an`).
 
+- **Lộ trình luyện tập HS yếu (11/12)** – nâng cấp 🎯 Nhiệm vụ: ① thẻ lý thuyết (kho tab `LY THUYET`: Khoi|KienThuc|LyThuyet|Sgk|Hoi|A–D|DapAn|GiaiThich; `docLyThuyet`, `gvNapLT`/`gv_nap_lt`, nạp qua 📥 Nạp đề tab LY THUYET; HS `hs_nv_lt`, dòng NV LUYEN Loai `LT`) → ② câu tương tự → ③ KT lại 5 câu từng câu có giờ (TN 30s, Đ/S–TLN 60s) ở XEM-LAI (nhà hoặc iPad). **👥 Chọn em phải làm**: gợi ý điểm < ngưỡng hoặc kiến thức đúng ≤ %, lưu theo sổ (Script Property `nvchon|<ca>`, `gv_nv_chon`; không có = mọi em có câu sai). 📊 Theo dõi: từng kiến thức trước → sau, quá hạn/nộp trễ, kiến thức thiếu thẻ. Quy ước soạn thẻ: `The-ly-thuyet.md`.
+
 ## 5f. Chia kênh (09/12)
 - **Kênh phát triển app** (phiên có repo `Sau-rieng/LAM-BAI-KIEM-TRA`, và `TRO--CHOI-IPAD` khi sửa trò chơi): sửa lỗi, tính năng mới, máy chủ. Mở chat mới bằng file này; Claude tự đọc code trong repo nên không mất gì khi sang chat mới.
 - **Kênh nội dung** (không sửa code): ra đề/khảo bài/trộn đề (K1, K-Khao-bai-5-phut, Mau-dinh-dang-de, Danh-muc-kien-thuc), bộ câu trò chơi (K1-Bo-cau), mô phỏng (K3–K4), hồ sơ/báo cáo thi (K8, slide), Điểm TX (Kenh-Diem-TX). Các kênh này tải kèm file này để biết app làm được gì; cần sửa app thì chuyển sang kênh phát triển.

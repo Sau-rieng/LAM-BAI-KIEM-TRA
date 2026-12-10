@@ -96,6 +96,7 @@ function doPost(e) {
       case 'hs_nv_nop': return json(hsNvNop(d));
       case 'hs_nv_ktl': return json(hsNvKtl(d));
       case 'hs_nv_ktl_nop': return json(hsNvKtlNop(d));
+      case 'hs_nv_lt': return json(hsNvLt(d));
       case 'hs_ks_nop': return json(hsKSNop(d));
       case 'hs_doima': return json(hsDoiMa(d));
       case 'hs_quenmk': return json(hsQuenMK(d));
@@ -178,6 +179,8 @@ function doPost(e) {
       case 'gv_ll_ct':
       case 'gv_tt_ct':
       case 'gv_nv_ct':
+      case 'gv_nv_chon':
+      case 'gv_nap_lt':
       case 'gv_kq_lay':
       case 'gv_kq_chep':
       case 'gv_giay_nop':
@@ -312,6 +315,8 @@ function doPost(e) {
         if (d.action === 'gv_ll_ct') return json(gvLlCT(d));
         if (d.action === 'gv_tt_ct') return json(gvTuongTu(d));
         if (d.action === 'gv_nv_ct') return json(gvNvCT(d));
+        if (d.action === 'gv_nv_chon') return json(gvNvChon(d));
+        if (d.action === 'gv_nap_lt') return json(gvNapLT(d));
         if (d.action === 'gv_kq_lay') return json(gvKqLay(d));
         if (d.action === 'gv_kq_chep') return json(gvKqChep(d));
         if (d.action === 'gv_tc_xoakhung') return json(gvTcXoaKhung(d));
@@ -4982,6 +4987,8 @@ function docNVRows(ma) {   // {k: {dung: {kt: {nguon:1}}, thu: n, ktl: [...]}}
     const m = String(r[1]).trim().replace(/^'/, ''); if (!m || (ma && m !== ma)) return;
     const g0 = ma ? o : (o[m] = o[m] || {}), k = String(r[2]).trim(), x = g0[k] = g0[k] || {dung: {}, thu: 0, ktl: [], luc: 0};
     const luc = r[0] instanceof Date ? r[0].getTime() : 0; if (luc > x.luc) x.luc = luc;
+    x.lt = x.lt || {};
+    if (String(r[3]) === 'LT') { if (r[6] === true) x.lt[String(r[4]).trim()] = 1; return; }
     if (String(r[3]) === 'KTL') { let ct = {}; try { ct = JSON.parse(r[7] || '{}'); } catch (e) {} x.ktl.push({luc: luc, dung: Number(r[6]) || 0, tong: ct.tong || NV_KTL, kt: ct.kt || {}}); return; }
     x.thu++;
     if (r[6] === true) { const kt = String(r[4]).trim(); (x.dung[kt] = x.dung[kt] || {})[String(r[5]).trim()] = 1; }
@@ -4989,26 +4996,72 @@ function docNVRows(ma) {   // {k: {dung: {kt: {nguon:1}}, thu: n, ktl: [...]}}
   return o;
 }
 function nvTomTat(c, r, g) {   // c = nvCanHS, r = docNVRows()[k]
-  r = r || {dung: {}, thu: 0, ktl: []};
+  r = r || {dung: {}, thu: 0, ktl: [], lt: {}};
   let can = 0, xong = 0;
-  const kt = Object.keys(c.can).map(function (t) { const n = c.can[t], d = Math.min(n, Object.keys(r.dung[t] || {}).length); can += n; xong += d; return {kt: t, md: c.md[t], can: n, xong: d}; });
-  const l = r.ktl.length ? r.ktl[r.ktl.length - 1] : null;
+  const l = r.ktl.length ? r.ktl[r.ktl.length - 1] : null, pt = function (o) { return o && o[1] ? Math.round(o[0] / o[1] * 100) : null; };
+  const kt = Object.keys(c.can).map(function (t) {
+    const n = c.can[t], d = Math.min(n, Object.keys(r.dung[t] || {}).length); can += n; xong += d;
+    return {kt: t, md: c.md[t], can: n, xong: d, lt: (r.lt || {})[t] ? 1 : 0, t: pt(c.truoc[t]), s: l ? pt(l.kt[t]) : null};
+  });
   let td = 0, tn = 0; Object.keys(c.can).forEach(function (t) { const o = c.truoc[t]; if (o) { td += o[0]; tn += o[1]; } });
   return {k: g.k, ten: g.ten, han: g.han, can: can, xong: xong, thu: r.thu, kt: kt, truoc: tn ? Math.round(td / tn * 100) : null,
-    ktl: l ? {dung: l.dung, tong: l.tong, sau: Math.round(l.dung / l.tong * 100), luc: l.luc} : null};
+    ktl: l ? {dung: l.dung, tong: l.tong, sau: Math.round(l.dung / l.tong * 100), luc: l.luc} : null, luc: r.luc || 0};
+}
+// GV duyet danh sach em phai lam (theo lop = theo so): Script Property 'nvchon|<ca>' = ["SBD", ...]; khong co = moi em co cau sai
+function nvChon(k) { try { const v = PropertiesService.getScriptProperties().getProperty('nvchon|' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function nvDuocGiao(k, ma) { const c = nvChon(k); return !c || c.indexOf(ma) >= 0; }
+function gvNvChon(d) {
+  const k = String(d.ca || '').trim(); if (!k) return {ok: false, msg: 'Thieu ma de'};
+  const P = PropertiesService.getScriptProperties();
+  if (d.tatca) P.deleteProperty('nvchon|' + k);
+  else P.setProperty('nvchon|' + k, JSON.stringify((Array.isArray(d.ds) ? d.ds : []).map(function (x) { return String(x).trim(); }).filter(String).slice(0, 200)));
+  return {ok: true, chon: nvChon(k)};
+}
+// The ly thuyet theo tung yeu cau can dat (kho tab LY THUYET): HS doc + tra loi 1 cau kiem tra hieu truoc khi luyen cau
+const HEAD_THE = ['Khoi', 'KienThuc', 'LyThuyet', 'Sgk', 'Hoi', 'A', 'B', 'C', 'D', 'DapAn', 'GiaiThich'];
+function docLyThuyet(khoi) {
+  if (MEMO && MEMO['lt' + khoi]) return MEMO['lt' + khoi];
+  const sh = kho().getSheetByName('LY THUYET'), o = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_THE.length).getValues().forEach(function (r) {
+    const kh = Number(String(r[0]).replace(/\D/g, '')) || 0, kt = String(r[1]).trim();
+    if (!kt || !String(r[2]).trim() || (khoi && kh && kh !== khoi)) return;
+    const da = String(r[9]).trim().toUpperCase();
+    o[chuKT(kt)] = {kt: kt, lt: String(r[2]), sgk: String(r[3] || '').trim(), hoi: String(r[4] || '').trim(), pa: {A: String(r[5]), B: String(r[6]), C: String(r[7]), D: String(r[8])}, da: 'ABCD'.indexOf(da) >= 0 ? da : '', gt: String(r[10] || '')};
+  });
+  if (MEMO) MEMO['lt' + khoi] = o;
+  return o;
+}
+function gvNapLT(d) {
+  const rows = Array.isArray(d.rows) ? d.rows : []; if (!rows.length) return {ok: false, msg: 'Khong co the ly thuyet'};
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const ss = kho(); let sh = ss.getSheetByName('LY THUYET');
+    if (!sh) { sh = ss.insertSheet('LY THUYET'); sh.getRange(1, 1, 1, HEAD_THE.length).setValues([HEAD_THE]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    const n = sh.getLastRow(), cu = n > 1 ? sh.getRange(2, 1, n - 1, 2).getValues() : [], viTri = {};
+    cu.forEach(function (r, i) { viTri[String(r[0]).replace(/\D/g, '') + '|' + chuKT(r[1])] = i + 2; });
+    let moi = 0, sua = 0;
+    rows.forEach(function (r0) {
+      const r = HEAD_THE.map(function (_, j) { return r0[j] == null ? '' : String(r0[j]).slice(0, 4000); });
+      if (!String(r[1]).trim() || !String(r[2]).trim()) return;
+      const key = String(r[0]).replace(/\D/g, '') + '|' + chuKT(r[1]);
+      if (viTri[key]) { sh.getRange(viTri[key], 1, 1, HEAD_THE.length).setValues([r]); sua++; } else { sh.appendRow(r); viTri[key] = sh.getLastRow(); moi++; }
+    });
+    return {ok: true, moi: moi, sua: sua};
+  } finally { lock.releaseLock(); }
 }
 function nvCuaHS(ma) {
   const G = nvDangGiao(), ks = Object.keys(G); if (!ks.length) return [];
   const kt = docKienThuc(), R = docNVRows(ma), out = [];
-  ks.forEach(function (k) { const c = nvCanHS(ma, G[k], kt); if (c && Object.keys(c.can).length) out.push(nvTomTat(c, R[k], G[k])); });
+  ks.forEach(function (k) { if (!nvDuocGiao(k, ma)) return; const c = nvCanHS(ma, G[k], kt); if (c && Object.keys(c.can).length) out.push(nvTomTat(c, R[k], G[k])); });
   return out;
 }
 function nvXacThuc(d) {
   const ma = String(d.mahs || '').trim(), hs = timHS(ma);
   if (!dungMaXem(hs, d)) return {loi: BM_MSG || 'SBD hoac ma xem bai chua dung'};
   const g = nvDangGiao()[String(d.k || '').trim()]; if (!g) return {loi: 'Nhiệm vụ này đã kết thúc hoặc chưa giao.'};
+  if (!nvDuocGiao(g.k, ma)) return {loi: 'Thầy/cô chưa giao nhiệm vụ này cho em.'};
   const c = nvCanHS(ma, g, docKienThuc()); if (!c) return {loi: 'Em chưa có bài kiểm tra này.'};
-  return {ma: ma, hs: hs, g: g, c: c, r: docNVRows(ma)[g.k] || {dung: {}, thu: 0, ktl: []}};
+  return {ma: ma, hs: hs, g: g, c: c, r: docNVRows(ma)[g.k] || {dung: {}, thu: 0, ktl: [], lt: {}}};
 }
 // Kho cau cung YCCD (bo cac de cua chinh nhiem vu): {kt: [cau]}
 function nvKho(canKT, boMa) {
@@ -5042,6 +5095,10 @@ function hsNvLay(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
   const T = nvTomTat(X.c, X.r, X.g), con = T.kt.filter(function (x) { return x.xong < x.can; });
   if (!con.length) return {ok: true, xong: true, nv: T};
+  // Buoc 1: on ly thuyet – kien thuc nao co the ly thuyet ma em chua qua thi phai doc + tra loi dung cau kiem tra hieu truoc
+  const LT = docLyThuyet(khoiLop());
+  const chuaLT = con.filter(function (x) { return LT[chuKT(x.kt)] && !(X.r.lt || {})[x.kt]; })[0];
+  if (chuaLT) { const t = LT[chuKT(chuaLT.kt)]; return {ok: true, nv: T, lt: {kt: chuaLT.kt, md: chuaLT.md, lt: t.lt, sgk: t.sgk, hoi: t.da ? t.hoi : '', pa: t.da ? t.pa : null}}; }
   const canKT = {}; con.forEach(function (x) { canKT[chuKT(x.kt)] = x.kt; });
   const kho = nvKho(canKT, X.g.madots), hang = [];
   con.forEach(function (x) {
@@ -5054,6 +5111,23 @@ function hsNvLay(d) {
   if (!hang.length) return {ok: true, het: true, nv: T, msg: 'Kho chưa đủ câu cùng yêu cầu cần đạt. Em báo thầy/cô nhé.'};
   const lo = tron(hang).slice(0, NV_LO).map(nvTronPA);
   return Object.assign({ok: true, nv: T, thieu: het}, nvGuiCau(lo, 'LUYEN', X));
+}
+// HS tra loi cau kiem tra hieu cua the ly thuyet (hoac bam "Em da doc xong" neu the khong co cau hoi)
+function hsNvLt(d) {
+  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const kt = String(d.kt || '').trim(), x = X.c.can[kt] ? kt : ''; if (!x) return {ok: false, msg: 'Kiến thức không có trong nhiệm vụ của em'};
+  const t = docLyThuyet(khoiLop())[chuKT(kt)]; if (!t) return {ok: true, dung: true, nv: nvTomTat(X.c, X.r, X.g)};
+  const chon = String(d.chon || '').trim().toUpperCase(), dung = t.da ? chon === t.da : true;
+  if (!XEM_GV && !X.hs.gv) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_NV);
+      if (!sh) { sh = ss.insertSheet(TAB_NV); sh.getRange(1, 1, 1, HEAD_NV.length).setValues([HEAD_NV]).setFontWeight('bold'); sh.setFrozenRows(1); }
+      sh.appendRow([new Date(), "'" + X.ma, X.g.k, 'LT', kt, 'LT', dung, chon.slice(0, 5)]);
+    } finally { lock.releaseLock(); }
+  }
+  if (dung) (X.r.lt = X.r.lt || {})[kt] = 1;
+  return {ok: true, dung: dung, dapan: t.da, gt: t.gt, nv: nvTomTat(X.c, X.r, X.g)};
 }
 function hsNvNop(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
@@ -5121,9 +5195,13 @@ function gvNvCT(d) {
     if (laGV(h.mahs)) return;
     const c = nvCanHS(h.mahs, g, kt, deMap);
     if (!c) { hs.push({mahs: h.mahs, hoten: h.hoten, chua: true}); return; }
-    const T = nvTomTat(c, (R[h.mahs] || {})[k], g); T.mahs = h.mahs; T.hoten = h.hoten; T.diem = c.diem; delete T.ten; hs.push(T);
+    const T = nvTomTat(c, (R[h.mahs] || {})[k], g); T.mahs = h.mahs; T.hoten = h.hoten; T.diem = c.diem; delete T.ten;
+    T.ktAll = {}; Object.keys(c.truoc).forEach(function (t) { T.ktAll[t] = c.truoc[t]; });   // ti le dung tung kien thuc trong bai (de goi y em yeu)
+    hs.push(T);
   });
-  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs};
+  const LT = docLyThuyet(khoiLop());
+  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), soLT: Object.keys(LT).length,
+    thieuLT: Object.keys(hs.reduce(function (o, h) { (h.kt || []).forEach(function (x) { if (!LT[chuKT(x.kt)]) o[x.kt] = 1; }); return o; }, {}))};
 }
 // Kien thuc thieu cau luyen: ghi vao cache chung de GV thay va nho AI soan (khong chan HS)
 function ghiCanThem(khoi, ds) {
