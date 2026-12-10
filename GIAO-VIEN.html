@@ -649,7 +649,7 @@ select.chon{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px 
 .thLoai{display:block;font-size:11px;font-weight:600;color:#6b7a90;white-space:nowrap;margin-top:1px}
 .qDiemD{line-height:1.7}
 .tlBanD{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#eef6ff;border:1px solid #c9dbf3;font-size:15px}.tlBanD .btn2{padding:5px 10px;margin-left:6px}
-.qKQ::after{content:'✕';position:absolute;right:10px;top:6px;font-size:15px;opacity:.75}.kqTai{margin-top:12px;display:flex;flex-direction:column;gap:6px}.qMayNut{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}.qMayNut .btn2{padding:6px 12px;font-size:14px}.qSuaSbd{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}.qSuaSbd select{font:inherit;font-weight:400;max-width:230px}.qNhay{outline:3px solid #f5a524;border-radius:10px;transition:outline .3s}#guiNen .gnX{float:right;margin:-4px -6px 0 8px;background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.8}.qMay{margin-top:14px;border:1.5px solid #c9dbf3;border-radius:14px;padding:12px 14px;background:#f5f9ff}.qMay h3{margin:0 0 4px;font-size:16px}.qMay .hangNut{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}.qMayDs{display:grid;gap:4px;margin-top:6px;font-size:14px}.qMayDs div{padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #e3ebf6}.qMayDs .nhanCanh{color:#b3261e;font-size:13px}.qMayTong{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f1d58a;font-size:14px}.qMayTong button{font:inherit;color:var(--xanhDam,#1a56db);background:none;border:0;padding:2px 0;text-decoration:underline;cursor:pointer;text-align:left}
+.qKQ::after{content:'✕';position:absolute;right:10px;top:6px;font-size:15px;opacity:.75}.qAnhMay{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.qAnhMay figure{margin:0;flex:1 1 240px;max-width:100%}.qAnhMay figcaption{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}.qAnhMay img{width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#fff}.kqTai{margin-top:12px;display:flex;flex-direction:column;gap:6px}.qMayNut{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}.qMayNut .btn2{padding:6px 12px;font-size:14px}.qSuaSbd{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}.qSuaSbd select{font:inherit;font-weight:400;max-width:230px}.qNhay{outline:3px solid #f5a524;border-radius:10px;transition:outline .3s}#guiNen .gnX{float:right;margin:-4px -6px 0 8px;background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.8}.qMay{margin-top:14px;border:1.5px solid #c9dbf3;border-radius:14px;padding:12px 14px;background:#f5f9ff}.qMay h3{margin:0 0 4px;font-size:16px}.qMay .hangNut{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}.qMayDs{display:grid;gap:4px;margin-top:6px;font-size:14px}.qMayDs div{padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #e3ebf6}.qMayDs .nhanCanh{color:#b3261e;font-size:13px}.qMayTong{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f1d58a;font-size:14px}.qMayTong button{font:inherit;color:var(--xanhDam,#1a56db);background:none;border:0;padding:2px 0;text-decoration:underline;cursor:pointer;text-align:left}
 .qKQ{position:absolute;left:10px;right:10px;top:10px;border-radius:12px;padding:12px 30px 12px 14px;cursor:pointer;font-size:19px;line-height:1.35;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);text-align:center}.qKQ small{display:block;font-size:14px;opacity:.9}.qKQ.cho{background:#b06000}.qKQ.ok{background:#137333}.qKQ.loi{background:#c5221f}.qKQ.xanh{background:#1a56db}
 .qKhung.khongCam video,.qKhung.khongCam canvas{display:none}.qKhung.khongCam{min-height:120px}
 .qMoi{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#e6f4ea;border-radius:10px;padding:10px 12px;font-size:16px}.qMoi b.d{font-size:20px}
@@ -3051,6 +3051,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (p && z.anh) them.innerHTML = '<span class="sub">🔗 Mặt sau ở tờ SBD ' + esc(p.sbd) + ' · ' + esc(tenL[p.sbd] || '') + ' – khi chấm, chọn SBD này cho tờ này.</span>';
       else if (p) { var nc = row.querySelector('.nhanCanh'); if (nc && /Chưa quét mặt trước/.test(nc.textContent)) nc.outerHTML = '<div class="sub">🔗 Mặt trước là tờ tô sai SBD ' + esc(hien(p.sbd)) + ' – khi chấm, chọn SBD ' + esc(z.sbd) + '.</div>'; }
       else if (!z.anh && z.sau) them.innerHTML = '<span class="sub">Quét lại mặt trước của em bằng ⚡ Quét nhanh – máy tự ghép với mặt sau này.</span>';
+      if (z.anh || z.sau) them.insertAdjacentHTML('afterbegin', '<button type="button" class="btn2 qXemAnh">👁 Xem ảnh</button>');
       if (coTL && z.anh && !z.sau && !p) them.insertAdjacentHTML('beforeend', '<button type="button" class="btn2 qChupSau">📷 Chụp mặt sau</button>');
       if (z.loiGui || (z.anh && !/^\d{8}$/.test(z.sbd || '') && !p && dsSbd.length)) {
         them.insertAdjacentHTML('beforeend', (z.loiGui ? '<div class="nhanCanh">⚠ Không gửi được: ' + esc(z.loiGui) + '</div>' : '') +
@@ -3058,6 +3059,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }
       if (!them.innerHTML) return;
       row.appendChild(them);
+      // 👁 Xem ảnh mặt trước / mặt sau đang lưu trong máy (bấm cả dòng SBD cũng mở)
+      var xa = them.querySelector('.qXemAnh'), moAnh = function () {
+        var hop = row.querySelector('.qAnhMay');
+        if (hop) { hop.remove(); xa.textContent = '👁 Xem ảnh'; return; }
+        var src = function (a) { return typeof a === 'string' ? a : a instanceof Blob ? URL.createObjectURL(a) : ''; };
+        hop = document.createElement('div'); hop.className = 'qAnhMay';
+        hop.innerHTML = (z.anh ? '<figure><figcaption>Mặt trước</figcaption><img alt="Ảnh mặt trước phiếu" src="' + esc(src(z.anh)) + '"></figure>' : '') +
+          (z.sau ? '<figure><figcaption>Mặt sau</figcaption><img alt="Ảnh mặt sau" src="' + esc(src(z.sau)) + '"></figure>' : '');
+        [].forEach.call(hop.querySelectorAll('img'), function (im) { im.onclick = function () { var w = window.open(''); if (w) w.document.write('<body style="margin:0;background:#111"><img src="' + im.src + '" style="width:100%">'); }; });
+        row.insertBefore(hop, them); xa.textContent = '✕ Đóng ảnh';
+      };
+      if (xa) { xa.onclick = moAnh; var dau = row.firstElementChild; if (dau && dau.tagName === 'B') { dau.style.cursor = 'pointer'; dau.onclick = moAnh; } }
       var cs = them.querySelector('.qChupSau'); if (cs) cs.onclick = function () {
         var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';   // không đặt capture: iPhone cho chọn cả Thư viện ảnh
         f.onchange = function () {
