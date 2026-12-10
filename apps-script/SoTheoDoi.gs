@@ -180,6 +180,7 @@ function doPost(e) {
       case 'gv_tt_ct':
       case 'gv_nv_ct':
       case 'gv_nv_chon':
+      case 'gv_nv_hs':
       case 'gv_nap_lt':
       case 'gv_kq_lay':
       case 'gv_kq_chep':
@@ -316,6 +317,7 @@ function doPost(e) {
         if (d.action === 'gv_tt_ct') return json(gvTuongTu(d));
         if (d.action === 'gv_nv_ct') return json(gvNvCT(d));
         if (d.action === 'gv_nv_chon') return json(gvNvChon(d));
+        if (d.action === 'gv_nv_hs') return json(gvNvHS(d));
         if (d.action === 'gv_nap_lt') return json(gvNapLT(d));
         if (d.action === 'gv_kq_lay') return json(gvKqLay(d));
         if (d.action === 'gv_kq_chep') return json(gvKqChep(d));
@@ -5202,6 +5204,19 @@ function gvNvCT(d) {
   const LT = docLyThuyet(khoiLop());
   return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), soLT: Object.keys(LT).length,
     thieuLT: Object.keys(hs.reduce(function (o, h) { (h.kt || []).forEach(function (x) { if (!LT[chuKT(x.kt)]) o[x.kt] = 1; }); return o; }, {}))};
+}
+// Ho so 1 em: moi nhiem vu / lo trinh da giao cho em (ke ca da qua han) – tien do, dung han, truoc -> sau tung kien thuc
+function gvNvHS(d) {
+  MEMO = {};
+  const ma = String(d.mahs || '').trim(), G = nvDangGiao(), kt = docKienThuc(), R = docNVRows(ma), out = [];
+  Object.keys(G).forEach(function (k) {
+    const g = G[k]; if (!nvDuocGiao(k, ma)) return;
+    const c = nvCanHS(ma, g, kt); if (!c || !Object.keys(c.can).length) return;
+    const T = nvTomTat(c, R[k], g), han = g.han ? g.han + 864e5 - 1 : 0, xong = T.xong >= T.can && T.ktl;
+    T.diem = c.diem; T.tt = xong ? (han && T.ktl.luc > han ? 'tre' : 'xong') : (han && Date.now() > han ? 'quahan' : T.thu ? 'dang' : 'chua');
+    out.push(T);
+  });
+  return {ok: true, nv: out};
 }
 // Kien thuc thieu cau luyen: ghi vao cache chung de GV thay va nho AI soan (khong chan HS)
 function ghiCanThem(khoi, ds) {
