@@ -54,7 +54,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 .dem{margin-top:10px;font-size:18px;text-align:center;background:var(--bg);border-radius:10px;padding:8px}
 .dem b{font-size:24px;font-variant-numeric:tabular-nums}
 .tt.dangcho{color:var(--pri)}
-.thCong{background:#eef8ee}.txCongChk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.txCongChk input{width:18px;height:18px;flex:none}.dcC{background:#f4f7ff;text-align:center}.dcT{background:#e3ecff}.dcCai{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.dcCai summary{cursor:pointer;font-weight:600}.dcBai{display:flex;flex-direction:column;gap:4px;margin:8px 0}.dcBai label{display:flex;gap:8px;align-items:baseline;font-size:14px}.dcBai input{width:18px;height:18px;flex:none;align-self:center}.dcBai small{color:var(--muted)}.dcVo{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin:6px 0}.dcVo input{width:70px;font:inherit;padding:3px 6px}.hsTabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px;position:sticky;top:0;z-index:3;background:var(--bg,#f4f6fb)}.hsTabs button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.hsTabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dcXem{border:0;background:none;font:inherit;color:var(--pri);cursor:pointer;text-decoration:underline dotted;padding:2px 6px}.dcXem.dcCuoi{font-weight:800}td.dcCong{background:#f2faf2}.dcNen{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.dcHop{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)}.dcHop h2{margin:0 0 10px}.dcHop h3{margin:14px 0 4px;font-size:15px}.dcDong0{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;cursor:pointer}.dcDong{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eef1f5;font-size:14px}.dcDong b{white-space:nowrap;color:#1e8e3e}.dcDong b.am{color:#c5221f}.dcTong{font-weight:700;border-bottom:0}.dcLon{font-size:16px;border-top:2px solid var(--line);margin-top:6px}.dcDau b{color:var(--ink)}.thCong{background:#eef8ee}.txCongChk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.txCongChk input{width:18px;height:18px;flex:none}.dcC{background:#f4f7ff;text-align:center}.dcT{background:#e3ecff}.dcCai{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.dcCai summary{cursor:pointer;font-weight:600}.dcBai{display:flex;flex-direction:column;gap:4px;margin:8px 0}.dcBai label{display:flex;gap:8px;align-items:baseline;font-size:14px}.dcBai input{width:18px;height:18px;flex:none;align-self:center}.dcBai small{color:var(--muted)}.dcVo{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin:6px 0}.dcVo input{width:70px;font:inherit;padding:3px 6px}.hsTabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px;position:sticky;top:0;z-index:3;background:var(--bg,#f4f6fb)}.hsTabs button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.hsTabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .nvEmThe{border-top:1px solid var(--line);padding:10px 0}.nvEmThe svg{width:100%;height:auto;max-width:640px}
 .mucTong{display:inline-flex;flex-direction:column;align-items:center;border:4px solid;border-radius:50%;width:108px;height:108px;justify-content:center;margin:6px 0 12px}.mucTong b{font-size:28px}.mucTong span{font-size:11px;color:var(--muted);text-align:center}
 .mucH{display:grid;grid-template-columns:minmax(150px,230px) 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.mucBar{height:14px;background:#e6e9f0;border-radius:999px;overflow:hidden}.mucBar i{display:block;height:100%;border-radius:999px}.mucH b{text-align:right}
@@ -1219,6 +1219,28 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   // Cột "Lên bảng" = điểm cộng: không tính TB TX, cộng vào Điểm cộng
   function laCong(T, id) { return (T.cong || []).indexOf(id) >= 0; }
+  // Bấm Điểm cộng / Điểm cuối: liệt kê từng khoản (điểm cao nhất lấy ở bài nào, từng lần nộp vở, từng cột Lên bảng)
+  function moDcChiTiet(ten, ma, T, DC) {
+    var d = DC && DC.hs[ma]; if (!d) return;
+    var TENVO = { V: 'Đúng hạn', T: 'Trễ', D: 'Thiếu bài', R: 'Vở trống', K: 'Không nộp' }, cs = function (v) { v = Math.round(v * 100) / 100; return (v > 0 ? '+' : v < 0 ? '−' : '') + diem(Math.abs(v)); };
+    var tenBai = {}; (DC.bai || []).forEach(function (b) { tenBai[b.k] = b.ten; });
+    var np = (T && T.nop && T.nop[ma]) || {}, vo = ((T && T.vocot) || []).filter(function (c) { return np[c.id]; });
+    var dm = (T && T.diem && T.diem[ma]) || {}, lb = ((T && T.cot) || []).filter(function (c) { return (T.cong || []).indexOf(c.id) >= 0 && dm[c.id] !== undefined; });
+    var h = '<h2>' + esc(ten) + '</h2>' +
+      '<div class="dcDong dcDau"><span>Điểm cao nhất' + (d.caoBai ? ' · ' + esc(tenBai[d.caoBai] || d.caoBai) : '') + '</span><b>' + (d.cao === null ? '–' : diem(d.cao)) + '</b></div>' +
+      '<h3>📗 Nộp vở (' + vo.length + ' lần)</h3>' + (vo.length ? vo.map(function (c) { var t = np[c.id], v = (DC.vo || {})[t] || 0; return '<div class="dcDong"><span>' + esc(txNgay(c.id).replace('📗 ', '')) + (c.ghichu && c.ghichu !== 'Nộp vở' ? ' · ' + esc(c.ghichu) : '') + ' · ' + TENVO[t] + '</span><b class="' + (v < 0 ? 'am' : '') + '">' + cs(v) + '</b></div>'; }).join('') : '<p class="sub">Chưa có lần nộp vở nào.</p>') +
+      '<div class="dcDong dcTong"><span>Cộng từ nộp vở</span><b>' + cs(d.vo) + '</b></div>' +
+      '<h3>➕ Lên bảng (' + lb.length + ' lần)</h3>' + (lb.length ? lb.map(function (c) { return '<div class="dcDong"><span>' + esc(txNgay(c.id)) + (c.ghichu ? ' · ' + esc(c.ghichu) : '') + '</span><b>' + cs(dm[c.id]) + '</b></div>'; }).join('') : '<p class="sub">Chưa có cột Lên bảng nào.</p>') +
+      '<div class="dcDong dcTong"><span>Cộng từ lên bảng</span><b>' + cs(d.len) + '</b></div>' +
+      '<div class="dcDong dcTong dcLon"><span>Điểm cộng = vở + lên bảng</span><b>' + cs(d.cong) + '</b></div>' +
+      '<div class="dcDong dcTong dcLon"><span>Điểm cuối = ' + (d.cao === null ? '–' : diem(d.cao)) + ' ' + (d.cong < 0 ? '−' : '+') + ' ' + diem(Math.abs(d.cong)) + '</span><b>' + (d.tong === null ? '–' : diem(d.tong)) + '</b></div>' +
+      '<p class="sub">Hệ số nộp vở mỗi lần: ' + ['V', 'T', 'D', 'R', 'K'].map(function (k) { return TENVO[k] + ' ' + cs((DC.vo || {})[k] || 0); }).join(' · ') + ' (sửa ở Điểm TX → ⚙ Cách tính).</p>';
+    var nen = document.createElement('div'); nen.className = 'dcNen'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true');
+    nen.innerHTML = '<div class="dcHop"><button type="button" class="dcDong0" aria-label="Đóng">✕</button>' + h + '</div>';
+    document.body.appendChild(nen);
+    var dong = function () { nen.remove(); document.removeEventListener('keydown', esc1); }, esc1 = function (e) { if (e.key === 'Escape') dong(); };
+    nen.onclick = function (e) { if (e.target === nen) dong(); }; nen.querySelector('.dcDong0').onclick = dong; document.addEventListener('keydown', esc1);
+  }
   // ⚙ Cách tính điểm cuối: chọn bài lấy điểm cao nhất + điểm cộng mỗi lần nộp vở
   function dcCaiDatHtml(DC) {
     var TEN = { V: 'Đúng hạn', T: 'Trễ', D: 'Thiếu bài', R: 'Vở trống', K: 'Không nộp' };
@@ -1447,10 +1469,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var tb = ds.length ? Math.round(ds.reduce(function (a, v) { return a + v; }, 0) / ds.length * 100) / 100 : null;
       var dc = DC && DC.hs[x.mahs];
       b += '<tr><td>' + (i + 1) + '</td><td class="tn">' + esc(x.hoten) + '</td>' + T.cot.map(function (c) { var v = dm[c.id], st = (T.nop[x.mahs] || {})[c.id]; if (v === undefined && st) return voO(st); return '<td class="' + (v === undefined ? '' : mauDiem(v)) + '">' + (v === undefined ? '' : diem(v)) + '</td>'; }).join('') + (coVo ? (function () { var t = voTong(T, x.mahs); return '<td class="voC"><b>' + (t === null ? '' : (t > 0 ? '+' : '') + diem(t)) + '</b></td>'; })() : '') + '<td class="tbC"><b>' + (tb === null ? '–' : diem(tb)) + '</b></td>' +
-        (DC ? '<td class="dcC" title="' + esc(dc && dc.caoBai ? (DC.ten[dc.caoBai] || dc.caoBai) : '') + '">' + (dc && dc.cao !== null ? diem(dc.cao) : '–') + '</td><td class="dcC" title="' + (dc ? 'Vở ' + diem(dc.vo) + ' · Lên bảng ' + diem(dc.len) : '') + '">' + (dc && dc.cong ? (dc.cong > 0 ? '+' : '') + diem(dc.cong) : '') + '</td><td class="dcC dcT"><b>' + (dc && dc.tong !== null ? diem(dc.tong) : '–') + '</b></td>' : '') + '</tr>';
+        (DC ? '<td class="dcC" title="' + esc(dc && dc.caoBai ? (DC.ten[dc.caoBai] || dc.caoBai) : '') + '">' + (dc && dc.cao !== null ? diem(dc.cao) : '–') + '</td><td class="dcC"><button type="button" class="dcXem" data-ma="' + esc(x.mahs) + '" title="Xem điểm cộng từ đâu">' + (dc && dc.cong ? (dc.cong > 0 ? '+' : '') + diem(dc.cong) : '0') + '</button></td><td class="dcC dcT"><button type="button" class="dcXem dcCuoi" data-ma="' + esc(x.mahs) + '"><b>' + (dc && dc.tong !== null ? diem(dc.tong) : '–') + '</b></button></td>' : '') + '</tr>';
     });
     bg.innerHTML = b + '</tbody></table></div><div id="txMenu"></div>' + (DC ? dcCaiDatHtml(DC) : (j.dc && j.dc.loi ? '<p class="loi">Điểm cuối: ' + esc(j.dc.loi) + '</p>' : '<p class="sub">Cột Điểm cuối cần sổ cập nhật bản mới (dán SoTheoDoi.gs mới).</p>'));
-    if (DC) ganDcCaiDat(l, j);
+    if (DC) { ganDcCaiDat(l, j); [].forEach.call(bg.querySelectorAll('.dcXem'), function (b) { b.onclick = function () { var x2 = j.hs.filter(function (q) { return q.mahs === b.getAttribute('data-ma'); })[0]; moDcChiTiet(x2 ? x2.hoten : '', b.getAttribute('data-ma'), T, DC); }; }); }
     [].forEach.call(bg.querySelectorAll('.txCotN'), function (n) {
       n.onclick = function () {
         var c = T.cot.filter(function (z) { return z.id === n.getAttribute('data-id'); })[0], mn = $('txMenu');
@@ -5386,7 +5408,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var tongTB = 0, soTB = 0, duoi5 = 0, DCL = j.dc && j.dc.hs ? j.dc : null;
     var h = '<table><thead><tr><th class="tn">Học sinh</th>';
     j.dot.forEach(function (d) { h += '<th title="' + esc(d.ten) + '"' + (d.tro ? ' class="troO"' : '') + '>' + esc(d.nhan) + (d.loai ? '<small class="thLoai">' + esc(d.loai) + '</small>' : '') + '</th>'; });
-    h += '<th>TB</th>' + (DCL ? '<th title="Điểm cuối = cao nhất các bài đã chọn + điểm cộng (nộp vở + lên bảng). Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
+    h += '<th>TB</th>' + (DCL ? '<th title="Nộp vở + lên bảng. Bấm số để xem từng khoản">Điểm cộng</th><th title="Điểm cuối = cao nhất các bài đã chọn + điểm cộng (nộp vở + lên bảng). Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
     var canhBao = 0;
     j.hs.forEach(function (x) {
       var t = 0, n = 0;
@@ -5406,7 +5428,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (tb !== null) { tongTB += tb; soTB++; if (tb < 5) duoi5++; }
       var nc = (j.choi || []).filter(function (c) { return c.mahs === x.mahs; }).length;
       var dcx = DCL && DCL.hs[x.mahs];
-      h += '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td>' + (DCL ? '<td class="tb" title="' + (dcx ? 'Cao nhất ' + (dcx.cao === null ? '–' : diem(dcx.cao)) + ' + cộng ' + diem(dcx.cong) : '') + '">' + (dcx && dcx.tong !== null ? diem(dcx.tong) : '–') + '</td>' : '') + '<td>' + (nc || '–') + '</td></tr>';
+      h += '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td>' + (DCL ? '<td class="dcCong"><button type="button" class="dcXem" data-ma="' + esc(x.mahs) + '" title="Xem điểm cộng từ đâu">' + (dcx && dcx.cong ? (dcx.cong > 0 ? '+' : '') + diem(dcx.cong) : '0') + '</button></td>' +
+        '<td class="tb"><button type="button" class="dcXem dcCuoi" data-ma="' + esc(x.mahs) + '" title="Xem cách ra điểm cuối">' + (dcx && dcx.tong !== null ? diem(dcx.tong) : '–') + '</button></td>' : '') + '<td>' + (nc || '–') + '</td></tr>';
     });
     h += '<tr class="tblop"><td class="tn">TB lớp</td>';
     j.dot.forEach(function (d) {
@@ -5414,7 +5437,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       j.hs.forEach(function (x) { var b = m[x.mahs + '|' + d.madot]; if (b) { t += b.diem; n++; } });
       h += '<td>' + (n ? diem(lam2(t / n)) : '–') + '</td>';
     });
-    h += '<td></td>' + (DCL ? '<td></td>' : '') + '<td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
+    h += '<td></td>' + (DCL ? '<td></td><td></td>' : '') + '<td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
     var ct = j.dot.map(function (d) { return '<b>' + esc(d.nhan) + '</b>: ' + esc(d.ten); }).join('<br>') + (coNghieng(j) ? '<br>' + CHU_NGHIENG : '');
     card.innerHTML = '<h2>Lớp ' + esc(j.lop) + '</h2>' +
       '<div class="tk tk3"><div><b>' + j.hs.length + '</b><span>Học sinh</span></div><div><b>' + j.dot.length + '</b><span>' + (j.dot.some(function (d) { return d.tro; }) ? 'Bài KT + buổi trò chơi' : 'Bài kiểm tra') + '</span></div>' +
@@ -5430,6 +5453,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<button class="btn2" id="btnNXLop" style="margin-top:8px;width:100%">✨ Nhận xét cả lớp theo đợt (AI viết, thầy/cô duyệt)</button>';
     box.innerHTML = ''; box.appendChild(card);
     [].forEach.call(card.querySelectorAll('.tn button'), function (b) { b.onclick = function () { veMotHS(b.getAttribute('data-ma')); }; });
+    [].forEach.call(card.querySelectorAll('.dcXem'), function (b) { b.onclick = function () { var x2 = j.hs.filter(function (q) { return q.mahs === b.getAttribute('data-ma'); })[0]; moDcChiTiet(x2 ? x2.hoten : '', b.getAttribute('data-ma'), HS_DL.tx, DCL); }; });
     if ($('bdChiYeu')) $('bdChiYeu').onclick = function () { var bg = card.querySelector('.bang'), on = bg.classList.toggle('chiYeu'); this.textContent = on ? 'Xem cả lớp' : '⚠ Chỉ xem ' + canhBao + ' em cần chú ý'; };
     veChonBai();
     $('btnTaiLop').onclick = xuatLop;
