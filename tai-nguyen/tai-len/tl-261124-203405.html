@@ -2515,21 +2515,36 @@
       renderQuizQuestion();
     });
   
-    /* ===== LINK YOUTUBE (dán link video của bạn vào url; để trống '' thì mở trang tìm kiếm YouTube) ===== */
-    const LESSON_VIDEO_URL = '';
+    /* ===== LINK YOUTUBE (clip đầu = nút chính; các clip sau hiện ở dòng "Clip khác"; luôn có "Tìm thêm") ===== */
+    /* mỗi clip: [mã YouTube, ngôn ngữ, mô tả]; clip đầu là nút chính */
+    const LESSON_VIDEOS = [['ne6xC_PDl7o','VI','Hóa 12 KNTT – Bài 12 Đại cương polymer'],['Bu3nfyrljog','VI','Giảng bài 12: Đại cương về polymer']];
     const LESSON_VIDEO_QUERY = 'đại cương polymer trùng hợp trùng ngưng hóa 12';
     const EXP_VIDEOS = {
-      vidThermo: { url: '', query: 'thí nghiệm polymer nhiệt dẻo nhiệt rắn đun nóng' },
-      vidSyn: { url: '', query: 'thí nghiệm trùng hợp trùng ngưng tổng hợp polymer nylon-6,6' }
+      vidThermo: { ds: [['1cvpciDk1FM','EN','Thermoset vs thermoplastic – hơ lửa'],['iMwfrizt1hU','EN','Thermoplastic & thermoset polymers'],['4UFmyfDjbXw','TH','Đun nóng nhựa nhiệt dẻo/nhiệt rắn']], query: 'thí nghiệm polymer nhiệt dẻo nhiệt rắn đun nóng' },
+      vidSyn: { ds: [['HTh_5CWMSoQ','EN','Making nylon (kéo sợi nylon)'],['ZI7DWkTI6xs','中/EN','Preparation of nylon-6,6'],['Z1yhoAdhG5A','IT','Sintesi del nylon 6,6'],['TKZepEjZEAw','EN','Nylon rope trick']], query: 'thí nghiệm trùng hợp trùng ngưng tổng hợp polymer nylon-6,6' }
     };
     (function () {
       const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
-      const a = document.getElementById('lessonVideoLink');
-      if (a) a.href = LESSON_VIDEO_URL || yt(LESSON_VIDEO_QUERY);
-      Object.keys(EXP_VIDEOS).forEach(id => {
-        const el = document.getElementById(id), c = EXP_VIDEOS[id];
-        if (el) el.href = c.url || yt(c.query);
-      });
+      const u = v => 'https://www.youtube.com/watch?v=' + v;
+      const them = (el, ds, q) => {
+        if (!el) return;
+        el.href = ds.length ? u(ds[0][0]) : yt(q);
+        if (ds.length) el.title = '[' + ds[0][1] + '] ' + ds[0][2];
+        const p = document.createElement('div');
+        p.style.cssText = 'margin-top:6px;font-size:.78rem;line-height:1.7;color:#475569';
+        p.appendChild(document.createTextNode('Clip khác: '));
+        ds.slice(1).concat([['', '🔎', 'Tìm thêm']]).forEach((c, i) => {
+          const a = document.createElement('a');
+          a.href = c[0] ? u(c[0]) : yt(q); a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.style.cssText = 'color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap';
+          a.textContent = c[0] ? '[' + c[1] + '] ' + c[2] : '🔎 Tìm thêm';
+          if (i) p.appendChild(document.createTextNode(' · '));
+          p.appendChild(a);
+        });
+        el.insertAdjacentElement('afterend', p);
+      };
+      them(document.getElementById('lessonVideoLink'), LESSON_VIDEOS, LESSON_VIDEO_QUERY);
+      Object.keys(EXP_VIDEOS).forEach(id => them(document.getElementById(id), EXP_VIDEOS[id].ds, EXP_VIDEOS[id].query));
     })();
   </script>
 </body>
