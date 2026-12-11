@@ -617,7 +617,7 @@ function xemLaiTiep(ma, hs, ketqua) {
     const T = docTX(), dm = T.diem[ma] || {}, tb = {}; voTabs().forEach(function (x) { tb[x.id] = x.ten; });
     tx = T.cot.map(function (c) { return {ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id], cong: T.cong.indexOf(c.id) >= 0}; });
     const av = docAnhVo();
-    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {id: c.id, anh: !!av[c.id + '|' + ma], ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
+    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {id: c.id, anh: (av[c.id + '|' + ma] || []).length, ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
   } catch (e) {}
   // Bang diem cua em: moi bai kiem tra em da lam (ke ca de chua mo xem lai: chi diem, khong cau hoi/dap an); de giay nhieu ma = 1 dong
   const bang = [], daCa = {};
@@ -3062,41 +3062,46 @@ function gvVoTab(d) {
   PropertiesService.getScriptProperties().setProperty('vo_tab', JSON.stringify(ra));
   return {ok: true, votab: ra};
 }
-// ---- Anh bai trong vo (GV chup / tai len khi can): 1 anh / em / lan nop; luu Drive BAI LAM HOC SINH/<lop>/ANH NOP VO/<ngay>; GV va HS (cua em) xem duoc
-const TAB_AV = 'ANH VO', HEAD_AV = ['Cot', 'MaHS', 'FileId', 'ThoiGian'];
-function docAnhVo() {
+// ---- Anh bai trong vo: GV chup / tai len (Trang '') hoac chup trang vo A4 co QR (VT<SBD><trang> -> Trang = so trang); moi (lan nop, em, trang) 1 anh
+// Drive BAI LAM HOC SINH/<lop>/ANH NOP VO/<ngay>; GV va HS (cua em) xem duoc
+const TAB_AV = 'ANH VO', HEAD_AV = ['Cot', 'MaHS', 'FileId', 'ThoiGian', 'Trang'];
+function docAnhVo() {   // {'id|ma': [{f, trang}]}
   if (MEMO && MEMO.anhVo) return MEMO.anhVo;
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_AV), m = {};
-  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function (r) {
-    const id = String(r[0]).trim(), ma = String(r[1]).trim().replace(/^'/, ''); if (id && ma && r[2]) m[id + '|' + ma] = String(r[2]);
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_AV.length).getValues().forEach(function (r) {
+    const id = String(r[0]).trim(), ma = String(r[1]).trim().replace(/^'/, ''); if (!id || !ma || !r[2]) return;
+    (m[id + '|' + ma] = m[id + '|' + ma] || []).push({f: String(r[2]), trang: String(r[4] || '').replace(/^'/, '')});
   });
+  Object.keys(m).forEach(function (k) { m[k].sort(function (x, y) { return (Number(x.trang) || 0) - (Number(y.trang) || 0); }); });
   if (MEMO) MEMO.anhVo = m;
   return m;
 }
 function gvVoAnh(d) {
-  const id = String(d.id || '').trim(), ma = String(d.mahs || '').trim();
+  const id = String(d.id || '').trim(), ma = String(d.mahs || '').trim(), trang = /^\d{1,3}$/.test(String(d.trang || '')) ? String(Number(d.trang)) : '';
   if (!laVo(id) || !/^\d{4}-\d{2}-\d{2}#/.test(id)) return {ok: false, msg: 'Lan nop khong hop le'};
   const hs = dsLopTX().filter(function (h) { return h.mahs === ma; })[0]; if (!hs) return {ok: false, msg: 'Em ' + ma + ' khong co trong lop'};
   const xoa = !!d.xoa;
   if (!xoa && !/^data:image\/jpeg;base64,/.test(String(d.anh || ''))) return {ok: false, msg: 'Thieu anh'};
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const sh = layTab(TAB_AV, HEAD_AV), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 3).getValues() : [];
-    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === id && String(v[i][1]).trim().replace(/^'/, '') === ma) {
+    const sh = layTab(TAB_AV, HEAD_AV), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, HEAD_AV.length).getValues() : [];
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === id && String(v[i][1]).trim().replace(/^'/, '') === ma && String(v[i][4] || '').replace(/^'/, '') === trang) {
       try { DriveApp.getFileById(String(v[i][2])).setTrashed(true); } catch (e) {}
       sh.deleteRow(i + 2);
     }
     if (xoa) return {ok: true, xoa: true};
     const tm = layThuMuc(layThuMuc(layThuMuc(layThuMuc(DriveApp.getRootFolder(), THU_MUC_GOC), lopNay()), 'ANH NOP VO'), id.slice(0, 10));
-    const f = tm.createFile(Utilities.newBlob(Utilities.base64Decode(String(d.anh).split(',')[1]), 'image/jpeg', 'VO - ' + id.replace('#', ' ') + ' - ' + ma + ' - ' + hs.hoten + '.jpg'));
-    sh.appendRow([id, "'" + ma, f.getId(), new Date()]);
-    return {ok: true, fileId: f.getId()};
+    const f = tm.createFile(Utilities.newBlob(Utilities.base64Decode(String(d.anh).split(',')[1]), 'image/jpeg', 'VO - ' + id.replace('#', ' ') + ' - ' + ma + ' - ' + hs.hoten + (trang ? ' - trang ' + trang : '') + '.jpg'));
+    sh.appendRow([id, "'" + ma, f.getId(), new Date(), trang]);
+    return {ok: true, fileId: f.getId(), hoten: hs.hoten};
   } finally { lock.releaseLock(); }
 }
 function anhVoB64(id, ma) {
-  const f = docAnhVo()[String(id || '').trim() + '|' + String(ma || '').trim()]; if (!f) return {ok: false, msg: 'Chua co anh'};
-  try { return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(f).getBlob().getBytes())}; }
-  catch (e) { return {ok: false, msg: 'Khong mo duoc anh'}; }
+  const ds = docAnhVo()[String(id || '').trim() + '|' + String(ma || '').trim()]; if (!ds || !ds.length) return {ok: false, msg: 'Chua co anh'};
+  const ra = [];
+  ds.slice(0, 12).forEach(function (x) { try { ra.push({trang: x.trang, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(x.f).getBlob().getBytes())}); } catch (e) {} });
+  if (!ra.length) return {ok: false, msg: 'Khong mo duoc anh'};
+  return {ok: true, anh: ra[0].anh, ds: ra};
 }
 function gvVoAnhXem(d) { return anhVoB64(d.id, d.mahs); }
 function hsAnhVo(d) {

@@ -163,7 +163,9 @@ img{-webkit-user-drag:none;pointer-events:none}
 .xtTai .vong{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--pri);animation:quay 1s linear infinite}
 @keyframes quay{to{transform:rotate(360deg)}}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:50;background-repeat:repeat;opacity:.09;display:none}
-@media print{body:not(.inNhan)>*{display:none!important}body:not(.inNhan):after{content:"Trang này không được in.";display:block;font:20px sans-serif;padding:40px}body.inNhan>*:not(#nhanIn){display:none!important}body.inNhan #nhanIn{display:flex!important;flex-wrap:wrap;gap:4mm}#nhanIn img{width:6.5cm;border:1px dashed #999}}
+#voIn{display:none}@media print{body.inVo>*:not(#voIn){display:none!important}body.inVo{background:#fff!important}body.inVo #voIn{display:block!important}}
+@page vt{size:A4;margin:0}#voIn .vt{page:vt;box-sizing:border-box;width:210mm;height:296mm;padding:10mm 12mm 10mm 28mm;break-after:page;page-break-after:always;font-family:Arial,sans-serif;color:#000;display:flex;flex-direction:column;overflow:hidden;position:relative}#voIn .vt.chan{padding:10mm 28mm 10mm 12mm}#voIn .vt:last-child{break-after:auto;page-break-after:auto}#voIn .vtDau{display:flex;gap:4mm;align-items:stretch;border-bottom:.6mm solid #000;padding-bottom:3.5mm}#voIn .vt.chan .vtDau{flex-direction:row-reverse}#voIn .vtDau img{width:22mm;height:22mm;flex:none;image-rendering:pixelated}#voIn .vtTT{flex:1;display:flex;flex-direction:column;justify-content:space-between;font-size:10.5pt}#voIn .vtTen{font-size:13pt;font-weight:700}#voIn .vtO{display:flex;gap:4mm}#voIn .vtO span{flex:none}#voIn .vtO i{flex:1;border-bottom:.3mm dotted #000;font-style:normal}#voIn .vtSo{flex:none;width:16mm;border:.5mm solid #000;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8pt}#voIn .vtSo b{font-size:18pt;line-height:1}#voIn .vtDong{flex:1;display:flex;flex-direction:column;justify-content:flex-start}#voIn .vtDong div{height:8mm;border-bottom:.25mm solid #888;flex:none}#voIn .vtChan{font-size:7pt;text-align:center;color:#333;padding-top:1.5mm}
+@media print{body:not(.inNhan):not(.inVo)>*{display:none!important}body:not(.inNhan):not(.inVo):after{content:"Trang này không được in.";display:block;font:20px sans-serif;padding:40px}body.inNhan>*:not(#nhanIn){display:none!important}body.inNhan #nhanIn{display:flex!important;flex-wrap:wrap;gap:4mm}#nhanIn img{width:6.5cm;border:1px dashed #999}}
 #nhanIn{display:none}.nhanXem{text-align:center;margin:12px 0}.nhanXem canvas{max-width:100%;border:1px dashed #9aa6b8;border-radius:8px;background:#fff}.nhanNut{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.nhanSo{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;width:70px}
 
 /* ===== Giao dien hoa hoc ===== */
@@ -342,6 +344,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <div class="nhanNut"><a class="btn" id="nhanTai" download="nhan-vo.png" style="width:auto;display:inline-flex;align-items:center;text-decoration:none;padding:10px 16px">⬇ Tải nhãn (PNG)</a><label class="sub" style="display:flex;align-items:center;gap:6px">Số nhãn in <input type="number" id="nhanSo" class="nhanSo" min="1" max="12" value="1"></label><button class="btn2" id="nhanInN">🖨 In nhãn</button></div>
     <p class="sub" id="nhanTT"></p>
   </div>
+  <div class="card">
+    <h1>📒 Vở A4 có mã QR</h1>
+    <p class="sub">In các tờ A4 này (2 mặt), đóng gáy bên trái thành tập để làm bài. Mỗi trang có mã QR riêng của em + số trang: thầy/cô chụp trang là bài tự gắn vào tài khoản của em. Lề trái mặt trước (lề phải mặt sau) chừa rộng để đóng tập.</p>
+    <div class="nhanNut"><label class="sub" style="display:flex;align-items:center;gap:6px">Từ trang <input type="number" id="vtTu" class="nhanSo" min="1" max="999" value="1"></label><label class="sub" style="display:flex;align-items:center;gap:6px">đến <input type="number" id="vtDen" class="nhanSo" min="1" max="999" value="40"></label><button class="btn2" id="vtIn">🖨 In vở</button></div>
+    <p class="sub">Khi in: chọn khổ <b>A4</b>, <b>in 2 mặt – lật theo cạnh dài</b>, tỷ lệ <b>100%</b> (không “vừa trang”). Trên điện thoại: chọn “Lưu PDF” rồi mang file đi in. In thêm thì đánh số tiếp (vd 41 → 80). Không dùng trang của bạn khác.</p>
+    <p class="sub" id="vtTT"></p>
+  </div>
 </section>
 <section id="scrBD" class="hidden">
   <div class="card">
@@ -400,6 +409,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 
 </main>
 <div id="nhanIn"></div>
+<div id="voIn"></div>
 <div class="xemTN" id="xemTN" hidden role="dialog" aria-modal="true" aria-labelledby="xtTen">
   <div class="xtBar"><b id="xtTen"></b><a id="xtVe" class="xtVe" hidden download target="_blank" rel="noopener">⬇ Tải về</a><button id="xtDong">✕ Đóng</button></div>
   <div class="xtKhung" id="xtKhung"><div class="xtTai" id="xtTai"><div class="vong"></div><span>Đang tải tài nguyên…</span></div></div>
@@ -1250,10 +1260,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   document.addEventListener('click', function (e) {
     var bt = e.target.closest && e.target.closest('.voAnhHS'); if (!bt) return;
     var c = VO_HS_DS[+bt.getAttribute('data-i')], o = bt.nextElementSibling; if (!c || !o) return;
-    if (o.innerHTML) { o.innerHTML = ''; bt.textContent = '📷 Xem bài thầy/cô chụp'; return; }
+    if (o.innerHTML) { o.innerHTML = ''; bt.textContent = '📷 Xem bài thầy/cô chụp' + (c.anh > 1 ? ' (' + c.anh + ' trang)' : ''); return; }
     bt.disabled = true; o.innerHTML = '<p class="sub">Đang tải ảnh…</p>';
     fetch((c._l || lopChon).url, { method: 'POST', body: JSON.stringify({ action: 'hs_anhvo', mahs: duLieu.mahs, maxem: duLieu.maxem, id: c.id }) }).then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.ok) throw new Error(j.msg); bt.disabled = false; bt.textContent = '✕ Ẩn ảnh'; o.innerHTML = '<img class="apAnh" alt="Bài trong vở của em" src="' + j.anh + '" style="max-width:100%;margin-top:6px;border-radius:8px">'; o.querySelector('img').onclick = function () { this.classList.toggle('to'); }; })
+      .then(function (j) { if (!j.ok) throw new Error(j.msg); bt.disabled = false; bt.textContent = '✕ Ẩn ảnh'; o.innerHTML = (j.ds || [{ anh: j.anh }]).map(function (x) { return (x.trang ? '<div class="sub" style="margin-top:6px"><b>Trang ' + x.trang + '</b></div>' : '') + '<img class="apAnh" alt="Bài trong vở của em" src="' + x.anh + '" style="max-width:100%;margin-top:6px;border-radius:8px">'; }).join(''); [].forEach.call(o.querySelectorAll('img'), function (im) { im.onclick = function () { this.classList.toggle('to'); }; }); })
       .catch(function () { bt.disabled = false; o.innerHTML = '<p class="sub">Chưa tải được ảnh.</p>'; });
   });
   function voHS() {
@@ -1265,7 +1275,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var ds = nhom[t], d = { V: 0, T: 0, R: 0, D: 0, K: 0 }; ds.forEach(function (c) { d[c.tt] = (d[c.tt] || 0) + 1; });
       return '<div class="txTB">' + String(t).replace(/</g, '&lt;') + ': đúng hạn <b>' + d.V + '</b> · trễ <b>' + d.T + '</b> · vở trống <b>' + d.R + '</b>' + (d.D ? ' · thiếu bài <b>' + d.D + '</b>' : '') + ' · không nộp <b>' + d.K + '</b></div>' +
         '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>' + ds.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) {
-          var k = VO_HS[c.tt] || VO_HS.V; return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td><b style="padding:0 6px;border-radius:6px;' + k[2] + '">' + k[0] + '</b> <small>' + k[1] + '</small>' + (c.anh && c.id ? '<br><button type="button" class="btn2 voAnhHS" data-i="' + v.indexOf(c) + '" style="margin-top:4px;padding:4px 10px;font-size:13px">📷 Xem bài thầy/cô chụp</button><div class="voAnhO"></div>' : '') + '</td></tr>';
+          var k = VO_HS[c.tt] || VO_HS.V; return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td><b style="padding:0 6px;border-radius:6px;' + k[2] + '">' + k[0] + '</b> <small>' + k[1] + '</small>' + (c.anh && c.id ? '<br><button type="button" class="btn2 voAnhHS" data-i="' + v.indexOf(c) + '" style="margin-top:4px;padding:4px 10px;font-size:13px">📷 Xem bài thầy/cô chụp' + (c.anh > 1 ? ' (' + c.anh + ' trang)' : '') + '</button><div class="voAnhO"></div>' : '') + '</td></tr>';
         }).join('') + '</tbody></table>';
     }).join('');
   }
@@ -1409,6 +1419,24 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   };
   $('ksVe').onclick = function () { if (KS) { try { localStorage.setItem('ks_' + duLieu.mahs + '_' + KS.ma, JSON.stringify(KS.tl)); } catch (e) {} } man('scrHome'); };
   $('nhanVe').onclick = function () { man('scrHome'); };
+  // Vở A4 có QR từng trang: mã VT<SBD><3 số trang>; trang lẻ (mặt trước) lề trái rộng, trang chẵn (mặt sau) lề phải rộng
+  $('vtIn').onclick = function () {
+    if (!window.QRCode) { $('vtTT').textContent = 'Đang tải bộ tạo mã QR… bấm lại sau giây lát.'; return; }
+    var tu = Math.max(1, Math.min(999, Math.round(Number($('vtTu').value) || 1))), den = Math.max(tu, Math.min(999, Math.round(Number($('vtDen').value) || tu)));
+    if (den - tu > 119) { den = tu + 119; $('vtDen').value = den; }
+    var e = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var lop = lopChon ? lopChon.ten : '', o = $('voIn'), h = '', dong = '';
+    for (var k = 0; k < 30; k++) dong += '<div></div>';
+    for (var t = tu; t <= den; t++) {
+      var tam = document.createElement('div'); new window.QRCode(tam, { text: 'VT' + duLieu.mahs + ('00' + t).slice(-3), width: 256, height: 256, correctLevel: window.QRCode.CorrectLevel.M });
+      var q = tam.querySelector('canvas'), src = q ? q.toDataURL('image/png') : '';
+      h += '<section class="vt' + (t % 2 ? '' : ' chan') + '"><div class="vtDau"><img alt="QR" src="' + src + '"><div class="vtTT"><div class="vtTen">' + e(duLieu.hoten) + '</div><div>SBD ' + e(duLieu.mahs) + (lop ? ' · Lớp ' + e(lop) : '') + ' · Khám phá Hóa học</div><div class="vtO"><span>Ngày:</span><i style="flex:.6"></i><span>Bài:</span><i></i></div></div><div class="vtSo">Trang<b>' + t + '</b></div></div>' +
+        '<div class="vtDong">' + dong + '</div><div class="vtChan">Vở của ' + e(duLieu.hoten) + ' · trang ' + t + ' · không viết đè lên mã QR</div></section>';
+    }
+    o.innerHTML = h; $('vtTT').textContent = 'Đang mở hộp thoại in ' + (den - tu + 1) + ' trang (' + tu + '–' + den + ')…';
+    document.body.classList.add('inVo');
+    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); o.innerHTML = ''; }, 1500); }, 300);
+  };
   $('nhanInN').onclick = function () {
     var url = veNhan(); if (!url) return;
     var n = Math.max(1, Math.min(12, Number($('nhanSo').value) || 1)), o = $('nhanIn'); o.innerHTML = '';
