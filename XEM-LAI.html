@@ -23,6 +23,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px}
 main{max-width:760px;margin:0 auto;padding:24px 16px}
+@media (min-width:1000px){body.rongHS main{max-width:min(1400px,96vw)}body.rongHS .thuMuc{grid-template-columns:repeat(4,minmax(0,1fr))}body.vuaHS main{max-width:900px}}
 .card{background:var(--card);border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:22px;margin-bottom:14px}
 h1{font-size:26px;margin:0 0 4px}
 h2{font-size:22px;margin:0 0 4px}
@@ -438,7 +439,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var lopChon = null, duLieu = null, baiDangXem = null, LOP_CHINH = null, TAT = [];   // TAT: [{l, j}] các lớp em học (tài khoản chung)
   function $(id) { return document.getElementById(id); }
   function loi(t) { $('msg').className = 'msg err'; $('msg').textContent = t; }
-  function man(id) { ['scrLogin', 'scrHome', 'scrTN', 'scrDS', 'scrBai', 'scrTin', 'scrKT', 'scrTX', 'scrLuyen', 'scrBD', 'scrNhan', 'scrKS', 'scrMK', 'scrNV'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); }); window.scrollTo(0, 0); }
+  function man(id) { ['scrLogin', 'scrHome', 'scrTN', 'scrDS', 'scrBai', 'scrTin', 'scrKT', 'scrTX', 'scrLuyen', 'scrBD', 'scrNhan', 'scrKS', 'scrMK', 'scrNV'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
+    // Máy tính: trang tổng quan, bảng điểm, Điểm TX, kiến thức trải rộng; trang làm/xem bài giữ khổ vừa đọc
+    document.body.classList.toggle('rongHS', /^(scrHome|scrBD|scrTX|scrKT|scrDS|scrTN)$/.test(id)); document.body.classList.toggle('vuaHS', /^(scrBai|scrNV|scrLuyen|scrTin|scrKS)$/.test(id)); window.scrollTo(0, 0); }
 
   DS.forEach(function (l, i) { var o = document.createElement('option'); o.value = i; o.textContent = l.ten; $('lop').appendChild(o); });
   $('lop').onchange = function () { lopChon = DS[this.value] || null; $('pre').textContent = lopChon ? lopChon.tiento : '------'; };
