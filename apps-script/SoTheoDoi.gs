@@ -119,6 +119,7 @@ function doPost(e) {
       case 'gv_hoso':
       case 'gv_anbai':
       case 'gv_tx':
+      case 'gv_dc_dat':
       case 'gv_tx_vo':
       case 'gv_tx_vo_chot':
       case 'gv_vo_tab':
@@ -251,7 +252,8 @@ function doPost(e) {
         if (d.action === 'gv_tx_vo') return json(gvTxVo(d));
         if (d.action === 'gv_tx_vo_chot') return json(gvTxVoChot(d));
         if (d.action === 'gv_vo_tab') return json(gvVoTab(d));
-        if (d.action === 'gv_tx') return json({ok: true, lop: lopNay(), hs: dsLopTX(), tx: docTX(), votab: voTabs()});
+        if (d.action === 'gv_tx') { MEMO = {}; return json({ok: true, lop: lopNay(), hs: dsLopTX(), tx: docTX(), votab: voTabs(), dc: diemCuoiLop()}); }
+        if (d.action === 'gv_dc_dat') return json(gvDcDat(d));
         if (d.action === 'gv_tx_luu') return json(gvTxLuu(d));
         if (d.action === 'gv_tx_xoa') return json(gvTxXoa(d));
         if (d.action === 'gv_tx_ai') return json(gvTxAI(d));
@@ -608,7 +610,7 @@ function xemLaiTiep(ma, hs, ketqua) {
   let vo = [];
   try {
     const T = docTX(), dm = T.diem[ma] || {}, tb = {}; voTabs().forEach(function (x) { tb[x.id] = x.ten; });
-    tx = T.cot.map(function (c) { return {ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id]}; });
+    tx = T.cot.map(function (c) { return {ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id], cong: T.cong.indexOf(c.id) >= 0}; });
     vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
   } catch (e) {}
   // Bang diem cua em: moi bai kiem tra em da lam (ke ca de chua mo xem lai: chi diem, khong cau hoi/dap an); de giay nhieu ma = 1 dong
@@ -623,7 +625,8 @@ function xemLaiTiep(ma, hs, ketqua) {
     });
   } catch (e) {}
   let nv = []; try { nv = nvCuaHS(ma); } catch (e) {}
-  return {ok: true, mahs: ma, nv: nv, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  let dc = null; try { const L = diemCuoiLop(); if (L.hs && L.hs[ma]) { dc = L.hs[ma]; const tb = {}; L.bai.forEach(function (b) { tb[b.k] = b.ten; }); dc.caoTen = tb[dc.caoBai] || ''; } } catch (e) {}
+  return {ok: true, mahs: ma, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -2941,7 +2944,8 @@ function hoSoLop() {
   vang.forEach(function (v) { if (!(v.madot in dauTien)) { dauTien[v.madot] = v.luc ? new Date(v.luc).getTime() : 0; } });
   const dot2 = Object.keys(dauTien).sort(function (a, b) { return dauTien[a] - dauTien[b]; })
     .map(function (m) { return {madot: m, ten: ten[m] || m, luc: dauTien[m] ? new Date(dauTien[m]).toISOString() : '', ca: caCua[m] || ''}; });
-  return {ok: true, lop: lopNay(), hs: hs, dot: dot2, bai: bai, vang: vang, choi: choi, choiNhom: choiNhom, nhom: docNhom(), an: docBaiAn(), nx: docNhanXet(), tx: docTX(), bayGio: new Date().toISOString()};
+  let dcL = null; try { dcL = diemCuoiLop(); } catch (e) {}
+  return {ok: true, dc: dcL, lop: lopNay(), hs: hs, dot: dot2, bai: bai, vang: vang, choi: choi, choiNhom: choiNhom, nhom: docNhom(), an: docBaiAn(), nx: docNhanXet(), tx: docTX(), bayGio: new Date().toISOString()};
 }
 // ---- GV an bai loi (may hong, cham nham): chuyen dong sang tab "... AN", khong tinh vao diem/thong ke; khoi phuc = chuyen lai ----
 const TAB_BL_AN = 'BAI LAM AN', TAB_KQ_AN = 'KQ TRO CHOI AN';
@@ -3055,7 +3059,7 @@ function gvVoTab(d) {
 function ngayTX(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
 function docTX() {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_TX), cot = {}, diem = {}, nop = {};
-  if (!sh || sh.getLastRow() < 2) return {cot: [], diem: {}, nop: {}, vocot: []};
+  if (!sh || sh.getLastRow() < 2) return {cot: [], diem: {}, nop: {}, vocot: [], cong: []};
   sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_TX.length).getValues().forEach(function (r) {
     const id = String(r[0]).trim(); if (!id) return;
     if (!cot[id]) cot[id] = {id: id, ngay: ngayTX(r[1]), ghichu: String(r[2] || ''), anh: String(r[6] || '')};
@@ -3065,7 +3069,8 @@ function docTX() {
     if (ma && !laVo(id) && v !== '' && !VO_TT.test(v) && !isNaN(Number(v))) (diem[ma] = diem[ma] || {})[id] = Number(v);
   });
   const ds = Object.keys(cot).map(function (k) { return cot[k]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
-  return {cot: ds.filter(function (c) { return !laVo(c.id); }), diem: diem, nop: nop, vocot: ds.filter(function (c) { return laVo(c.id); }).map(function (c) { c.tab = tabVo(c.id); return c; })};
+  const cg = txCong();
+  return {cong: cg.filter(function (id) { return cot[id]; }), cot: ds.filter(function (c) { return !laVo(c.id); }), diem: diem, nop: nop, vocot: ds.filter(function (c) { return laVo(c.id); }).map(function (c) { c.tab = tabVo(c.id); return c; })};
 }
 // Khao bai (Kieu = KHAOBAI): diem tu ghi vao 1 cot Diem TX moi lan khao (1 cot / ma de / ngay); goi trong lock cua nopBai
 function ghiTxKhao(c, ma, diem, now) {
@@ -3079,6 +3084,64 @@ function ghiTxKhao(c, ma, diem, now) {
   }
   for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === id && String(v[i][3]).trim().replace(/^'/, '') === ma) sh.deleteRow(i + 2);
   sh.appendRow([id, new Date(ngay + 'T07:00:00'), ('Khảo bài: ' + (c.ten || c.madot)).slice(0, 80), "'" + ma, Math.round(Number(diem) * 100) / 100, now, '']);
+}
+// =====================================================================
+//  DIEM CUOI (moi so = 1 lop): Diem cao nhat cac bai kiem tra GV chon + Diem cong (nop vo theo lan + cot "Len bang")
+//  Script Property 'diemcuoi' = {bai: [k], vo: {V,T,R,D,K}}; 'txcong' = [id cot Diem TX la cot Len bang (diem cong)]
+// =====================================================================
+const DC_VO = {V: 0.25, T: 0.1, R: -0.1, D: -0.1, K: -0.25};
+function txCong() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('txcong') || '[]'); } catch (e) { return []; } }
+function datTxCong(id, co) {
+  const a = txCong().filter(function (x) { return x !== id; }); if (co) a.push(id);
+  PropertiesService.getScriptProperties().setProperty('txcong', JSON.stringify(a.slice(-300)));
+}
+function dcCauHinh() {
+  let c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('diemcuoi') || '{}'); } catch (e) {}
+  const vo = {}; Object.keys(DC_VO).forEach(function (k) { const v = Number((c.vo || {})[k]); vo[k] = isNaN(v) ? DC_VO[k] : v; });
+  return {bai: Array.isArray(c.bai) ? c.bai : null, vo: vo};
+}
+function gvDcDat(d) {
+  const c = dcCauHinh();
+  if (Array.isArray(d.bai)) c.bai = d.bai.map(String).slice(0, 100);
+  if (d.vo) Object.keys(DC_VO).forEach(function (k) { const v = Number(String(d.vo[k]).replace(',', '.')); if (!isNaN(v)) c.vo[k] = Math.round(v * 100) / 100; });
+  PropertiesService.getScriptProperties().setProperty('diemcuoi', JSON.stringify(c));
+  MEMO = {}; return {ok: true, dc: diemCuoiLop()};
+}
+// Cac bai kiem tra cua lop (de giay nhieu ma = 1 bai) va diem lan nop sau cung cua tung em
+function dcBaiLop() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_BL), v = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_BL.length).getValues();
+  const theoDot = {};   // madot -> {ma: dong sau cung}
+  v.forEach(function (r) { const md = String(r[1]).trim(), ma = String(r[2]).trim(); if (md && ma) (theoDot[md] = theoDot[md] || {})[ma] = r; });
+  const bai = [], idx = {}, diem = {};
+  docCauHinh().forEach(function (c) {
+    if (!hopLop(c) || !theoDot[c.madot]) return;
+    const k = c.giay ? (c.ca || c.madot) : c.madot;
+    if (idx[k] === undefined) { idx[k] = bai.length; bai.push({k: k, ten: c.ten, luc: '', so: 0}); }
+    const b = bai[idx[k]], m = theoDot[c.madot];
+    Object.keys(m).forEach(function (ma) {
+      const r = m[ma], dm = Number(String(r[5]).replace(',', '.')); if (isNaN(dm)) return;
+      const o = (diem[ma] = diem[ma] || {}), cu = o[k];
+      if (!cu || r[0] > cu.luc) o[k] = {d: dm, luc: r[0]};
+      b.so++; const l = r[0] instanceof Date ? r[0].toISOString() : ''; if (l > b.luc) b.luc = l;
+    });
+  });
+  return {bai: bai.filter(function (b) { return b.so; }), diem: diem};
+}
+function diemCuoiLop() {
+  try {
+    const cfg = dcCauHinh(), B = dcBaiLop(), T = docTX(), cong = {}; T.cong.forEach(function (id) { cong[id] = 1; });
+    const chon = cfg.bai || B.bai.map(function (b) { return b.k; }), hs = {};
+    dsLopTX().forEach(function (h) {
+      const ma = h.mahs, dm = B.diem[ma] || {};
+      let cao = null, caoBai = '';
+      chon.forEach(function (k) { const x = dm[k]; if (x && (cao === null || x.d > cao)) { cao = x.d; caoBai = k; } });
+      let vo = 0; const np = T.nop[ma] || {}; Object.keys(np).forEach(function (id) { vo += cfg.vo[np[id]] || 0; });
+      let len = 0; const td = T.diem[ma] || {}; Object.keys(td).forEach(function (id) { if (cong[id]) len += td[id]; });
+      const r2 = function (x) { return Math.round(x * 100) / 100; }, cg = r2(vo + len);
+      hs[ma] = {cao: cao, caoBai: caoBai, vo: r2(vo), len: r2(len), cong: cg, tong: cao === null ? null : r2(cao + cg)};
+    });
+    return {bai: B.bai, chon: chon, macDinh: !cfg.bai, vo: cfg.vo, hs: hs};
+  } catch (e) { return {loi: String(e.message || e)}; }
 }
 function gvTxLuu(d) {
   const ngay = String(d.ngay || '').trim();
@@ -3137,6 +3200,7 @@ function gvTxLuu(d) {
       });
       nkGhi(nk);
     }
+    if (d.cong !== undefined && !laVo(id)) datTxCong(id, !!d.cong);   // cot "Len bang" = diem cong
     return {ok: true, id: id, so: moi.filter(function (r) { return r[3]; }).length, anh: anh};
   } finally { lock.releaseLock(); }
 }

@@ -54,7 +54,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 .dem{margin-top:10px;font-size:18px;text-align:center;background:var(--bg);border-radius:10px;padding:8px}
 .dem b{font-size:24px;font-variant-numeric:tabular-nums}
 .tt.dangcho{color:var(--pri)}
-.hsTabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px;position:sticky;top:0;z-index:3;background:var(--bg,#f4f6fb)}.hsTabs button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.hsTabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.thCong{background:#eef8ee}.txCongChk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.txCongChk input{width:18px;height:18px;flex:none}.dcC{background:#f4f7ff;text-align:center}.dcT{background:#e3ecff}.dcCai{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.dcCai summary{cursor:pointer;font-weight:600}.dcBai{display:flex;flex-direction:column;gap:4px;margin:8px 0}.dcBai label{display:flex;gap:8px;align-items:baseline;font-size:14px}.dcBai input{width:18px;height:18px;flex:none;align-self:center}.dcBai small{color:var(--muted)}.dcVo{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin:6px 0}.dcVo input{width:70px;font:inherit;padding:3px 6px}.hsTabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px;position:sticky;top:0;z-index:3;background:var(--bg,#f4f6fb)}.hsTabs button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.hsTabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .nvEmThe{border-top:1px solid var(--line);padding:10px 0}.nvEmThe svg{width:100%;height:auto;max-width:640px}
 .mucTong{display:inline-flex;flex-direction:column;align-items:center;border:4px solid;border-radius:50%;width:108px;height:108px;justify-content:center;margin:6px 0 12px}.mucTong b{font-size:28px}.mucTong span{font-size:11px;color:var(--muted);text-align:center}
 .mucH{display:grid;grid-template-columns:minmax(150px,230px) 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.mucBar{height:14px;background:#e6e9f0;border-radius:999px;overflow:hidden}.mucBar i{display:block;height:100%;border-radius:999px}.mucH b{text-align:right}
@@ -1213,10 +1213,34 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     DS.forEach(function (l) { var b = document.createElement('button'); b.textContent = l.ten; b.className = l.ten === TX.lop ? 'on' : ''; b.onclick = function () { TX.lop = l.ten; TX.sua = null; try { localStorage.setItem('gv_txlop', l.ten); } catch (e) {} moTX(); }; o.appendChild(b); });
     veTX(); taiTX();
   }
+  // Cột "Lên bảng" = điểm cộng: không tính TB TX, cộng vào Điểm cộng
+  function laCong(T, id) { return (T.cong || []).indexOf(id) >= 0; }
+  // ⚙ Cách tính điểm cuối: chọn bài lấy điểm cao nhất + điểm cộng mỗi lần nộp vở
+  function dcCaiDatHtml(DC) {
+    var TEN = { V: 'Đúng hạn', T: 'Trễ', D: 'Thiếu bài', R: 'Vở trống', K: 'Không nộp' };
+    return '<details class="dcCai"><summary>⚙ Cách tính <b>Điểm cuối = Cao nhất + Điểm cộng</b>' + (DC.macDinh ? ' (đang lấy mọi bài)' : ' · ' + DC.chon.length + ' bài') + '</summary>' +
+      '<p class="sub"><b>Cao nhất</b>: điểm cao nhất của em trong các bài kiểm tra tích dưới đây (lần làm sau cùng của mỗi bài). <b>Điểm cộng</b> = nộp vở (cộng/trừ mỗi lần) + tổng các cột ➕ Lên bảng. Không giới hạn điểm.</p>' +
+      '<div class="dcBai">' + (DC.bai.length ? DC.bai.map(function (bx) { return '<label><input type="checkbox" value="' + esc(bx.k) + '"' + (DC.chon.indexOf(bx.k) >= 0 ? ' checked' : '') + '> ' + esc(bx.ten) + ' <small>' + esc(bx.k) + ' · ' + bx.so + ' bài</small></label>'; }).join('') : '<p class="sub">Lớp chưa có bài kiểm tra nào.</p>') + '</div>' +
+      '<div class="dcVo"><b>Nộp vở mỗi lần:</b> ' + ['V', 'T', 'D', 'R', 'K'].map(function (k) { return '<label>' + TEN[k] + ' <input type="number" step="0.05" data-k="' + k + '" value="' + DC.vo[k] + '"></label>'; }).join('') + '</div>' +
+      '<div class="hangNut" style="justify-content:flex-start"><button class="btn dcLuu">💾 Lưu cách tính</button><span class="sub dcTT"></span></div></details>';
+  }
+  function ganDcCaiDat(l, j) {
+    var o = document.querySelector('.dcCai'); if (!o) return;
+    if (TX.dcMo) o.open = true; o.ontoggle = function () { TX.dcMo = o.open; };
+    o.querySelector('.dcLuu').onclick = function () {
+      var b = this, bai = [].map.call(o.querySelectorAll('.dcBai input:checked'), function (x) { return x.value; }), vo = {};
+      [].forEach.call(o.querySelectorAll('.dcVo input'), function (x) { vo[x.getAttribute('data-k')] = x.value; });
+      b.disabled = true; o.querySelector('.dcTT').textContent = 'Đang lưu…';
+      goi(l.url, { action: 'gv_dc_dat', ma: MA, bai: bai, vo: vo }).then(function (r) {
+        if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ lớp chưa cập nhật bản mới.' : r.msg || 'lỗi');
+        j.dc = r.dc; delete HS_CACHE[l.ten]; veTX();
+      }).catch(function (e) { b.disabled = false; o.querySelector('.dcTT').textContent = 'Chưa lưu được: ' + e.message; });
+    };
+  }
   function txSuaCot(j, c) {
     var T = j.tx || { diem: {}, nop: {} }, nhap = {}, vo = /#v$/.test(c.id);
     j.hs.forEach(function (x) { var v = (T.diem[x.mahs] || {})[c.id], st = ((T.nop || {})[x.mahs] || {})[c.id]; if (vo) nhap[x.mahs] = st || ''; else if (v !== undefined) nhap[x.mahs] = String(v); });
-    TX.sua = { id: c.id, ngay: c.ngay, ghichu: c.ghichu, nhap: nhap, nghi: {}, lech: [], anh: '', vo: vo }; veTX();
+    TX.sua = { id: c.id, ngay: c.ngay, ghichu: c.ghichu, nhap: nhap, nghi: {}, lech: [], anh: '', vo: vo, cong: laCong(T, c.id) }; veTX();
     var t = $('txThem'); if (t) t.scrollIntoView({ behavior: 'smooth' });
   }
   function taiTX() {
@@ -1333,7 +1357,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         '<label class="btn2 txF">🖼 Ảnh / PDF có sẵn<input type="file" accept="image/*,application/pdf" id="txAnh" hidden></label>' +
         '<label class="btn2 txF">📊 File Excel<input type="file" accept=".xlsx" id="txXls" hidden></label>' +
         '<button class="btn2" id="txDanN">📋 Dán điểm (Claude đọc)</button>' +
-        '<button class="btn2" id="txTay">✍ Nhập tay</button></div><div id="txTT" class="sub"></div>' +
+        '<button class="btn2" id="txTay">✍ Nhập tay</button><button class="btn2" id="txLenBang">➕ Cột Lên bảng (điểm cộng)</button></div><div id="txTT" class="sub"></div>' +
         '<div id="txDanO" class="hidden"><p class="sub">Gửi ảnh bảng điểm cho Claude ở kênh <b>ĐIỂM TX</b>, bấm <b>Sao chép</b> phần kết quả rồi dán vào đây. Mỗi dòng một em, dạng <code>12 Trân 8</code>; thêm <code>?</code> sau điểm nếu chưa chắc.</p>' +
         '<textarea id="txDanT" rows="8" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px" placeholder="Ghi chú: Kiểm tra miệng\n1 An 9\n12 Trân 8\n15 Thiết 7.5?"></textarea>' +
         '<div class="txNut"><button class="btn" id="txDanOK">Đưa vào bảng</button></div></div>';
@@ -1359,6 +1383,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         }).catch(function (e) { $('txTT').innerHTML = '<span class="loi">Không đọc được file: ' + esc(e.message) + '</span>'; });
       };
       $('txTay').onclick = function () { batDau({ nhap: {}, nghi: {}, lech: [] }, ''); };
+      $('txLenBang').onclick = function () { if (!$('txGhi').value) $('txGhi').value = 'Lên bảng'; batDau({ nhap: {}, nghi: {}, lech: [] }, ''); TX.sua.cong = true; veTX(); };
       $('txDanN').onclick = function () { $('txDanO').classList.toggle('hidden'); if (!$('txDanO').classList.contains('hidden')) $('txDanT').focus(); };
       $('txDanOK').onclick = function () {
         var x = txDan($('txDanT').value);
@@ -1372,7 +1397,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     } else {
       var nNhap = Object.keys(S.nhap).filter(function (k) { return S.nhap[k] !== ''; }).length;
       var h = '<h2>' + (S.id ? '✎ Sửa cột ' + esc(txNgay(S.id)) : '➕ Cột mới') + ' · lớp ' + esc(l.ten) + '</h2>' +
-        '<div class="txHang"><label>Ngày <input type="date" id="txNgay2" value="' + esc(S.ngay) + '"' + (S.id ? ' disabled' : '') + '></label><label class="txGhi">Ghi chú cột <input id="txGhi2" value="' + esc(S.ghichu) + '" maxlength="80"></label></div>';
+        '<div class="txHang"><label>Ngày <input type="date" id="txNgay2" value="' + esc(S.ngay) + '"' + (S.id ? ' disabled' : '') + '></label><label class="txGhi">Ghi chú cột <input id="txGhi2" value="' + esc(S.ghichu) + '" maxlength="80"></label></div>' +
+        (S.vo ? '' : '<label class="txCongChk"><input type="checkbox" id="txCong"' + (S.cong ? ' checked' : '') + '> ➕ Cột <b>Lên bảng</b> – điểm cộng (vd 0.5, 1): không tính vào TB TX, cộng vào <b>Điểm cộng</b> của điểm cuối</label>');
       if (S.cot && S.cot.length > 1) h += '<p class="sub">File có nhiều cột điểm, đang lấy cột: <select id="txCot">' + S.cot.map(function (c) { return '<option value="' + c.i + '"' + (c.i === S.chon ? ' selected' : '') + '>' + esc(c.ten) + '</option>'; }).join('') + '</select></p>';
       if (S.anh) h += '<details class="txAnhXem"><summary>Xem ảnh đã đọc</summary>' + (/^data:application\/pdf/.test(S.anh) ? '<p class="sub">(file PDF)</p>' : '<img src="' + S.anh + '" alt="Ảnh điểm">') + '</details>';
       if (S.vo) {
@@ -1390,6 +1416,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       th.innerHTML = h;
       [].forEach.call(th.querySelectorAll('.txNhap select'), function (sl) { sl.onchange = function () { S.nhap[sl.getAttribute('data-ma')] = sl.value; sl.parentNode.className = sl.value ? 'co vo' + sl.value : ''; }; });
       [].forEach.call(th.querySelectorAll('.txNhap input'), function (ip) { ip.oninput = function () { var v = ip.value.replace(',', '.').trim(); S.nhap[ip.getAttribute('data-ma')] = v; delete S.nghi[ip.getAttribute('data-ma')]; ip.parentNode.className = (v !== '' ? 'co' : '') + (v !== '' && (isNaN(Number(v)) || Number(v) > 10 || Number(v) < 0) ? ' sai' : ''); }; });
+      if ($('txCong')) $('txCong').onchange = function () { S.cong = this.checked; };
       var cs = $('txCot'); if (cs) cs.onchange = function () { var kq = txApDong(S.lay(Number(cs.value)), j); S.nhap = kq.nhap; S.nghi = kq.nghi; S.lech = kq.lech; S.chon = Number(cs.value); veTX(); };
       $('txHuy').onclick = function () { TX.sua = null; veTX(); };
       if ($('txVoKN')) $('txVoKN').onclick = function () { j.hs.forEach(function (x) { if (!S.nhap[x.mahs]) S.nhap[x.mahs] = 'K'; }); veTX(); };
@@ -1397,7 +1424,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         var bt = this, sai = Object.keys(S.nhap).filter(function (k) { var v = S.nhap[k]; return !S.vo && v !== '' && (isNaN(Number(v)) || Number(v) < 0 || Number(v) > 10); });
         if (sai.length) { $('txTT2').innerHTML = '<span class="loi">Có ' + sai.length + ' ô điểm không hợp lệ (phải từ 0 đến 10).</span>'; return; }
         bt.disabled = true; bt.textContent = 'Đang lưu…';
-        goi(l.url, { action: 'gv_tx_luu', ma: MA, id: S.id, ngay: S.id ? S.ngay : ($('txNgay2').value || S.ngay), ghichu: $('txGhi2').value.trim(), diem: S.nhap, anh: S.anh }).then(function (r) {
+        goi(l.url, { action: 'gv_tx_luu', ma: MA, id: S.id, ngay: S.id ? S.ngay : ($('txNgay2').value || S.ngay), ghichu: $('txGhi2').value.trim(), diem: S.nhap, anh: S.anh, cong: $('txCong') ? $('txCong').checked : undefined }).then(function (r) {
           if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ lớp chưa cập nhật bản mới.' : r.msg || 'lỗi');
           TX.sua = null; delete HS_CACHE[l.ten]; taiTX();
         }).catch(function (e) { bt.disabled = false; bt.textContent = '💾 Lưu cột điểm'; $('txTT2').innerHTML = '<span class="loi">Chưa lưu được: ' + esc(e.message) + '</span>'; });
@@ -1405,16 +1432,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }
     // Bảng điểm TX
     var T = j.tx || { cot: [], diem: {} }; T.nop = T.nop || {};
-    if (!T.cot.length) { bg.innerHTML = '<h2>Bảng điểm TX · ' + esc(l.ten) + '</h2><p class="sub">Chưa có cột điểm nào.</p>'; return; }
+    var DC = j.dc && j.dc.hs ? j.dc : null; if (DC) { DC.ten = {}; DC.bai.forEach(function (bx) { DC.ten[bx.k] = bx.ten; }); }
+    if (!T.cot.length && !DC) { bg.innerHTML = '<h2>Bảng điểm TX · ' + esc(l.ten) + '</h2><p class="sub">Chưa có cột điểm nào.</p>'; return; }
     var coVo = T.cot.some(function (c) { return /#v$/.test(c.id); });
     var b = '<h2>Bảng điểm TX · ' + esc(l.ten) + ' · ' + T.cot.length + ' cột</h2><p class="sub">Bấm tiêu đề cột để sửa, xem ảnh hoặc xóa cột.' + (coVo ? ' Cột 📗 nộp vở: X = đúng hạn (+1), <span style="background:#ffe066;padding:0 4px">X</span> = trễ (+0.5), <span style="background:#fbd5d5;padding:0 4px">KN</span> = không nộp (−1); Điểm vở không tính vào TB TX.' : '') + '</p><div class="cuon"><table class="bang txBang"><thead><tr><th>#</th><th class="tn">Họ và tên</th>' +
-      T.cot.map(function (c) { return '<th><button class="txCotN" data-id="' + esc(c.id) + '" title="' + esc(c.ghichu || '') + '">' + esc(txNgay(c.id)) + (c.ghichu ? '<small>' + esc(c.ghichu) + '</small>' : '') + '</button></th>'; }).join('') + (coVo ? '<th title="Đúng hạn +1 · Trễ +0.5 · Không nộp −1">Điểm vở</th>' : '') + '<th>TB TX</th></tr></thead><tbody>';
+      T.cot.map(function (c) { return '<th' + (laCong(T, c.id) ? ' class="thCong"' : '') + '><button class="txCotN" data-id="' + esc(c.id) + '" title="' + esc(c.ghichu || '') + '">' + (laCong(T, c.id) ? '➕ ' : '') + esc(txNgay(c.id)) + (c.ghichu ? '<small>' + esc(c.ghichu) + '</small>' : '') + '</button></th>'; }).join('') + (coVo ? '<th title="Đúng hạn +1 · Trễ +0.5 · Không nộp −1">Điểm vở</th>' : '') + '<th>TB TX</th>' +
+      (DC ? '<th class="dcC" title="Điểm cao nhất trong các bài kiểm tra đã chọn">Cao nhất</th><th class="dcC" title="Nộp vở (theo lần) + cột ➕ Lên bảng">Điểm cộng</th><th class="dcC dcT">Điểm cuối</th>' : '') + '</tr></thead><tbody>';
     j.hs.forEach(function (x, i) {
-      var dm = T.diem[x.mahs] || {}, ds = T.cot.map(function (c) { return dm[c.id]; }).filter(function (v) { return v !== undefined && v !== null; });
+      var dm = T.diem[x.mahs] || {}, ds = T.cot.filter(function (c) { return !laCong(T, c.id); }).map(function (c) { return dm[c.id]; }).filter(function (v) { return v !== undefined && v !== null; });
       var tb = ds.length ? Math.round(ds.reduce(function (a, v) { return a + v; }, 0) / ds.length * 100) / 100 : null;
-      b += '<tr><td>' + (i + 1) + '</td><td class="tn">' + esc(x.hoten) + '</td>' + T.cot.map(function (c) { var v = dm[c.id], st = (T.nop[x.mahs] || {})[c.id]; if (v === undefined && st) return voO(st); return '<td class="' + (v === undefined ? '' : mauDiem(v)) + '">' + (v === undefined ? '' : diem(v)) + '</td>'; }).join('') + (coVo ? (function () { var t = voTong(T, x.mahs); return '<td class="voC"><b>' + (t === null ? '' : (t > 0 ? '+' : '') + diem(t)) + '</b></td>'; })() : '') + '<td class="tbC"><b>' + (tb === null ? '–' : diem(tb)) + '</b></td></tr>';
+      var dc = DC && DC.hs[x.mahs];
+      b += '<tr><td>' + (i + 1) + '</td><td class="tn">' + esc(x.hoten) + '</td>' + T.cot.map(function (c) { var v = dm[c.id], st = (T.nop[x.mahs] || {})[c.id]; if (v === undefined && st) return voO(st); return '<td class="' + (v === undefined ? '' : mauDiem(v)) + '">' + (v === undefined ? '' : diem(v)) + '</td>'; }).join('') + (coVo ? (function () { var t = voTong(T, x.mahs); return '<td class="voC"><b>' + (t === null ? '' : (t > 0 ? '+' : '') + diem(t)) + '</b></td>'; })() : '') + '<td class="tbC"><b>' + (tb === null ? '–' : diem(tb)) + '</b></td>' +
+        (DC ? '<td class="dcC" title="' + esc(dc && dc.caoBai ? (DC.ten[dc.caoBai] || dc.caoBai) : '') + '">' + (dc && dc.cao !== null ? diem(dc.cao) : '–') + '</td><td class="dcC" title="' + (dc ? 'Vở ' + diem(dc.vo) + ' · Lên bảng ' + diem(dc.len) : '') + '">' + (dc && dc.cong ? (dc.cong > 0 ? '+' : '') + diem(dc.cong) : '') + '</td><td class="dcC dcT"><b>' + (dc && dc.tong !== null ? diem(dc.tong) : '–') + '</b></td>' : '') + '</tr>';
     });
-    bg.innerHTML = b + '</tbody></table></div><div id="txMenu"></div>';
+    bg.innerHTML = b + '</tbody></table></div><div id="txMenu"></div>' + (DC ? dcCaiDatHtml(DC) : (j.dc && j.dc.loi ? '<p class="loi">Điểm cuối: ' + esc(j.dc.loi) + '</p>' : '<p class="sub">Cột Điểm cuối cần sổ cập nhật bản mới (dán SoTheoDoi.gs mới).</p>'));
+    if (DC) ganDcCaiDat(l, j);
     [].forEach.call(bg.querySelectorAll('.txCotN'), function (n) {
       n.onclick = function () {
         var c = T.cot.filter(function (z) { return z.id === n.getAttribute('data-id'); })[0], mn = $('txMenu');
@@ -1732,15 +1764,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   };
   $('txXuat').onclick = function () {
     var l = txLopObj(), j = l && TX.data[l.ten]; if (!j || !j.tx) return;
-    var T = j.tx, coVo = T.cot.some(function (c) { return /#v$/.test(c.id); }), dong = [['STT', 'SBD', 'Họ và tên'].concat(T.cot.map(function (c) { return txNgay(c.id).replace('📗 ', 'Vở ') + (c.ghichu ? ' – ' + c.ghichu : ''); }), coVo ? ['Điểm vở'] : [], ['TB TX'])];
+    var T = j.tx, DC = j.dc && j.dc.hs ? j.dc : null, coVo = T.cot.some(function (c) { return /#v$/.test(c.id); }), dong = [['STT', 'SBD', 'Họ và tên'].concat(T.cot.map(function (c) { return (laCong(T, c.id) ? '(+) ' : '') + txNgay(c.id).replace('📗 ', 'Vở ') + (c.ghichu ? ' – ' + c.ghichu : ''); }), coVo ? ['Điểm vở'] : [], ['TB TX'], DC ? ['Cao nhất', 'Điểm cộng (vở + lên bảng)', 'Điểm cuối'] : [])];
     j.hs.forEach(function (x, i) {
       var dm = T.diem[x.mahs] || {}, ds = [];
-      var r = [i + 1, x.mahs, x.hoten].concat(T.cot.map(function (c) { var v = dm[c.id]; if (v === undefined) { var st = ((T.nop || {})[x.mahs] || {})[c.id]; return st === 'K' ? 'KN' : st === 'T' ? 'X (trễ)' : st === 'R' ? 'Vở trống' : st === 'D' ? 'Thiếu bài' : st ? 'X' : ''; } ds.push(v); return { v: v, s: 2 }; }));
+      var r = [i + 1, x.mahs, x.hoten].concat(T.cot.map(function (c) { var v = dm[c.id]; if (v === undefined) { var st = ((T.nop || {})[x.mahs] || {})[c.id]; return st === 'K' ? 'KN' : st === 'T' ? 'X (trễ)' : st === 'R' ? 'Vở trống' : st === 'D' ? 'Thiếu bài' : st ? 'X' : ''; } if (!laCong(T, c.id)) ds.push(v); return { v: v, s: 2 }; }));
       if (coVo) { var vt = voTong(T, x.mahs); r.push(vt === null ? '' : { v: vt, s: 2 }); }
       r.push(ds.length ? { v: Math.round(ds.reduce(function (a, v) { return a + v; }, 0) / ds.length * 100) / 100, s: 2 } : '');
+      var dcx = DC && DC.hs[x.mahs]; if (DC) { r.push(dcx && dcx.cao !== null ? { v: dcx.cao, s: 2 } : ''); r.push(dcx ? { v: dcx.cong, s: 2 } : ''); r.push(dcx && dcx.tong !== null ? { v: dcx.tong, s: 2 } : ''); }
       dong.push(r);
     });
-    taiVe(taoXlsx([{ ten: 'Diem TX ' + l.ten, rong: [6, 12, 28].concat(T.cot.map(function () { return 10; }), coVo ? [9] : [], [8]), dong: dong }]), 'DiemTX_' + tenFile(l.ten) + '.xlsx');
+    taiVe(taoXlsx([{ ten: 'Diem TX ' + l.ten, rong: [6, 12, 28].concat(T.cot.map(function () { return 10; }), coVo ? [9] : [], [8], DC ? [9, 12, 10] : []), dong: dong }]), 'DiemTX_' + tenFile(l.ten) + '.xlsx');
   };
 
   // ---------- Danh sach de ----------
@@ -5344,10 +5377,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (!j.dot.length) {
       box.innerHTML = '<div class="card"><h2>Lớp ' + esc(j.lop) + '</h2><p class="sub" style="margin-top:8px">Lớp này chưa có bài nộp nào.</p></div>'; return;
     }
-    var tongTB = 0, soTB = 0, duoi5 = 0;
+    var tongTB = 0, soTB = 0, duoi5 = 0, DCL = j.dc && j.dc.hs ? j.dc : null;
     var h = '<table><thead><tr><th class="tn">Học sinh</th>';
     j.dot.forEach(function (d) { h += '<th title="' + esc(d.ten) + '"' + (d.tro ? ' class="troO"' : '') + '>' + esc(d.nhan) + (d.loai ? '<small class="thLoai">' + esc(d.loai) + '</small>' : '') + '</th>'; });
-    h += '<th>TB</th><th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
+    h += '<th>TB</th>' + (DCL ? '<th title="Điểm cuối = cao nhất các bài đã chọn + điểm cộng (nộp vở + lên bảng). Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
     var canhBao = 0;
     j.hs.forEach(function (x) {
       var t = 0, n = 0;
@@ -5366,7 +5399,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var tb = n ? lam2(t / n) : null;
       if (tb !== null) { tongTB += tb; soTB++; if (tb < 5) duoi5++; }
       var nc = (j.choi || []).filter(function (c) { return c.mahs === x.mahs; }).length;
-      h += '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td><td>' + (nc || '–') + '</td></tr>';
+      var dcx = DCL && DCL.hs[x.mahs];
+      h += '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td>' + (DCL ? '<td class="tb" title="' + (dcx ? 'Cao nhất ' + (dcx.cao === null ? '–' : diem(dcx.cao)) + ' + cộng ' + diem(dcx.cong) : '') + '">' + (dcx && dcx.tong !== null ? diem(dcx.tong) : '–') + '</td>' : '') + '<td>' + (nc || '–') + '</td></tr>';
     });
     h += '<tr class="tblop"><td class="tn">TB lớp</td>';
     j.dot.forEach(function (d) {
@@ -5374,7 +5408,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       j.hs.forEach(function (x) { var b = m[x.mahs + '|' + d.madot]; if (b) { t += b.diem; n++; } });
       h += '<td>' + (n ? diem(lam2(t / n)) : '–') + '</td>';
     });
-    h += '<td></td><td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
+    h += '<td></td>' + (DCL ? '<td></td>' : '') + '<td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
     var ct = j.dot.map(function (d) { return '<b>' + esc(d.nhan) + '</b>: ' + esc(d.ten); }).join('<br>') + (coNghieng(j) ? '<br>' + CHU_NGHIENG : '');
     card.innerHTML = '<h2>Lớp ' + esc(j.lop) + '</h2>' +
       '<div class="tk tk3"><div><b>' + j.hs.length + '</b><span>Học sinh</span></div><div><b>' + j.dot.length + '</b><span>' + (j.dot.some(function (d) { return d.tro; }) ? 'Bài KT + buổi trò chơi' : 'Bài kiểm tra') + '</span></div>' +
@@ -5692,7 +5726,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     // Điểm TX của em
     var TXe = HS_DL.tx, dmE = TXe && TXe.diem[ma];
     if (TXe && TXe.cot.length) {
-      var npE = (TXe.nop || {})[ma] || {}, co = TXe.cot.filter(function (c) { return dmE && dmE[c.id] !== undefined; });
+      var npE = (TXe.nop || {})[ma] || {}, co = TXe.cot.filter(function (c) { return dmE && dmE[c.id] !== undefined && !laCong(TXe, c.id); });
       var tbE = co.length ? Math.round(co.reduce(function (a, c) { return a + dmE[c.id]; }, 0) / co.length * 100) / 100 : null;
       var hien = TXe.cot.filter(function (c) { return (dmE && dmE[c.id] !== undefined) || npE[c.id]; });
       h += '<div class="card"><h2>📒 Điểm TX' + (tbE === null ? '' : ' · TB ' + diem(tbE)) + '</h2>' + (hien.length ? '<div class="txEm">' + hien.map(function (c) { var v = dmE && dmE[c.id]; return '<span><small>' + esc(txNgay(c.id)) + (c.ghichu ? ' · ' + esc(c.ghichu) : '') + '</small>' + (v === undefined || v === null ? (function (st) { return '<b class="vo' + st + '" title="' + VO_TEN[st] + '">' + (VO_KH[st] || 'X') + '</b>'; })(npE[c.id]) : '<b class="' + mauDiem(v) + '">' + diem(v) + '</b>') + '</span>'; }).join('') + '</div>' : '<p class="sub">Chưa có điểm TX.</p>') + '</div>';
