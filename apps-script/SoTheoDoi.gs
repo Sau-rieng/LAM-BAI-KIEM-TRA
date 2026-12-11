@@ -203,6 +203,8 @@ function doPost(e) {
       case 'gv_tin_hs':
       case 'gv_tin_gui':
       case 'gv_tin_goiy':
+      case 'gv_tin_nhieu':
+      case 'gv_tin_nhom':
       case 'gv_napde':
       case 'gv_tronde':
       case 'gv_xemde':
@@ -313,6 +315,8 @@ function doPost(e) {
         if (d.action === 'gv_tin_hs') return json(gvTinHS(d));
         if (d.action === 'gv_tin_gui') return json(gvTinGui(d));
         if (d.action === 'gv_tin_goiy') return json(gvTinGoiY(d));
+        if (d.action === 'gv_tin_nhieu') return json(gvTinNhieu(d));
+        if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
         if (d.action === 'gv_tronde') return json(gvTronDe(d));
         if (d.action === 'gv_bocau_nap') return json(gvBoCauNap(d));
@@ -4416,6 +4420,29 @@ function gvTinGui(d) {
   danhDauDoc(ma, 'HS');
   return gvTinHS({mahs: ma, danhdau: false});
 }
+// GV nhan nhieu em / ca lop: moi em 1 dong (vao cuoc tro chuyen rieng, em tra loi rieng); MaDot 'NHOM', Cau = ma nhom (de dem da xem)
+function gvTinNhieu(d) {
+  const nd = String(d.noidung || '').trim().slice(0, 3000), nhom = String(d.nhom || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (!nd) return {ok: false, msg: 'Tin nhắn trống'};
+  const ten = {}; dsLopTX().forEach(function (h) { ten[h.mahs] = h.hoten; });
+  const ds = (d.ds || []).map(function (x) { return String(x).trim(); }).filter(function (x, i, a) { return ten[x] && a.indexOf(x) === i; });
+  if (!ds.length) return {ok: false, msg: 'Không có học sinh nào thuộc lớp này'};
+  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid()]; });
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
+  finally { lock.releaseLock(); }
+  return {ok: true, so: ds.length};
+}
+// Cac tin GV da gui nhieu em trong so nay: ai da xem / chua xem
+function gvTinNhom() {
+  const m = {};
+  docTin().forEach(function (x) {
+    if (x.madot !== 'NHOM' || x.tu !== 'GV' || !x.cau) return;
+    const g = m[x.cau] = m[x.cau] || {nhom: x.cau, t: x.t, nd: x.nd, xem: [], chua: []};
+    (x.doc ? g.xem : g.chua).push({mahs: x.mahs, ten: x.ten});
+  });
+  return {ok: true, lop: lopNay(), ds: Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 40)};
+}
 function boThe(h) { return String(h || '').replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
 // Noi dung cac cau HS dang hoi (de bai, dap an, em chon) – de GV xem va AI goi y
 function ngucanhCau(ma, ds) {
@@ -4424,6 +4451,7 @@ function ngucanhCau(ma, ds) {
   const out = {};
   Object.keys(can).slice(-8).forEach(function (k) {
     const p = k.split('|'), madot = p[0], cau = p[1];
+    if (madot === 'NHOM') return;
     try {
       if (madot.indexOf('TC#') === 0) {
         const b = baiTroHS(ma).filter(function (y) { return y.madot === madot; })[0], q2 = b && b.cau.filter(function (c) { return c.cau === cau; })[0];
