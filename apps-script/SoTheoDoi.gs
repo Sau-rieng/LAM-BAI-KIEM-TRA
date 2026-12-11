@@ -99,6 +99,7 @@ function doPost(e) {
       case 'hs_nv_ktl_nop': return json(hsNvKtlNop(d));
       case 'hs_nv_lt': return json(hsNvLt(d));
       case 'hs_ks_nop': return json(hsKSNop(d));
+      case 'hs_ptn_nop': return json(hsPtnNop(d));
       case 'hs_doima': return json(hsDoiMa(d));
       case 'hs_quenmk': return json(hsQuenMK(d));
       case 'hs_datmk': return json(hsDatMK(d));
@@ -230,6 +231,7 @@ function doPost(e) {
       case 'gv_bocau_xoa':
       case 'gv_tc_themkhung':
       case 'gv_tc_xoakhung':
+      case 'gv_ptn':
         if (!kiemGV(d)) return json({ok: false, loi: 'ma', khoa: !!BM_MSG, msg: BM_MSG || 'Ma quan ly chua dung'});
         if (/^\d{6}$/.test(String(d.tt || ''))) { const P0 = PropertiesService.getScriptProperties(); if (P0.getProperty('tiento_gv') !== d.tt) { P0.setProperty('tiento_gv', d.tt); CacheService.getScriptCache().remove('tiento'); }
           if (/^\d{6}(,\d{6})*$/.test(String(d.tts || '')) && P0.getProperty('tiento_ds') !== d.tts) P0.setProperty('tiento_ds', d.tts); }
@@ -351,6 +353,7 @@ function doPost(e) {
         if (d.action === 'gv_tn_dat') return json(gvTnDat(d));
         if (d.action === 'gv_tn_xoa') return json(gvTnXoa(d));
         if (d.action === 'gv_tn_lay') return json(gvTnLay(d));
+        if (d.action === 'gv_ptn') return json(gvPtn());
         return json(gvTheoDoi(d));
     }
     return json({ok: false, msg: 'Yeu cau khong hop le'});
@@ -4373,6 +4376,34 @@ function danhDauDoc(mahs, tu) {
   docTin().forEach(function (x) { if (x.mahs === mahs && x.tu === tu && !x.doc) sh.getRange(x.dong, 8).setValue('CO'); });
 }
 function tinGon(x) { return {t: x.t, tu: x.tu, nd: x.nd, madot: x.madot, cau: x.cau, doc: x.doc}; }
+// ---------------------------------------------------------------------
+// PHONG THI NGHIEM AO (PHONG-THI-NGHIEM.html): HS nop phieu nhiem vu cua tung tram
+// Tab PHONG TN: ThoiGian | MaHS | HoTen | Tram | Dung | Tong | ChiTiet (JSON: cau, kien thuc, muc do, dung/sai)
+// ---------------------------------------------------------------------
+const TAB_PTN = 'PHONG TN', HEAD_PTN = ['ThoiGian', 'MaHS', 'HoTen', 'Tram', 'Dung', 'Tong', 'ChiTiet'];
+function hsPtnNop(d) {
+  const hs = kiemHS(d);
+  if (!hs) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const tram = String(d.tram || '').trim().slice(0, 20);
+  if (!/^[a-z0-9_-]{1,20}$/i.test(tram)) return {ok: false, msg: 'Trạm không hợp lệ'};
+  const tong = Math.round(Number(d.tong)), dung = Math.round(Number(d.dung));
+  if (!(tong >= 1 && tong <= 50) || !(dung >= 0 && dung <= tong)) return {ok: false, msg: 'Điểm không hợp lệ'};
+  ghiDong(TAB_PTN, HEAD_PTN, [new Date(), "'" + hs.ma, hs.ten, tram, dung, tong, String(d.chitiet || '').slice(0, 2000)]);
+  return {ok: true};
+}
+// GV: moi em, moi tram: so lan lam, diem cao nhat (dung/tong), lan gan nhat
+function gvPtn() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_PTN), kq = {};
+  if (sh && sh.getLastRow() > 1) boGV(sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().map(function (r) { r[1] = String(r[1]).replace(/^'/, '').trim(); return r; }), 1).forEach(function (r) {
+    const ma = r[1], tram = String(r[3]).trim(), dung = Number(r[4]) || 0, tong = Number(r[5]) || 0, t = r[0] instanceof Date ? r[0].getTime() : 0;
+    if (!ma || !tram || !tong) return;
+    const m = (kq[ma] = kq[ma] || {}), x = (m[tram] = m[tram] || {lan: 0, dung: 0, tong: tong, cuoi: 0});
+    x.lan++;
+    if (dung / tong > x.dung / x.tong) { x.dung = dung; x.tong = tong; }
+    if (t > x.cuoi) x.cuoi = t;
+  });
+  return {ok: true, lop: lopNay(), hs: dsLopTX(), kq: kq};
+}
 function kiemHS(d) {
   const ma = String(d.mahs || '').trim(), hs = timHS(ma);
   if (!dungMaXem(hs, d)) return null;

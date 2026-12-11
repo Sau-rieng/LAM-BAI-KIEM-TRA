@@ -260,6 +260,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       <button id="moKS" class="ksBtn" hidden><b id="ksTen">📋 Khảo sát</b><span id="ksChu"></span></button>
       <button id="moBai"><span class="ic" aria-hidden="true" data-bt="xem"></span><i class="dem" id="moi_moBai" hidden></i><b>Xem lại bài</b><span id="soBai"></span></button>
       <button id="moTN" class="tnBtn"><span class="ic" aria-hidden="true" data-bt="tn"></span><i class="dem" id="moi_moTN" hidden></i><b>Tài nguyên</b><span id="soTN"></span></button>
+      <button id="moPTN" class="luyenBtn"><span class="ic" aria-hidden="true" style="font-size:34px">🧪</span><b>Phòng thí nghiệm ảo</b><span>Pin điện, điện phân, ống nghiệm + phiếu nhiệm vụ chấm tự động</span></button>
       <button id="moBD" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moBD" hidden></i><b>Bảng điểm của em</b><span>Mọi điểm kiểm tra, trò chơi, điểm TX</span></button>
       <button id="moNhan" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>🏷 Nhãn vở (mã QR)</b><span>Tải về, in và dán lên vở để nộp vở</span></button>
       <button id="moTX" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moTX" hidden></i><b>Điểm TX</b><span id="soTX">Điểm thầy/cô cho trên lớp</span></button>
@@ -1667,6 +1668,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (the) setTimeout(function () { the.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); the.classList.add('nhay'); setTimeout(function () { the.classList.remove('nhay'); }, 2500); }, 60);
   }
   $('moTN').onclick = function () { daXemMuc('moTN'); veTN(); man('scrTN'); };
+  // Phong thi nghiem ao: chuyen thong tin dang nhap qua sessionStorage (chi trong tab nay), trang PTN ghi ket qua phieu vao so lop chinh
+  $('moPTN').onclick = function () {
+    var l = LOP_CHINH || lopChon;
+    try { sessionStorage.setItem('ptn_hs', JSON.stringify({ url: l ? l.url : '', mahs: duLieu.mahs, maxem: duLieu.maxem, hoten: duLieu.hoten, lop: l ? l.ten : '', xem: !!window.__XEMHS, demo: !!window.LAM_DEMO })); } catch (e) {}
+    location.href = 'PHONG-THI-NGHIEM.html' + (window.LAM_DEMO ? '?demo' : '');
+  };
 
   // ---------- Tin nhan voi thay/co ----------
   var TIN = [], tinCau = null, henTin = null;

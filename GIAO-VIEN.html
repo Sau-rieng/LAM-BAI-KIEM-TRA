@@ -980,6 +980,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <div id="kqBox"></div>
 </section>
 
+<section id="scrPTN" class="hidden">
+  <div class="top"><div><h1>🧪 Phòng thí nghiệm ảo</h1><p class="sub">Kết quả phiếu nhiệm vụ học sinh làm trong trang Phòng thí nghiệm ảo (Tài khoản HS → 🧪). Mỗi ô: điểm cao nhất · số lần làm.</p></div><div><a class="btn2" href="PHONG-THI-NGHIEM.html" target="_blank" rel="noopener" style="text-decoration:none">Mở trang PTN ▸</a> <button class="btn2" id="ptnMoi">↻</button></div></div>
+  <div class="loc khoi" id="ptnLop"></div>
+  <div id="ptnBang"></div>
+</section>
+
 <section id="scrTN" class="hidden">
   <div class="top"><div><h1>Tài nguyên học tập</h1><p class="sub" id="soTN"></p></div><div><button class="napNut" id="tnTaiLen">📥 Tải tài nguyên lên</button> <button class="btn2" id="tnQR">▦ QR tài khoản HS</button> <button class="btn2" id="tnMoi">↻</button></div></div>
   <p class="sub" style="margin:0 2px 10px">Học sinh đăng nhập tài khoản (SBD + mã xem bài) → <b>Tài nguyên</b>. Mỗi lần em mở một tài nguyên được tính 1 lượt xem.</p>
@@ -1075,11 +1081,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var MA = '', DOT = [], dotXem = null, hen = null, LECH = 0;
   function $(id) { return document.getElementById(id); }
   function man(id) {
-    ['scrLogin', 'scrHome', 'scrDot', 'scrNap', 'scrSoDo', 'scrTheo', 'scrPhat', 'scrHoSo', 'scrMotHS', 'scrTro', 'scrTroKQ', 'scrTroBo', 'scrCaiDat', 'scrTN', 'scrTin', 'scrHoSoSL', 'scrQuet', 'scrTX', 'scrVO'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
+    ['scrLogin', 'scrHome', 'scrDot', 'scrNap', 'scrSoDo', 'scrTheo', 'scrPhat', 'scrHoSo', 'scrMotHS', 'scrTro', 'scrTroKQ', 'scrTroBo', 'scrCaiDat', 'scrTN', 'scrTin', 'scrHoSoSL', 'scrQuet', 'scrTX', 'scrVO', 'scrPTN'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
     document.body.classList.toggle('rong', id === 'scrPhat' || id === 'scrHome' || id === 'scrTin' || id === 'scrSoDo');
     document.body.classList.toggle('rongHet', /^(scrHoSo|scrMotHS|scrTX|scrHoSoSL|scrDot|scrQuet)$/.test(id)); window.scrollTo(0, 0);
     $('appbar').classList.toggle('hidden', id === 'scrLogin');
-    var muc = id === 'scrHome' ? 'home' : /scrHoSo|scrMotHS/.test(id) ? 'hoso' : /scrTro/.test(id) ? 'tro' : id === 'scrCaiDat' ? 'caidat' : id === 'scrTN' ? 'tn' : id === 'scrTin' ? 'tin' : 'dot';
+    var muc = id === 'scrHome' ? 'home' : /scrHoSo|scrMotHS/.test(id) ? 'hoso' : /scrTro/.test(id) ? 'tro' : id === 'scrCaiDat' ? 'caidat' : (id === 'scrTN' || id === 'scrPTN') ? 'tn' : id === 'scrTin' ? 'tin' : 'dot';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-di') === muc); });
   }
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -1197,6 +1203,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     else if (k === 'quet') moQuet(null, '', null, 'home');
     else if (k === 'tx') moTX();
     else if (k === 'vo') moVO();
+    else if (k === 'ptn') moPTN();
     else $('btnHoSo').onclick();
   }
   [].forEach.call(document.querySelectorAll('[data-di]'), function (b) { if (b.id !== 'btnHoSo') b.onclick = function () { diDen(b.getAttribute('data-di')); }; });
@@ -6421,7 +6428,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         { kh: 'Ml', ten: 'Mục lục trò chơi', mt: 'Trang mục lục cho học sinh', href: 'https://sau-rieng.github.io/TRO--CHOI-IPAD/MUCLUC.html' + (window.LAM_DEMO ? '?demo' : '') }
       ] },
       { ten: 'Tài nguyên', mt: 'Mô phỏng 3D, thí nghiệm ảo trong tài khoản học sinh', o: [
-        { kh: '3D', ten: 'Tài nguyên học tập', mt: 'Danh sách mô phỏng, lượt xem theo lớp, ai đã xem', so: dsTN().length + ' mục', di: 'tn', chi: 1 }
+        { kh: '3D', ten: 'Tài nguyên học tập', mt: 'Danh sách mô phỏng, lượt xem theo lớp, ai đã xem', so: dsTN().length + ' mục', di: 'tn', chi: 1 },
+        { kh: '🧪', ten: 'Phòng thí nghiệm ảo', mt: 'Phiếu nhiệm vụ: em nào đã làm, điểm cao nhất, số lần làm từng trạm', di: 'ptn' }
       ] },
       { ten: 'Cài đặt', mt: '', o: [
         { kh: 'Ma', ten: 'Mã và cài đặt', mt: 'Mã làm bài, mã mở khóa, mã trò chơi, mã đăng nhập', di: 'caidat' },
@@ -7922,6 +7930,38 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return { icon: '🔬', nhan: /phet\.colorado/i.test(u) ? 'Mô phỏng PhET' : 'Trang web', bia: '' };
   }
   function anhTN(t) { return !t.anh ? '' : t.nguon === 'drive' ? t.anh : 'tai-nguyen/' + encodeURI(t.anh); }
+  // ---------- Phong thi nghiem ao: bang HS x tram (diem cao nhat, so lan) ----------
+  var PTNX = { lop: null, data: {} }, PTN_TRAM = [['pin', '🔋 Pin điện hóa'], ['dp', '⚡ Điện phân'], ['on', '🧪 Ống nghiệm']];
+  function moPTN() { man('scrPTN'); if (!PTNX.lop || !DS.some(function (l) { return l.ten === PTNX.lop; })) PTNX.lop = DS.length ? DS[0].ten : null; taiPTN(false); }
+  function taiPTN(lamMoi) {
+    var l = DS.filter(function (x) { return x.ten === PTNX.lop; })[0]; if (!l) return vePTN();
+    if (PTNX.data[l.ten] && !PTNX.data[l.ten].loi && !lamMoi) return vePTN();
+    PTNX.data[l.ten] = { dang: true }; vePTN();
+    goi(l.url, { action: 'gv_ptn', ma: MA }).then(function (j) {
+      PTNX.data[l.ten] = j.ok ? j : { loi: /hop le/i.test(j.msg || '') ? 'Sổ lớp này chưa cập nhật bản mới (dán SoTheoDoi.gs mới vào sổ rồi Triển khai → Quản lý → ✎ → Phiên bản mới).' : (j.msg || 'lỗi') };
+    }).catch(function (e) { PTNX.data[l.ten] = { loi: 'Không kết nối được (' + e.message + ')' }; }).then(vePTN);
+  }
+  $('ptnMoi').onclick = function () { taiPTN(true); };
+  function vePTN() {
+    var c = $('ptnLop'); c.innerHTML = '';
+    DS.forEach(function (l) { var b = document.createElement('button'); b.textContent = l.ten; b.className = l.ten === PTNX.lop ? 'on' : ''; b.onclick = function () { PTNX.lop = l.ten; taiPTN(false); }; c.appendChild(b); });
+    var box = $('ptnBang'), d = PTNX.data[PTNX.lop];
+    if (!d || d.dang) { box.innerHTML = '<p class="sub">Đang tải…</p>'; return; }
+    if (d.loi) { box.innerHTML = '<p class="msg">' + esc(d.loi) + '</p>'; return; }
+    var hs = (d.hs || []).filter(function (h) { return !/^\d{6}00$/.test(h.mahs); }), kq = d.kq || {};
+    var daLam = hs.filter(function (h) { return kq[h.mahs]; }).length;
+    var cot = PTN_TRAM.slice(); Object.keys(kq).forEach(function (m) { Object.keys(kq[m]).forEach(function (t) { if (!cot.some(function (c) { return c[0] === t; })) cot.push([t, t]); }); });   // tram cua chuong moi tu hien cot
+    var ngay = function (t) { if (!t) return ''; var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2) + ' ' + ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2); };
+    var h = '<p class="sub" style="margin:6px 2px 8px">Lớp ' + esc(PTNX.lop) + ': <b>' + daLam + '/' + hs.length + '</b> em đã làm ít nhất 1 phiếu.</p><div style="overflow-x:auto"><table class="bangPTN" style="width:100%;border-collapse:collapse;font-size:14px;background:#fff"><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #dce6f3">#</th><th style="text-align:left;padding:6px;border-bottom:2px solid #dce6f3">Họ tên</th>' +
+      cot.map(function (t) { return '<th style="padding:6px;border-bottom:2px solid #dce6f3">' + t[1] + '</th>'; }).join('') + '<th style="padding:6px;border-bottom:2px solid #dce6f3">Lần gần nhất</th></tr>';
+    hs.forEach(function (x, i) {
+      var m = kq[x.mahs] || {}, cuoi = 0;
+      h += '<tr><td style="padding:6px;border-bottom:1px solid #e8eef7">' + (i + 1) + '</td><td style="padding:6px;border-bottom:1px solid #e8eef7">' + esc(x.hoten) + ' <span class="sub">' + esc(x.mahs.slice(-2)) + '</span></td>' +
+        cot.map(function (t) { var o = m[t[0]]; if (o && o.cuoi > cuoi) cuoi = o.cuoi; return '<td style="padding:6px;border-bottom:1px solid #e8eef7;text-align:center;white-space:nowrap">' + (o ? '<b>' + o.dung + '/' + o.tong + '</b> · ' + o.lan + ' lần' : '<span class="sub">–</span>') + '</td>'; }).join('') +
+        '<td style="padding:6px;border-bottom:1px solid #e8eef7;text-align:center;white-space:nowrap" class="sub">' + ngay(cuoi) + '</td></tr>';
+    });
+    box.innerHTML = h + '</table></div>';
+  }
   function moTN() { man('scrTN'); veTN(); taiTN(false); }
   function taiTN(lamMoi) {
     DS.forEach(function (l) {

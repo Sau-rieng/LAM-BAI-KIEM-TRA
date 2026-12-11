@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Phòng thí nghiệm ảo · Pin điện và điện phân</title>
+<style>
+:root{--ink:#172033;--sub:#5b6b82;--pri:#1f5fbf;--nen:#f3f7fc;--vien:#dce6f3;--ok:#15803d;--sai:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--nen);padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.dau{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 10px rgba(23,32,51,.05)}
+.dauTren{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;max-width:1180px;margin:0 auto}
+.dauTren b{display:block;font-size:16px}
+.dauTren small{color:var(--sub);font-size:12.5px}
+.ve{text-decoration:none;color:var(--pri);font-weight:600;border:1px solid var(--vien);border-radius:10px;padding:6px 10px;white-space:nowrap;font-size:13.5px}
+.hsBan{max-width:1180px;margin:0 auto;padding:0 12px;font-size:13px;color:var(--sub)}
+.hsBan .canh{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:3px 8px;display:inline-block;margin:2px 0}
+.tab{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.tram{display:none}
+.tram.on{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.tram.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tram.on.mot{grid-template-columns:1fr}}
+.cot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:12px;min-width:0}
+.the h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.the h3 small{font-weight:400;color:var(--sub);font-size:12.5px}
+.mp svg{width:100%;height:auto;display:block;background:linear-gradient(#f8fbff,#eef4fb);border-radius:10px;touch-action:pan-y}
+.tg{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tg input{flex:1;min-width:0}
+.tg span{font-variant-numeric:tabular-nums;font-size:13px;min-width:7.5em;text-align:right}
+.play{border:0;background:var(--pri);color:#fff;border-radius:10px;width:40px;height:34px;font-size:15px;flex:0 0 auto}
+.hienTuong{margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.hienTuong b{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.ctl{grid-template-columns:1fr 1fr}}
+.o{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.o .nhan{display:flex;justify-content:space-between;gap:6px;color:var(--sub)}
+.o .nhan b{color:var(--ink);font-variant-numeric:tabular-nums}
+.o select{border:1px solid var(--vien);border-radius:9px;padding:7px 8px;background:#fff;font-size:14px;width:100%}
+.o.rong{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.kq{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.kq .dong{display:flex;flex-wrap:wrap;gap:4px 10px}
+.kq .pt{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f6f9fe;border-radius:8px;padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.kq .so{font-variant-numeric:tabular-nums;font-weight:700}
+.kq .loi{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td,.bang th{border-bottom:1px solid #e8eef7;padding:4px 6px;text-align:left;vertical-align:top}
+.bang th{color:var(--sub);font-weight:600}
+.bang td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip button{border:1px solid var(--vien);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip button.on{background:#e8f0fc;border-color:var(--pri);color:var(--pri);font-weight:600}
+.dt svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dt .chuGiai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:2px}
+.dt .chuGiai span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dt .doc{font-size:12.5px;background:#f6f9fe;border-radius:8px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.dt .goiY{font-size:12px;color:var(--sub);margin-top:4px}
+.nut{border:1px solid var(--vien);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
+.nut.chinh{background:var(--pri);border-color:var(--pri);color:#fff}
+.hangNut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e8eef7;border-radius:10px}
+.cc .ccChu{font-size:13.5px;margin-top:6px;min-height:3em}
+.cc .ccNut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cc .ccNut span{font-size:13px;color:var(--sub)}
+.vid a.btnV{display:inline-block;text-decoration:none;background:#b91c1c;color:#fff;font-weight:700;border-radius:10px;padding:8px 13px;font-size:14px}
+.ghichu{font-size:12.5px;color:var(--sub)}
+.ghichu ul{padding-left:18px}
+.phieuChon{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.phieuChon{grid-template-columns:1fr 1fr 1fr}}
+.phieuChon button{text-align:left;border:1px solid var(--vien);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.phieuChon button b{font-size:16px}
+.phieuChon button span{font-size:13px;color:var(--sub)}
+.cau{border:1px solid var(--vien);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.cau .so{font-weight:700;color:var(--pri)}
+.cau .nhanKT{font-size:12px;color:var(--sub);margin-top:2px}
+.cau .de{margin:6px 0}
+.cau label.pa{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaf4;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:14px}
+.cau label.pa input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--pri)}
+.cau label.pa.dung{border-color:var(--ok);background:#f0fdf4}
+.cau label.pa.sai{border-color:var(--sai);background:#fef2f2}
+.cau input.soNhap{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:16px;width:12em;max-width:100%}
+.cau .giai{display:none;margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.cau.xong .giai{display:block}
+.cau .kqCau{font-weight:700;margin-top:6px;display:none}
+.cau.xong .kqCau{display:block}
+.diem{font-size:18px;font-weight:800;margin:10px 0 4px}
+.trangThai{font-size:13px;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+@media print{
+  .dau,.tg,.play,.chip,.hangNut,.ccNut,.vid,.ctl,input[type=range]{display:none!important}
+  body{background:#fff}
+  .the{border:1px solid #999;break-inside:avoid}
+  .dt .ln{stroke:#000!important}
+  .dt .mk{stroke:#000!important;fill:#fff!important}
+  .dt .chuGiai svg *{stroke:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dauTren"><a class="ve" id="veTK" href="XEM-LAI.html">◀ Tài khoản</a><div><b>🧪 Phòng thí nghiệm ảo</b><small>Hóa 12 · Pin điện và điện phân (Bài 15, 16)</small></div></div>
+  <div class="hsBan" id="hsBan"></div>
+  <nav class="tab" id="tabs">
+    <button data-t="pin" class="on">🔋 Pin điện hóa</button>
+    <button data-t="dp">⚡ Điện phân</button>
+    <button data-t="on">🧪 Ống nghiệm</button>
+    <button data-t="phieu">📝 Phiếu nhiệm vụ</button>
+  </nav>
+</header>
+<main>
+<!-- ======================= TRẠM PIN ======================= -->
+<section class="tram on" id="t-pin">
+  <div class="cot">
+    <div class="the mp"><svg id="pinSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="pinPlay" aria-label="Chạy">▶</button><input type="range" id="pinT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="pinTtxt"></span></div>
+      <div class="hienTuong" id="pinHT"></div>
+    </div>
+    <div class="the"><h3>Chọn pin <small>kéo thanh trượt để đổi số liệu</small></h3><div class="ctl" id="pinCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="pinKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian <small>kéo trên đồ thị để đọc số liệu</small></h3><div class="chip" id="pinDTc"></div><div class="dt" id="pinDT"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="pinCC"></div></div>
+    <div class="the vid"><a class="btnV" id="pinVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Vôn kế hiện E°pin ở điều kiện chuẩn; thực tế E giảm dần khi nồng độ thay đổi (phương trình Nernst, ngoài chương trình).</li>
+      <li>Coi pin phát dòng điện không đổi I qua điện trở mạch ngoài cho đến khi cation ở cực cathode hết hoặc anode tan hết.</li>
+      <li>Thể tích dung dịch coi như không đổi; bỏ qua sự thủy phân của ion kim loại.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM ĐIỆN PHÂN ======================= -->
+<section class="tram" id="t-dp">
+  <div class="cot">
+    <div class="the mp"><svg id="dpSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="dpPlay" aria-label="Chạy">▶</button><input type="range" id="dpT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="dpTtxt"></span></div>
+      <div class="hienTuong" id="dpHT"></div>
+    </div>
+    <div class="the"><h3>Chọn hệ điện phân</h3><div class="ctl" id="dpCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả tại thời điểm đang xem</h3><div class="kq" id="dpKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian <small>có điểm gãy theo thứ tự điện phân</small></h3><div class="chip" id="dpDTc"></div><div class="dt" id="dpDT"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước <small>tại thời điểm đang xem</small></h3><div id="dpCC"></div></div>
+    <div class="the vid"><a class="btnV" id="dpVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Điện cực trơ (than chì, platinum) trừ khi ghi khác. Thứ tự ở cathode: Ag⁺ → Cu²⁺ → H₂O; ở anode trơ: Cl⁻ → H₂O. Ion Na⁺, K⁺, SO₄²⁻, NO₃⁻ không bị điện phân trong dung dịch.</li>
+      <li>Hiệu suất 100 %; khí không tan trong dung dịch; Cl₂ không phản ứng với NaOH (có màng ngăn).</li>
+      <li>Thể tích dung dịch coi như không đổi khi tính pH; bỏ qua sự thủy phân của muối.</li>
+      <li>Điện phân Al₂O₃: tỉ lệ CO₂, CO, O₂ ở anode do em chọn (thực tế phụ thuộc điều kiện).</li>
+      <li>Tinh luyện đồng: coi khối lượng đồng tan ở anode bằng khối lượng đồng bám ở cathode; tạp chất rơi thành bùn anode theo tỉ lệ.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM ỐNG NGHIỆM ======================= -->
+<section class="tram" id="t-on">
+  <div class="cot">
+    <div class="the mp"><svg id="onSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="onPlay" aria-label="Chạy">▶</button><input type="range" id="onT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="onTtxt"></span></div>
+      <div class="hienTuong" id="onHT"></div>
+    </div>
+    <div class="the"><h3>Phòng mở: tự chọn chất và điều kiện</h3><div class="ctl" id="onCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả (khi phản ứng xong)</h3><div class="kq" id="onKQ"></div></div>
+    <div class="the"><h3>Tốc độ: lượng sản phẩm theo thời gian</h3><div class="dt" id="onDT1"></div>
+      <div class="hangNut"><button class="nut" id="onLuu">📌 Lưu đường để so sánh</button><button class="nut" id="onXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Lượng sản phẩm theo khối lượng kim loại đem dùng</h3><div class="chip" id="onDT2c"></div><div class="dt" id="onDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="onCC"></div></div>
+    <div class="the vid"><a class="btnV" id="onVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Kim loại khử lần lượt các chất oxi hóa theo E° giảm dần, chỉ khi E°(chất oxi hóa) &gt; E°(Mⁿ⁺/M). Phản ứng xảy ra hoàn toàn.</li>
+      <li>Pb với HCl, H₂SO₄ loãng: coi như không phản ứng (lớp PbCl₂/PbSO₄ ít tan phủ bề mặt). Mg, Al với nước ở nhiệt độ thường: không phản ứng.</li>
+      <li>Đường cong tốc độ là mô hình định tính để so sánh: tốc độ tỉ lệ nồng độ chất oxi hóa, bột nhanh hơn lá, tăng 10 °C thì tốc độ tăng khoảng 2 lần, nhỏ CuSO₄ tạo pin điện hóa nhỏ làm H₂ thoát nhanh hơn. Không phải số liệu đo.</li>
+      <li>Thể tích dung dịch không đổi; bỏ qua phản ứng của Al, Fe với ion NO₃⁻ trong môi trường acid (ở đây không trộn acid với muối nitrate).</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= PHIẾU NHIỆM VỤ ======================= -->
+<section class="tram mot" id="t-phieu">
+  <div class="the" id="phieuThe">
+    <h3>📝 Phiếu nhiệm vụ <small>mỗi phiếu 4 câu, số liệu ngẫu nhiên, chấm tự động</small></h3>
+    <div id="phieuNoiDung"></div>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   PHÒNG THÍ NGHIỆM ẢO – Pin điện và điện phân (Hóa 12 KNTT, Bài 15, 16)
+   Mọi phản ứng lấy từ bộ dữ liệu soạn sẵn dưới đây (theo SGK), không suy đoán.
+   Số thập phân dùng dấu chấm · V khí đkc = 24.79 L/mol · F = 96500 C/mol
+   ===================================================================== */
+const F = 96500, VM = 24.79;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- Dữ liệu kim loại (E° khớp trang Bài 15) ---------- */
+const KL = {
+  Mg: { E: -2.356, n: 2, A: 24, ion: 'Mg²⁺', mau: '#d9dee5', ten: 'magnesium' },
+  Al: { E: -1.676, n: 3, A: 27, ion: 'Al³⁺', mau: '#c9d3df', ten: 'aluminium' },
+  Zn: { E: -0.762, n: 2, A: 65, ion: 'Zn²⁺', mau: '#9aa6b5', ten: 'zinc' },
+  Fe: { E: -0.440, n: 2, A: 56, ion: 'Fe²⁺', mau: '#5f5a55', ten: 'iron' },
+  Ni: { E: -0.257, n: 2, A: 59, ion: 'Ni²⁺', mau: '#a39d94', ten: 'nickel' },
+  Sn: { E: -0.137, n: 2, A: 119, ion: 'Sn²⁺', mau: '#cfcac3', ten: 'tin' },
+  Pb: { E: -0.126, n: 2, A: 207, ion: 'Pb²⁺', mau: '#68768a', ten: 'lead' },
+  Cu: { E: 0.340, n: 2, A: 64, ion: 'Cu²⁺', mau: '#c2561a', ten: 'copper' },
+  Ag: { E: 0.799, n: 1, A: 108, ion: 'Ag⁺', mau: '#e6e9ee', ten: 'silver' },
+  Na: { E: -2.713, n: 1, A: 23, ion: 'Na⁺', mau: '#e9e4d4', ten: 'sodium' }
+};
+const KL_PIN = ['Mg', 'Al', 'Zn', 'Fe', 'Ni', 'Sn', 'Pb', 'Cu', 'Ag'];
+const MUOI_PIN = { Mg: 'MgSO₄', Al: 'Al₂(SO₄)₃', Zn: 'ZnSO₄', Fe: 'FeSO₄', Ni: 'NiSO₄', Sn: 'SnSO₄', Pb: 'Pb(NO₃)₂', Cu: 'CuSO₄', Ag: 'AgNO₃' };
+/* màu dung dịch theo ion có màu (rgb) */
+const MAU_ION = { Cu: '37,110,235', Ni: '34,170,90', Fe2: '150,190,140', Fe3: '205,120,20' };
+
+/* ---------- Tiện ích ---------- */
+function so(x, d) { if (!isFinite(x)) return '–'; const v = Math.abs(x) < 1e-12 ? 0 : x; return v.toFixed(d); }
+function soG(x) { if (!isFinite(x)) return '–'; const a = Math.abs(x); return a >= 100 ? x.toFixed(1) : a >= 10 ? x.toFixed(2) : a >= 0.1 ? x.toFixed(3) : a === 0 ? '0' : x.toFixed(4); }
+function hs(x) { return x === 1 ? '' : String(x); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 11, 'text-anchor': 'middle', fill: '#172033' }, attrs || {}), parent); t.textContent = s; return t; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b, buoc) { const n = Math.round((b - a) / buoc); return +(a + buoc * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function tron(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mauDD(ion) { // ion: {Cu: M, Ni: M, ...}
+  let best = null, c = 0;
+  for (const k in MAU_ION) if ((ion[k] || 0) > c + 1e-9) { c = ion[k]; best = k; }
+  if (!best) return 'rgba(190,225,250,.45)';
+  return 'rgba(' + MAU_ION[best] + ',' + (0.12 + 0.7 * Math.min(1, c / 0.4)).toFixed(3) + ')';
+}
+
+/* =====================================================================
+   ENGINE 1: PIN ĐIỆN HÓA
+   p = {k1,k2, C1,C2 (M), V1,V2 (mL), m1,m2 (g), I (mA), T (phút)}
+   ===================================================================== */
+function tinhPin(p) {
+  const r = { p };
+  if (p.k1 === p.k2) { r.E = 0; r.loi = 'Hai điện cực cùng là ' + p.k1 + ': E°pin = E°(cathode) − E°(anode) = 0 V, không tạo thành pin (không có dòng điện).'; return r; }
+  const a = KL[p.k1].E < KL[p.k2].E ? 1 : 2, c = 3 - a;
+  const ka = p['k' + a], kc = p['k' + c], A = KL[ka], C = KL[kc];
+  Object.assign(r, { a, c, ka, kc });
+  r.E = C.E - A.E;
+  const L = lcm(A.n, C.n), xa = L / A.n, xc = L / C.n;
+  r.banAn = ka + ' → ' + A.ion + ' + ' + A.n + 'e';
+  r.banCa = C.ion + ' + ' + C.n + 'e → ' + kc;
+  r.pt = hs(xa) + ka + ' + ' + hs(xc) + C.ion + ' → ' + hs(xa) + A.ion + ' + ' + hs(xc) + kc;
+  r.L = L;
+  const neA = p['m' + a] / A.A * A.n, neC = p['C' + c] * p['V' + c] / 1000 * C.n;
+  r.neMax = Math.min(neA, neC);
+  r.han = neA < neC ? 'anode' : 'cation';
+  r.tStop = r.neMax * F / (p.I / 1000) / 60;
+  r.at = t => {
+    const ne = Math.min(p.I / 1000 * t * 60 / F, r.neMax);
+    return { ne, ma: p['m' + a] - A.A * ne / A.n, mc: p['m' + c] + C.A * ne / C.n,
+      ca: p['C' + a] + ne / A.n / (p['V' + a] / 1000), cc: Math.max(0, p['C' + c] - ne / C.n / (p['V' + c] / 1000)),
+      chay: ne < r.neMax - 1e-12 };
+  };
+  return r;
+}
+
+/* =====================================================================
+   ENGINE 2: ĐIỆN PHÂN – bộ hệ soạn sẵn
+   mỗi hệ: cat(p) → các giai đoạn ở cathode [{k, ion, n, cap (mol e)}], sau đó H₂O nếu nuoc
+           an(p)  → các giai đoạn ở anode
+   ===================================================================== */
+const DP = {
+  CuSO4: { ten: 'Dung dịch CuSO₄', loai: 'dd', vao: [['C1', 'CuSO₄ (M)', 0.2, 0.05, 1, 0.05]],
+    cat: p => [{ k: 'Cu', ion: 'Cu²⁺', n: 2, cap: 2 * p.C1 * p.V / 1000 }], an: p => [],
+    pt: { 'Cu|H2O': '2CuSO₄ + 2H₂O → 2Cu + O₂ + 2H₂SO₄', 'H2O|H2O': '2H₂O → 2H₂ + O₂' },
+    ion0: p => ({ Cu: p.C1 }), vid: 'cuso4' },
+  CuCl2: { ten: 'Dung dịch CuCl₂', loai: 'dd', vao: [['C1', 'CuCl₂ (M)', 0.2, 0.05, 1, 0.05]],
+    cat: p => [{ k: 'Cu', ion: 'Cu²⁺', n: 2, cap: 2 * p.C1 * p.V / 1000 }], an: p => [{ k: 'Cl', ion: 'Cl⁻', cap: 2 * p.C1 * p.V / 1000 }],
+    pt: { 'Cu|Cl': 'CuCl₂ → Cu + Cl₂', 'H2O|H2O': '2H₂O → 2H₂ + O₂' },
+    ion0: p => ({ Cu: p.C1 }), vid: 'cuso4' },
+  AgNO3: { ten: 'Dung dịch AgNO₃', loai: 'dd', vao: [['C1', 'AgNO₃ (M)', 0.2, 0.05, 1, 0.05]],
+    cat: p => [{ k: 'Ag', ion: 'Ag⁺', n: 1, cap: p.C1 * p.V / 1000 }], an: p => [],
+    pt: { 'Ag|H2O': '4AgNO₃ + 2H₂O → 4Ag + O₂ + 4HNO₃', 'H2O|H2O': '2H₂O → 2H₂ + O₂' },
+    ion0: p => ({}), vid: 'cuso4' },
+  NaCl: { ten: 'Dung dịch NaCl (có màng ngăn)', loai: 'dd', mang: true, vao: [['C1', 'NaCl (M)', 0.5, 0.1, 2, 0.1]],
+    cat: p => [], an: p => [{ k: 'Cl', ion: 'Cl⁻', cap: p.C1 * p.V / 1000 }],
+    pt: { 'H2O|Cl': '2NaCl + 2H₂O → 2NaOH + H₂ + Cl₂', 'H2O|H2O': '2H₂O → 2H₂ + O₂' },
+    ion0: p => ({}), vid: 'nacl' },
+  CuNa: { ten: 'Hỗn hợp CuSO₄ + NaCl (có màng ngăn)', loai: 'dd', mang: true, vao: [['C1', 'CuSO₄ (M)', 0.1, 0.05, 1, 0.05], ['C2', 'NaCl (M)', 0.3, 0.05, 2, 0.05]],
+    cat: p => [{ k: 'Cu', ion: 'Cu²⁺', n: 2, cap: 2 * p.C1 * p.V / 1000 }], an: p => [{ k: 'Cl', ion: 'Cl⁻', cap: p.C2 * p.V / 1000 }],
+    pt: { 'Cu|Cl': 'CuSO₄ + 2NaCl → Cu + Cl₂ + Na₂SO₄', 'Cu|H2O': '2CuSO₄ + 2H₂O → 2Cu + O₂ + 2H₂SO₄', 'H2O|Cl': '2NaCl + 2H₂O → 2NaOH + H₂ + Cl₂', 'H2O|H2O': '2H₂O → 2H₂ + O₂' },
+    ion0: p => ({ Cu: p.C1 }), vid: 'cuna' },
+  NaClnc: { ten: 'NaCl nóng chảy', loai: 'nc', vao: [['m', 'Khối lượng NaCl (g)', 11.7, 1, 58.5, 0.1]],
+    cat: p => [{ k: 'Na', ion: 'Na⁺', n: 1, cap: p.m / 58.5 }], an: p => [{ k: 'Cl', ion: 'Cl⁻', cap: p.m / 58.5 }],
+    het: p => p.m / 58.5, pt: { 'Na|Cl': '2NaCl → 2Na + Cl₂ (điện phân nóng chảy)' }, vid: 'nacl_nc' },
+  Al2O3: { ten: 'Al₂O₃ nóng chảy (có cryolite, anode than chì)', loai: 'nc', vao: [['m', 'Khối lượng Al₂O₃ (g)', 10.2, 1, 102, 0.1], ['pCO', 'Khí anode: % CO (theo mol)', 10, 0, 40, 1], ['pO2', 'Khí anode: % O₂ dư (theo mol)', 10, 0, 40, 1]],
+    cat: p => [{ k: 'Al', ion: 'Al³⁺', n: 3, cap: 6 * p.m / 102 }], an: p => [{ k: 'O', ion: 'O²⁻', cap: 6 * p.m / 102 }],
+    het: p => 6 * p.m / 102, pt: { 'Al|O': '2Al₂O₃ → 4Al + 3O₂ (điện phân nóng chảy, cryolite);  C + O₂ → CO₂;  2C + O₂ → 2CO' }, vid: 'al' },
+  TinhLuyen: { ten: 'Tinh luyện đồng (anode đồng thô, dd CuSO₄)', loai: 'tl', vao: [['m', 'Khối lượng anode đồng thô (g)', 20, 2, 100, 1], ['pCu', '% Cu trong đồng thô', 98, 90, 99.9, 0.1]],
+    cat: p => [{ k: 'Cu', ion: 'Cu²⁺', n: 2, cap: Infinity }], an: p => [{ k: 'CuTho', ion: 'Cu', cap: 2 * p.m * p.pCu / 100 / 64 }],
+    het: p => 2 * p.m * p.pCu / 100 / 64, pt: { 'Cu|CuTho': 'Anode: Cu → Cu²⁺ + 2e;  Cathode: Cu²⁺ + 2e → Cu' },
+    ion0: p => ({ Cu: 0.5 }), vid: 'tl' }
+};
+function dpHet(S, p) { return S.het ? S.het(p) : Infinity; }
+function giaiDoan(list, ne, coNuoc) {
+  let cum = 0;
+  for (const g of list) { if (cum + g.cap > ne + 1e-12) return g; cum += g.cap; }
+  return coNuoc ? { k: 'H2O', ion: 'H₂O' } : null;
+}
+function dpAt(S, p, ne) {
+  const st = { kl: {}, H2: 0, OH: 0, Cl2: 0, O2: 0, H: 0, CO2: 0, CO: 0, Cmat: 0, CuTan: 0 };
+  ne = Math.max(0, Math.min(ne, dpHet(S, p))); st.ne = ne;
+  const nuoc = S.loai === 'dd';
+  let e = ne;
+  for (const g of S.cat(p)) { const u = Math.min(e, g.cap); if (u > 0) st.kl[g.k] = (st.kl[g.k] || 0) + u / g.n; e -= u; if (e <= 1e-15) break; }
+  if (e > 1e-15 && nuoc) { st.H2 += e / 2; st.OH += e; }
+  e = ne;
+  for (const g of S.an(p)) {
+    const u = Math.min(e, g.cap);
+    if (u > 0) {
+      if (g.k === 'Cl') st.Cl2 += u / 2;
+      else if (g.k === 'CuTho') st.CuTan += u / 2;
+      else if (g.k === 'O') {
+        const b = p.pCO / 100, c = p.pO2 / 100, a = Math.max(0, 1 - b - c), nO = u / 2, nk = nO / (2 * a + b + 2 * c);
+        st.CO2 += a * nk; st.CO += b * nk; st.O2 += c * nk; st.Cmat += (a + b) * nk;
+      }
+    }
+    e -= u; if (e <= 1e-15) break;
+  }
+  if (e > 1e-15 && nuoc) { st.O2 += e / 4; st.H += e; }
+  st.mKL = 0; for (const k in st.kl) st.mKL += st.kl[k] * KL[k].A;
+  st.Vcat = st.H2 * VM; st.Van = (st.Cl2 + st.O2 + st.CO2 + st.CO) * VM; st.Vtong = st.Vcat + st.Van;
+  st.mGiam = st.mKL + 2 * st.H2 + 71 * st.Cl2 + 32 * st.O2;
+  if (S === DP.Al2O3) st.mGiam = (st.kl.Al || 0) / 2 * 102;
+  if (S === DP.TinhLuyen) st.mGiam = 0;
+  st.catNow = giaiDoan(S.cat(p), ne, nuoc);
+  st.anNow = giaiDoan(S.an(p), ne, nuoc);
+  if (ne >= dpHet(S, p) - 1e-12) { st.catNow = null; st.anNow = null; st.xong = true; }
+  const net = st.H - st.OH;
+  st.net = net;
+  if (nuoc) {
+    const V = p.V / 1000;
+    if (st.H + st.OH < 1e-12) st.moiTruong = { ten: 'chưa có H⁺ hay OH⁻ sinh ra', loai: 0 };
+    else if (Math.abs(net) < 1e-9) st.moiTruong = { ten: 'trung tính', loai: 0, pH: 7 };
+    else if (net > 0) st.moiTruong = { ten: 'acid', loai: 1, pH: -Math.log10(net / V) };
+    else st.moiTruong = { ten: 'base', loai: -1, pH: 14 + Math.log10(-net / V) };
+  }
+  return st;
+}
+/* các điểm gãy (theo mol e) */
+function dpGay(S, p) {
+  const ds = [], het = dpHet(S, p);
+  let cum = 0; S.cat(p).forEach(g => { cum += g.cap; if (isFinite(cum) && cum < het - 1e-12) ds.push({ ne: cum, nhan: g.ion + ' hết (cathode)' }); });
+  cum = 0; S.an(p).forEach(g => { cum += g.cap; if (isFinite(cum) && cum < het - 1e-12) ds.push({ ne: cum, nhan: g.ion + ' hết (anode)' }); });
+  if (isFinite(het)) ds.push({ ne: het, nhan: 'hết chất điện phân' });
+  ds.sort((a, b) => a.ne - b.ne);
+  return ds;
+}
+const BAN_CAT = { Cu: 'Cu²⁺ + 2e → Cu', Ag: 'Ag⁺ + e → Ag', Na: 'Na⁺ + e → Na', Al: 'Al³⁺ + 3e → Al', H2O: '2H₂O + 2e → H₂ + 2OH⁻' };
+const BAN_AN = { Cl: '2Cl⁻ → Cl₂ + 2e', H2O: '2H₂O → O₂ + 4H⁺ + 4e', O: '2O²⁻ → O₂ + 4e (O₂ đốt anode C → CO₂, CO)', CuTho: 'Cu → Cu²⁺ + 2e (anode tan)' };
+const HT_CAT = { Cu: 'lớp đồng màu đỏ bám dần lên cathode', Ag: 'lớp bạc màu trắng xám bám lên cathode', Na: 'sodium nóng chảy sinh ra ở cathode, nổi lên và được thu riêng', Al: 'nhôm lỏng tụ ở đáy bình (cathode)', H2O: 'sủi bọt khí không màu (H₂) ở cathode' };
+const HT_AN = { Cl: 'khí màu vàng lục, mùi xốc (Cl₂) thoát ra ở anode', H2O: 'sủi bọt khí không màu (O₂) ở anode', O: 'O₂ sinh ra đốt cháy anode than chì, thoát ra CO₂, CO; anode mòn dần', CuTho: 'anode đồng thô tan dần; tạp chất Ag, Au… lắng xuống thành bùn anode' };
+
+/* =====================================================================
+   ENGINE 3: ỐNG NGHIỆM (kim loại + dung dịch)
+   ===================================================================== */
+const DD = {
+  HCl: { ten: 'HCl', ion: { H: 1, Cl: 1 } },
+  H2SO4: { ten: 'H₂SO₄ loãng', ion: { H: 2, SO4: 1 } },
+  H2O: { ten: 'H₂O (nước)', ion: {} },
+  MgSO4: { ten: 'MgSO₄', ion: { Mg: 1, SO4: 1 } },
+  Al2SO43: { ten: 'Al₂(SO₄)₃', ion: { Al: 2, SO4: 3 } },
+  ZnSO4: { ten: 'ZnSO₄', ion: { Zn: 1, SO4: 1 } },
+  FeSO4: { ten: 'FeSO₄', ion: { Fe2: 1, SO4: 1 } },
+  NiSO4: { ten: 'NiSO₄', ion: { Ni: 1, SO4: 1 } },
+  SnCl2: { ten: 'SnCl₂', ion: { Sn: 1, Cl: 2 } },
+  PbNO32: { ten: 'Pb(NO₃)₂', ion: { Pb: 1, NO3: 2 } },
+  CuSO4: { ten: 'CuSO₄', ion: { Cu: 1, SO4: 1 } },
+  CuNO32: { ten: 'Cu(NO₃)₂', ion: { Cu: 1, NO3: 2 } },
+  AgNO3: { ten: 'AgNO₃', ion: { Ag: 1, NO3: 1 } },
+  FeCl3: { ten: 'FeCl₃', ion: { Fe3: 1, Cl: 3 } }
+};
+/* chất oxi hóa: E°, số e nhận, sản phẩm */
+const OXH = {
+  Ag: { E: 0.799, n: 1, sp: 'Ag', ion: 'Ag⁺' }, Fe3: { E: 0.771, n: 1, sp: 'Fe2', ion: 'Fe³⁺' }, Cu: { E: 0.340, n: 2, sp: 'Cu', ion: 'Cu²⁺' },
+  H: { E: 0, n: 1, sp: 'H2', ion: 'H⁺' }, Pb: { E: -0.126, n: 2, sp: 'Pb', ion: 'Pb²⁺' }, Sn: { E: -0.137, n: 2, sp: 'Sn', ion: 'Sn²⁺' },
+  Ni: { E: -0.257, n: 2, sp: 'Ni', ion: 'Ni²⁺' }, Fe2: { E: -0.440, n: 2, sp: 'Fe', ion: 'Fe²⁺' }, Zn: { E: -0.762, n: 2, sp: 'Zn', ion: 'Zn²⁺' },
+  Al: { E: -1.676, n: 3, sp: 'Al', ion: 'Al³⁺' }, Mg: { E: -2.356, n: 2, sp: 'Mg', ion: 'Mg²⁺' }
+};
+const THU_TU_OXH = Object.keys(OXH).sort((x, y) => OXH[y].E - OXH[x].E);
+function ionCuaKL(k) { return k === 'Fe' ? 'Fe2' : k; }
+/* trộn 2 dung dịch tạo kết tủa: chặn, không mô phỏng */
+function ketTuaTron(o) {
+  const ion = {}; o.dd.forEach(s => { if (s.ma) for (const k in DD[s.ma].ion) ion[k] = 1; });
+  if (o.dd.filter(s => s.ma).length < 2) return '';
+  if (ion.Ag && ion.Cl) return 'Trộn hai dung dịch này tạo kết tủa AgCl trước khi cho kim loại vào.';
+  if (ion.Ag && ion.SO4) return 'Trộn hai dung dịch này tạo Ag₂SO₄ ít tan.';
+  if (ion.Pb && (ion.Cl || ion.SO4)) return 'Trộn hai dung dịch này tạo kết tủa ' + (ion.SO4 ? 'PbSO₄' : 'PbCl₂') + '.';
+  if (ion.H && ion.NO3) return 'Dung dịch có H⁺ và NO₃⁻ (tính oxi hóa mạnh, tạo khí NO…) nằm ngoài bộ dữ liệu của chương này.';
+  return '';
+}
+/* o = {kl, m (g), dd: [{ma, C}], V (mL)}; ngan = giới hạn mol e (để vẽ theo thời gian) */
+function onTinh(o, ngan) {
+  const pool = {}, V = o.V / 1000;
+  o.dd.forEach(s => { if (!s.ma) return; const D = DD[s.ma]; for (const k in D.ion) pool[k] = (pool[k] || 0) + D.ion[k] * s.C * V; });
+  const pool0 = Object.assign({}, pool);
+  const M = KL[o.kl], ionKL = ionCuaKL(o.kl);
+  let nM = o.m / M.A, b = ngan == null ? Infinity : ngan;
+  const r = { pool, pool0, nM0: nM, ran: {}, H2: 0, buoc: [], ne: 0 };
+  for (const k of THU_TU_OXH) {
+    const X = OXH[k];
+    if (!(X.E > M.E + 1e-9) || !(pool[k] > 1e-12)) continue;
+    if (k === 'H' && o.kl === 'Pb') { r.pbBoc = true; continue; }
+    if (nM <= 1e-12 || b <= 1e-15) { r.conOXH = true; break; }
+    const e = Math.min(pool[k] * X.n, nM * M.n, b);
+    pool[k] -= e / X.n; nM -= e / M.n; pool[ionKL] = (pool[ionKL] || 0) + e / M.n; b -= e; r.ne += e;
+    if (X.sp === 'H2') r.H2 += e / 2; else if (X.sp === 'Fe2') pool.Fe2 = (pool.Fe2 || 0) + e; else r.ran[X.sp] = (r.ran[X.sp] || 0) + e / X.n;
+    r.buoc.push({ k, e, kl: o.kl });
+  }
+  if (pool.Fe2 > 1e-12 && pool.Ag > 1e-12 && b > 1e-15) {
+    const e = Math.min(pool.Fe2, pool.Ag, b);
+    pool.Fe2 -= e; pool.Ag -= e; pool.Fe3 = (pool.Fe3 || 0) + e; r.ran.Ag = (r.ran.Ag || 0) + e; b -= e; r.ne += e;
+    r.buoc.push({ k: 'Fe2Ag', e });
+  }
+  r.nM = nM;
+  if (nM > 1e-12) r.ran[o.kl] = (r.ran[o.kl] || 0) + nM;
+  r.mRan = 0; for (const k in r.ran) r.mRan += r.ran[k] * KL[k].A;
+  r.mSinh = 0; for (const k in r.ran) if (k !== o.kl) r.mSinh += (k === o.kl ? 0 : r.ran[k] * KL[k].A);
+  r.mTan = (r.nM0 - nM) * M.A;
+  r.dm = r.mRan - o.m;
+  return r;
+}
+function onLyDo(o, r) {
+  const M = KL[o.kl], co = Object.keys(r.pool0).filter(k => OXH[k] && r.pool0[k] > 0);
+  if (r.pbBoc && !co.some(k => k !== 'H' && OXH[k].E > M.E)) return 'Pb với HCl hoặc H₂SO₄ loãng: coi như không phản ứng vì lớp PbCl₂/PbSO₄ ít tan bao phủ bề mặt chì.';
+  if (!co.length) return o.kl + ' không tác dụng với nước ở nhiệt độ thường' + (o.kl === 'Mg' ? ' (Mg chỉ phản ứng chậm với nước nóng)' : o.kl === 'Al' ? ' (Al có lớp oxide Al₂O₃ bền bảo vệ)' : '') + '.';
+  return 'E°(' + M.ion + '/' + o.kl + ') = ' + so(M.E, 3) + ' V không nhỏ hơn E° của chất oxi hóa trong ống (' + co.map(k => OXH[k].ion + ': ' + so(OXH[k].E, 3) + ' V').join('; ') + '), nên ' + o.kl + ' không khử được.';
+}
+const PT_ON = { // phương trình ion thu gọn theo (kim loại, chất oxi hóa)
+  f(kl, k) {
+    if (k === 'Fe2Ag') return 'Fe²⁺ + Ag⁺ → Fe³⁺ + Ag';
+    const M = KL[kl], X = OXH[k], ionM = M.ion;
+    if (k === 'H') { const L = lcm(M.n, 2); return hs(L / M.n) + kl + ' + ' + hs(L) + 'H⁺ → ' + hs(L / M.n) + ionM + ' + ' + hs(L / 2) + 'H₂'; }
+    const L = lcm(M.n, X.n), sp = X.sp === 'Fe2' ? 'Fe²⁺' : X.sp;
+    return hs(L / M.n) + kl + ' + ' + hs(L / X.n) + X.ion + ' → ' + hs(L / M.n) + ionM + ' + ' + hs(L / X.n) + sp;
+  }
+};
+/* động học định tính: f(t) = phần mol e đã trao đổi */
+function onDongHoc(o) {
+  const full = onTinh(o), xi = full.ne;
+  const coH = full.buoc.some(b => b.k === 'H'), coRan = full.mSinh > 1e-9;
+  const loai = coH ? 'H2' : coRan ? 'ran' : 'tan';
+  const yOf = r => loai === 'H2' ? r.H2 * VM * 1000 : loai === 'ran' ? r.mSinh : r.mTan;
+  const ten = loai === 'H2' ? 'V H₂ (mL)' : loai === 'ran' ? 'm kim loại sinh ra (g)' : 'm ' + o.kl + ' đã tan (g)';
+  if (xi <= 1e-12) return { pts: [[0, 0, 0], [120, 0, 0]], loai, ten, xi: 0, tEnd: 120 };
+  let C0 = 0; o.dd.forEach(s => { if (s.ma) C0 = Math.max(C0, s.C); });
+  const coPin = coH && KL[o.kl].E < KL.Cu.E && o.giotCu;
+  const k = 0.012 * (o.dang === 'bot' ? 8 : 1) * Math.pow(2, (o.T - 25) / 10) * (coPin ? 4 : 1) * Math.min(4, Math.max(0.1, C0 / 0.5));
+  const fu = (full.nM0 - full.nM) / full.nM0;
+  let f = 0, t = 0; const dt = Math.max(0.02, Math.min(1, 0.02 / k)); const pts = [[0, 0, 0]]; let dem = 0;
+  while (f < 0.98 && t < 7200) {
+    const con = 1 - f * fu, v = k * (1 - f) * Math.pow(Math.max(con, 0.03), 2 / 3);
+    f = Math.min(1, f + v * dt); t += dt; dem++;
+    if (dem % 4 === 0) pts.push([t, 0, f]);
+  }
+  pts.push([t, 0, f]); t *= 1.1; pts.push([t, 0, 1]);
+  const buoc = Math.max(1, Math.floor(pts.length / 160)), gon = pts.filter((x, i) => i % buoc === 0 || i === pts.length - 1);
+  gon.forEach(x => { x[1] = yOf(onTinh(o, x[2] * xi)); });
+  return { pts: gon, loai, ten, xi, tEnd: t, yOf };
+}
+
+/* =====================================================================
+   ĐỒ THỊ SVG – in đen trắng được: nét liền / nét đứt / chấm + ký hiệu
+   cfg = {xTen, yTen, xMax, series:[{ten, pts:[[x,y]]}], marks:[{x,nhan}], cur, onCur, xDon, ySo}
+   ===================================================================== */
+const DASH = ['', '8 4', '2 3', '10 3 2 3', '14 5', '5 2 1 2'];
+const MAU_DT = ['#1f5fbf', '#c2410c', '#15803d', '#7c3aed', '#0f766e', '#9d174d'];
+const KH = ['o', 's', 't', 'd', 'x', 'v'];
+function kyHieu(g, k, x, y, mau) {
+  const a = { class: 'mk', stroke: mau, 'stroke-width': 1.4, fill: '#fff' };
+  if (k === 'o') el('circle', Object.assign({ cx: x, cy: y, r: 3.2 }, a), g);
+  else if (k === 's') el('rect', Object.assign({ x: x - 3, y: y - 3, width: 6, height: 6 }, a), g);
+  else if (k === 't') el('path', Object.assign({ d: `M${x},${y - 3.8}L${x + 3.6},${y + 2.8}L${x - 3.6},${y + 2.8}Z` }, a), g);
+  else if (k === 'v') el('path', Object.assign({ d: `M${x},${y + 3.8}L${x + 3.6},${y - 2.8}L${x - 3.6},${y - 2.8}Z` }, a), g);
+  else if (k === 'd') el('path', Object.assign({ d: `M${x},${y - 4}L${x + 4},${y}L${x},${y + 4}L${x - 4},${y}Z` }, a), g);
+  else el('path', Object.assign({ d: `M${x - 3},${y - 3}L${x + 3},${y + 3}M${x + 3},${y - 3}L${x - 3},${y + 3}`, fill: 'none' }, a), g);
+}
+function nice(max) {
+  if (!(max > 0)) return { max: 1, step: 0.2 };
+  const e = Math.pow(10, Math.floor(Math.log10(max / 5))), cands = [1, 2, 2.5, 5, 10];
+  let step = e; for (const c of cands) { if (max / (c * e) <= 6) { step = c * e; break; } }
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+function noiSuy(pts, x) {
+  if (!pts.length) return NaN;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], t = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + t * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+function soTruc(v, step) { const d = Math.min(4, ((+step.toFixed(6)).toString().split('.')[1] || '').length); return (+v.toFixed(6)).toFixed(d); }
+function veDT(box, cfg) {
+  box.innerHTML = '';
+  const W = 360, H = 230, L = 48, R = 12, T = 12, B = 38, pw = W - L - R, ph = H - T - B;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.yTen + ' theo ' + cfg.xTen }, box);
+  let ym = 0, yn = Infinity; cfg.series.forEach(s => s.pts.forEach(p => { if (isFinite(p[1])) { if (p[1] > ym) ym = p[1]; if (p[1] < yn) yn = p[1]; } }));
+  let y0 = 0, ny;
+  if (yn > 0.45 * ym && ym > 0) { const r = nice((ym - yn) * 1.3 || ym * 0.1); y0 = Math.max(0, Math.floor((yn - (ym - yn) * 0.15) / r.step) * r.step); ny = nice(ym - y0); ny.max = Math.ceil((ym - y0) * 1.08 / ny.step) * ny.step; }
+  else ny = nice(ym * 1.08 || 1);
+  const nx = nice(cfg.xMax);
+  const xMax = cfg.xMax, X = x => L + pw * x / xMax, Y = y => T + ph * (1 - (y - y0) / ny.max);
+  const g = el('g', {}, svg);
+  for (let v = y0; v <= y0 + ny.max + 1e-9; v += ny.step) { el('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: '#e5ecf5', 'stroke-width': 1 }, g); txt(g, L - 4, Y(v) + 3.5, soTruc(v, ny.step), { 'text-anchor': 'end', 'font-size': 9.5, fill: '#5b6b82' }); }
+  for (let v = 0; v <= xMax + 1e-9; v += nx.step) { el('line', { x1: X(v), x2: X(v), y1: T + ph, y2: T + ph + 4, stroke: '#7b8aa0' }, g); txt(g, X(v), T + ph + 14, soTruc(v, nx.step), { 'font-size': 9.5, fill: '#5b6b82' }); }
+  el('line', { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  el('line', { x1: L, x2: L, y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  txt(g, L + pw / 2, H - 6, cfg.xTen, { 'font-size': 10.5, 'font-weight': 600 });
+  txt(g, 12, T + ph / 2, cfg.yTen, { 'font-size': 10.5, 'font-weight': 600, transform: `rotate(-90 12 ${T + ph / 2})` });
+  (cfg.marks || []).forEach((m, i) => {
+    if (!(m.x > 0 && m.x <= xMax)) return;
+    el('line', { x1: X(m.x), x2: X(m.x), y1: T, y2: T + ph, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
+    txt(g, X(m.x) + 3, T + 9 + (i % 3) * 11, '▼ ' + m.nhan, { 'text-anchor': X(m.x) > L + pw * 0.62 ? 'end' : 'start', 'font-size': 9, fill: '#475569', dx: X(m.x) > L + pw * 0.62 ? -6 : 0 });
+  });
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, mau = MAU_DT[st % 6];
+    const d = s.pts.filter(p => p[0] <= xMax + 1e-9).map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d, class: 'ln', fill: 'none', stroke: mau, 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6], 'stroke-linejoin': 'round' }, g);
+    const nK = 6; for (let k = 0; k <= nK; k++) { const xx = xMax * (k + (st % 3) * 0.3) / (nK + 0.9); if (xx > xMax) continue; const yy = noiSuy(s.pts, xx); if (isFinite(yy)) kyHieu(g, KH[st % 6], X(xx), Y(yy), mau); }
+  });
+  const cur = el('g', {}, svg);
+  function veCur(x) {
+    cur.innerHTML = '';
+    if (x == null || !isFinite(x)) return;
+    x = Math.max(0, Math.min(xMax, x));
+    el('line', { x1: X(x), x2: X(x), y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.3 }, cur);
+    cfg.series.forEach((s, i) => { const y = noiSuy(s.pts, x); if (isFinite(y)) el('circle', { cx: X(x), cy: Y(y), r: 4, fill: MAU_DT[(s.kieu == null ? i : s.kieu) % 6], stroke: '#fff', 'stroke-width': 1.5 }, cur); });
+    doc.innerHTML = '<b>' + esc(cfg.xTen.replace(/\s*\(.*\)/, '')) + ' = ' + soG(x) + (cfg.xDon ? ' ' + cfg.xDon : '') + '</b>' + (cfg.phu ? ' · ' + cfg.phu(x) : '') + '<br>' +
+      cfg.series.map(s => esc(s.ten) + ': <b>' + soG(noiSuy(s.pts, x)) + '</b>').join(' · ');
+  }
+  const cg = document.createElement('div'); cg.className = 'chuGiai'; box.appendChild(cg);
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, sp = document.createElement('span');
+    const mini = el('svg', { width: 34, height: 12, viewBox: '0 0 34 12' }, sp);
+    el('line', { x1: 1, x2: 33, y1: 6, y2: 6, stroke: MAU_DT[st % 6], 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6] }, mini);
+    kyHieu(mini, KH[st % 6], 17, 6, MAU_DT[st % 6]);
+    sp.appendChild(document.createTextNode(s.ten)); cg.appendChild(sp);
+  });
+  const doc = document.createElement('div'); doc.className = 'doc'; box.appendChild(doc);
+  const gy = document.createElement('div'); gy.className = 'goiY'; gy.textContent = 'Chạm hoặc kéo ngang trên đồ thị để đọc số liệu (đường nét liền, nét đứt, chấm chấm và ký hiệu khác nhau để in đen trắng).'; box.appendChild(gy);
+  let keo = false;
+  const tuX = ev => { const bb = svg.getBoundingClientRect(); return (((ev.clientX - bb.left) / bb.width * W) - L) / pw * xMax; };
+  svg.addEventListener('pointerdown', ev => { keo = true; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  svg.addEventListener('pointermove', ev => { if (!keo && ev.pointerType !== 'mouse') return; if (!keo) return; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  window.addEventListener('pointerup', () => { keo = false; });
+  veCur(cfg.cur);
+  return { veCur };
+}
+/* điểm gãy bằng số: hàm tuyến tính từng khúc → giao điểm hai đoạn kề */
+function timGay(f, xMax, N) {
+  N = N || 240; const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { xs.push(xMax * i / N); ys.push(f(xMax * i / N)); }
+  const s = []; for (let i = 0; i < N; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const sm = Math.max(1e-12, ...s.map(Math.abs)), gay = [];
+  for (let i = 1; i < N; i++) {
+    if (Math.abs(s[i] - s[i - 1]) > 1e-4 * sm + 1e-12) {
+      const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 1);
+      const s1 = s[a], s2 = s[b], x1 = xs[a], y1 = ys[a], x2 = xs[b], y2 = ys[b];
+      let x = Math.abs(s1 - s2) > 1e-12 ? (y2 - y1 + s1 * x1 - s2 * x2) / (s1 - s2) : xs[i];
+      if (!(x >= xs[i - 1] - 1e-9 && x <= xs[i + 1] + 1e-9)) x = xs[i];
+      if (!gay.length || x - gay[gay.length - 1] > xMax * 0.012) gay.push(x);
+    }
+  }
+  return gay;
+}
+
+/* =====================================================================
+   CƠ CHẾ TỪNG BƯỚC – hoạt hình ở bề mặt điện cực / kim loại
+   step = {loai:'oxh'|'khu'|'khukhi'|'oxhkhi'|'dong', ...,  chu}
+   ===================================================================== */
+function CoChe(box) {
+  box.innerHTML = '<svg viewBox="0 0 360 170"></svg><p class="ccChu"></p><div class="ccNut"><button class="nut" data-d="-1">◀ Bước trước</button><span></span><button class="nut chinh" data-d="1">Bước tiếp ▶</button></div>';
+  const svg = box.querySelector('svg'), chu = box.querySelector('.ccChu'), dem = box.querySelector('span');
+  const o = { steps: [], i: 0 };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if (!o.steps.length) return; o.i = (o.i + (+b.dataset.d) + o.steps.length) % o.steps.length; ve(); });
+  function ve() {
+    const s = o.steps[o.i]; if (!s) { chu.textContent = ''; dem.textContent = ''; svg.innerHTML = ''; return; }
+    chu.innerHTML = s.chu; dem.textContent = 'Bước ' + (o.i + 1) + '/' + o.steps.length;
+  }
+  o.set = steps => { const giu = o.steps.length === steps.length ? o.i : 0; o.steps = steps; o.i = Math.min(giu, steps.length - 1); ve(); };
+  function hat(g, x, y, r, fill, nhan, mauChu) { el('circle', { cx: x, cy: y, r, fill, stroke: 'rgba(0,0,0,.25)' }, g); if (nhan) txt(g, x, y + 3.5, nhan, { 'font-size': r > 9 ? 9.5 : 8, fill: mauChu || '#111', 'font-weight': 700 }); }
+  function e(g, x, y) { el('circle', { cx: x, cy: y, r: 5, fill: '#facc15', stroke: '#a16207' }, g); txt(g, x, y + 3, 'e', { 'font-size': 8, 'font-weight': 700 }); }
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  const pha = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  o.frame = now => {
+    const s = o.steps[o.i]; if (!s) return;
+    const p = (now % 3000) / 3000;
+    svg.innerHTML = '';
+    if (s.loai === 'dong') return veDong(s, p);
+    // nền: kim loại (trái) + dung dịch (phải)
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: s.nenDD || 'rgba(190,225,250,.35)' }, svg);
+    el('rect', { x: 0, y: 0, width: 140, height: 170, fill: s.mauKL || '#9aa6b5' }, svg);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) el('circle', { cx: 16 + c * 26 + (r % 2) * 6, cy: 16 + r * 27, r: 10, fill: 'rgba(255,255,255,.18)', stroke: 'rgba(0,0,0,.12)' }, svg);
+    txt(svg, 70, 163, s.tenKL || '', { 'font-size': 11, 'font-weight': 700, fill: '#fff', stroke: 'rgba(0,0,0,.35)', 'stroke-width': .6 });
+    txt(svg, 250, 163, s.tenDD || 'dung dịch', { 'font-size': 11, fill: '#334155' });
+    const g = el('g', {}, svg), n = s.n || 2;
+    if (s.loai === 'oxh') {
+      const t = pha(p, 0.15, 0.85);
+      hat(g, lerp(150, 290, t), lerp(85, 55, t), 12, t < 0.08 ? (s.mauHat || '#cbd5e1') : '#fff', t < 0.08 ? s.tu : s.thanh, '#111');
+      for (let k = 0; k < n; k++) { const te = pha(p, 0.1 + k * 0.05, 0.6 + k * 0.05); if (te > 0 && te < 1) e(g, lerp(150, 25, te), 85 + (k - (n - 1) / 2) * 16); }
+      txt(svg, 210, 20, '← e đi vào kim loại, ra mạch ngoài', { 'font-size': 10, fill: '#475569' });
+    } else if (s.loai === 'khu') {
+      const t = pha(p, 0, 0.5);
+      const xong = p > 0.62;
+      hat(g, lerp(300, 152, t), lerp(110, 85, t), 12, xong ? (s.mauHat || '#c2561a') : '#fff', xong ? s.thanh : s.tu, xong ? '#fff' : '#111');
+      for (let k = 0; k < n; k++) { const te = pha(p, 0.15 + k * 0.05, 0.6); if (te > 0 && te < 1) e(g, lerp(20, 148, te), 85 + (k - (n - 1) / 2) * 16); }
+      txt(svg, 230, 20, 'e từ kim loại sang ion →', { 'font-size': 10, fill: '#475569' });
+    } else if (s.loai === 'khukhi' || s.loai === 'oxhkhi') {
+      const oxh = s.loai === 'oxhkhi', t = pha(p, 0, 0.4), soH = s.soHat || 2;
+      for (let k = 0; k < soH; k++) if (p < 0.55) hat(g, lerp(300, 156, t), lerp(60 + k * 50, 70 + k * 30, t), 11, '#fff', s.tu);
+      for (let k = 0; k < n; k++) { const te = pha(p, 0.3 + k * 0.04, 0.62); if (te > 0 && te < 1) e(g, oxh ? lerp(150, 25, te) : lerp(20, 150, te), 85 + (k - (n - 1) / 2) * 14); }
+      if (p >= 0.55) { const tb = pha(p, 0.55, 1); el('circle', { cx: lerp(165, 215, tb), cy: lerp(85, 10, tb), r: 15, fill: 'rgba(255,255,255,.75)', stroke: '#64748b' }, g); txt(g, lerp(165, 215, tb), lerp(85, 10, tb) + 3.5, s.thanh, { 'font-size': 10, 'font-weight': 700 }); }
+      if (s.phu && p >= 0.55) { const tp = pha(p, 0.55, 1); hat(g, lerp(160, 300, tp), lerp(110, 140, tp), 11, '#fff', s.phu); }
+    }
+  };
+  function veDong(s, p) {
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: '#fbfdff' }, svg);
+    el('rect', { x: 20, y: 60, width: 320, height: 100, rx: 8, fill: s.nenDD || 'rgba(190,225,250,.45)' }, svg);
+    if (s.cau) { el('rect', { x: 170, y: 60, width: 20, height: 100, fill: '#f1f5f9', stroke: '#94a3b8' }, svg); }
+    el('rect', { x: 48, y: 40, width: 18, height: 110, fill: s.mauTrai || '#9aa6b5', stroke: '#475569' }, svg);
+    el('rect', { x: 294, y: 40, width: 18, height: 110, fill: s.mauPhai || '#c2561a', stroke: '#475569' }, svg);
+    el('path', { d: 'M57,40 V16 H303 V40', fill: 'none', stroke: '#334155', 'stroke-width': 2.5 }, svg);
+    if (s.nguon) { el('rect', { x: 160, y: 6, width: 40, height: 20, fill: '#fff', stroke: '#334155' }, svg); txt(svg, 170, 20, s.nguonTrai, { 'font-size': 12, 'font-weight': 700 }); txt(svg, 190, 20, s.nguonPhai, { 'font-size': 12, 'font-weight': 700 }); }
+    txt(svg, 57, 165, s.trai, { 'font-size': 10, 'font-weight': 700 });
+    txt(svg, 303, 165, s.phai, { 'font-size': 10, 'font-weight': 700 });
+    for (let k = 0; k < 4; k++) { const t = (p + k / 4) % 1; const x = s.eTrai ? lerp(57, 303, t) : lerp(303, 57, t); const y = 16; if (s.nguon && x > 158 && x < 202) continue; e(svg, x, y); }
+    for (let k = 0; k < 3; k++) {
+      const t = (p + k / 3) % 1;
+      hat(svg, lerp(s.cau ? 120 : 90, 270, t), 85 + k * 22, 10, '#fff', s.cation || '+');
+      hat(svg, lerp(s.cau ? 240 : 270, 90, t), 96 + k * 22, 10, '#fff', s.anion || '−');
+    }
+  }
+  return o;
+}
+
+/* =====================================================================
+   ĐIỀU KHIỂN (select + thanh trượt)
+   ===================================================================== */
+function taoCtl(box, defs, S, doi) {
+  box.innerHTML = '';
+  defs.forEach(d => {
+    const o = document.createElement('label'); o.className = 'o' + (d.rong ? ' rong' : '');
+    if (d.loai === 'sel') {
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span></span>';
+      const s = document.createElement('select'); d.ds.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); });
+      s.value = S[d.k]; s.onchange = () => { S[d.k] = s.value; doi(d.k); }; o.appendChild(s);
+    } else if (d.loai === 'chk') {
+      o.className = 'chk' + (d.rong ? ' rong' : ''); o.innerHTML = '<input type="checkbox"><span>' + d.ten + '</span>';
+      const c = o.querySelector('input'); c.checked = !!S[d.k]; c.onchange = () => { S[d.k] = c.checked; doi(d.k); };
+    } else {
+      const dec = (String(d.step).split('.')[1] || '').length;
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span><b></b></span><input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
+      const r = o.querySelector('input'), b = o.querySelector('b');
+      r.value = S[d.k]; b.textContent = (+S[d.k]).toFixed(dec) + (d.don ? ' ' + d.don : '');
+      r.oninput = () => { S[d.k] = +r.value; b.textContent = (+r.value).toFixed(dec) + (d.don ? ' ' + d.don : ''); doi(d.k); };
+    }
+    box.appendChild(o);
+  });
+}
+function chip(box, ds, chon, doi) {
+  box.innerHTML = '';
+  ds.forEach(x => { const b = document.createElement('button'); b.textContent = x[1]; b.className = x[0] === chon ? 'on' : ''; b.onclick = () => doi(x[0]); box.appendChild(b); });
+}
+/* thanh thời gian + nút chạy */
+function ThanhTG(idR, idP, idT, tMax, dinhDang, doi) {
+  const r = $(idR), pBtn = $(idP), tx = $(idT), o = { t: 0, max: tMax, chay: false };
+  o.dat = (t, tuNgoai) => { o.t = Math.max(0, Math.min(o.max, t)); r.value = Math.round(o.t / o.max * 1000); tx.textContent = dinhDang(o.t); if (!tuNgoai) doi(o.t); };
+  r.oninput = () => { o.chay = false; pBtn.textContent = '▶'; o.dat(o.max * r.value / 1000); };
+  pBtn.onclick = () => { o.chay = !o.chay; pBtn.textContent = o.chay ? '⏸' : '▶'; if (o.chay && o.t >= o.max - 1e-9) o.dat(0); o.lan = null; };
+  o.buoc = now => { if (!o.chay) { o.lan = null; return; } if (o.lan != null) { const dt = (now - o.lan) / 1000; o.dat(o.t + o.max * dt / 10); if (o.t >= o.max - 1e-9) { o.chay = false; pBtn.textContent = '▶'; } } o.lan = now; };
+  return o;
+}
+/* link YouTube: clip đầu = nút chính; "Clip khác"; luôn có "Tìm thêm" */
+const VID = {
+  pin: { ds: [['ZPdT7A7apSY', 'VI', 'Pin điện hóa: pin Galvani, pin Daniell'], ['jZfoe9Seagg', 'VI', 'Hóa 12 KNTT Bài 15: pin điện hóa'], ['IWCO_vLxotI', 'EN', 'Đo E° của Zn và Cu']], q: 'thí nghiệm pin điện hóa Zn Cu cầu muối' },
+  cuso4: { ds: [['Q62UfP-ZADY', 'EN', 'Điện phân dd CuSO₄, điện cực than chì'], ['AdAU3WUwYvY', 'EN', 'Điện phân CuSO₄ với điện cực trơ']], q: 'thí nghiệm điện phân dung dịch CuSO4 điện cực trơ' },
+  nacl: { ds: [['LC9PkMmtIRs', 'EN', 'Điện phân dd NaCl'], ['ArhaNOH8oNc', 'EN', 'Điện phân dd NaCl, thử sản phẩm bằng giấy pH']], q: 'thí nghiệm điện phân dung dịch NaCl màng ngăn' },
+  cuna: { ds: [['Q62UfP-ZADY', 'EN', 'Điện phân dd CuSO₄'], ['LC9PkMmtIRs', 'EN', 'Điện phân dd NaCl']], q: 'điện phân dung dịch hỗn hợp CuSO4 và NaCl' },
+  nacl_nc: { ds: [], q: 'điện phân NaCl nóng chảy điều chế sodium' },
+  al: { ds: [['QP_6wb0CSQY', 'EN', 'Điện phân Al₂O₃ nóng chảy (sản xuất nhôm)']], q: 'sản xuất nhôm điện phân Al2O3 nóng chảy cryolite' },
+  tl: { ds: [['8gTA4hiNQqs', 'EN', 'Điện phân CuSO₄ với điện cực đồng']], q: 'tinh luyện đồng bằng phương pháp điện phân' },
+  on: { ds: [['n3VQ4qmvTIU', 'VI', 'Zn + CuSO₄'], ['Ka5Jp7nY-o4', 'VI/EN', 'Cu + AgNO₃'], ['4OPTUuwwFxA', 'EN', 'Đinh Fe + CuSO₄']], q: 'thí nghiệm kim loại tác dụng với dung dịch muối và acid' }
+};
+function ganVid(a, key) {
+  const v = VID[key], yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), u = id => 'https://www.youtube.com/watch?v=' + id;
+  a.href = v.ds.length ? u(v.ds[0][0]) : yt(v.q);
+  a.textContent = v.ds.length ? '▶ Xem thí nghiệm thật' : '▶ Tìm thí nghiệm thật trên YouTube';
+  if (v.ds.length) a.title = '[' + v.ds[0][1] + '] ' + v.ds[0][2];
+  let p = a.nextElementSibling; if (!p) { p = document.createElement('div'); a.insertAdjacentElement('afterend', p); }
+  p.style.cssText = 'margin-top:6px;font-size:.8rem;line-height:1.8;color:#475569';
+  p.innerHTML = 'Clip khác: ' + v.ds.slice(1).map(c => '<a href="' + u(c[0]) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap">[' + c[1] + '] ' + esc(c[2]) + '</a>').concat(['<a href="' + yt(v.q) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none">🔎 Tìm thêm</a>']).join(' · ');
+}
+
+/* =====================================================================
+   TRẠM 🔋 PIN ĐIỆN HÓA
+   ===================================================================== */
+const P = { k1: 'Zn', k2: 'Cu', C1: 0.1, C2: 0.1, V1: 50, V2: 50, m1: 5, m2: 5, I: 200, T: 120, dt: 'm' };
+const PIN = { r: null };
+function ctlPin() {
+  const ds = KL_PIN.map(k => [k, k + ' trong dd ' + MUOI_PIN[k]]);
+  taoCtl($('pinCtl'), [
+    { k: 'k1', ten: 'Cốc 1: điện cực', loai: 'sel', ds }, { k: 'k2', ten: 'Cốc 2: điện cực', loai: 'sel', ds },
+    { k: 'C1', ten: 'Nồng độ cation cốc 1', min: 0.01, max: 1, step: 0.01, don: 'M' }, { k: 'C2', ten: 'Nồng độ cation cốc 2', min: 0.01, max: 1, step: 0.01, don: 'M' },
+    { k: 'V1', ten: 'Thể tích dd cốc 1', min: 10, max: 200, step: 10, don: 'mL' }, { k: 'V2', ten: 'Thể tích dd cốc 2', min: 10, max: 200, step: 10, don: 'mL' },
+    { k: 'm1', ten: 'Khối lượng điện cực 1', min: 0.5, max: 20, step: 0.5, don: 'g' }, { k: 'm2', ten: 'Khối lượng điện cực 2', min: 0.5, max: 20, step: 0.5, don: 'g' },
+    { k: 'I', ten: 'Cường độ dòng điện I', min: 10, max: 500, step: 10, don: 'mA' }, { k: 'T', ten: 'Thời gian theo dõi', min: 10, max: 600, step: 10, don: 'phút' }
+  ], P, () => tinhLaiPin());
+}
+function tinhLaiPin() {
+  PIN.r = tinhPin(P); PIN.tg.max = P.T; PIN.tg.dat(Math.min(PIN.tg.t, P.T), true);
+  vePin(); veDTPin(); ccPin();
+}
+function vePin() {
+  const r = PIN.r, t = PIN.tg.t, svg = $('pinSvg'); svg.innerHTML = '';
+  const st = r.loi ? null : r.at(t);
+  const side = i => ({ x: i === 1 ? 88 : 272, k: P['k' + i], m0: P['m' + i] });
+  const mNow = i => st ? (i === r.a ? st.ma : st.mc) : P['m' + i], cNow = i => st ? (i === r.a ? st.ca : st.cc) : P['C' + i];
+  // cầu muối
+  el('path', { d: 'M128,170 V78 H232 V170', fill: 'none', stroke: '#94a3b8', 'stroke-width': 20, 'stroke-linejoin': 'round' }, svg);
+  el('path', { d: 'M128,170 V78 H232 V170', fill: 'none', stroke: '#f1f5f9', 'stroke-width': 16, 'stroke-linejoin': 'round' }, svg);
+  txt(svg, 180, 72, 'cầu muối KNO₃', { 'font-size': 10, fill: '#475569' });
+  [1, 2].forEach(i => {
+    const s = side(i), x0 = i === 1 ? 16 : 196;
+    const ionK = P['k' + i] === 'Fe' ? 'Fe2' : P['k' + i], ion = {}; ion[ionK] = cNow(i);
+    el('rect', { x: x0 + 2, y: 120, width: 144, height: 100, fill: mauDD(ion) }, svg);
+    el('path', { d: `M${x0},100 V218 Q${x0},224 ${x0 + 6},224 H${x0 + 142} Q${x0 + 148},224 ${x0 + 148},218 V100`, fill: 'none', stroke: '#64748b', 'stroke-width': 2 }, svg);
+    const m = Math.max(0, mNow(i)), w = Math.max(m > 1e-9 ? 2.5 : 0, Math.min(34, 18 * Math.sqrt(m / s.m0)));
+    if (w > 0) el('rect', { x: s.x - w / 2, y: 48, width: w, height: 160, fill: KL[s.k].mau, stroke: '#334155', 'stroke-width': 1 }, svg);
+    txt(svg, s.x, 236, s.k + ' | ' + MUOI_PIN[s.k] + ' ' + so(cNow(i), 3) + ' M', { 'font-size': 10.5, 'font-weight': 600 });
+    if (!r.loi) txt(svg, i === 1 ? s.x - 22 : s.x + 22, 112, i === r.a ? 'Anode (−)' : 'Cathode (+)', { 'font-size': 10.5, 'font-weight': 700, fill: i === r.a ? '#b91c1c' : '#1d4ed8', 'text-anchor': i === 1 ? 'end' : 'start' });
+  });
+  el('path', { d: 'M88,48 V18 H164 M196,18 H272 V48', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  el('circle', { cx: 180, cy: 18, r: 16, fill: '#fff', stroke: '#334155', 'stroke-width': 2 }, svg);
+  txt(svg, 180, 15, 'V', { 'font-size': 9, fill: '#64748b' });
+  txt(svg, 180, 27, (st && st.chay ? so(r.E, 3) : '0.000'), { 'font-size': 9.5, 'font-weight': 700 });
+  PIN.anim = el('g', {}, svg);
+  // hiện tượng
+  let h;
+  if (r.loi) h = '⚠️ ' + r.loi;
+  else {
+    const A = r.ka, C = r.kc, ma = r.a, mc = r.c;
+    h = '<b>t = ' + so(t, 1) + ' phút.</b> ' + (st.chay ? 'Kim pin vôn kế lệch; electron chạy từ ' + A + ' sang ' + C + ' ở mạch ngoài. Điện cực ' + A + ' mòn dần (' + so(st.ma, 3) + ' g); ' + KL[C].ion + ' bám thành ' + C + ' trên cathode (' + so(st.mc, 3) + ' g).' + (C === 'Cu' ? ' Màu xanh của dung dịch CuSO₄ nhạt dần.' : '')
+      : '<b>Pin đã ngừng</b> vì ' + (r.han === 'anode' ? 'điện cực ' + A + ' tan hết' : 'ion ' + KL[C].ion + ' trong cốc cathode đã hết') + ' (sau ' + so(r.tStop, 1) + ' phút).');
+  }
+  $('pinHT').innerHTML = h;
+  // kết quả
+  if (r.loi) { $('pinKQ').innerHTML = '<div class="loi">' + r.loi + '</div><div class="sub">E°(' + KL[P.k1].ion + '/' + P.k1 + ') = ' + so(KL[P.k1].E, 3) + ' V</div>'; return; }
+  const A = KL[r.ka], C = KL[r.kc];
+  $('pinKQ').innerHTML =
+    '<div class="dong"><span>Anode (cực âm): <b>' + r.ka + '</b> (E° = ' + so(A.E, 3) + ' V)</span><span>Cathode (cực dương): <b>' + r.kc + '</b> (E° = ' + so(C.E, 3) + ' V)</span></div>' +
+    '<div>E°pin = E°(cathode) − E°(anode) = ' + so(C.E, 3) + ' − (' + so(A.E, 3) + ') = <span class="so">' + so(r.E, 3) + ' V</span></div>' +
+    '<div>Anode (sự oxi hóa):</div><div class="pt">' + r.banAn + '</div><div>Cathode (sự khử):</div><div class="pt">' + r.banCa + '</div>' +
+    '<div>Phương trình tổng (nhân để số e bằng nhau: ' + r.L + 'e):</div><div class="pt">' + r.pt + '</div>' +
+    '<table class="bang"><tr><th>Tại t = ' + so(t, 1) + ' phút</th><th class="r">Giá trị</th></tr>' +
+    '<tr><td>n e = I·t/F</td><td class="r">' + so(st.ne, 5) + ' mol</td></tr>' +
+    '<tr><td>m anode ' + r.ka + '</td><td class="r">' + so(st.ma, 3) + ' g</td></tr><tr><td>m cathode ' + r.kc + '</td><td class="r">' + so(st.mc, 3) + ' g</td></tr>' +
+    '<tr><td>[' + A.ion + '] cốc anode</td><td class="r">' + so(st.ca, 4) + ' M</td></tr><tr><td>[' + C.ion + '] cốc cathode</td><td class="r">' + so(st.cc, 4) + ' M</td></tr>' +
+    '<tr><td>Pin ngừng lúc</td><td class="r">' + so(r.tStop, 1) + ' phút (' + (r.han === 'anode' ? r.ka + ' tan hết' : C.ion + ' hết') + ')</td></tr></table>';
+}
+function animPin(now) {
+  const g = PIN.anim, r = PIN.r; if (!g) return; g.innerHTML = '';
+  if (r.loi) return; const st = r.at(PIN.tg.t); if (!st.chay) return;
+  const xa = r.a === 1 ? 88 : 272, xc = r.a === 1 ? 272 : 88, p = (now % 2400) / 2400;
+  const L1 = 30, L2 = Math.abs(xc - xa), Lt = L1 * 2 + L2;
+  for (let k = 0; k < 6; k++) {
+    let s = ((p + k / 6) % 1) * Lt, x, y;
+    if (s < L1) { x = xa; y = 48 - s; } else if (s < L1 + L2) { x = xa + Math.sign(xc - xa) * (s - L1); y = 18; } else { x = xc; y = 18 + (s - L1 - L2); }
+    if (Math.abs(x - 180) < 18 && y < 30) continue;
+    el('circle', { cx: x, cy: y, r: 4.2, fill: '#facc15', stroke: '#a16207' }, g); txt(g, x, y + 3, 'e', { 'font-size': 7, 'font-weight': 700 });
+  }
+  const huongK = r.a === 1 ? 1 : -1;
+  for (let k = 0; k < 3; k++) {
+    const q = (p + k / 3) % 1, xK = 180 + huongK * q * 50, xN = 180 - huongK * q * 50;
+    el('circle', { cx: xK, cy: 78, r: 6, fill: '#fff', stroke: '#1d4ed8' }, g); txt(g, xK, 81, 'K⁺', { 'font-size': 6.5, fill: '#1d4ed8', 'font-weight': 700 });
+    el('circle', { cx: xN, cy: 78 + (k % 2 ? 0 : 0), r: 6, fill: '#fff', stroke: '#b91c1c' }, g); txt(g, xN, 81, 'NO₃⁻', { 'font-size': 5, fill: '#b91c1c', 'font-weight': 700 });
+  }
+}
+function veDTPin() {
+  chip($('pinDTc'), [['m', 'Khối lượng điện cực'], ['c', 'Nồng độ cation']], P.dt, k => { P.dt = k; veDTPin(); });
+  const r = PIN.r, box = $('pinDT');
+  if (r.loi) { box.innerHTML = '<p class="sub">Không có pin nên không có đồ thị.</p>'; return; }
+  const N = 120, pts1 = [], pts2 = [];
+  const xs = []; for (let i = 0; i <= N; i++) xs.push(P.T * i / N); if (r.tStop < P.T) xs.push(r.tStop); xs.sort((a, b) => a - b);
+  xs.forEach(t => { const s = r.at(t); if (P.dt === 'm') { pts1.push([t, s.ma]); pts2.push([t, s.mc]); } else { pts1.push([t, s.ca]); pts2.push([t, s.cc]); } });
+  const A = KL[r.ka], C = KL[r.kc];
+  PIN.dt = veDT(box, {
+    xTen: 'Thời gian (phút)', xDon: 'phút', yTen: P.dt === 'm' ? 'Khối lượng (g)' : 'Nồng độ (M)', xMax: P.T,
+    series: P.dt === 'm' ? [{ ten: 'm anode ' + r.ka, pts: pts1 }, { ten: 'm cathode ' + r.kc, pts: pts2 }] : [{ ten: '[' + A.ion + '] cốc anode', pts: pts1 }, { ten: '[' + C.ion + '] cốc cathode', pts: pts2 }],
+    marks: r.tStop < P.T ? [{ x: r.tStop, nhan: r.han === 'anode' ? r.ka + ' tan hết' : C.ion + ' hết' }] : [],
+    cur: PIN.tg.t, onCur: x => { PIN.tg.dat(x); }, phu: x => 'n e = ' + so(r.at(x).ne, 5) + ' mol'
+  });
+}
+function ccPin() {
+  const r = PIN.r;
+  if (r.loi) { PIN.cc.set([{ loai: 'dong', trai: P.k1, phai: P.k2, mauTrai: KL[P.k1].mau, mauPhai: KL[P.k2].mau, cau: true, chu: 'Hai điện cực giống nhau nên không có chênh lệch thế điện cực, không có dòng electron.' }]); return; }
+  const A = KL[r.ka], C = KL[r.kc];
+  const nenA = mauDD({ [ionCuaKL(r.ka)]: P['C' + r.a] }), nenC = mauDD({ [ionCuaKL(r.kc)]: P['C' + r.c] });
+  PIN.cc.set([
+    { loai: 'oxh', tu: r.ka, thanh: A.ion, n: A.n, mauKL: A.mau, mauHat: A.mau, tenKL: 'Anode ' + r.ka, tenDD: 'dd ' + MUOI_PIN[r.ka], nenDD: nenA, chu: '<b>Bước 1 – Anode (cực âm):</b> nguyên tử ' + r.ka + ' ở bề mặt nhường ' + A.n + ' electron, trở thành ion ' + A.ion + ' đi vào dung dịch: <b>' + r.banAn + '</b> (sự oxi hóa). Điện cực ' + r.ka + ' mòn dần.' },
+    { loai: 'dong', trai: 'Anode ' + r.ka, phai: 'Cathode ' + r.kc, mauTrai: A.mau, mauPhai: C.mau, eTrai: true, cau: true, cation: 'K⁺', anion: 'NO₃⁻', chu: '<b>Bước 2 – Mạch ngoài:</b> electron chạy qua dây dẫn từ anode ' + r.ka + ' sang cathode ' + r.kc + ' (dòng điện đi theo chiều ngược lại). Vôn kế chỉ E°pin = ' + so(r.E, 3) + ' V.' },
+    { loai: 'khu', tu: C.ion, thanh: r.kc, n: C.n, mauKL: C.mau, mauHat: C.mau, tenKL: 'Cathode ' + r.kc, tenDD: 'dd ' + MUOI_PIN[r.kc], nenDD: nenC, chu: '<b>Bước 3 – Cathode (cực dương):</b> ion ' + C.ion + ' trong dung dịch đến bề mặt cathode, nhận electron và bám vào điện cực: <b>' + r.banCa + '</b> (sự khử).' },
+    { loai: 'dong', trai: 'cốc anode', phai: 'cốc cathode', mauTrai: A.mau, mauPhai: C.mau, eTrai: true, cau: true, cation: 'K⁺', anion: 'NO₃⁻', chu: '<b>Bước 4 – Cầu muối KNO₃:</b> ion K⁺ đi về cốc cathode (bù cho ' + C.ion + ' mất đi), ion NO₃⁻ đi về cốc anode (trung hòa ' + A.ion + ' mới sinh ra). Nhờ vậy hai dung dịch luôn trung hòa điện và mạch kín.' }
+  ]);
+}
+function initPin() {
+  PIN.tg = ThanhTG('pinT', 'pinPlay', 'pinTtxt', P.T, t => 't = ' + so(t, 1) + ' phút', () => { vePin(); if (PIN.dt) PIN.dt.veCur(PIN.tg.t); });
+  PIN.cc = CoChe($('pinCC'));
+  ctlPin(); ganVid($('pinVid'), 'pin');
+  PIN.tg.dat(40, true); tinhLaiPin();
+}
+
+/* =====================================================================
+   TRẠM ⚡ ĐIỆN PHÂN
+   ===================================================================== */
+const D = { he: 'CuNa', V: 200, I: 2, T: 90, dt: 'm' };
+const DPX = {};
+function thamSoDP() { const S = DP[D.he]; S.vao.forEach(v => { if (D[v[0] + '_' + D.he] == null) D[v[0] + '_' + D.he] = v[2]; }); const p = { V: D.V, I: D.I }; S.vao.forEach(v => p[v[0]] = D[v[0] + '_' + D.he]); return p; }
+function ctlDP() {
+  const S = DP[D.he], defs = [{ k: 'he', ten: 'Hệ điện phân', loai: 'sel', rong: true, ds: Object.keys(DP).map(k => [k, DP[k].ten]) }];
+  thamSoDP();
+  const proxy = new Proxy(D, { get: (o, k) => (S.vao.some(v => v[0] === k) ? o[k + '_' + D.he] : o[k]), set: (o, k, v) => { if (S.vao.some(x => x[0] === k)) o[k + '_' + D.he] = v; else o[k] = v; return true; } });
+  S.vao.forEach(v => defs.push({ k: v[0], ten: v[1], min: v[3], max: v[4], step: v[5] }));
+  if (S.loai === 'dd') defs.push({ k: 'V', ten: 'Thể tích dung dịch', min: 50, max: 500, step: 10, don: 'mL' });
+  defs.push({ k: 'I', ten: 'Cường độ dòng điện I', min: 0.5, max: 10, step: 0.1, don: 'A' }, { k: 'T', ten: 'Thời gian điện phân', min: 5, max: 600, step: 5, don: 'phút' });
+  taoCtl($('dpCtl'), defs, proxy, k => { if (k === 'he') { ctlDP(); ganVid($('dpVid'), DP[D.he].vid); D.dt = 'm'; } tinhLaiDP(); });
+}
+function tinhLaiDP() {
+  const S = DP[D.he], p = thamSoDP(); DPX.S = S; DPX.p = p;
+  DPX.neT = t => p.I * t * 60 / F;
+  DPX.gay = dpGay(S, p).map(g => Object.assign({ t: g.ne * F / p.I / 60 }, g));
+  DPX.tg.max = D.T; DPX.tg.dat(Math.min(DPX.tg.t, D.T), true);
+  veDP(); veDTDP(); ccDP();
+}
+const KHI_MAU = { H2: '#ffffff', O2: '#ffffff', Cl2: '#d9f99d', CO2: '#e5e7eb' };
+function veDP() {
+  const S = DPX.S, p = DPX.p, t = DPX.tg.t, st = dpAt(S, p, DPX.neT(t)), svg = $('dpSvg'); svg.innerHTML = ''; DPX.st = st;
+  const nc = S.loai === 'nc', tl = S.loai === 'tl';
+  // nguồn điện
+  el('rect', { x: 150, y: 8, width: 60, height: 26, rx: 4, fill: '#fff', stroke: '#334155', 'stroke-width': 1.6 }, svg);
+  txt(svg, 180, 25, 'nguồn 1 chiều', { 'font-size': 8.5 }); txt(svg, 140, 26, '−', { 'font-size': 16, 'font-weight': 700, fill: '#b91c1c' }); txt(svg, 220, 26, '+', { 'font-size': 14, 'font-weight': 700, fill: '#1d4ed8' });
+  el('path', { d: 'M150,21 H110 V60 M210,21 H250 V60', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  // bình
+  let ion = {}; if (S.ion0) { const i0 = S.ion0(p); if (i0.Cu != null) ion.Cu = tl ? i0.Cu : Math.max(0, i0.Cu - (st.kl.Cu || 0) / (p.V / 1000)); }
+  const nen = nc ? (S === DP.Al2O3 ? 'rgba(251,146,60,.55)' : 'rgba(253,224,71,.55)') : mauDD(ion);
+  el('rect', { x: 52, y: 110, width: 256, height: 108, fill: nen }, svg);
+  el('path', { d: 'M50,92 V216 Q50,224 58,224 H302 Q310,224 310,216 V92', fill: 'none', stroke: nc ? '#7c2d12' : '#64748b', 'stroke-width': nc ? 4 : 2 }, svg);
+  if (S.mang) { el('line', { x1: 180, x2: 180, y1: 100, y2: 222, stroke: '#64748b', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg); txt(svg, 180, 96, 'màng ngăn xốp', { 'font-size': 9, fill: '#475569' }); }
+  if (nc) txt(svg, 180, 238, S === DP.Al2O3 ? 'Al₂O₃ + cryolite nóng chảy (~950 °C)' : 'NaCl nóng chảy (~800 °C)', { 'font-size': 10 });
+  else txt(svg, 180, 238, S.ten + (S.loai === 'dd' ? ', V = ' + p.V + ' mL' : ''), { 'font-size': 10 });
+  // điện cực: cathode trái (nối cực −), anode phải (nối cực +)
+  const lop = Math.min(14, 2 + 3 * Math.sqrt(st.mKL || 0));
+  const catKL = Object.keys(st.kl)[0];
+  el('rect', { x: 102, y: 60, width: 16, height: 140, fill: tl ? KL.Cu.mau : '#3f3f46', stroke: '#18181b' }, svg);
+  if (st.mKL > 1e-9 && catKL !== 'Na') el('rect', { x: 110 - 8 - lop / 2, y: 110, width: 16 + lop, height: 90, fill: KL[catKL === 'Al' ? 'Al' : catKL].mau, stroke: '#18181b', 'stroke-width': .8, opacity: .95 }, svg);
+  if ((st.kl.Al || 0) > 0) el('rect', { x: 54, y: 206, width: 252, height: Math.min(12, 2 + 2 * Math.sqrt(st.kl.Al * 27)), fill: '#cbd5e1' }, svg);
+  let wA = 16; if (tl) wA = Math.max(3, 26 * Math.sqrt(Math.max(0, 1 - st.CuTan * 64 / (p.m * p.pCu / 100))));
+  if (S === DP.Al2O3) wA = Math.max(5, 26 - st.Cmat * 12 * 0.6);
+  el('rect', { x: 250 - wA / 2, y: 60, width: wA, height: 140, fill: tl ? '#9a4a1a' : '#3f3f46', stroke: '#18181b' }, svg);
+  if (tl && st.CuTan > 0) el('ellipse', { cx: 250, cy: 218, rx: Math.min(30, 4 + st.CuTan * 6), ry: 4, fill: '#57534e' }, svg);
+  txt(svg, 96, 72, 'Cathode (−)', { 'font-size': 10.5, 'font-weight': 700, fill: '#b91c1c', 'text-anchor': 'end' }); txt(svg, 264, 72, 'Anode (+)', { 'font-size': 10.5, 'font-weight': 700, fill: '#1d4ed8', 'text-anchor': 'start' });
+  txt(svg, 96, 85, tl ? 'Cu tinh khiết' : 'than chì', { 'font-size': 9, fill: '#475569', 'text-anchor': 'end' }); txt(svg, 264, 85, tl ? 'Cu thô' : 'than chì', { 'font-size': 9, fill: '#475569', 'text-anchor': 'start' });
+  DPX.anim = el('g', {}, svg);
+  // hiện tượng
+  const c = st.catNow, a = st.anNow;
+  let h = '<b>t = ' + so(t, 1) + ' phút</b> (n e = ' + so(st.ne, 4) + ' mol). ';
+  if (st.xong) h += 'Đã điện phân hết chất (' + (S === DP.TinhLuyen ? 'đồng trong anode thô đã tan hết' : 'hết ' + (S === DP.Al2O3 ? 'Al₂O₃' : 'NaCl')) + '). ';
+  else if (t > 0) h += 'Cathode: ' + HT_CAT[c.k] + '. Anode: ' + HT_AN[a.k] + '.' + (ion.Cu != null && !tl ? (ion.Cu > 1e-9 ? ' Màu xanh của Cu²⁺ nhạt dần.' : ' Dung dịch đã mất màu xanh (Cu²⁺ hết).') : '');
+  else h += 'Kéo thanh thời gian hoặc bấm ▶ để bắt đầu điện phân.';
+  $('dpHT').innerHTML = h;
+  // kết quả
+  const dongKL = Object.keys(st.kl).map(k => '<tr><td>m ' + k + ' ở cathode</td><td class="r">' + so(st.kl[k] * KL[k].A, 3) + ' g (' + so(st.kl[k], 4) + ' mol)</td></tr>').join('');
+  const dongKhi = [['H₂ (cathode)', st.H2], ['Cl₂ (anode)', st.Cl2], ['O₂ (anode)', st.O2], ['CO₂ (anode)', st.CO2], ['CO (anode)', st.CO]].filter(x => x[1] > 1e-12).map(x => '<tr><td>V ' + x[0] + '</td><td class="r">' + so(x[1] * VM, 4) + ' L (' + so(x[1], 4) + ' mol)</td></tr>').join('');
+  const gd = DPX.gay.length ? DPX.gay : [];
+  let bangGD = '<table class="bang"><tr><th>Giai đoạn</th><th>Cathode</th><th>Anode</th></tr>';
+  let ne0 = 0; const mocs = gd.map(g => g.ne).concat(isFinite(dpHet(S, p)) ? [] : [Infinity]);
+  mocs.forEach((ne1, i) => {
+    const mid = isFinite(ne1) ? (ne0 + ne1) / 2 : ne0 + 1e-6; const cg = giaiDoan(S.cat(p), mid, S.loai === 'dd'), ag = giaiDoan(S.an(p), mid, S.loai === 'dd');
+    if (!cg || !ag) return;
+    const dang = st.ne >= ne0 - 1e-12 && st.ne < ne1 - 1e-12 && !st.xong;
+    bangGD += '<tr' + (dang ? ' style="background:#eef5ff;font-weight:600"' : '') + '><td>' + (i + 1) + ': ' + so(ne0, 4) + ' → ' + (isFinite(ne1) ? so(ne1, 4) : '…') + ' mol e<br><span class="sub">' + so(ne0 * F / p.I / 60, 1) + ' → ' + (isFinite(ne1) ? so(ne1 * F / p.I / 60, 1) : '…') + ' phút</span></td><td>' + BAN_CAT[cg.k] + '</td><td>' + BAN_AN[ag.k] + '</td></tr>' +
+      (S.pt[cg.k + '|' + ag.k] ? '<tr' + (dang ? ' style="background:#eef5ff"' : '') + '><td colspan="3" class="pt" style="font-size:14px">' + S.pt[cg.k + '|' + ag.k] + '</td></tr>' : '');
+    ne0 = ne1;
+  });
+  bangGD += '</table>';
+  const mt = st.moiTruong;
+  $('dpKQ').innerHTML = '<div>n e = I·t/F = ' + so(p.I, 1) + ' × ' + so(t * 60, 0) + ' / 96500 = <span class="so">' + so(DPX.neT(t), 4) + ' mol</span>' + (DPX.neT(t) > st.ne + 1e-9 ? ' (chỉ dùng ' + so(st.ne, 4) + ' mol vì đã hết chất)' : '') + '</div>' + bangGD +
+    '<table class="bang">' + (dongKL || '<tr><td>Kim loại ở cathode</td><td class="r">chưa có</td></tr>') + dongKhi +
+    (S.loai === 'dd' ? '<tr><td>V khí tổng</td><td class="r">' + so(st.Vtong, 4) + ' L</td></tr><tr><td>Khối lượng dung dịch giảm</td><td class="r">' + so(st.mGiam, 3) + ' g</td></tr>' : '') +
+    (S === DP.NaClnc ? '<tr><td>NaCl đã điện phân</td><td class="r">' + so((st.kl.Na || 0) * 58.5, 3) + ' g</td></tr>' : '') +
+    (S === DP.Al2O3 ? '<tr><td>Al₂O₃ đã điện phân</td><td class="r">' + so(st.mGiam, 3) + ' g</td></tr><tr><td>Than chì anode bị đốt</td><td class="r">' + so(st.Cmat * 12, 3) + ' g</td></tr>' : '') +
+    (S === DP.TinhLuyen ? '<tr><td>Cu tan ở anode</td><td class="r">' + so(st.CuTan * 64, 3) + ' g</td></tr><tr><td>Khối lượng anode giảm (cả tạp chất)</td><td class="r">' + so(st.CuTan * 64 / (p.pCu / 100), 3) + ' g</td></tr><tr><td>Nồng độ Cu²⁺</td><td class="r">gần như không đổi</td></tr>' : '') +
+    '</table>' +
+    (mt ? '<div>Môi trường dung dịch: <b>' + mt.ten + '</b>' + (mt.pH != null ? ' (pH ≈ ' + so(mt.pH, 2) + ', coi V không đổi)' : '') + '. <span class="sub">Đã sinh ' + so(st.H, 4) + ' mol H⁺ ở anode, ' + so(st.OH, 4) + ' mol OH⁻ ở cathode.</span></div>' : '');
+}
+function animDP(now) {
+  const g = DPX.anim, st = DPX.st; if (!g || !st) return; g.innerHTML = '';
+  if (DPX.tg.t <= 0 || st.xong) return;
+  const p = (now % 2000) / 2000, c = st.catNow, a = st.anNow;
+  const bot = (x, khi, k) => { for (let i = 0; i < 4; i++) { const q = (p + i / 4 + k * 0.13) % 1; el('circle', { cx: x + Math.sin(q * 9 + i) * 5, cy: 195 - q * 85, r: 3 + i % 2, fill: KHI_MAU[khi] || '#fff', stroke: '#64748b', 'stroke-width': .7 }, g); } };
+  if (c && c.k === 'H2O') bot(122, 'H2', 0);
+  if (a && a.k === 'Cl') bot(238, 'Cl2', 1); else if (a && (a.k === 'H2O')) bot(238, 'O2', 1); else if (a && a.k === 'O') bot(238, 'CO2', 1);
+  for (let i = 0; i < 3; i++) { const q = (p + i / 3) % 1; const x1 = 230 - q * 100, x2 = 130 + q * 100;
+    el('circle', { cx: x1, cy: 140 + i * 22, r: 6.5, fill: '#fff', stroke: '#b91c1c' }, g); txt(g, x1, 143 + i * 22, '+', { 'font-size': 9, fill: '#b91c1c', 'font-weight': 700 });
+    el('circle', { cx: x2, cy: 150 + i * 22, r: 6.5, fill: '#fff', stroke: '#1d4ed8' }, g); txt(g, x2, 153 + i * 22, '−', { 'font-size': 10, fill: '#1d4ed8', 'font-weight': 700 }); }
+  for (let k = 0; k < 3; k++) { const q = (p + k / 3) % 1; const pts = [[250, 60], [250, 21], [210, 21]], pts2 = [[150, 21], [110, 21], [110, 60]];
+    const vt = (P2, q2) => { const L1 = Math.hypot(P2[1][0] - P2[0][0], P2[1][1] - P2[0][1]), L2 = Math.hypot(P2[2][0] - P2[1][0], P2[2][1] - P2[1][1]), s = q2 * (L1 + L2); if (s < L1) return [P2[0][0] + (P2[1][0] - P2[0][0]) * s / L1, P2[0][1] + (P2[1][1] - P2[0][1]) * s / L1]; const s2 = (s - L1) / L2; return [P2[1][0] + (P2[2][0] - P2[1][0]) * s2, P2[1][1] + (P2[2][1] - P2[1][1]) * s2]; };
+    [vt(pts, q), vt(pts2, q)].forEach(([x, y]) => { el('circle', { cx: x, cy: y, r: 4, fill: '#facc15', stroke: '#a16207' }, g); txt(g, x, y + 3, 'e', { 'font-size': 7, 'font-weight': 700 }); }); }
+}
+function veDTDP() {
+  const S = DPX.S, p = DPX.p, box = $('dpDT'), dd = S.loai === 'dd';
+  const lua = [['m', S === DP.TinhLuyen ? 'Khối lượng điện cực' : 'Khối lượng kim loại ở cathode']];
+  if (S !== DP.TinhLuyen) lua.push(['v', 'Thể tích khí']);
+  if (dd) lua.push(['g', 'Khối lượng dung dịch giảm']);
+  if (S === DP.Al2O3) lua.push(['g', 'Al₂O₃ đã điện phân, than chì hao']);
+  if (!lua.some(x => x[0] === D.dt)) D.dt = 'm';
+  chip($('dpDTc'), lua, D.dt, k => { D.dt = k; veDTDP(); });
+  const N = 150, xs = []; for (let i = 0; i <= N; i++) xs.push(D.T * i / N); DPX.gay.forEach(g => { if (g.t < D.T) xs.push(g.t); }); xs.sort((a, b) => a - b);
+  const ss = xs.map(t => [t, dpAt(S, p, DPX.neT(t))]);
+  let series = [], yTen = '';
+  if (D.dt === 'm') {
+    yTen = 'Khối lượng (g)';
+    if (S === DP.TinhLuyen) series = [{ ten: 'm Cu bám ở cathode', pts: ss.map(([t, s]) => [t, s.mKL]) }, { ten: 'm anode giảm', pts: ss.map(([t, s]) => [t, s.CuTan * 64 / (p.pCu / 100)]) }];
+    else { const ks = Object.keys(dpAt(S, p, 1e9).kl); series = ks.map(k => ({ ten: 'm ' + k, pts: ss.map(([t, s]) => [t, (s.kl[k] || 0) * KL[k].A]) })); if (ks.length > 1) series.push({ ten: 'm kim loại tổng', pts: ss.map(([t, s]) => [t, s.mKL]) }); if (!ks.length) series = [{ ten: 'm kim loại (không có)', pts: ss.map(([t]) => [t, 0]) }]; }
+  } else if (D.dt === 'v') {
+    const big = dpAt(S, p, DPX.neT(D.T)).Vtong > 1, he = big ? 1 : 1000; yTen = 'Thể tích khí đkc (' + (big ? 'L' : 'mL') + ')';
+    [['H₂', 'H2'], ['Cl₂', 'Cl2'], ['O₂', 'O2'], ['CO₂', 'CO2'], ['CO', 'CO']].forEach(([ten, k]) => { if (ss.some(([, s]) => s[k] > 1e-12)) series.push({ ten: 'V ' + ten, pts: ss.map(([t, s]) => [t, s[k] * VM * he]) }); });
+    series.push({ ten: 'V tổng', pts: ss.map(([t, s]) => [t, s.Vtong * he]), kieu: 4 });
+  } else {
+    if (S === DP.Al2O3) { yTen = 'Khối lượng (g)'; series = [{ ten: 'Al₂O₃ đã điện phân', pts: ss.map(([t, s]) => [t, s.mGiam]) }, { ten: 'than chì bị đốt', pts: ss.map(([t, s]) => [t, s.Cmat * 12]) }]; }
+    else { yTen = 'm dung dịch giảm (g)'; series = [{ ten: 'm dd giảm', pts: ss.map(([t, s]) => [t, s.mGiam]) }]; }
+  }
+  DPX.dt = veDT(box, { xTen: 'Thời gian (phút)', xDon: 'phút', yTen, xMax: D.T, series, marks: DPX.gay.filter(g => g.t <= D.T).map(g => ({ x: g.t, nhan: g.nhan })), cur: DPX.tg.t, onCur: x => DPX.tg.dat(x), phu: x => 'n e = I·t/F = ' + so(Math.min(DPX.neT(x), dpHet(S, p)), 4) + ' mol' });
+}
+function ccDP() {
+  const S = DPX.S, st = DPX.st || dpAt(S, DPX.p, 0);
+  const c = st.catNow || giaiDoan(S.cat(DPX.p), 0, S.loai === 'dd'), a = st.anNow || giaiDoan(S.an(DPX.p), 0, S.loai === 'dd');
+  const nen = S.loai === 'nc' ? 'rgba(253,224,71,.45)' : 'rgba(190,225,250,.45)', ds = [];
+  const tenDien = S === DP.TinhLuyen ? 'Cu' : 'than chì';
+  if (c) {
+    if (c.k === 'H2O') ds.push({ loai: 'khukhi', tu: 'H₂O', thanh: 'H₂', phu: 'OH⁻', n: 2, mauKL: '#3f3f46', tenKL: 'Cathode (' + tenDien + ')', nenDD: nen, chu: '<b>Cathode (cực âm, sự khử):</b> không còn ion kim loại dễ bị khử nên nước bị khử: <b>2H₂O + 2e → H₂ + 2OH⁻</b>. Bọt khí H₂ thoát ra, dung dịch quanh cathode có OH⁻.' });
+    else ds.push({ loai: 'khu', tu: c.ion, thanh: c.k, n: c.n, mauKL: S === DP.TinhLuyen ? KL.Cu.mau : '#3f3f46', mauHat: KL[c.k].mau, tenKL: 'Cathode (' + tenDien + ')', nenDD: nen, chu: '<b>Cathode (cực âm, sự khử):</b> ion ' + c.ion + ' bị hút về cực âm, nhận electron từ nguồn: <b>' + BAN_CAT[c.k] + '</b>.' + (c.k === 'Cu' ? ' Ion Cu²⁺ có E° lớn hơn H₂O nên bị khử trước.' : c.k === 'Ag' ? ' Ag⁺ có tính oxi hóa mạnh nhất nên bị khử đầu tiên.' : '') });
+  }
+  if (a) {
+    if (a.k === 'Cl') ds.push({ loai: 'oxhkhi', tu: 'Cl⁻', thanh: 'Cl₂', n: 2, mauKL: '#3f3f46', tenKL: 'Anode (than chì)', nenDD: nen, chu: '<b>Anode (cực dương, sự oxi hóa):</b> ion Cl⁻ bị hút về cực dương, nhường electron: <b>2Cl⁻ → Cl₂ + 2e</b>. Cl⁻ bị oxi hóa trước H₂O.' });
+    else if (a.k === 'H2O') ds.push({ loai: 'oxhkhi', tu: 'H₂O', thanh: 'O₂', phu: 'H⁺', n: 2, soHat: 2, mauKL: '#3f3f46', tenKL: 'Anode (than chì)', nenDD: nen, chu: '<b>Anode (cực dương, sự oxi hóa):</b> anion SO₄²⁻, NO₃⁻ không bị oxi hóa (hoặc Cl⁻ đã hết) nên nước bị oxi hóa: <b>2H₂O → O₂ + 4H⁺ + 4e</b>. Dung dịch quanh anode có H⁺ (acid).' });
+    else if (a.k === 'O') ds.push({ loai: 'oxhkhi', tu: 'O²⁻', thanh: 'O₂', n: 2, mauKL: '#3f3f46', tenKL: 'Anode (than chì)', nenDD: nen, chu: '<b>Anode:</b> <b>2O²⁻ → O₂ + 4e</b>. Ở ~950 °C, O₂ đốt cháy than chì: C + O₂ → CO₂, 2C + O₂ → 2CO, nên phải thay anode định kì.' });
+    else ds.push({ loai: 'oxh', tu: 'Cu', thanh: 'Cu²⁺', n: 2, mauKL: '#9a4a1a', mauHat: KL.Cu.mau, tenKL: 'Anode (Cu thô)', nenDD: 'rgba(37,110,235,.3)', chu: '<b>Anode tan (đồng thô):</b> <b>Cu → Cu²⁺ + 2e</b>. Đồng ở anode tan vào dung dịch, Cu²⁺ đi về cathode và bám thành đồng tinh khiết; Ag, Au… không tan, lắng thành bùn anode.' });
+  }
+  ds.push({ loai: 'dong', trai: 'Cathode (−)', phai: 'Anode (+)', mauTrai: '#3f3f46', mauPhai: S === DP.TinhLuyen ? '#9a4a1a' : '#3f3f46', eTrai: false, nguon: true, nguonTrai: '−', nguonPhai: '+', cation: c && c.k !== 'H2O' ? c.ion : 'Na⁺', anion: a && a.k !== 'H2O' ? a.ion : (S === DP.AgNO3 ? 'NO₃⁻' : 'SO₄²⁻'), nenDD: nen, chu: '<b>Dòng điện trong mạch:</b> nguồn đẩy electron từ anode về cực dương của nguồn, rồi từ cực âm của nguồn sang cathode. Trong chất điện phân, cation đi về cathode (−), anion đi về anode (+).' });
+  if (!c && !a) ds.unshift({ loai: 'dong', trai: '–', phai: '–', chu: 'Đã điện phân hết chất.' });
+  DPX.cc.set(ds);
+}
+function initDP() {
+  DPX.tg = ThanhTG('dpT', 'dpPlay', 'dpTtxt', D.T, t => 't = ' + so(t, 1) + ' phút', () => { veDP(); ccDP(); if (DPX.dt) DPX.dt.veCur(DPX.tg.t); });
+  DPX.cc = CoChe($('dpCC'));
+  ctlDP(); ganVid($('dpVid'), DP[D.he].vid);
+  DPX.tg.dat(30, true); tinhLaiDP();
+}
+
+/* =====================================================================
+   TRẠM 🧪 ỐNG NGHIỆM (phòng mở)
+   ===================================================================== */
+const O = { kl: 'Zn', m: 1.3, dang: 'la', dd1: 'CuSO4', C1: 0.2, dd2: '', C2: 0.1, V: 100, T: 25, giotCu: false, y2: 'ran' };
+const ONX = { luu: [] };
+function oObj() { return { kl: O.kl, m: O.m, dang: O.dang, dd: [{ ma: O.dd1, C: O.C1 }, { ma: O.dd2, C: O.C2 }].filter(s => s.ma), V: O.V, T: O.T, giotCu: O.giotCu }; }
+function ctlON() {
+  const dsDD = Object.keys(DD).map(k => [k, DD[k].ten]);
+  taoCtl($('onCtl'), [
+    { k: 'kl', ten: 'Kim loại', loai: 'sel', ds: KL_PIN.map(k => [k, k + ' (' + KL[k].ten + ')']) },
+    { k: 'dang', ten: 'Dạng', loai: 'sel', ds: [['la', 'lá / thanh'], ['bot', 'bột']] },
+    { k: 'm', ten: 'Khối lượng kim loại', min: 0.1, max: 20, step: 0.1, don: 'g' },
+    { k: 'V', ten: 'Thể tích dung dịch', min: 10, max: 500, step: 10, don: 'mL' },
+    { k: 'dd1', ten: 'Dung dịch 1', loai: 'sel', ds: dsDD }, { k: 'C1', ten: 'Nồng độ dd 1', min: 0.01, max: 2, step: 0.01, don: 'M' },
+    { k: 'dd2', ten: 'Dung dịch 2 (tùy chọn)', loai: 'sel', ds: [['', '– không –']].concat(dsDD.filter(x => x[0] !== 'H2O')) }, { k: 'C2', ten: 'Nồng độ dd 2', min: 0.01, max: 2, step: 0.01, don: 'M' },
+    { k: 'T', ten: 'Nhiệt độ (đun nóng)', min: 20, max: 80, step: 5, don: '°C' },
+    { k: 'giotCu', ten: 'Nhỏ thêm vài giọt CuSO₄ (chỉ làm tăng tốc độ, lượng không đáng kể)', loai: 'chk', rong: true }
+  ], O, () => tinhLaiON());
+}
+function tinhLaiON() {
+  const o = oObj(); ONX.o = o;
+  ONX.kt = ketTuaTron(o);
+  if (ONX.kt) { ONX.r = null; ONX.dh = null; }
+  else { ONX.r = onTinh(o); ONX.dh = onDongHoc(o); }
+  const tEnd = ONX.dh ? Math.max(ONX.dh.tEnd, ...ONX.luu.filter(l => l.loai === ONX.dh.loai).map(l => l.tEnd)) : 60;
+  ONX.tMax = Math.max(10, Math.ceil(tEnd * 1.05));
+  ONX.tg.max = ONX.tMax; ONX.tg.dat(Math.min(ONX.tg.t, ONX.tMax), true);
+  veON(); veDTON1(); veDTON2(); ccON();
+}
+function fTai(t) { const pts = ONX.dh.pts; if (t <= 0) return 0; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[2] + (b[2] - a[2]) * (t - a[0]) / (b[0] - a[0]); } return pts[pts.length - 1][2]; }
+function veON() {
+  const svg = $('onSvg'); svg.innerHTML = ''; const o = ONX.o, t = ONX.tg.t;
+  if (ONX.kt) { txt(svg, 180, 120, '⚠️ ' + ONX.kt, { 'font-size': 10 }); $('onHT').innerHTML = '⚠️ ' + ONX.kt + ' Hãy chọn cặp dung dịch khác.'; $('onKQ').innerHTML = '<div class="loi">' + ONX.kt + '</div>'; return; }
+  const f = fTai(t), s = onTinh(o, f * ONX.dh.xi);
+  ONX.s = s; ONX.f = f;
+  const ionC = {}; const V = o.V / 1000; for (const k in s.pool) ionC[k] = s.pool[k] / V;
+  // đèn cồn
+  if (o.T >= 40) { el('path', { d: 'M165,236 Q180,196 195,236 Z', fill: '#fb923c', opacity: .85 }, svg); el('path', { d: 'M172,236 Q180,212 188,236 Z', fill: '#fde047' }, svg); }
+  el('rect', { x: 154, y: 96, width: 52, height: 108, fill: mauDD(ionC) }, svg);
+  el('path', { d: 'M152,24 V200 Q152,222 180,222 Q208,222 208,200 V24', fill: 'none', stroke: '#64748b', 'stroke-width': 2.4 }, svg);
+  el('path', { d: 'M154,204 Q154,220 180,220 Q206,220 206,204 Z', fill: mauDD(ionC) }, svg);
+  const M = KL[o.kl], conLai = s.nM / s.nM0, phu = Object.keys(s.ran).filter(k => k !== o.kl);
+  const mauPhu = phu.length ? KL[phu[0]].mau : null, dayPhu = phu.reduce((a, k) => a + s.ran[k] * KL[k].A, 0);
+  if (o.dang === 'la') {
+    const w = Math.max(conLai > 1e-6 ? 3 : 0, 16 * Math.sqrt(conLai));
+    if (w > 0) el('rect', { x: 180 - w / 2, y: 50, width: w, height: 150, fill: M.mau, stroke: '#334155' }, svg);
+    if (mauPhu) { const d = Math.min(8, 1 + 2.5 * Math.sqrt(dayPhu)); el('rect', { x: 180 - Math.max(w, 4) / 2 - d / 2, y: 98, width: Math.max(w, 4) + d, height: 102, fill: mauPhu, stroke: '#334155', 'stroke-width': .6, opacity: .95 }, svg); }
+  } else {
+    const nd = Math.round(40 * Math.sqrt(conLai)); for (let i = 0; i < nd; i++) el('circle', { cx: 162 + (i * 37 % 36), cy: 212 - (i % 4) * 3, r: 2.2, fill: M.mau, stroke: '#334155', 'stroke-width': .4 }, svg);
+    if (mauPhu) { const np = Math.min(40, Math.round(4 + 12 * Math.sqrt(dayPhu))); for (let i = 0; i < np; i++) el('circle', { cx: 160 + (i * 23 % 40), cy: 214 - (i % 5) * 4, r: 2, fill: mauPhu }, svg); }
+  }
+  if (o.giotCu) txt(svg, 250, 40, '+ vài giọt CuSO₄', { 'font-size': 10, fill: '#1d4ed8' });
+  txt(svg, 70, 60, o.kl + (o.dang === 'bot' ? ' (bột) ' : ' (lá) ') + so(o.m, 1) + ' g', { 'font-size': 11, 'font-weight': 700 });
+  o.dd.forEach((d, i) => txt(svg, 70, 78 + i * 16, 'dd ' + DD[d.ma].ten + ' ' + so(d.C, 2) + ' M', { 'font-size': 10.5 }));
+  txt(svg, 70, 78 + o.dd.length * 16, 'V = ' + o.V + ' mL · ' + o.T + ' °C', { 'font-size': 10.5 });
+  txt(svg, 290, 120, 'phản ứng ' + so(f * 100, 0) + ' %', { 'font-size': 11, 'font-weight': 700, fill: '#1f5fbf' });
+  ONX.anim = el('g', {}, svg);
+  // hiện tượng + kết quả
+  const R = ONX.r;
+  let h = '<b>t = ' + so(t, 1) + ' s.</b> ';
+  if (R.ne <= 1e-12) h += 'Không có hiện tượng: ' + onLyDo(o, R);
+  else {
+    const ht = [];
+    if (s.H2 > 1e-12) ht.push(f < 0.995 ? 'sủi bọt khí không màu (H₂)' : 'đã thôi sủi bọt khí');
+    phu.forEach(k => ht.push('có ' + k + ' (' + (k === 'Cu' ? 'màu đỏ' : k === 'Ag' ? 'màu trắng xám' : 'màu xám') + ') bám vào ' + (o.dang === 'la' ? 'lá ' : 'bột ') + o.kl));
+    if ((s.pool0.Cu || 0) > 0) ht.push((s.pool.Cu || 0) > 1e-9 ? 'màu xanh của dung dịch nhạt dần' : 'dung dịch mất màu xanh');
+    if ((s.pool0.Fe3 || 0) > 0) ht.push((s.pool.Fe3 || 0) > 1e-9 ? 'màu vàng nâu của Fe³⁺ nhạt dần' : 'màu vàng nâu (Fe³⁺) biến mất');
+    if (s.nM < 1e-9) ht.push(o.kl + ' tan hết');
+    h += t <= 0 ? 'Kéo thanh thời gian hoặc bấm ▶ để thả kim loại vào dung dịch.' : (ht.join('; ') + '.');
+  }
+  $('onHT').innerHTML = h;
+  if (R.ne <= 1e-12) { $('onKQ').innerHTML = '<div class="loi"><b>Không phản ứng.</b> ' + onLyDo(o, R) + '</div>'; return; }
+  const pt = R.buoc.map(b => '<div class="pt">' + PT_ON.f(b.kl || o.kl, b.k) + '</div>').join('');
+  const conOx = THU_TU_OXH.concat(['Fe3', 'Fe2']).filter((k, i, a) => a.indexOf(k) === i && (R.pool[k] || 0) > 1e-9);
+  $('onKQ').innerHTML = '<div>Các phản ứng xảy ra lần lượt (theo E° giảm dần của chất oxi hóa):</div>' + pt +
+    '<table class="bang"><tr><td>Chất hết</td><td class="r">' + (R.nM < 1e-9 ? o.kl : '') + (R.nM < 1e-9 && R.buoc.length ? '' : '') + (R.nM >= 1e-9 ? R.buoc.map(b => b.k === 'Fe2Ag' ? '' : OXH[b.k].ion).filter(Boolean).join(', ') : '') + '</td></tr>' +
+    '<tr><td>Chất còn dư</td><td class="r">' + (R.nM >= 1e-9 ? o.kl + ' (' + so(R.nM * M.A, 3) + ' g)' : '') + (conOx.length ? (R.nM >= 1e-9 ? '; ' : '') + conOx.map(k => (OXH[k] ? OXH[k].ion : k) + ' ' + so(R.pool[k], 4) + ' mol').join(', ') : '') + '</td></tr>' +
+    '<tr><td>Chất rắn sau phản ứng</td><td class="r">' + Object.keys(R.ran).map(k => k + ' ' + so(R.ran[k] * KL[k].A, 3) + ' g').join(' + ') + ' = <b>' + so(R.mRan, 3) + ' g</b></td></tr>' +
+    (o.dang === 'la' ? '<tr><td>Khối lượng thanh kim loại</td><td class="r">' + (R.dm >= 0 ? 'tăng ' : 'giảm ') + so(Math.abs(R.dm), 3) + ' g</td></tr>' : '') +
+    (R.H2 > 0 ? '<tr><td>V H₂ (đkc)</td><td class="r">' + so(R.H2 * VM, 4) + ' L</td></tr>' : '') +
+    '<tr><td>Ion trong dung dịch</td><td class="r">' + Object.keys(R.pool).filter(k => OXH[k] && R.pool[k] > 1e-9).map(k => OXH[k].ion + ' ' + so(R.pool[k] / (o.V / 1000), 3) + ' M').join(', ') + '</td></tr></table>';
+}
+function animON(now) {
+  const g = ONX.anim; if (!g || !ONX.s) return; g.innerHTML = '';
+  const s = ONX.s; if (!(s.H2 > 1e-12) || ONX.f >= 0.995 || ONX.tg.t <= 0) return;
+  const p = (now % 1600) / 1600, nB = Math.max(2, Math.min(9, Math.round(3 + 6 * (1 - ONX.f))));
+  for (let i = 0; i < nB; i++) { const q = (p + i / nB) % 1; el('circle', { cx: 170 + (i * 7 % 20) + Math.sin(q * 8 + i) * 2, cy: 196 - q * 98, r: 2 + (i % 2), fill: '#fff', stroke: '#64748b', 'stroke-width': .6 }, g); }
+}
+function veDTON1() {
+  const box = $('onDT1');
+  if (ONX.kt) { box.innerHTML = '<p class="sub">Chưa có đồ thị.</p>'; return; }
+  const dh = ONX.dh, series = [];
+  ONX.luu.forEach((l, i) => { if (l.loai === dh.loai) series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }); });
+  series.push({ ten: 'Lần này: ' + nhanDK(ONX.o), pts: dh.pts, kieu: 0 });
+  const lech = ONX.luu.filter(l => l.loai !== dh.loai).length;
+  ONX.dt1 = veDT(box, { xTen: 'Thời gian (s)', xDon: 's', yTen: dh.ten, xMax: ONX.tMax, series, cur: ONX.tg.t, onCur: x => ONX.tg.dat(x) });
+  if (lech) { const p = document.createElement('div'); p.className = 'goiY'; p.textContent = lech + ' đường đã lưu đo đại lượng khác nên không vẽ chung.'; box.appendChild(p); }
+}
+function nhanDK(o) { return o.kl + ' ' + (o.dang === 'bot' ? 'bột' : 'lá') + ', ' + o.dd.map(d => DD[d.ma].ten + ' ' + so(d.C, 2) + ' M').join(' + ') + ', ' + o.T + ' °C' + (o.giotCu ? ', + giọt CuSO₄' : ''); }
+function veDTON2() {
+  const box = $('onDT2'), o = ONX.o;
+  if (ONX.kt) { box.innerHTML = ''; $('onDT2c').innerHTML = ''; return; }
+  const coH = ONX.r.buoc.some(b => b.k === 'H') || onTinh(Object.assign({}, o, { m: 1e5 })).H2 > 0;
+  const lua = [['ran', 'Khối lượng chất rắn'], ['sinh', 'Kim loại sinh ra']]; if (coH) lua.push(['h2', 'V H₂']);
+  if (!lua.some(x => x[0] === O.y2)) O.y2 = 'ran';
+  chip($('onDT2c'), lua, O.y2, k => { O.y2 = k; veDTON2(); });
+  const lon = onTinh(Object.assign({}, o, { m: 1e5 })), can = (lon.nM0 - lon.nM) * KL[o.kl].A;
+  const xMax = can > 1e-9 ? Math.max(o.m * 1.1, can * 1.6) : Math.max(1, o.m * 2);
+  const fy = x => { const r = onTinh(Object.assign({}, o, { m: x })); return O.y2 === 'ran' ? r.mRan : O.y2 === 'sinh' ? r.mSinh : r.H2 * VM * 1000; };
+  const N = 160, pts = []; for (let i = 0; i <= N; i++) pts.push([xMax * i / N, fy(xMax * i / N)]);
+  const gay = timGay(fy, xMax, 240);
+  const hetTai = x => { const a = onTinh(Object.assign({}, o, { m: x })); return { het: Object.keys(a.pool0).filter(k => OXH[k] && a.pool0[k] > 0 && (a.pool[k] || 0) < 1e-9), fe3: (a.pool.Fe3 || 0) > 1e-9 }; };
+  const marks = gay.map(x => { const t = hetTai(x * 0.995), s = hetTai(x * 1.005 + 1e-9), moi = s.het.filter(k => t.het.indexOf(k) < 0).map(k => OXH[k].ion);
+    return { x, nhan: moi.length ? moi.join(', ') + ' hết' : t.fe3 && !s.fe3 ? 'không còn tạo Fe³⁺' : 'điểm gãy' }; });
+  marks.forEach(m => { const i = pts.findIndex(p => p[0] > m.x); if (i > 0) pts.splice(i, 0, [m.x, fy(m.x)]); });
+  ONX.dt2 = veDT(box, { xTen: 'Khối lượng ' + o.kl + ' đem dùng (g)', xDon: 'g', yTen: O.y2 === 'ran' ? 'm chất rắn (g)' : O.y2 === 'sinh' ? 'm kim loại sinh ra (g)' : 'V H₂ (mL)', xMax, series: [{ ten: O.y2 === 'ran' ? 'm chất rắn sau phản ứng' : O.y2 === 'sinh' ? 'm kim loại sinh ra' : 'V H₂', pts }], marks: marks.concat([]), cur: o.m, onCur: null, phu: null });
+  const p = document.createElement('div'); p.className = 'goiY'; p.innerHTML = 'Vạch đậm: khối lượng em đang dùng (' + so(o.m, 1) + ' g). ' + (gay.length ? 'Điểm gãy tại ' + gay.map(x => so(x, 3) + ' g').join(', ') + ': một chất oxi hóa vừa hết, độ dốc đổi.' : 'Không có điểm gãy trong khoảng này.'); box.appendChild(p);
+}
+function ccON() {
+  const o = ONX.o, R = ONX.r;
+  if (ONX.kt) { ONX.cc.set([]); return; }
+  const M = KL[o.kl], nen = mauDD(Object.fromEntries(Object.entries(R.pool0).map(([k, v]) => [k, v / (o.V / 1000)])));
+  if (R.ne <= 1e-12) { ONX.cc.set([{ loai: 'oxh', tu: o.kl, thanh: o.kl, n: 0, mauKL: M.mau, mauHat: M.mau, tenKL: o.kl, tenDD: o.dd.map(d => DD[d.ma].ten).join(' + '), nenDD: nen, chu: '<b>Không có electron trao đổi.</b> ' + onLyDo(o, R) }]); return; }
+  const ds = [];
+  R.buoc.forEach((b, i) => {
+    if (b.k === 'Fe2Ag') { ds.push({ loai: 'khu', tu: 'Ag⁺', thanh: 'Ag', n: 1, mauKL: '#a8a29e', mauHat: KL.Ag.mau, tenKL: 'chất rắn', nenDD: nen, chu: '<b>Bước ' + (i * 2 + 1) + ':</b> ' + o.kl + ' đã hết nhưng còn Ag⁺: ion Fe²⁺ nhường 1 e cho Ag⁺ (E°(Fe³⁺/Fe²⁺) = 0.771 V &lt; E°(Ag⁺/Ag) = 0.799 V): <b>Fe²⁺ + Ag⁺ → Fe³⁺ + Ag</b>.' }); return; }
+    const X = OXH[b.k];
+    ds.push({ loai: 'oxh', tu: o.kl, thanh: M.ion, n: M.n, mauKL: M.mau, mauHat: M.mau, tenKL: o.kl, tenDD: 'dd có ' + X.ion, nenDD: nen, chu: '<b>Bước ' + (i * 2 + 1) + ' – sự oxi hóa:</b> nguyên tử ' + o.kl + ' ở bề mặt nhường ' + M.n + 'e: <b>' + o.kl + ' → ' + M.ion + ' + ' + M.n + 'e</b>. (' + o.kl + ' khử ' + X.ion + ' vì E°(' + X.ion + ') = ' + so(X.E, 3) + ' V &gt; E°(' + M.ion + '/' + o.kl + ') = ' + so(M.E, 3) + ' V.)' });
+    if (b.k === 'H') ds.push({ loai: 'khukhi', tu: 'H⁺', thanh: 'H₂', n: 2, mauKL: M.mau, tenKL: o.kl, nenDD: nen, chu: '<b>Bước ' + (i * 2 + 2) + ' – sự khử:</b> ion H⁺ nhận electron ngay trên bề mặt ' + o.kl + ': <b>2H⁺ + 2e → H₂</b>, bọt khí thoát ra.' + (o.giotCu ? ' Có Cu bám trên ' + o.kl + ' tạo pin điện hóa nhỏ ' + o.kl + '–Cu: H⁺ nhận e trên bề mặt Cu nên bọt khí thoát ra nhanh, liên tục hơn.' : '') });
+    else if (b.k === 'Fe3') ds.push({ loai: 'khu', tu: 'Fe³⁺', thanh: 'Fe²⁺', n: 1, mauKL: M.mau, mauHat: '#d9f99d', tenKL: o.kl, nenDD: nen, chu: '<b>Bước ' + (i * 2 + 2) + ' – sự khử:</b> <b>Fe³⁺ + e → Fe²⁺</b>: Fe³⁺ chỉ xuống Fe²⁺ (tan trong dung dịch), chưa thành Fe kim loại.' });
+    else ds.push({ loai: 'khu', tu: X.ion, thanh: X.sp, n: X.n, mauKL: M.mau, mauHat: KL[X.sp].mau, tenKL: o.kl, nenDD: nen, chu: '<b>Bước ' + (i * 2 + 2) + ' – sự khử:</b> ion ' + X.ion + ' nhận electron trên bề mặt ' + o.kl + ': <b>' + X.ion + ' + ' + X.n + 'e → ' + X.sp + '</b>, ' + X.sp + ' bám lên kim loại.' });
+  });
+  ONX.cc.set(ds);
+}
+function initON() {
+  ONX.tg = ThanhTG('onT', 'onPlay', 'onTtxt', 60, t => 't = ' + so(t, 1) + ' s', () => { veON(); if (ONX.dt1) ONX.dt1.veCur(ONX.tg.t); });
+  ONX.cc = CoChe($('onCC'));
+  $('onLuu').onclick = () => { if (!ONX.dh || ONX.kt) return; ONX.luu.push({ ten: nhanDK(ONX.o), pts: ONX.dh.pts, loai: ONX.dh.loai, tEnd: ONX.dh.tEnd }); if (ONX.luu.length > 2) ONX.luu.shift(); tinhLaiON(); };
+  $('onXoa').onclick = () => { ONX.luu = []; tinhLaiON(); };
+  ctlON(); ganVid($('onVid'), 'on');
+  tinhLaiON(); ONX.tg.dat(ONX.tMax * 0.3, true); veON(); if (ONX.dt1) ONX.dt1.veCur(ONX.tg.t);
+}
+
+/* =====================================================================
+   HỌC SINH (từ Tài khoản HS) + GỬI KẾT QUẢ VỀ SỔ LỚP
+   sessionStorage['ptn_hs'] = {url, mahs, maxem, hoten, lop, xem?, demo?}
+   ===================================================================== */
+const HS = (() => { try { const x = JSON.parse(sessionStorage.getItem('ptn_hs') || 'null'); return x && x.url && x.mahs ? x : null; } catch (e) { return null; } })();
+const LUU_DUOC = !!(HS && !HS.xem);
+(function () {
+  const b = $('hsBan'), demo = /[?&]demo\b/.test(location.search) || (HS && HS.demo);
+  $('veTK').href = 'XEM-LAI.html' + (demo ? '?demo' : '');
+  $('veTK').onclick = ev => { if (/XEM-LAI\.html/.test(document.referrer) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  if (HS && HS.xem) b.innerHTML = '<span class="canh">👁 Thầy/cô đang xem như học sinh: kết quả phiếu không ghi vào sổ.</span>';
+  else if (HS) b.innerHTML = 'Em: <b>' + esc(HS.hoten || '') + '</b> · Lớp ' + esc(HS.lop || '') + ' · SBD ' + esc(HS.mahs) + ' · kết quả phiếu nhiệm vụ được ghi vào sổ lớp.';
+  else b.innerHTML = '<span class="canh">Em chưa vào từ Tài khoản HS nên <b>kết quả không lưu</b>.</span> Muốn được ghi điểm: vào Tài khoản HS → 🧪 Phòng thí nghiệm ảo.';
+})();
+function guiSo(tram, dung, tong, chitiet) {
+  if (!LUU_DUOC) return Promise.resolve({ ok: false, khongLuu: true });
+  const body = { action: 'hs_ptn_nop', mahs: HS.mahs, maxem: HS.maxem, tram, dung, tong, chitiet };
+  try { const tb = localStorage.getItem('gv_tb'); if (tb) body.tb = tb; } catch (e) {}
+  return fetch(HS.url, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(e => ({ ok: false, msg: 'Không kết nối được (' + e.message + ')' }));
+}
+
+/* =====================================================================
+   📝 PHIẾU NHIỆM VỤ – số liệu ngẫu nhiên, đáp án tính bằng chính engine
+   q = {kt, md, de, loai:'tn'|'so', pa, da, lam (số chữ số thập phân), dv, giai}
+   ===================================================================== */
+const KT = {
+  pin: 'Pin Galvani: cấu tạo, hoạt động, sức điện động; bài toán pin',
+  daydh: 'So sánh tính khử, tính oxi hoá; dãy điện hoá của kim loại',
+  chieu: 'Dự đoán chiều phản ứng oxi hoá – khử; bài toán kim loại tác dụng với muối',
+  ddp: 'Điện phân dung dịch: thứ tự điện phân, sản phẩm, phương trình điện phân',
+  dpnc: 'Điện phân nóng chảy; điều chế kim loại có tính khử mạnh',
+  nguyentac: 'Nguyên tắc điện phân: cathode, anode, quá trình ở các điện cực'
+};
+const LAMTRON = { 2: 'làm tròn đến hàng phần trăm', 3: 'làm tròn đến hàng phần nghìn' };
+function tnQ(o) { // trộn phương án, giữ đáp án
+  const idx = tron(o.pa.map((_, i) => i));
+  return Object.assign(o, { loai: 'tn', pa: idx.map(i => o.pa[i]), da: idx.indexOf(o.da) });
+}
+const PHIEU = {
+  pin() {
+    const qs = [], ds = ['Mg', 'Zn', 'Fe', 'Ni', 'Sn', 'Pb', 'Cu', 'Ag'];
+    // Câu 1 – anode
+    let [x, y] = tron(ds);
+    const anode = KL[x].E < KL[y].E ? x : y, cat = anode === x ? y : x;
+    qs.push(tnQ({ kt: KT.pin, md: 'Biết', de: 'Pin điện hóa (điều kiện chuẩn) gồm điện cực ' + x + ' nhúng trong dung dịch ' + MUOI_PIN[x] + ' và điện cực ' + y + ' nhúng trong dung dịch ' + MUOI_PIN[y] + ', nối bằng cầu muối KNO₃. Điện cực đóng vai trò <b>anode (cực âm)</b> là:',
+      pa: ['Điện cực ' + anode, 'Điện cực ' + cat, 'Cả hai điện cực', 'Không có anode vì hai dung dịch khác nhau'], da: 0,
+      giai: 'E°(' + KL[x].ion + '/' + x + ') = ' + so(KL[x].E, 3) + ' V; E°(' + KL[y].ion + '/' + y + ') = ' + so(KL[y].E, 3) + ' V. Kim loại có E° nhỏ hơn có tính khử mạnh hơn, bị oxi hóa nên là anode: <b>' + anode + '</b> (' + anode + ' → ' + KL[anode].ion + ' + ' + KL[anode].n + 'e).' }));
+    // Câu 2 – E°pin
+    [x, y] = tron(ds); const r2 = tinhPin({ k1: x, k2: y, C1: 1, C2: 1, V1: 100, V2: 100, m1: 10, m2: 10, I: 100, T: 10 });
+    qs.push({ kt: KT.pin, md: 'Hiểu', loai: 'so', lam: 2, dv: 'V', de: 'Tính sức điện động chuẩn E°pin của pin điện hóa tạo bởi hai cặp ' + KL[x].ion + '/' + x + ' (E° = ' + so(KL[x].E, 3) + ' V) và ' + KL[y].ion + '/' + y + ' (E° = ' + so(KL[y].E, 3) + ' V). Đơn vị V, ' + LAMTRON[2] + '.',
+      da: r2.E, giai: 'Anode là ' + r2.ka + ' (E° nhỏ hơn), cathode là ' + r2.kc + '. E°pin = E°(cathode) − E°(anode) = ' + so(KL[r2.kc].E, 3) + ' − (' + so(KL[r2.ka].E, 3) + ') = ' + so(r2.E, 3) + ' ≈ <b>' + so(r2.E, 2) + ' V</b>.' });
+    // Câu 3 – bài toán pin theo I·t
+    const an3 = pick(['Zn', 'Fe', 'Ni', 'Mg']), ca3 = pick(['Cu', 'Ag']), I3 = rnd(100, 500, 50), t3 = rnd(20, 120, 10), hoi = pick(['an', 'ca']);
+    const r3 = tinhPin({ k1: an3, k2: ca3, C1: 1, C2: 1, V1: 1000, V2: 1000, m1: 500, m2: 500, I: I3, T: t3 }), s3 = r3.at(t3);
+    const da3 = hoi === 'an' ? 500 - s3.ma : s3.mc - 500;
+    qs.push({ kt: KT.pin, md: 'Vận dụng', loai: 'so', lam: 3, dv: 'g', de: 'Pin ' + an3 + '–' + ca3 + ' phát dòng điện không đổi I = ' + I3 + ' mA trong ' + t3 + ' phút (các chất đều còn dư, F = 96500 C/mol). Khối lượng điện cực <b>' + (hoi === 'an' ? 'anode giảm' : 'cathode tăng') + '</b> bao nhiêu gam? (' + LAMTRON[3] + ')',
+      da: da3, giai: 'n e = I·t/F = ' + so(I3 / 1000, 3) + ' × ' + (t3 * 60) + ' / 96500 = ' + so(s3.ne, 6) + ' mol. ' + (hoi === 'an' ? 'Anode: ' + r3.banAn + ' → n ' + an3 + ' = n e / ' + KL[an3].n + ' = ' + so(s3.ne / KL[an3].n, 6) + ' mol → m giảm = ' + so(s3.ne / KL[an3].n, 6) + ' × ' + KL[an3].A : 'Cathode: ' + r3.banCa + ' → n ' + ca3 + ' = n e / ' + KL[ca3].n + ' = ' + so(s3.ne / KL[ca3].n, 6) + ' mol → m tăng = ' + so(s3.ne / KL[ca3].n, 6) + ' × ' + KL[ca3].A) + ' = ' + so(da3, 5) + ' ≈ <b>' + so(da3, 3) + ' g</b>.' });
+    // Câu 4 – dòng e / cầu muối
+    [x, y] = tron(ds); const r4 = tinhPin({ k1: x, k2: y, C1: 1, C2: 1, V1: 100, V2: 100, m1: 10, m2: 10, I: 100, T: 10 }), v = pick([1, 2, 3]);
+    const cocA = 'cốc chứa điện cực ' + r4.ka, cocC = 'cốc chứa điện cực ' + r4.kc;
+    if (v === 3) qs.push(tnQ({ kt: KT.pin, md: 'Hiểu', de: 'Khi pin ' + r4.ka + '–' + r4.kc + ' hoạt động, ở mạch ngoài electron di chuyển:', pa: ['Từ điện cực ' + r4.ka + ' sang điện cực ' + r4.kc, 'Từ điện cực ' + r4.kc + ' sang điện cực ' + r4.ka, 'Qua cầu muối từ ' + cocA + ' sang ' + cocC, 'Không di chuyển, chỉ có ion di chuyển'], da: 0, giai: 'Anode ' + r4.ka + ' nhường electron; electron đi qua dây dẫn (mạch ngoài) sang cathode ' + r4.kc + '. Trong dung dịch và cầu muối chỉ có ion di chuyển, không có electron.' }));
+    else qs.push(tnQ({ kt: KT.pin, md: 'Hiểu', de: 'Khi pin ' + r4.ka + '–' + r4.kc + ' (cầu muối KNO₃) hoạt động, ion <b>' + (v === 1 ? 'K⁺' : 'NO₃⁻') + '</b> trong cầu muối di chuyển về:', pa: [v === 1 ? cocC : cocA, v === 1 ? cocA : cocC, 'Đứng yên trong cầu muối', 'Đi vào dây dẫn mạch ngoài'], da: 0,
+      giai: 'Ở cốc anode, ' + KL[r4.ka].ion + ' sinh ra làm dư điện tích dương nên NO₃⁻ đi về ' + cocA + '; ở cốc cathode, ' + KL[r4.kc].ion + ' mất đi làm dư điện tích âm nên K⁺ đi về ' + cocC + '. Cầu muối giữ cho dung dịch trung hòa điện.' }));
+    return qs;
+  },
+  dp() {
+    const qs = [];
+    // Câu 1 – sản phẩm đầu tiên
+    const he = pick(['CuSO4', 'CuCl2', 'AgNO3', 'NaCl', 'CuNa', 'NaClnc']), dien = pick(['cathode', 'anode']), S = DP[he];
+    const p1 = { V: 100, I: 1, C1: 0.2, C2: 0.6, m: 11.7 };
+    const g1 = dien === 'cathode' ? giaiDoan(S.cat(p1), 0, S.loai === 'dd') : giaiDoan(S.an(p1), 0, S.loai === 'dd');
+    const spMap = { Cu: 'Cu', Ag: 'Ag', Na: 'Na', H2O: dien === 'cathode' ? 'H₂' : 'O₂', Cl: 'Cl₂' };
+    const dung1 = spMap[g1.k], khac = tron(['Cu', 'Ag', 'Na', 'H₂', 'Cl₂', 'O₂'].filter(z => z !== dung1)).slice(0, 3);
+    const tenHe = S.ten.replace('Dung dịch', 'dung dịch').replace('Hỗn hợp', 'dung dịch hỗn hợp');
+    qs.push(tnQ({ kt: he === 'NaClnc' ? KT.dpnc : KT.ddp, md: 'Biết', de: 'Điện phân ' + tenHe + (S.loai === 'dd' ? ' với điện cực trơ' : '') + '. Chất <b>đầu tiên</b> sinh ra ở <b>' + dien + '</b> là:', pa: [dung1].concat(khac), da: 0,
+      giai: (dien === 'cathode' ? 'Cathode (cực âm) xảy ra sự khử, thứ tự: Ag⁺ → Cu²⁺ → H₂O (Na⁺ chỉ bị khử khi điện phân nóng chảy). ' : 'Anode trơ (cực dương) xảy ra sự oxi hóa, thứ tự: Cl⁻ → H₂O (SO₄²⁻, NO₃⁻ không bị oxi hóa). ') + 'Quá trình đầu tiên: <b>' + (dien === 'cathode' ? BAN_CAT[g1.k] : BAN_AN[g1.k]) + '</b> → sinh ra <b>' + dung1 + '</b>.' }));
+    // Câu 2 – m Cu ở cathode (dd CuSO4)
+    const C2 = rnd(0.1, 0.5, 0.05), V2 = rnd(100, 400, 50), I2 = rnd(1, 5, 0.5), t2s = rnd(10, 90, 5) * 60;
+    const p2 = { C1: C2, V: V2, I: I2 }, st2 = dpAt(DP.CuSO4, p2, I2 * t2s / F), da2 = (st2.kl.Cu || 0) * 64, nCu = C2 * V2 / 1000;
+    qs.push({ kt: KT.ddp, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Điện phân ' + V2 + ' mL dung dịch CuSO₄ ' + so(C2, 2) + ' M (điện cực trơ) với dòng điện I = ' + so(I2, 1) + ' A trong ' + t2s + ' giây (hiệu suất 100 %, F = 96500 C/mol). Khối lượng kim loại bám vào cathode là bao nhiêu gam? (' + LAMTRON[2] + ')',
+      da: da2, giai: 'n e = I·t/F = ' + so(I2, 1) + ' × ' + t2s + ' / 96500 = ' + so(I2 * t2s / F, 5) + ' mol. n Cu²⁺ = ' + so(nCu, 4) + ' mol, cần ' + so(2 * nCu, 4) + ' mol e để khử hết. ' + (I2 * t2s / F >= 2 * nCu ? 'n e ≥ ' + so(2 * nCu, 4) + ' nên Cu²⁺ bị khử hết (sau đó H₂O bị khử tạo H₂): m Cu = ' + so(nCu, 4) + ' × 64' : 'n e &lt; ' + so(2 * nCu, 4) + ' nên Cu²⁺ còn dư: n Cu = n e / 2 = ' + so(I2 * t2s / F / 2, 5) + ' mol, m Cu = ' + so(I2 * t2s / F / 2, 5) + ' × 64') + ' = ' + so(da2, 4) + ' ≈ <b>' + so(da2, 2) + ' g</b>.' });
+    // Câu 3 – V khí ở anode (CuSO4 + NaCl)
+    const nCu3 = rnd(0.05, 0.2, 0.01), nCl3 = rnd(0.05, 0.3, 0.01), I3 = rnd(2, 5, 0.5), t3s = Math.round(rnd(0.6, 1.8, 0.05) * Math.max(2 * nCu3, nCl3) * F / I3 / 10) * 10;
+    const p3 = { C1: nCu3, C2: nCl3, V: 1000, I: I3 }, ne3 = I3 * t3s / F, st3 = dpAt(DP.CuNa, p3, ne3), da3 = (st3.Cl2 + st3.O2) * VM;
+    qs.push({ kt: KT.ddp, md: 'Vận dụng', loai: 'so', lam: 3, dv: 'L', de: 'Điện phân (điện cực trơ, màng ngăn xốp) dung dịch chứa ' + so(nCu3, 2) + ' mol CuSO₄ và ' + so(nCl3, 2) + ' mol NaCl với I = ' + so(I3, 1) + ' A trong ' + t3s + ' giây (hiệu suất 100 %). Tổng thể tích khí thoát ra ở <b>anode</b> (đkc, 24.79 L/mol) là bao nhiêu lít? (' + LAMTRON[3] + ')',
+      da: da3, giai: 'n e = ' + so(I3, 1) + ' × ' + t3s + ' / 96500 = ' + so(ne3, 5) + ' mol. Anode: 2Cl⁻ → Cl₂ + 2e trước (tối đa ' + so(nCl3, 2) + ' mol e), sau đó 2H₂O → O₂ + 4H⁺ + 4e. ' + (ne3 <= nCl3 ? 'n e ≤ n Cl⁻ nên chỉ có Cl₂: n Cl₂ = ' + so(ne3 / 2, 5) + ' mol.' : 'n Cl₂ = ' + so(nCl3 / 2, 4) + ' mol; n O₂ = (' + so(ne3, 5) + ' − ' + so(nCl3, 2) + ') / 4 = ' + so(st3.O2, 5) + ' mol.') + ' V = ' + so(st3.Cl2 + st3.O2, 5) + ' × 24.79 = ' + so(da3, 4) + ' ≈ <b>' + so(da3, 3) + ' L</b>.' });
+    // Câu 4 – môi trường sau điện phân
+    let he4, p4, st4, n4, ne4, tim = 0;
+    do {
+      he4 = pick(['CuSO4', 'AgNO3', 'NaCl', 'CuNa', 'CuNa']); n4 = { C1: rnd(0.05, 0.2, 0.01), C2: rnd(0.05, 0.4, 0.01) }; p4 = Object.assign({ V: 1000, I: 2 }, n4);
+      const cap = Math.max(...DP[he4].cat(p4).map(g => g.cap).concat(DP[he4].an(p4).map(g => g.cap)), 0.05);
+      ne4 = +(rnd(0.3, 1.2, 0.05) * cap).toFixed(3); st4 = dpAt(DP[he4], p4, ne4); tim++;
+    } while (Math.abs(st4.net) < 1e-6 && tim < 20);
+    const moTa4 = he4 === 'CuNa' ? 'dung dịch chứa ' + so(n4.C1, 2) + ' mol CuSO₄ và ' + so(n4.C2, 2) + ' mol NaCl (màng ngăn xốp)' : he4 === 'NaCl' ? 'dung dịch chứa ' + so(n4.C1, 2) + ' mol NaCl (màng ngăn xốp)' : 'dung dịch chứa ' + so(n4.C1, 2) + ' mol ' + (he4 === 'CuSO4' ? 'CuSO₄' : 'AgNO₃');
+    const da4 = st4.net > 1e-9 ? 0 : st4.net < -1e-9 ? 1 : 2;
+    qs.push(tnQ({ kt: KT.ddp, md: 'Hiểu', de: 'Điện phân (điện cực trơ) ' + moTa4 + ' đến khi có ' + so(ne4, 3) + ' mol electron trao đổi thì dừng. Dung dịch sau điện phân có môi trường:', pa: ['Acid', 'Base', 'Trung tính', 'Không xác định được'], da: da4,
+      giai: 'Anode sinh H⁺ khi H₂O bị oxi hóa; cathode sinh OH⁻ khi H₂O bị khử. Với ' + so(ne4, 3) + ' mol e: sinh ' + so(st4.H, 4) + ' mol H⁺ và ' + so(st4.OH, 4) + ' mol OH⁻ → ' + (da4 === 0 ? 'dư H⁺: <b>acid</b>' : da4 === 1 ? 'dư OH⁻: <b>base</b>' : 'trung hòa hết: <b>trung tính</b>') + '.' }));
+    return qs;
+  },
+  on() {
+    const qs = [];
+    // Câu 1 – có phản ứng không
+    const kl1 = pick(KL_PIN), dd1 = pick(['HCl', 'H2SO4', 'H2O', 'MgSO4', 'ZnSO4', 'FeSO4', 'CuSO4', 'AgNO3', 'FeCl3', 'PbNO32', 'NiSO4']);
+    const o1 = { kl: kl1, m: 1, dd: [{ ma: dd1, C: 1 }], V: 100 }, r1 = onTinh(o1);
+    const loai1 = r1.ne <= 1e-12 ? 0 : r1.H2 > 0 ? 1 : r1.mSinh > 0 ? 2 : 3;
+    qs.push(tnQ({ kt: KT.chieu, md: 'Hiểu', de: 'Cho một mẩu ' + kl1 + ' vào dung dịch ' + DD[dd1].ten + ' (dư) ở nhiệt độ thường. Nhận định đúng là:',
+      pa: ['Không xảy ra phản ứng', 'Có phản ứng, sinh khí H₂', 'Có phản ứng, kim loại mới sinh ra bám lên ' + kl1, 'Có phản ứng, ' + kl1 + ' tan nhưng không sinh khí, không sinh kim loại'], da: loai1,
+      giai: r1.ne <= 1e-12 ? onLyDo(o1, r1) : 'So sánh E°: ' + r1.buoc.map(b => OXH[b.k] ? OXH[b.k].ion + ' (' + so(OXH[b.k].E, 3) + ' V) &gt; ' + KL[kl1].ion + '/' + kl1 + ' (' + so(KL[kl1].E, 3) + ' V)' : '').filter(Boolean).join('; ') + ' nên có phản ứng: ' + r1.buoc.map(b => '<b>' + PT_ON.f(kl1, b.k) + '</b>').join('; ') + '.' }));
+    // Câu 2 – m rắn (kim loại + CuSO4)
+    const kl2 = pick(['Fe', 'Zn', 'Mg']), m2 = rnd(1, 8, 0.1), C2 = rnd(0.1, 0.5, 0.05), V2 = rnd(100, 300, 50);
+    const o2 = { kl: kl2, m: m2, dd: [{ ma: 'CuSO4', C: C2 }], V: V2 }, r2 = onTinh(o2), nM2 = m2 / KL[kl2].A, nCu2 = C2 * V2 / 1000;
+    qs.push({ kt: KT.chieu, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(m2, 1) + ' gam ' + kl2 + ' vào ' + V2 + ' mL dung dịch CuSO₄ ' + so(C2, 2) + ' M. Sau khi phản ứng xảy ra hoàn toàn, khối lượng chất rắn thu được là bao nhiêu gam? (' + LAMTRON[2] + ')',
+      da: r2.mRan, giai: kl2 + ' + Cu²⁺ → ' + KL[kl2].ion + ' + Cu. n ' + kl2 + ' = ' + so(nM2, 4) + ' mol; n Cu²⁺ = ' + so(nCu2, 4) + ' mol. ' + (nM2 > nCu2 ? kl2 + ' dư ' + so(nM2 - nCu2, 4) + ' mol: chất rắn gồm Cu ' + so(nCu2 * 64, 3) + ' g và ' + kl2 + ' ' + so((nM2 - nCu2) * KL[kl2].A, 3) + ' g' : 'Cu²⁺ dư, ' + kl2 + ' hết: chất rắn chỉ có Cu = ' + so(nM2, 4) + ' × 64') + ' → m = ' + so(r2.mRan, 4) + ' ≈ <b>' + so(r2.mRan, 2) + ' g</b>.' });
+    // Câu 3 – kim loại + hỗn hợp AgNO3, Cu(NO3)2
+    const kl3 = pick(['Fe', 'Zn', 'Mg']), a3 = rnd(0.02, 0.1, 0.01), b3 = rnd(0.02, 0.1, 0.01);
+    const can3 = (a3 + 2 * b3) / 2, nM3 = +(rnd(0.3, 1.3, 0.05) * can3).toFixed(3), m3 = +(nM3 * KL[kl3].A).toFixed(2);
+    const o3 = { kl: kl3, m: m3, dd: [{ ma: 'AgNO3', C: a3 }, { ma: 'CuNO32', C: b3 }], V: 1000 }, r3 = onTinh(o3);
+    qs.push({ kt: KT.chieu, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(m3, 2) + ' gam ' + kl3 + ' vào dung dịch chứa ' + so(a3, 2) + ' mol AgNO₃ và ' + so(b3, 2) + ' mol Cu(NO₃)₂. Sau khi các phản ứng xảy ra hoàn toàn, khối lượng chất rắn thu được là bao nhiêu gam? (' + LAMTRON[2] + ')',
+      da: r3.mRan, giai: 'n ' + kl3 + ' = ' + so(m3 / KL[kl3].A, 4) + ' mol (nhường tối đa ' + so(m3 / KL[kl3].A * 2, 4) + ' mol e). Ag⁺ (E° 0.799 V) bị khử trước, rồi đến Cu²⁺ (0.340 V). Các phản ứng: ' + r3.buoc.map(b => PT_ON.f(kl3, b.k) + ' (' + so(b.e, 4) + ' mol e)').join('; ') + '. Chất rắn: ' + Object.keys(r3.ran).map(k => k + ' ' + so(r3.ran[k], 4) + ' mol = ' + so(r3.ran[k] * KL[k].A, 3) + ' g').join(' + ') + ' = <b>' + so(r3.mRan, 2) + ' g</b>.' });
+    // Câu 4 – giọt CuSO4 / pin điện hóa nhỏ
+    const kl4 = pick(['Zn', 'Fe']), v4 = pick([1, 2]);
+    if (v4 === 1) qs.push(tnQ({ kt: KT.pin, md: 'Hiểu', de: 'Cho ' + kl4 + ' vào dung dịch H₂SO₄ loãng, khí thoát ra chậm. Nhỏ thêm vài giọt dung dịch CuSO₄ thì khí thoát ra nhanh hơn hẳn. Nguyên nhân chính là:',
+      pa: [kl4 + ' khử Cu²⁺ thành Cu bám lên ' + kl4 + ', tạo pin điện hóa ' + kl4 + '–Cu trong dung dịch acid', 'CuSO₄ làm tăng nồng độ H⁺ trong dung dịch', 'Cu²⁺ là chất xúc tác làm tăng nhiệt độ dung dịch', 'Cu sinh ra phản ứng với H₂SO₄ loãng tạo thêm khí H₂'], da: 0,
+      giai: kl4 + ' + Cu²⁺ → ' + KL[kl4].ion + ' + Cu. Cu bám trên ' + kl4 + ' tạo pin ' + kl4 + ' (anode) – Cu (cathode): ' + kl4 + ' bị oxi hóa, electron chuyển sang Cu, H⁺ nhận electron trên bề mặt Cu nên H₂ thoát ra nhanh (ăn mòn điện hóa). Cu không tác dụng với H₂SO₄ loãng.' }));
+    else qs.push(tnQ({ kt: KT.pin, md: 'Hiểu', de: 'Nhúng một lá ' + kl4 + ' và một lá Cu (không chạm nhau) vào dung dịch H₂SO₄ loãng rồi nối hai lá bằng dây dẫn. Khí H₂ thoát ra chủ yếu ở:',
+      pa: ['Bề mặt lá Cu', 'Bề mặt lá ' + kl4, 'Cả hai lá như nhau', 'Không có khí thoát ra'], da: 0,
+      giai: 'Hai lá kim loại nối với nhau trong dung dịch điện li tạo pin điện hóa: ' + kl4 + ' (E° = ' + so(KL[kl4].E, 3) + ' V) là anode bị oxi hóa; electron qua dây dẫn sang lá Cu (cathode), H⁺ nhận electron trên lá Cu: 2H⁺ + 2e → H₂. Vì vậy khí thoát ra chủ yếu ở <b>lá Cu</b>.' }));
+    return qs;
+  }
+};
+const TEN_TRAM = { pin: '🔋 Pin điện hóa', dp: '⚡ Điện phân', on: '🧪 Ống nghiệm' };
+const PH = { tram: null, qs: null, xong: false };
+function chamCau(q, tl) {
+  if (q.loai === 'tn') return tl === q.da;
+  const x = parseFloat(String(tl == null ? '' : tl).replace(',', '.').trim());
+  if (!isFinite(x)) return false;
+  return Math.abs(x - q.da) <= Math.max(Math.abs(q.da) * 0.02, 0.5 * Math.pow(10, -q.lam) + 1e-9);
+}
+function vePhieuChon() {
+  PH.tram = null; PH.qs = null;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<p class="sub" style="margin-bottom:10px">Chọn một trạm. Em nên thử trạm đó trước rồi mới làm phiếu. Số liệu mỗi lần làm khác nhau; nộp xong có lời giải chi tiết. ' + (LUU_DUOC ? 'Mỗi lần nộp được ghi vào sổ lớp.' : '<b>Kết quả không lưu</b> (chưa vào từ Tài khoản HS).') + '</p><div class="phieuChon"></div>';
+  const g = b.querySelector('.phieuChon');
+  Object.keys(TEN_TRAM).forEach(k => { const x = document.createElement('button'); x.innerHTML = '<b>' + TEN_TRAM[k] + '</b><span>4 câu: trắc nghiệm và điền số</span>'; x.onclick = () => batDauPhieu(k); g.appendChild(x); });
+}
+function batDauPhieu(tram) {
+  PH.tram = tram; PH.qs = PHIEU[tram](); PH.xong = false;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<div class="hangNut" style="margin-top:0"><button class="nut" id="phLai">◀ Chọn trạm khác</button></div><h3 style="margin-top:10px">' + TEN_TRAM[tram] + '</h3><div id="phCau"></div><div class="hangNut"><button class="nut chinh" id="phNop">Nộp phiếu</button></div><div id="phKQ"></div>';
+  $('phLai').onclick = vePhieuChon;
+  const box = $('phCau');
+  PH.qs.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'cau'; d.id = 'cau' + i;
+    let h = '<div><span class="so">Câu ' + (i + 1) + '.</span> <span class="de">' + q.de + '</span></div><div class="nhanKT">Kiến thức: ' + esc(q.kt) + ' · Mức độ: ' + q.md + '</div>';
+    if (q.loai === 'tn') h += q.pa.map((p, j) => '<label class="pa"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + 'ABCD'[j] + '.</b> ' + p + '</span></label>').join('');
+    else h += '<div style="margin-top:6px"><input class="soNhap" inputmode="decimal" autocomplete="off" placeholder="Nhập số (dấu chấm)" id="so' + i + '"> ' + (q.dv || '') + '</div>';
+    h += '<div class="kqCau"></div><div class="giai"><b>Lời giải:</b> ' + q.giai + '</div>';
+    d.innerHTML = h; box.appendChild(d);
+  });
+  $('phNop').onclick = nopPhieu;
+  window.scrollTo(0, 0);
+}
+function nopPhieu() {
+  if (PH.xong) return;
+  const tl = PH.qs.map((q, i) => { if (q.loai === 'tn') { const c = document.querySelector('input[name=q' + i + ']:checked'); return c ? +c.value : null; } return $('so' + i).value.trim(); });
+  const thieu = tl.filter(x => x === null || x === '').length;
+  if (thieu && !confirm('Em còn ' + thieu + ' câu chưa trả lời. Vẫn nộp?')) return;
+  PH.xong = true;
+  let dung = 0; const ct = [];
+  PH.qs.forEach((q, i) => {
+    const ok = chamCau(q, tl[i]); if (ok) dung++;
+    const d = $('cau' + i); d.classList.add('xong');
+    const k = d.querySelector('.kqCau'); k.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng' + (q.loai === 'so' ? ' – đáp án: ' + so(q.da, q.lam) + ' ' + (q.dv || '') : ' – đáp án: ' + 'ABCD'[q.da]); k.style.color = ok ? 'var(--ok)' : 'var(--sai)';
+    if (q.loai === 'tn') d.querySelectorAll('label.pa').forEach((l, j) => { if (j === q.da) l.classList.add('dung'); else if (j === tl[i]) l.classList.add('sai'); l.querySelector('input').disabled = true; });
+    else $('so' + i).disabled = true;
+    ct.push({ c: i + 1, kt: q.kt, md: q.md, d: ok ? 1 : 0, tl: tl[i] == null ? '' : (q.loai === 'tn' ? 'ABCD'[tl[i]] : String(tl[i]).slice(0, 12)), da: q.loai === 'tn' ? 'ABCD'[q.da] : so(q.da, q.lam) });
+  });
+  $('phNop').disabled = true;
+  const kq = $('phKQ');
+  kq.innerHTML = '<div class="diem">Em đúng ' + dung + '/' + PH.qs.length + ' câu</div><div class="trangThai" id="phTT">' + (LUU_DUOC ? 'Đang ghi vào sổ lớp…' : 'Kết quả không lưu (chưa vào từ Tài khoản HS).') + '</div><div class="hangNut"><button class="nut chinh" id="phMoi">Làm phiếu mới (số liệu khác)</button><button class="nut" id="phIn">🖨 In phiếu</button></div>';
+  $('phMoi').onclick = () => batDauPhieu(PH.tram); $('phIn').onclick = () => window.print();
+  guiSo(PH.tram, dung, PH.qs.length, JSON.stringify(ct).slice(0, 2000)).then(j => {
+    const t = $('phTT'); if (!t || j.khongLuu) return;
+    t.textContent = j.ok ? '✓ Đã ghi vào sổ lớp.' : '⚠️ Chưa ghi được vào sổ: ' + (j.msg || 'lỗi') + (/hop le/i.test(j.msg || '') ? ' (sổ lớp chưa cập nhật bản mới – báo thầy/cô)' : '');
+    t.style.color = j.ok ? 'var(--ok)' : 'var(--sai)';
+  });
+  kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   KHỞI ĐỘNG + VÒNG HOẠT HÌNH (chỉ trạm đang mở)
+   ===================================================================== */
+let TRAM = 'pin';
+function moTram(k) {
+  TRAM = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tram').forEach(s => s.classList.toggle('on', s.id === 't-' + k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => moTram(b.dataset.t));
+initPin(); initDP(); initON(); vePhieuChon();
+if (/^#(pin|dp|on|phieu)$/.test(location.hash)) moTram(location.hash.slice(1));
+function vong(now) {
+  if (!document.hidden) {
+    if (TRAM === 'pin') { PIN.tg.buoc(now); animPin(now); PIN.cc.frame(now); }
+    else if (TRAM === 'dp') { DPX.tg.buoc(now); animDP(now); DPX.cc.frame(now); }
+    else if (TRAM === 'on') { ONX.tg.buoc(now); animON(now); ONX.cc.frame(now); }
+  }
+  requestAnimationFrame(vong);
+}
+requestAnimationFrame(vong);
+</script>
+</body>
+</html>
