@@ -1639,10 +1639,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, cv.width, cv.height);
     var w = cv.width, h = cv.height, dl = g.getImageData(0, 0, w, h).data, xam = new Uint8Array(w * h);
     for (var i = 0, j = 0; i < xam.length; i++, j += 4) xam[i] = (dl[j] * 299 + dl[j + 1] * 587 + dl[j + 2] * 114) / 1000;
-    var le = Number(trang) % 2 === 1, qx = le ? 28 : 160;
-    var Hq = OMR.homo([[qx, 10], [qx + 22, 10], [qx + 22, 32], [qx, 32]], pts.map(function (p) { return [p.x * k, p.y * k]; }));
-    if (!Hq) return null;
-    var mx = le ? [16, 202] : [8, 194], MOC = [[mx[0], 8], [mx[1], 8], [mx[1], 288], [mx[0], 288]];
+    var le = Number(trang) % 2 === 1;
     var pxmm = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) * k / 22;   // px / mm gần mã QR
     // 1) mọi khối vuông đen đặc cỡ ~6 mm trong ảnh (ngưỡng theo độ sáng vùng xung quanh)
     var I = new Float64Array((w + 1) * (h + 1));
@@ -1663,19 +1660,29 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       ung.push([sx / dt, sy / dt]);
     }
     if (ung.length < 4) return null;
-    // 2) 2 ô góc trên: gần chỗ mã QR đoán; 3) 2 ô dưới: cặp nào làm mã QR khớp nhất
-    var gan = function (m) { var c = OMR.ap(Hq, m), t = null, dm = pxmm * 14; ung.forEach(function (u) { var d = Math.hypot(u[0] - c[0], u[1] - c[1]); if (d < dm) { dm = d; t = u; } }); return t; };
-    var t0 = gan(MOC[0]), t1 = gan(MOC[1]); if (!t0 || !t1 || t0 === t1) return null;
-    var qm = [[qx, 10], [qx + 22, 10], [qx + 22, 32], [qx, 32]], qp = pts.map(function (p) { return [p.x * k, p.y * k]; });
-    var tot = null;
-    ung.forEach(function (a2) { if (a2 === t0 || a2 === t1) return; ung.forEach(function (a3) {
-      if (a3 === t0 || a3 === t1 || a3 === a2) return;
-      var Ht = OMR.homo(MOC, [t0, t1, a2, a3]); if (!Ht) return;
-      var e = 0; qm.forEach(function (m, i) { var p = OMR.ap(Ht, m); e = Math.max(e, Math.hypot(p[0] - qp[i][0], p[1] - qp[i][1])); });
-      if (!tot || e < tot.e) tot = { e: e, a2: a2, a3: a3 };
-    }); });
-    if (!tot || tot.e > pxmm * 2.5) return null;
-    var thay = [t0, t1, tot.a2, tot.a3];
+    // 2) thử từng mẫu trang (lề gáy 35 mm, mẫu cũ 28 mm): 2 ô góc trên gần chỗ mã QR đoán; 2 ô dưới: cặp nào làm mã QR khớp nhất
+    var qp = pts.map(function (p) { return [p.x * k, p.y * k]; }), MOC = null, thay = null;
+    // mẫu: [x QR trang lẻ, x QR trang chẵn, y QR, [ô góc trái, phải] trang lẻ, [..] trang chẵn]; mẫu mới: gáy 35 mm, QR ở mép ngoài
+    [[176, 12, 14, [38, 202], [8, 172]], [28, 160, 10, [16, 202], [8, 194]]].some(function (L) {
+      var qx = le ? L[0] : L[1], qy = L[2], qm = [[qx, qy], [qx + 22, qy], [qx + 22, qy + 22], [qx, qy + 22]], Hq = OMR.homo(qm, qp); if (!Hq) return false;
+      var mx = le ? L[3] : L[4], M = [[mx[0], 8], [mx[1], 8], [mx[1], 288], [mx[0], 288]];
+      // ô góc trên phía mã QR: gần chỗ đoán (≤ 7 mm); ô góc trên còn lại (đoán kém hơn, ≤ 25 mm) và 2 ô dưới: bộ nào làm mã QR khớp nhất
+      var iq = le ? 1 : 0, ik = 1 - iq, cq = OMR.ap(Hq, M[iq]), ck = OMR.ap(Hq, M[ik]), tq = null, dm = pxmm * 7;
+      ung.forEach(function (u) { var d = Math.hypot(u[0] - cq[0], u[1] - cq[1]); if (d < dm) { dm = d; tq = u; } });
+      if (!tq) return false;
+      var ko = ung.filter(function (u) { return u !== tq && Math.hypot(u[0] - ck[0], u[1] - ck[1]) < pxmm * 25; });
+      var tot = null;
+      ko.forEach(function (tk) { ung.forEach(function (a2) { if (a2 === tq || a2 === tk) return; ung.forEach(function (a3) {
+        if (a3 === tq || a3 === tk || a3 === a2) return;
+        var dd = []; dd[iq] = tq; dd[ik] = tk; dd[2] = a2; dd[3] = a3;
+        var Ht = OMR.homo(M, dd); if (!Ht) return;
+        var e = 0; qm.forEach(function (m, i) { var p = OMR.ap(Ht, m); e = Math.max(e, Math.hypot(p[0] - qp[i][0], p[1] - qp[i][1])); });
+        if (!tot || e < tot.e) tot = { e: e, d: dd };
+      }); }); });
+      if (!tot || tot.e > pxmm * 2.5) return false;
+      MOC = M; thay = tot.d; return true;
+    });
+    if (!thay) return null;
     var Hp = OMR.homo(MOC, thay); if (!Hp) return null;
     var OW = 1240, OH = Math.round(OW * 296 / 210), out = document.createElement('canvas'); out.width = OW; out.height = OH;
     var og = out.getContext('2d'), od = og.createImageData(OW, OH), D = od.data, s = 210 / OW;
