@@ -70,7 +70,7 @@ function doPost(e) {
     // GV "Xem như HS" (trang GV mo Xem lai bang SBD em + ma quan ly): chi doc, khong ghi gi vao so cua em
     if (d.gvxem !== undefined && d.action) {
       if (d.action === 'daxem' || d.action === 'xemtn') return json({ok: true, gv: true});
-      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
+      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_anhvo', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
     }
     if (d.loai === 'hoatdong') return json(ghiHoatDong(d));
     if (d.loai === 'nhom') return json(ghiChoiNhom(d));
@@ -89,6 +89,7 @@ function doPost(e) {
       case 'hs_tt_lay': return json(hsTuongTuLay(d));
       case 'hs_tt_nop': return json(hsTuongTuNop(d));
       case 'hs_anhtl': return json(hsAnhTL(d));
+      case 'hs_anhvo': return json(hsAnhVo(d));
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
       case 'hs_luyen_nop': return json(hsLuyenNop(d));
@@ -123,6 +124,8 @@ function doPost(e) {
       case 'gv_tx_vo':
       case 'gv_tx_vo_chot':
       case 'gv_vo_tab':
+      case 'gv_vo_anh':
+      case 'gv_vo_anh_xem':
       case 'gv_baomat':
       case 'gv_baomat_xem':
       case 'gv_nhatky':
@@ -252,7 +255,9 @@ function doPost(e) {
         if (d.action === 'gv_tx_vo') return json(gvTxVo(d));
         if (d.action === 'gv_tx_vo_chot') return json(gvTxVoChot(d));
         if (d.action === 'gv_vo_tab') return json(gvVoTab(d));
-        if (d.action === 'gv_tx') { MEMO = {}; return json({ok: true, lop: lopNay(), hs: dsLopTX(), tx: docTX(), votab: voTabs(), dc: diemCuoiLop()}); }
+        if (d.action === 'gv_vo_anh') return json(gvVoAnh(d));
+        if (d.action === 'gv_vo_anh_xem') return json(gvVoAnhXem(d));
+        if (d.action === 'gv_tx') { MEMO = {}; return json({ok: true, lop: lopNay(), hs: dsLopTX(), tx: docTX(), votab: voTabs(), dc: diemCuoiLop(), voanh: Object.keys(docAnhVo())}); }
         if (d.action === 'gv_dc_dat') return json(gvDcDat(d));
         if (d.action === 'gv_tx_luu') return json(gvTxLuu(d));
         if (d.action === 'gv_tx_xoa') return json(gvTxXoa(d));
@@ -611,7 +616,8 @@ function xemLaiTiep(ma, hs, ketqua) {
   try {
     const T = docTX(), dm = T.diem[ma] || {}, tb = {}; voTabs().forEach(function (x) { tb[x.id] = x.ten; });
     tx = T.cot.map(function (c) { return {ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id], cong: T.cong.indexOf(c.id) >= 0}; });
-    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
+    const av = docAnhVo();
+    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {id: c.id, anh: !!av[c.id + '|' + ma], ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
   } catch (e) {}
   // Bang diem cua em: moi bai kiem tra em da lam (ke ca de chua mo xem lai: chi diem, khong cau hoi/dap an); de giay nhieu ma = 1 dong
   const bang = [], daCa = {};
@@ -3056,6 +3062,48 @@ function gvVoTab(d) {
   PropertiesService.getScriptProperties().setProperty('vo_tab', JSON.stringify(ra));
   return {ok: true, votab: ra};
 }
+// ---- Anh bai trong vo (GV chup / tai len khi can): 1 anh / em / lan nop; luu Drive BAI LAM HOC SINH/<lop>/ANH NOP VO/<ngay>; GV va HS (cua em) xem duoc
+const TAB_AV = 'ANH VO', HEAD_AV = ['Cot', 'MaHS', 'FileId', 'ThoiGian'];
+function docAnhVo() {
+  if (MEMO && MEMO.anhVo) return MEMO.anhVo;
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_AV), m = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    const id = String(r[0]).trim(), ma = String(r[1]).trim().replace(/^'/, ''); if (id && ma && r[2]) m[id + '|' + ma] = String(r[2]);
+  });
+  if (MEMO) MEMO.anhVo = m;
+  return m;
+}
+function gvVoAnh(d) {
+  const id = String(d.id || '').trim(), ma = String(d.mahs || '').trim();
+  if (!laVo(id) || !/^\d{4}-\d{2}-\d{2}#/.test(id)) return {ok: false, msg: 'Lan nop khong hop le'};
+  const hs = dsLopTX().filter(function (h) { return h.mahs === ma; })[0]; if (!hs) return {ok: false, msg: 'Em ' + ma + ' khong co trong lop'};
+  const xoa = !!d.xoa;
+  if (!xoa && !/^data:image\/jpeg;base64,/.test(String(d.anh || ''))) return {ok: false, msg: 'Thieu anh'};
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = layTab(TAB_AV, HEAD_AV), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 3).getValues() : [];
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === id && String(v[i][1]).trim().replace(/^'/, '') === ma) {
+      try { DriveApp.getFileById(String(v[i][2])).setTrashed(true); } catch (e) {}
+      sh.deleteRow(i + 2);
+    }
+    if (xoa) return {ok: true, xoa: true};
+    const tm = layThuMuc(layThuMuc(layThuMuc(layThuMuc(DriveApp.getRootFolder(), THU_MUC_GOC), lopNay()), 'ANH NOP VO'), id.slice(0, 10));
+    const f = tm.createFile(Utilities.newBlob(Utilities.base64Decode(String(d.anh).split(',')[1]), 'image/jpeg', 'VO - ' + id.replace('#', ' ') + ' - ' + ma + ' - ' + hs.hoten + '.jpg'));
+    sh.appendRow([id, "'" + ma, f.getId(), new Date()]);
+    return {ok: true, fileId: f.getId()};
+  } finally { lock.releaseLock(); }
+}
+function anhVoB64(id, ma) {
+  const f = docAnhVo()[String(id || '').trim() + '|' + String(ma || '').trim()]; if (!f) return {ok: false, msg: 'Chua co anh'};
+  try { return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(f).getBlob().getBytes())}; }
+  catch (e) { return {ok: false, msg: 'Khong mo duoc anh'}; }
+}
+function gvVoAnhXem(d) { return anhVoB64(d.id, d.mahs); }
+function hsAnhVo(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  return anhVoB64(d.id, ma);
+}
 function ngayTX(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
 function docTX() {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_TX), cot = {}, diem = {}, nop = {};
@@ -4416,7 +4464,7 @@ let KHO_NHO = null;
 function kho() { return KHO_NHO || (KHO_NHO = SpreadsheetApp.openById(KHO_DE_ID)); }
 // HS chi doc (dang nhap, mo bai…): nho ket qua doc trong lan chay (MEMO) + bo nho dem chung giua cac lan (CacheService)
 let HS_DOC = false;
-const HS_DOC_ACT = ['xemlai', 'hs_bai', 'hs_kienthuc', 'hs_anhphieu', 'hs_anhtl', 'tn_lay'];
+const HS_DOC_ACT = ['xemlai', 'hs_bai', 'hs_kienthuc', 'hs_anhphieu', 'hs_anhtl', 'hs_anhvo', 'tn_lay'];
 // Cache lon (de 40 cau co the > 100KB): chia khuc 90KB
 function cacheLon(khoa, giay, ham) {
   const c = CacheService.getScriptCache();

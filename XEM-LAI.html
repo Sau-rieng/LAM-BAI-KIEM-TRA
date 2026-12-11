@@ -1246,15 +1246,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   // Nộp vở (riêng, không tính vào điểm TX): từng loại vở, từng lần nộp
   var VO_HS = { V: ['X', 'Nộp đúng hạn', ''], T: ['X', 'Nộp trễ', 'background:#ffe066'], R: ['Tr', 'Nộp vở trống (chưa làm bài)', 'background:#c5cae9'], D: ['X−', 'Nộp không đủ bài – em bổ sung cho đủ', 'background:#ffc9a3'], K: ['KN', 'Không nộp', 'background:#fbd5d5;color:#a52714'] };
+  var VO_HS_DS = [];
+  document.addEventListener('click', function (e) {
+    var bt = e.target.closest && e.target.closest('.voAnhHS'); if (!bt) return;
+    var c = VO_HS_DS[+bt.getAttribute('data-i')], o = bt.nextElementSibling; if (!c || !o) return;
+    if (o.innerHTML) { o.innerHTML = ''; bt.textContent = '📷 Xem bài thầy/cô chụp'; return; }
+    bt.disabled = true; o.innerHTML = '<p class="sub">Đang tải ảnh…</p>';
+    fetch((c._l || lopChon).url, { method: 'POST', body: JSON.stringify({ action: 'hs_anhvo', mahs: duLieu.mahs, maxem: duLieu.maxem, id: c.id }) }).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.msg); bt.disabled = false; bt.textContent = '✕ Ẩn ảnh'; o.innerHTML = '<img class="apAnh" alt="Bài trong vở của em" src="' + j.anh + '" style="max-width:100%;margin-top:6px;border-radius:8px">'; o.querySelector('img').onclick = function () { this.classList.toggle('to'); }; })
+      .catch(function () { bt.disabled = false; o.innerHTML = '<p class="sub">Chưa tải được ảnh.</p>'; });
+  });
   function voHS() {
     var v = duLieu.vo || []; if (!v.length) return '';
+    VO_HS_DS = v;
     var nhom = {}, thu = []; v.forEach(function (c) { if (!nhom[c.tab]) { nhom[c.tab] = []; thu.push(c.tab); } nhom[c.tab].push(c); });
     function ng(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }
     return '<h2 style="margin-top:18px">📗 Nộp vở</h2><p class="sub">Theo dõi riêng, không tính vào điểm TX.</p>' + thu.map(function (t) {
       var ds = nhom[t], d = { V: 0, T: 0, R: 0, D: 0, K: 0 }; ds.forEach(function (c) { d[c.tt] = (d[c.tt] || 0) + 1; });
       return '<div class="txTB">' + String(t).replace(/</g, '&lt;') + ': đúng hạn <b>' + d.V + '</b> · trễ <b>' + d.T + '</b> · vở trống <b>' + d.R + '</b>' + (d.D ? ' · thiếu bài <b>' + d.D + '</b>' : '') + ' · không nộp <b>' + d.K + '</b></div>' +
         '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>' + ds.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) {
-          var k = VO_HS[c.tt] || VO_HS.V; return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td><b style="padding:0 6px;border-radius:6px;' + k[2] + '">' + k[0] + '</b> <small>' + k[1] + '</small></td></tr>';
+          var k = VO_HS[c.tt] || VO_HS.V; return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td><b style="padding:0 6px;border-radius:6px;' + k[2] + '">' + k[0] + '</b> <small>' + k[1] + '</small>' + (c.anh && c.id ? '<br><button type="button" class="btn2 voAnhHS" data-i="' + v.indexOf(c) + '" style="margin-top:4px;padding:4px 10px;font-size:13px">📷 Xem bài thầy/cô chụp</button><div class="voAnhO"></div>' : '') + '</td></tr>';
         }).join('') + '</tbody></table>';
     }).join('');
   }
