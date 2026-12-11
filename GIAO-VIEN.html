@@ -83,6 +83,9 @@ tr.bdDo td.tn{background:#ffe3e1}tr.bdDo td.tn button{color:#b3261e;font-weight:
 .bang th,.bang td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bang th{font-size:13px;color:var(--muted);position:sticky;top:0;background:var(--card)}
 .bang .tn{position:sticky;left:0;background:var(--card);text-align:left;max-width:170px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+/* Máy tính: bảng điểm, hồ sơ, Điểm TX dùng hết bề ngang; tên HS hiện đủ */
+@media (min-width:1000px){body.rongHet main{max-width:min(1600px,97vw)}body.rongHet .bang .tn{max-width:none;min-width:220px}}
+@media (max-width:640px){.bang table{font-size:13px}.bang th,.bang td{padding:5px 5px}.bang .tn{max-width:132px}.bang .tn button{font-size:13px}.bang .tn .hoDem{display:none}}
 .bang .tn button{padding:0;background:none;font-weight:600;color:var(--pri);text-align:left;font-size:15px;border-radius:0}
 .bang td a{color:var(--ink);text-decoration:none;font-weight:700}
 .bang td.thap a{color:var(--bad);text-decoration:underline}
@@ -1070,7 +1073,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function $(id) { return document.getElementById(id); }
   function man(id) {
     ['scrLogin', 'scrHome', 'scrDot', 'scrNap', 'scrSoDo', 'scrTheo', 'scrPhat', 'scrHoSo', 'scrMotHS', 'scrTro', 'scrTroKQ', 'scrTroBo', 'scrCaiDat', 'scrTN', 'scrTin', 'scrHoSoSL', 'scrQuet', 'scrTX', 'scrVO'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
-    document.body.classList.toggle('rong', id === 'scrPhat' || id === 'scrHome' || id === 'scrTin' || id === 'scrSoDo'); window.scrollTo(0, 0);
+    document.body.classList.toggle('rong', id === 'scrPhat' || id === 'scrHome' || id === 'scrTin' || id === 'scrSoDo');
+    document.body.classList.toggle('rongHet', /^(scrHoSo|scrMotHS|scrTX|scrHoSoSL|scrDot|scrQuet)$/.test(id)); window.scrollTo(0, 0);
     $('appbar').classList.toggle('hidden', id === 'scrLogin');
     var muc = id === 'scrHome' ? 'home' : /scrHoSo|scrMotHS/.test(id) ? 'hoso' : /scrTro/.test(id) ? 'tro' : id === 'scrCaiDat' ? 'caidat' : id === 'scrTN' ? 'tn' : id === 'scrTin' ? 'tin' : 'dot';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-di') === muc); });
@@ -5371,6 +5375,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       HS_CACHE[l.ten] = HS_DL = j; NH_SUA = null; NH_THEM = []; veHoSo();
     }).catch(function (e) { if (HS_LOP === l) box.innerHTML = '<div class="card"><div class="loi">Không kết nối được lớp ' + esc(l.ten) + ' (' + esc(e.message) + ').</div></div>'; });
   }
+  // Điện thoại: ẩn họ, giữ 2 chữ cuối (tên) để cột tên hẹp vẫn nhận ra em; máy tính hiện đủ
+  function tenGon(t) { var w = String(t || '').trim().split(/\s+/); return w.length > 2 ? '<span class="hoDem">' + esc(w.slice(0, -2).join(' ')) + ' </span>' + esc(w.slice(-2).join(' ')) : esc(t); }
   function veBangDiem() {
     var j = V(), box = $('hoSo'), m = sauCung(j.bai);
     var card = document.createElement('div'); card.className = 'card';
@@ -5388,7 +5394,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var ds0 = j.dot.filter(function (d) { return !d.tro; }).map(function (d) { return m[x.mahs + '|' + d.madot]; }).filter(Boolean), tb0 = ds0.length ? ds0.reduce(function (a, b) { return a + b.diem; }, 0) / ds0.length : null, cuoi = ds0.length ? ds0[ds0.length - 1].diem : null;
       var muc0 = tb0 == null ? '' : (tb0 < 5 || cuoi <= 3.5) ? 'bdDo' : (cuoi < 5 || tb0 - cuoi >= 1.5) ? 'bdCam' : '';
       if (muc0) canhBao++;
-      h += '<tr class="' + muc0 + '"><td class="tn"><button data-ma="' + esc(x.mahs) + '" title="' + (muc0 === 'bdDo' ? 'Báo động: điểm TB dưới 5 hoặc bài gần nhất ≤ 3.5' : muc0 ? 'Cần chú ý: bài gần nhất dưới 5 hoặc tụt so với TB' : '') + '">' + (muc0 === 'bdDo' ? '🔴 ' : muc0 ? '🟠 ' : '') + String(x.mahs).slice(-2) + '. ' + esc(x.hoten) + '</button></td>';
+      h += '<tr class="' + muc0 + '"><td class="tn"><button data-ma="' + esc(x.mahs) + '" title="' + (muc0 === 'bdDo' ? 'Báo động: điểm TB dưới 5 hoặc bài gần nhất ≤ 3.5' : muc0 ? 'Cần chú ý: bài gần nhất dưới 5 hoặc tụt so với TB' : '') + '">' + (muc0 === 'bdDo' ? '🔴 ' : muc0 ? '🟠 ' : '') + String(x.mahs).slice(-2) + '. ' + tenGon(x.hoten) + '</button></td>';
       j.dot.forEach(function (d) {
         var b = m[x.mahs + '|' + d.madot];
         if (!b) { var v = vangCua(x.mahs, d.madot); h += v ? '<td class="vg" title="' + esc(v.ghichu || 'Vắng') + '">V</td>' : '<td>–</td>'; return; }
