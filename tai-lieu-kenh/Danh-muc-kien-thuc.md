@@ -125,6 +125,24 @@ Bài/chương mới: thêm một mục mới cùng kiểu (3–6 kiến thức),
 - Điện phân dung dịch: thứ tự điện phân, sản phẩm, phương trình điện phân
 - Ứng dụng của điện phân: sản xuất nhôm, tinh luyện đồng, mạ điện
 
+## Hóa 12 – Chương 6: Đại cương về kim loại (mã đợt `H12-C6-…`, thêm 12/12/2026)
+
+- Tính chất vật lí và tính chất hóa học của kim loại
+- Kim loại trong tự nhiên và phương pháp tách kim loại; bài toán tách kim loại
+- Sự ăn mòn kim loại và chống ăn mòn kim loại
+
+## Hóa 12 – Chương 7: Nguyên tố nhóm IA và nhóm IIA (mã đợt `H12-C7-…`, thêm 12/12/2026)
+
+- Nguyên tố nhóm IA: đơn chất, hợp chất quan trọng (NaOH, NaHCO₃, Na₂CO₃)
+- Nguyên tố nhóm IIA: đơn chất, hợp chất; bài toán CO₂ tác dụng với dung dịch kiềm
+- Nước cứng: phân loại, tác hại và cách làm mềm nước cứng
+
+## Hóa 12 – Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất (mã đợt `H12-C8-…`, thêm 12/12/2026)
+
+- Đại cương về kim loại chuyển tiếp thứ nhất; chuẩn độ Fe²⁺ bằng KMnO₄
+- Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học
+- Sự hình thành và phản ứng thay thế phối tử của phức chất
+
 ## Cách đặt kiến thức cho bài mới (mẫu)
 
 - 1 kiến thức ≈ 1 yêu cầu cần đạt trong chương trình hoặc 1 mục lớn của bài SGK KNTT.

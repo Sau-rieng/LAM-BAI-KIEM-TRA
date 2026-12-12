@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Phòng thí nghiệm ảo · Chương 7: Nguyên tố nhóm IA và nhóm IIA</title>
+<style>
+:root{--ink:#172033;--sub:#5b6b82;--pri:#1f5fbf;--nen:#f3f7fc;--vien:#dce6f3;--ok:#15803d;--sai:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--nen);padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.dau{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 10px rgba(23,32,51,.05)}
+.dauTren{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;max-width:1180px;margin:0 auto}
+.dauTren b{display:block;font-size:16px}
+.dauTren small{color:var(--sub);font-size:12.5px}
+.ve{text-decoration:none;color:var(--pri);font-weight:600;border:1px solid var(--vien);border-radius:10px;padding:6px 10px;white-space:nowrap;font-size:13.5px}
+.hsBan{max-width:1180px;margin:0 auto;padding:0 12px;font-size:13px;color:var(--sub)}
+.hsBan .canh{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:3px 8px;display:inline-block;margin:2px 0}
+.tab{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.tram{display:none}
+.tram.on{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.tram.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tram.on.mot{grid-template-columns:1fr}}
+.cot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:12px;min-width:0}
+.the h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.the h3 small{font-weight:400;color:var(--sub);font-size:12.5px}
+.mp svg{width:100%;height:auto;display:block;background:linear-gradient(#f8fbff,#eef4fb);border-radius:10px;touch-action:pan-y}
+.tg{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tg input{flex:1;min-width:0}
+.tg span{font-variant-numeric:tabular-nums;font-size:13px;min-width:7.5em;text-align:right}
+.play{border:0;background:var(--pri);color:#fff;border-radius:10px;width:40px;height:34px;font-size:15px;flex:0 0 auto}
+.hienTuong{margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.hienTuong b{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.ctl{grid-template-columns:1fr 1fr}}
+.o{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.o .nhan{display:flex;justify-content:space-between;gap:6px;color:var(--sub)}
+.o .nhan b{color:var(--ink);font-variant-numeric:tabular-nums}
+.o select{border:1px solid var(--vien);border-radius:9px;padding:7px 8px;background:#fff;font-size:14px;width:100%}
+.o.rong{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.kq{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.kq .dong{display:flex;flex-wrap:wrap;gap:4px 10px}
+.kq .pt{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f6f9fe;border-radius:8px;padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.kq .so{font-variant-numeric:tabular-nums;font-weight:700}
+.kq .loi{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td,.bang th{border-bottom:1px solid #e8eef7;padding:4px 6px;text-align:left;vertical-align:top}
+.bang th{color:var(--sub);font-weight:600}
+.bang td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip button{border:1px solid var(--vien);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip button.on{background:#e8f0fc;border-color:var(--pri);color:var(--pri);font-weight:600}
+.dt svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dt .chuGiai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:2px}
+.dt .chuGiai span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dt .doc{font-size:12.5px;background:#f6f9fe;border-radius:8px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.dt .goiY{font-size:12px;color:var(--sub);margin-top:4px}
+.nut{border:1px solid var(--vien);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
+.nut.chinh{background:var(--pri);border-color:var(--pri);color:#fff}
+.hangNut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e8eef7;border-radius:10px}
+.cc .ccChu{font-size:13.5px;margin-top:6px;min-height:3em}
+.cc .ccNut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cc .ccNut span{font-size:13px;color:var(--sub)}
+.vid a.btnV{display:inline-block;text-decoration:none;background:#b91c1c;color:#fff;font-weight:700;border-radius:10px;padding:8px 13px;font-size:14px}
+.ghichu{font-size:12.5px;color:var(--sub)}
+.ghichu ul{padding-left:18px}
+.phieuChon{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.phieuChon{grid-template-columns:1fr 1fr 1fr}}
+.phieuChon button{text-align:left;border:1px solid var(--vien);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.phieuChon button b{font-size:16px}
+.phieuChon button span{font-size:13px;color:var(--sub)}
+.cau{border:1px solid var(--vien);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.cau .so{font-weight:700;color:var(--pri)}
+.cau .nhanKT{font-size:12px;color:var(--sub);margin-top:2px}
+.cau .de{margin:6px 0}
+.cau label.pa{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaf4;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:14px}
+.cau label.pa input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--pri)}
+.cau label.pa.dung{border-color:var(--ok);background:#f0fdf4}
+.cau label.pa.sai{border-color:var(--sai);background:#fef2f2}
+.cau input.soNhap{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:16px;width:12em;max-width:100%}
+.cau .giai{display:none;margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.cau.xong .giai{display:block}
+.cau .kqCau{font-weight:700;margin-top:6px;display:none}
+.cau.xong .kqCau{display:block}
+.diem{font-size:18px;font-weight:800;margin:10px 0 4px}
+.trangThai{font-size:13px;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+@media print{
+  .dau,.tg,.play,.chip,.hangNut,.ccNut,.vid,.ctl,input[type=range]{display:none!important}
+  body{background:#fff}
+  .the{border:1px solid #999;break-inside:avoid}
+  .dt .ln{stroke:#000!important}
+  .dt .mk{stroke:#000!important;fill:#fff!important}
+  .dt .chuGiai svg *{stroke:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dauTren"><a class="ve" id="veTK" href="XEM-LAI.html">◀ Tài khoản</a><div><b>🧪 Phòng thí nghiệm ảo</b><small>Hóa 12 · Chương 7: Nguyên tố nhóm IA và nhóm IIA (Bài 24, 25)</small></div></div>
+  <div class="hsBan" id="hsBan"></div>
+  <nav class="tab" id="tabs">
+    <button data-t="c7-ia" class="on">🔥 Nhóm IA + H₂O</button>
+    <button data-t="c7-iia">🫧 CO₂ + Ca(OH)₂ / Ba(OH)₂</button>
+    <button data-t="c7-mo">💧 Phòng mở (Nước cứng &amp; Ngọn lửa)</button>
+    <button data-t="phieu">📝 Phiếu nhiệm vụ</button>
+  </nav>
+</header>
+<main>
+<!-- ======================= TRẠM 1: NHÓM IA + H2O ======================= -->
+<section class="tram on" id="t-c7-ia">
+  <div class="cot">
+    <div class="the mp"><svg id="iaSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="iaPlay" aria-label="Chạy">▶</button><input type="range" id="iaT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="iaTtxt"></span></div>
+      <div class="hienTuong" id="iaHT"></div>
+    </div>
+    <div class="the"><h3>Chọn kim loại nhóm IA <small>so sánh tốc độ Li &lt; Na &lt; K</small></h3><div class="ctl" id="iaCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="iaKQ"></div></div>
+    <div class="the"><h3>Tốc độ thoát khí H₂ theo thời gian <small>lưu đường để so sánh Li, Na, K</small></h3><div class="dt" id="iaDT1"></div>
+      <div class="hangNut"><button class="nut" id="iaLuu">📌 Lưu đường để so sánh</button><button class="nut" id="iaXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Thể tích khí H₂ (đkc) theo khối lượng kim loại</h3><div class="dt" id="iaDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="iaCC"></div></div>
+    <div class="the vid"><a class="btnV" id="iaVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Từ Li đến K, bán kính nguyên tử tăng, năng lượng ion hóa giảm nên tính khử và mức độ phản ứng với nước tăng dần (Li nổi và sủi bọt, Na nóng chảy thành giọt tròn chạy nhanh, K bốc cháy với ngọn lửa màu tím).</li>
+      <li>Dung dịch thu được có môi trường kiềm mạnh (OH⁻), làm phenolphthalein hóa hồng.</li>
+      <li>Đường cong tốc độ theo thời gian là mô hình định tính giúp so sánh trực quan giữa Li, Na và K.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 2: CO2 + Ca(OH)2 / Ba(OH)2 ======================= -->
+<section class="tram" id="t-c7-iia">
+  <div class="cot">
+    <div class="the mp"><svg id="iiaSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="iiaPlay" aria-label="Chạy">▶</button><input type="range" id="iiaT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="iiaTtxt"></span></div>
+      <div class="hienTuong" id="iiaHT"></div>
+    </div>
+    <div class="the"><h3>Sục khí CO₂ vào dung dịch kiềm nhóm IIA</h3><div class="ctl" id="iiaCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="iiaKQ"></div></div>
+    <div class="the"><h3>Đồ thị khối lượng kết tủa theo số mol CO₂ <small>có 2 điểm gãy đặc trưng</small></h3><div class="dt" id="iiaDT2"></div></div>
+    <div class="the"><h3>Tiến trình sục khí theo thời gian</h3><div class="dt" id="iiaDT1"></div>
+      <div class="hangNut"><button class="nut" id="iiaLuu">📌 Lưu đường để so sánh</button><button class="nut" id="iiaXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="iiaCC"></div></div>
+    <div class="the vid"><a class="btnV" id="iiaVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Giai đoạn 1 (n_CO₂ ≤ n_base): tạo kết tủa trắng MCO₃ tăng dần đến cực đại.</li>
+      <li>Giai đoạn 2 (n_base &lt; n_CO₂ ≤ 2n_base): kết tủa bị hòa tan dần tạo muối tan M(HCO₃)₂; khi n_CO₂ ≥ 2n_base kết tủa tan hoàn toàn.</li>
+      <li>Phản ứng xảy ra hoàn toàn, bỏ qua độ tan rất nhỏ của CaCO₃ và BaCO₃ trong nước.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 3: PHÒNG MỞ (NƯỚC CỨNG & NGỌN LỬA) ======================= -->
+<section class="tram" id="t-c7-mo">
+  <div class="cot">
+    <div class="the mp"><svg id="moSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="moPlay" aria-label="Chạy">▶</button><input type="range" id="moT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="moTtxt"></span></div>
+      <div class="hienTuong" id="moHT"></div>
+    </div>
+    <div class="the"><h3>Phòng mở: Làm mềm nước cứng &amp; Thử màu ngọn lửa</h3><div class="ctl" id="moCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="moKQ"></div></div>
+    <div class="the"><h3>Tiến trình xử lí / thử nghiệm theo thời gian</h3><div class="dt" id="moDT1"></div>
+      <div class="hangNut"><button class="nut" id="moLuu">📌 Lưu đường để so sánh</button><button class="nut" id="moXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng kết tủa CaCO₃ theo số mol ion Ca²⁺</h3><div class="dt" id="moDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="moCC"></div></div>
+    <div class="the vid"><a class="btnV" id="moVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li><b>Nước cứng tạm thời</b> chứa Ca²⁺, Mg²⁺ và HCO₃⁻: làm mềm bằng cách đun sôi, dùng Ca(OH)₂ vừa đủ, Na₂CO₃ hoặc Na₃PO₄.</li>
+      <li><b>Nước cứng vĩnh cửu</b> chứa Ca²⁺, Mg²⁺ và Cl⁻, SO₄²⁻: KHÔNG làm mềm được bằng cách đun sôi hay Ca(OH)₂; phải dùng Na₂CO₃ hoặc Na₃PO₄ (hoặc trao đổi ion).</li>
+      <li><b>Màu ngọn lửa:</b> Li⁺ (đỏ tía), Na⁺ (vàng), K⁺ (tím nhạt), Ca²⁺ (đỏ cam), Sr²⁺ (đỏ son), Ba²⁺ (lục vàng).</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= PHIẾU NHIỆM VỤ ======================= -->
+<section class="tram mot" id="t-phieu">
+  <div class="the" id="phieuThe">
+    <h3>📝 Phiếu nhiệm vụ <small>mỗi phiếu 4 câu, số liệu ngẫu nhiên, chấm tự động</small></h3>
+    <div id="phieuNoiDung"></div>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   PHÒNG THÍ NGHIỆM ẢO – Hóa 12 KNTT, Chương 7: Nguyên tố nhóm IA & IIA
+   Số thập phân dùng dấu chấm · V khí đkc = 24.79 L/mol · F = 96500 C/mol
+   ===================================================================== */
+const F = 96500, VM = 24.79;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- Tiện ích (giữ nguyên từ file mẫu) ---------- */
+function so(x, d) { if (!isFinite(x)) return '–'; const v = Math.abs(x) < 1e-12 ? 0 : x; return v.toFixed(d); }
+function soG(x) { if (!isFinite(x)) return '–'; const a = Math.abs(x); return a >= 100 ? x.toFixed(1) : a >= 10 ? x.toFixed(2) : a >= 0.1 ? x.toFixed(3) : a === 0 ? '0' : x.toFixed(4); }
+function hs(x) { return x === 1 ? '' : String(x); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 11, 'text-anchor': 'middle', fill: '#172033' }, attrs || {}), parent); t.textContent = s; return t; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b, buoc) { const n = Math.round((b - a) / buoc); return +(a + buoc * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function tron(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mauDD(ion) {
+  const MAU_ION = { Hong: '236,72,153' };
+  let best = null, c = 0;
+  for (const k in MAU_ION) if ((ion[k] || 0) > c + 1e-9) { c = ion[k]; best = k; }
+  if (!best) return 'rgba(190,225,250,.45)';
+  return 'rgba(' + MAU_ION[best] + ',' + (0.15 + 0.65 * Math.min(1, c)).toFixed(3) + ')';
+}
+
+/* =====================================================================
+   DỮ LIỆU & ENGINE 1: KIM LOẠI NHÓM IA + H2O
+   ===================================================================== */
+const IA_KL = {
+  Li: { ten: 'Lithium (Li)', A: 7, tocDo: 1.0, ngonLua: '#dc2626', mauLuaTen: 'đỏ tía', moTa: 'Li nổi trên mặt nước, sủi bọt khí H₂ đều, không nóng chảy.' },
+  Na: { ten: 'Sodium (Na)', A: 23, tocDo: 3.2, ngonLua: '#eab308', mauLuaTen: 'vàng', moTa: 'Na nóng chảy thành giọt tròn, chạy nhanh trên mặt nước, sủi bọt khí H₂ mạnh và tỏa nhiều nhiệt.' },
+  K:  { ten: 'Potassium (K)', A: 39, tocDo: 7.5, ngonLua: '#a855f7', mauLuaTen: 'tím nhạt', moTa: 'K phản ứng mãnh liệt, tự bốc cháy trên mặt nước với ngọn lửa màu tím nhạt.' }
+};
+function tinhIA(p) {
+  const K = IA_KL[p.kl];
+  const nM = p.m / K.A;
+  const nH2 = nM / 2;
+  const VH2 = nH2 * VM;
+  const mBase = nM * (K.A + 17);
+  const pt = '2' + p.kl + ' + 2H₂O → 2' + p.kl + 'OH + H₂↑';
+  const k = 0.04 * K.tocDo;
+  const tEnd = Math.min(120, Math.max(12, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-k * t); pts.push([t, VH2 * f, f]); }
+  return { K, p, nM, nH2, VH2, mBase, pt, pts, tEnd };
+}
+
+/* =====================================================================
+   DỮ LIỆU & ENGINE 2: CO2 + Ca(OH)2 / Ba(OH)2
+   ===================================================================== */
+const IIA_BASE = {
+  Ca: { ten: 'Ca(OH)₂ (nước vôi trong)', ct: 'Ca(OH)₂', kt: 'CaCO₃', Mkt: 100, muoiTan: 'Ca(HCO₃)₂' },
+  Ba: { ten: 'Ba(OH)₂', ct: 'Ba(OH)₂', kt: 'BaCO₃', Mkt: 197, muoiTan: 'Ba(HCO₃)₂' }
+};
+function tinhIIA(p) {
+  const B = IIA_BASE[p.base];
+  const nB = p.nB, nCO2 = p.nCO2;
+  let nKT = 0, nTan = 0, giaiDoan = '';
+  if (nCO2 <= nB) {
+    nKT = nCO2; nTan = 0;
+    giaiDoan = 'Giai đoạn 1: Tạo kết tủa ' + B.kt + ' (base còn dư hoặc vừa đủ).';
+  } else if (nCO2 < 2 * nB) {
+    nKT = 2 * nB - nCO2; nTan = nCO2 - nB;
+    giaiDoan = 'Giai đoạn 2: Kết tủa ' + B.kt + ' đang bị hòa tan một phần thành ' + B.muoiTan + '.';
+  } else {
+    nKT = 0; nTan = nB;
+    giaiDoan = 'Kết tủa đã tan hoàn toàn, dung dịch trở lại trong suốt chứa ' + B.muoiTan + '.';
+  }
+  const mKT = nKT * B.Mkt;
+  const pt1 = 'CO₂ + ' + B.ct + ' → ' + B.kt + '↓ + H₂O';
+  const pt2 = B.kt + ' + CO₂ + H₂O → ' + B.muoiTan;
+  const tEnd = 60, pts = [];
+  for (let i = 0; i <= 100; i++) {
+    const t = tEnd * i / 100, x = nCO2 * (t / tEnd);
+    const y = x <= nB ? x * B.Mkt : (x < 2 * nB ? (2 * nB - x) * B.Mkt : 0);
+    pts.push([t, y, t / tEnd]);
+  }
+  return { B, p, nKT, mKT, nTan, giaiDoan, pt1, pt2, pts, tEnd };
+}
+
+/* =====================================================================
+   DỮ LIỆU & ENGINE 3: PHÒNG MỞ (NƯỚC CỨNG & MÀU NGỌN LỬA)
+   ===================================================================== */
+const MO_LOAI = {
+  TamThoi: { ten: 'Nước cứng tạm thời (Ca²⁺, HCO₃⁻)' },
+  VinhCuu: { ten: 'Nước cứng vĩnh cửu (Ca²⁺, Cl⁻, SO₄²⁻)' },
+  NgonLua: { ten: 'Thử màu ngọn lửa ion nhóm IA, IIA' }
+};
+const MO_PP = {
+  DunSoi: { ten: 'Đun sôi' },
+  CaOH2:  { ten: 'Dung dịch Ca(OH)₂ vừa đủ' },
+  Na2CO3: { ten: 'Dung dịch Na₂CO₃ (soda)' },
+  Na3PO4: { ten: 'Dung dịch Na₃PO₄' }
+};
+const LUA_ION = {
+  Li: { ten: 'Li⁺', mau: '#dc2626', chu: 'Đỏ tía' },
+  Na: { ten: 'Na⁺', mau: '#eab308', chu: 'Vàng' },
+  K:  { ten: 'K⁺',  mau: '#a855f7', chu: 'Tím nhạt' },
+  Ca: { ten: 'Ca²⁺', mau: '#ea580c', chu: 'Đỏ cam' },
+  Sr: { ten: 'Sr²⁺', mau: '#b91c1c', chu: 'Đỏ son' },
+  Ba: { ten: 'Ba²⁺', mau: '#65a30d', chu: 'Lục vàng' }
+};
+function tinhMO(p) {
+  const r = { p, coPU: false, pt: '', hienTuong: '', lyDo: '', mKT: 0, tenKT: 'CaCO₃', memDuoc: false };
+  if (p.loai === 'NgonLua') {
+    const L = LUA_ION[p.ion];
+    r.coPU = true; r.pt = 'Đốt hợp chất chứa ion ' + L.ten + ' trên ngọn lửa đèn khí → ngọn lửa màu ' + L.chu.toLowerCase();
+    r.hienTuong = 'Ngọn lửa đèn khí nhuộm màu <b>' + L.chu.toLowerCase() + '</b> đặc trưng của ion <b>' + L.ten + '</b>.';
+    r.pts = [[0, 100, 0], [30, 100, 1]]; r.tEnd = 30;
+    return r;
+  }
+  const nCa = p.nCa;
+  if (p.loai === 'TamThoi') {
+    r.coPU = true; r.memDuoc = true;
+    if (p.pp === 'DunSoi') {
+      r.pt = 'Ca(HCO₃)₂ —(t°)→ CaCO₃↓ + CO₂↑ + H₂O';
+      r.mKT = nCa * 100; r.hienTuong = 'Đun sôi làm kết tủa CaCO₃ và thoát khí CO₂ → <b>làm mềm được nước cứng tạm thời</b>.';
+    } else if (p.pp === 'CaOH2') {
+      r.pt = 'Ca(HCO₃)₂ + Ca(OH)₂ → 2CaCO₃↓ + 2H₂O';
+      r.mKT = 2 * nCa * 100; r.hienTuong = 'Dùng Ca(OH)₂ vừa đủ kết tủa hoàn toàn Ca²⁺ dưới dạng CaCO₃ → <b>làm mềm được nước cứng tạm thời</b>.';
+    } else if (p.pp === 'Na2CO3') {
+      r.pt = 'Ca²⁺ + CO₃²⁻ → CaCO₃↓';
+      r.mKT = nCa * 100; r.hienTuong = 'Na₂CO₃ kết tủa ion Ca²⁺ dưới dạng CaCO₃ → <b>làm mềm được mọi loại nước cứng</b>.';
+    } else {
+      r.pt = '3Ca²⁺ + 2PO₄³⁻ → Ca₃(PO₄)₂↓'; r.tenKT = 'Ca₃(PO₄)₂';
+      r.mKT = (nCa / 3) * 310; r.hienTuong = 'Na₃PO₄ kết tủa ion Ca²⁺ dưới dạng Ca₃(PO₄)₂ → <b>làm mềm được mọi loại nước cứng</b>.';
+    }
+  } else {
+    if (p.pp === 'DunSoi' || p.pp === 'CaOH2') {
+      r.lyDo = 'Nước cứng vĩnh cửu chứa Ca²⁺, Mg²⁺ và Cl⁻, SO₄²⁻ (không có HCO₃⁻) nên <b>KHÔNG làm mềm được</b> bằng cách đun sôi hay dùng Ca(OH)₂.';
+    } else if (p.pp === 'Na2CO3') {
+      r.coPU = true; r.memDuoc = true; r.pt = 'Ca²⁺ + CO₃²⁻ → CaCO₃↓'; r.mKT = nCa * 100;
+      r.hienTuong = 'Ion CO₃²⁻ kết tủa hoàn toàn Ca²⁺ thành CaCO₃ → <b>làm mềm được nước cứng vĩnh cửu</b>.';
+    } else {
+      r.coPU = true; r.memDuoc = true; r.pt = '3Ca²⁺ + 2PO₄³⁻ → Ca₃(PO₄)₂↓'; r.tenKT = 'Ca₃(PO₄)₂'; r.mKT = (nCa / 3) * 310;
+      r.hienTuong = 'Ion PO₄³⁻ kết tủa hoàn toàn Ca²⁺ thành Ca₃(PO₄)₂ → <b>làm mềm được nước cứng vĩnh cửu</b>.';
+    }
+  }
+  const tEnd = 40, pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = r.coPU ? (1 - Math.exp(-0.12 * t)) : 0; pts.push([t, r.mKT * f, f]); }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ĐỒ THỊ SVG (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const DASH = ['', '8 4', '2 3', '10 3 2 3', '14 5', '5 2 1 2'];
+const MAU_DT = ['#1f5fbf', '#c2410c', '#15803d', '#7c3aed', '#0f766e', '#9d174d'];
+const KH = ['o', 's', 't', 'd', 'x', 'v'];
+function kyHieu(g, k, x, y, mau) {
+  const a = { class: 'mk', stroke: mau, 'stroke-width': 1.4, fill: '#fff' };
+  if (k === 'o') el('circle', Object.assign({ cx: x, cy: y, r: 3.2 }, a), g);
+  else if (k === 's') el('rect', Object.assign({ x: x - 3, y: y - 3, width: 6, height: 6 }, a), g);
+  else if (k === 't') el('path', Object.assign({ d: `M${x},${y - 3.8}L${x + 3.6},${y + 2.8}L${x - 3.6},${y + 2.8}Z` }, a), g);
+  else if (k === 'v') el('path', Object.assign({ d: `M${x},${y + 3.8}L${x + 3.6},${y - 2.8}L${x - 3.6},${y - 2.8}Z` }, a), g);
+  else if (k === 'd') el('path', Object.assign({ d: `M${x},${y - 4}L${x + 4},${y}L${x},${y + 4}L${x - 4},${y}Z` }, a), g);
+  else el('path', Object.assign({ d: `M${x - 3},${y - 3}L${x + 3},${y + 3}M${x + 3},${y - 3}L${x - 3},${y + 3}`, fill: 'none' }, a), g);
+}
+function nice(max) {
+  if (!(max > 0)) return { max: 1, step: 0.2 };
+  const e = Math.pow(10, Math.floor(Math.log10(max / 5))), cands = [1, 2, 2.5, 5, 10];
+  let step = e; for (const c of cands) { if (max / (c * e) <= 6) { step = c * e; break; } }
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+function noiSuy(pts, x) {
+  if (!pts.length) return NaN;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], t = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + t * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+function soTruc(v, step) { const d = Math.min(4, ((+step.toFixed(6)).toString().split('.')[1] || '').length); return (+v.toFixed(6)).toFixed(d); }
+function veDT(box, cfg) {
+  box.innerHTML = '';
+  const W = 360, H = 230, L = 48, R = 12, T = 12, B = 38, pw = W - L - R, ph = H - T - B;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.yTen + ' theo ' + cfg.xTen }, box);
+  let ym = 0, yn = Infinity; cfg.series.forEach(s => s.pts.forEach(p => { if (isFinite(p[1])) { if (p[1] > ym) ym = p[1]; if (p[1] < yn) yn = p[1]; } }));
+  let y0 = 0, ny;
+  if (yn > 0.45 * ym && ym > 0) { const r = nice((ym - yn) * 1.3 || ym * 0.1); y0 = Math.max(0, Math.floor((yn - (ym - yn) * 0.15) / r.step) * r.step); ny = nice(ym - y0); ny.max = Math.ceil((ym - y0) * 1.08 / ny.step) * ny.step; }
+  else ny = nice(ym * 1.08 || 1);
+  const nx = nice(cfg.xMax);
+  const xMax = cfg.xMax, X = x => L + pw * x / xMax, Y = y => T + ph * (1 - (y - y0) / ny.max);
+  const g = el('g', {}, svg);
+  for (let v = y0; v <= y0 + ny.max + 1e-9; v += ny.step) { el('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: '#e5ecf5', 'stroke-width': 1 }, g); txt(g, L - 4, Y(v) + 3.5, soTruc(v, ny.step), { 'text-anchor': 'end', 'font-size': 9.5, fill: '#5b6b82' }); }
+  for (let v = 0; v <= xMax + 1e-9; v += nx.step) { el('line', { x1: X(v), x2: X(v), y1: T + ph, y2: T + ph + 4, stroke: '#7b8aa0' }, g); txt(g, X(v), T + ph + 14, soTruc(v, nx.step), { 'font-size': 9.5, fill: '#5b6b82' }); }
+  el('line', { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  el('line', { x1: L, x2: L, y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  txt(g, L + pw / 2, H - 6, cfg.xTen, { 'font-size': 10.5, 'font-weight': 600 });
+  txt(g, 12, T + ph / 2, cfg.yTen, { 'font-size': 10.5, 'font-weight': 600, transform: `rotate(-90 12 ${T + ph / 2})` });
+  (cfg.marks || []).forEach((m, i) => {
+    if (!(m.x > 0 && m.x <= xMax)) return;
+    el('line', { x1: X(m.x), x2: X(m.x), y1: T, y2: T + ph, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
+    txt(g, X(m.x) + 3, T + 9 + (i % 3) * 11, '▼ ' + m.nhan, { 'text-anchor': X(m.x) > L + pw * 0.62 ? 'end' : 'start', 'font-size': 9, fill: '#475569', dx: X(m.x) > L + pw * 0.62 ? -6 : 0 });
+  });
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, mau = MAU_DT[st % 6];
+    const d = s.pts.filter(p => p[0] <= xMax + 1e-9).map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d, class: 'ln', fill: 'none', stroke: mau, 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6], 'stroke-linejoin': 'round' }, g);
+    const nK = 6; for (let k = 0; k <= nK; k++) { const xx = xMax * (k + (st % 3) * 0.3) / (nK + 0.9); if (xx > xMax) continue; const yy = noiSuy(s.pts, xx); if (isFinite(yy)) kyHieu(g, KH[st % 6], X(xx), Y(yy), mau); }
+  });
+  const cur = el('g', {}, svg);
+  function veCur(x) {
+    cur.innerHTML = '';
+    if (x == null || !isFinite(x)) return;
+    x = Math.max(0, Math.min(xMax, x));
+    el('line', { x1: X(x), x2: X(x), y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.3 }, cur);
+    cfg.series.forEach((s, i) => { const y = noiSuy(s.pts, x); if (isFinite(y)) el('circle', { cx: X(x), cy: Y(y), r: 4, fill: MAU_DT[(s.kieu == null ? i : s.kieu) % 6], stroke: '#fff', 'stroke-width': 1.5 }, cur); });
+    doc.innerHTML = '<b>' + esc(cfg.xTen.replace(/\s*\(.*\)/, '')) + ' = ' + soG(x) + (cfg.xDon ? ' ' + cfg.xDon : '') + '</b>' + (cfg.phu ? ' · ' + cfg.phu(x) : '') + '<br>' +
+      cfg.series.map(s => esc(s.ten) + ': <b>' + soG(noiSuy(s.pts, x)) + '</b>').join(' · ');
+  }
+  const cg = document.createElement('div'); cg.className = 'chuGiai'; box.appendChild(cg);
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, sp = document.createElement('span');
+    const mini = el('svg', { width: 34, height: 12, viewBox: '0 0 34 12' }, sp);
+    el('line', { x1: 1, x2: 33, y1: 6, y2: 6, stroke: MAU_DT[st % 6], 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6] }, mini);
+    kyHieu(mini, KH[st % 6], 17, 6, MAU_DT[st % 6]);
+    sp.appendChild(document.createTextNode(s.ten)); cg.appendChild(sp);
+  });
+  const doc = document.createElement('div'); doc.className = 'doc'; box.appendChild(doc);
+  const gy = document.createElement('div'); gy.className = 'goiY'; gy.textContent = 'Chạm hoặc kéo ngang trên đồ thị để đọc số liệu (đường nét liền, nét đứt, chấm chấm và ký hiệu khác nhau để in đen trắng).'; box.appendChild(gy);
+  let keo = false;
+  const tuX = ev => { const bb = svg.getBoundingClientRect(); return (((ev.clientX - bb.left) / bb.width * W) - L) / pw * xMax; };
+  svg.addEventListener('pointerdown', ev => { keo = true; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  svg.addEventListener('pointermove', ev => { if (!keo && ev.pointerType !== 'mouse') return; if (!keo) return; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  window.addEventListener('pointerup', () => { keo = false; });
+  veCur(cfg.cur);
+  return { veCur };
+}
+function timGay(f, xMax, N) {
+  N = N || 240; const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { xs.push(xMax * i / N); ys.push(f(xMax * i / N)); }
+  const s = []; for (let i = 0; i < N; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const sm = Math.max(1e-12, ...s.map(Math.abs)), gay = [];
+  for (let i = 1; i < N; i++) {
+    if (Math.abs(s[i] - s[i - 1]) > 1e-4 * sm + 1e-12) {
+      const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 1);
+      const s1 = s[a], s2 = s[b], x1 = xs[a], y1 = ys[a], x2 = xs[b], y2 = ys[b];
+      let x = Math.abs(s1 - s2) > 1e-12 ? (y2 - y1 + s1 * x1 - s2 * x2) / (s1 - s2) : xs[i];
+      if (!(x >= xs[i - 1] - 1e-9 && x <= xs[i + 1] + 1e-9)) x = xs[i];
+      if (!gay.length || x - gay[gay.length - 1] > xMax * 0.012) gay.push(x);
+    }
+  }
+  return gay;
+}
+
+/* =====================================================================
+   CƠ CHẾ TỪNG BƯỚC
+   ===================================================================== */
+function CoChe(box) {
+  box.innerHTML = '<svg viewBox="0 0 360 170"></svg><p class="ccChu"></p><div class="ccNut"><button class="nut" data-d="-1">◀ Bước trước</button><span></span><button class="nut chinh" data-d="1">Bước tiếp ▶</button></div>';
+  const svg = box.querySelector('svg'), chu = box.querySelector('.ccChu'), dem = box.querySelector('span');
+  const o = { steps: [], i: 0 };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if (!o.steps.length) return; o.i = (o.i + (+b.dataset.d) + o.steps.length) % o.steps.length; ve(); });
+  function ve() {
+    const s = o.steps[o.i]; if (!s) { chu.textContent = ''; dem.textContent = ''; svg.innerHTML = ''; return; }
+    chu.innerHTML = s.chu; dem.textContent = 'Bước ' + (o.i + 1) + '/' + o.steps.length;
+  }
+  o.set = steps => { const giu = o.steps.length === steps.length ? o.i : 0; o.steps = steps; o.i = Math.min(giu, steps.length - 1); ve(); };
+  function boxPT(g, x, y, w, s, fill) {
+    el('rect', { x: x - w / 2, y: y - 16, width: w, height: 32, rx: 8, fill, stroke: '#475569', 'stroke-width': 1.2 }, g);
+    txt(g, x, y + 4, s, { 'font-size': 10.5, 'font-weight': 700, fill: '#172033' });
+  }
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  o.frame = now => {
+    const s = o.steps[o.i]; if (!s) return;
+    const p = (now % 3000) / 3000;
+    svg.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: '#fbfdff' }, svg);
+    const g = el('g', {}, svg);
+    if (s.loai === 'ghep') {
+      const dx = lerp(30, 0, Math.min(1, p * 1.4));
+      boxPT(g, 115 - dx, 85, 108, s.trai, '#dbeafe');
+      boxPT(g, 215 + dx, 85, 108, s.phai, '#dcfce7');
+      if (s.phu) txt(g, 180, 145, s.phu, { 'font-size': 10.5, fill: '#15803d', 'font-weight': 600 });
+    } else {
+      boxPT(g, 180, 85, 220, s.trai || 'Không phản ứng', '#f1f5f9');
+    }
+    txt(g, 180, 26, s.tieuDe || '', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+  };
+  return o;
+}
+
+/* =====================================================================
+   ĐIỀU KHIỂN + THANH THỜI GIAN + VIDEO
+   ===================================================================== */
+function taoCtl(box, defs, S, doi) {
+  box.innerHTML = '';
+  defs.forEach(d => {
+    const o = document.createElement('label'); o.className = 'o' + (d.rong ? ' rong' : '');
+    if (d.loai === 'sel') {
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span></span>';
+      const s = document.createElement('select'); d.ds.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); });
+      s.value = S[d.k]; s.onchange = () => { S[d.k] = s.value; doi(d.k); }; o.appendChild(s);
+    } else if (d.loai === 'chk') {
+      o.className = 'chk' + (d.rong ? ' rong' : ''); o.innerHTML = '<input type="checkbox"><span>' + d.ten + '</span>';
+      const c = o.querySelector('input'); c.checked = !!S[d.k]; c.onchange = () => { S[d.k] = c.checked; doi(d.k); };
+    } else {
+      const dec = (String(d.step).split('.')[1] || '').length;
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span><b></b></span><input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
+      const r = o.querySelector('input'), b = o.querySelector('b');
+      r.value = S[d.k]; b.textContent = (+S[d.k]).toFixed(dec) + (d.don ? ' ' + d.don : '');
+      r.oninput = () => { S[d.k] = +r.value; b.textContent = (+r.value).toFixed(dec) + (d.don ? ' ' + d.don : ''); doi(d.k); };
+    }
+    box.appendChild(o);
+  });
+}
+function chip(box, ds, chon, doi) {
+  box.innerHTML = '';
+  ds.forEach(x => { const b = document.createElement('button'); b.textContent = x[1]; b.className = x[0] === chon ? 'on' : ''; b.onclick = () => doi(x[0]); box.appendChild(b); });
+}
+function ThanhTG(idR, idP, idT, tMax, dinhDang, doi) {
+  const r = $(idR), pBtn = $(idP), tx = $(idT), o = { t: 0, max: tMax, chay: false };
+  o.dat = (t, tuNgoai) => { o.t = Math.max(0, Math.min(o.max, t)); r.value = Math.round(o.t / o.max * 1000); tx.textContent = dinhDang(o.t); if (!tuNgoai) doi(o.t); };
+  r.oninput = () => { o.chay = false; pBtn.textContent = '▶'; o.dat(o.max * r.value / 1000); };
+  pBtn.onclick = () => { o.chay = !o.chay; pBtn.textContent = o.chay ? '⏸' : '▶'; if (o.chay && o.t >= o.max - 1e-9) o.dat(0); o.lan = null; };
+  o.buoc = now => { if (!o.chay) { o.lan = null; return; } if (o.lan != null) { const dt = (now - o.lan) / 1000; o.dat(o.t + o.max * dt / 10); if (o.t >= o.max - 1e-9) { o.chay = false; pBtn.textContent = '▶'; } } o.lan = now; };
+  return o;
+}
+const VID = {
+  ia: { ds: [], q: 'thí nghiệm kim loại kiềm Li Na K tác dụng với nước' },
+  iia: { ds: [], q: 'thí nghiệm sục khí CO2 vào nước vôi trong Ca(OH)2 dư' },
+  mo: { ds: [], q: 'thí nghiệm thử màu ngọn lửa kim loại kiềm kiềm thổ làm mềm nước cứng' }
+};
+function ganVid(a, key) {
+  const v = VID[key], yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), u = id => 'https://www.youtube.com/watch?v=' + id;
+  a.href = v.ds.length ? u(v.ds[0][0]) : yt(v.q);
+  a.textContent = v.ds.length ? '▶ Xem thí nghiệm thật' : '▶ Tìm thí nghiệm thật trên YouTube';
+  if (v.ds.length) a.title = '[' + v.ds[0][1] + '] ' + v.ds[0][2];
+  let p = a.nextElementSibling; if (!p) { p = document.createElement('div'); a.insertAdjacentElement('afterend', p); }
+  p.style.cssText = 'margin-top:6px;font-size:.8rem;line-height:1.8;color:#475569';
+  p.innerHTML = 'Clip khác: ' + v.ds.slice(1).map(c => '<a href="' + u(c[0]) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap">[' + c[1] + '] ' + esc(c[2]) + '</a>').concat(['<a href="' + yt(v.q) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none">🔎 Tìm thêm</a>']).join(' · ');
+}
+
+/* =====================================================================
+   TRẠM 1: NHÓM IA + H2O
+   ===================================================================== */
+const IA = { kl: 'Na', m: 2.3, phenol: true };
+const IAX = { luu: [] };
+function ctlIA() {
+  taoCtl($('iaCtl'), [
+    { k: 'kl', ten: 'Chọn kim loại kiềm', loai: 'sel', ds: Object.keys(IA_KL).map(k => [k, IA_KL[k].ten]) },
+    { k: 'm', ten: 'Khối lượng kim loại', min: 0.5, max: 10, step: 0.1, don: 'g' },
+    { k: 'phenol', ten: 'Nhỏ sẵn vài giọt phenolphthalein vào nước', loai: 'chk', rong: true }
+  ], IA, () => tinhLaiIA());
+}
+function tinhLaiIA() {
+  IAX.r = tinhIA(IA);
+  const tMax = Math.max(IAX.r.tEnd, ...IAX.luu.map(l => l.tEnd));
+  IAX.tMax = Math.ceil(tMax);
+  IAX.tg.max = IAX.tMax; IAX.tg.dat(Math.min(IAX.tg.t, IAX.tMax), true);
+  veIA(); veDTIA1(); veDTIA2(); ccIA();
+}
+function veIA() {
+  const r = IAX.r, t = IAX.tg.t, f = noiSuy(r.pts.map(x => [x[0], x[2]]), t), svg = $('iaSvg'); svg.innerHTML = '';
+  const mau = IA.phenol ? mauDD({ Hong: f }) : 'rgba(190,225,250,.55)';
+  el('rect', { x: 64, y: 112, width: 232, height: 96, fill: mau }, svg);
+  el('path', { d: 'M62,84 V204 Q62,210 68,210 H292 Q298,210 298,204 V84', fill: 'none', stroke: '#475569', 'stroke-width': 2.2 }, svg);
+  const rHat = Math.max(0, 12 * (1 - f));
+  if (rHat > 0.8) {
+    const cx = 180 + Math.sin(t * 2.5) * 40 * (IA.kl === 'Li' ? 0.3 : 1);
+    el('circle', { cx, cy: 112, r: rHat, fill: '#cbd5e1', stroke: '#334155' }, svg);
+    if (IA.kl === 'K' && f > 0.05 && f < 0.95) el('path', { d: `M${cx - 10},108 Q${cx},72 ${cx + 10},108 Z`, fill: r.K.ngonLua, opacity: .85 }, svg);
+  }
+  txt(svg, 180, 228, r.K.ten + ' (' + so(IA.m, 1) + ' g) + H₂O · Ngọn lửa đặc trưng: ' + r.K.mauLuaTen, { 'font-size': 10, 'font-weight': 600 });
+  $('iaHT').innerHTML = '<b>t = ' + so(t, 1) + ' s.</b> ' + r.K.moTa + (IA.phenol && f > 0.05 ? ' Dung dịch chuyển sang <b>màu hồng</b> do sinh ra ' + IA.kl + 'OH.' : '');
+  $('iaKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Số mol ' + IA.kl + '</td><td class="r">' + so(r.nM, 4) + ' mol</td></tr>' +
+    '<tr><td>Thể tích khí H₂ (đkc)</td><td class="r"><b>' + so(r.VH2, 2) + ' L</b> (' + so(r.nH2, 4) + ' mol)</td></tr>' +
+    '<tr><td>Khối lượng ' + IA.kl + 'OH tạo thành</td><td class="r"><b>' + so(r.mBase, 2) + ' g</b></td></tr></table>';
+}
+function veDTIA1() {
+  const r = IAX.r, series = [];
+  IAX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + IA.kl + ' (' + so(IA.m, 1) + ' g)', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  IAX.dt1 = veDT($('iaDT1'), { xTen: 'Thời gian (s)', xDon: 's', yTen: 'Thể tích khí H₂ (L)', xMax: IAX.tMax, series, cur: IAX.tg.t, onCur: x => IAX.tg.dat(x) });
+}
+function veDTIA2() {
+  const xMax = Math.max(10, IA.m * 1.5);
+  const fy = x => tinhIA(Object.assign({}, IA, { m: x })).VH2;
+  const pts = []; for (let i = 0; i <= 100; i++) pts.push([xMax * i / 100, fy(xMax * i / 100)]);
+  IAX.dt2 = veDT($('iaDT2'), { xTen: 'Khối lượng ' + IA.kl + ' (g)', xDon: 'g', yTen: 'Thể tích khí H₂ (L)', xMax, series: [{ ten: 'V H₂ (đkc)', pts }], cur: IA.m });
+}
+function ccIA() {
+  const r = IAX.r;
+  IAX.cc.set([{ loai: 'ghep', trai: IA.kl + ' → ' + IA.kl + '⁺ + 1e', phai: '2H₂O + 2e → H₂ + 2OH⁻', tieuDe: 'Tính khử rất mạnh của kim loại nhóm IA', phu: 'Tốc độ tăng dần: Li < Na < K', chu: '<b>Phương trình:</b> ' + r.pt }]);
+}
+function initIA() {
+  IAX.tg = ThanhTG('iaT', 'iaPlay', 'iaTtxt', 30, t => 't = ' + so(t, 1) + ' s', () => { veIA(); if (IAX.dt1) IAX.dt1.veCur(IAX.tg.t); });
+  IAX.cc = CoChe($('iaCC'));
+  $('iaLuu').onclick = () => { IAX.luu.push({ ten: IA.kl + ' (' + so(IA.m, 1) + ' g)', pts: IAX.r.pts.map(x => [x[0], x[1]]), tEnd: IAX.r.tEnd }); if (IAX.luu.length > 2) IAX.luu.shift(); tinhLaiIA(); };
+  $('iaXoa').onclick = () => { IAX.luu = []; tinhLaiIA(); };
+  ctlIA(); ganVid($('iaVid'), 'ia');
+  tinhLaiIA(); IAX.tg.dat(IAX.tMax * 0.5, true); veIA(); if (IAX.dt1) IAX.dt1.veCur(IAX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 2: CO2 + Ca(OH)2 / Ba(OH)2
+   ===================================================================== */
+const IIA = { base: 'Ca', nB: 0.1, nCO2: 0.14 };
+const IIAX = { luu: [] };
+function ctlIIA() {
+  taoCtl($('iiaCtl'), [
+    { k: 'base', ten: 'Dung dịch kiềm nhóm IIA', loai: 'sel', rong: true, ds: Object.keys(IIA_BASE).map(k => [k, IIA_BASE[k].ten]) },
+    { k: 'nB', ten: 'Số mol base ban đầu', min: 0.05, max: 0.3, step: 0.01, don: 'mol' },
+    { k: 'nCO2', ten: 'Số mol khí CO₂ sục vào', min: 0.01, max: 0.7, step: 0.01, don: 'mol' }
+  ], IIA, () => tinhLaiIIA());
+}
+function tinhLaiIIA() {
+  IIAX.r = tinhIIA(IIA);
+  IIAX.tMax = IIAX.r.tEnd;
+  IIAX.tg.max = IIAX.tMax; IIAX.tg.dat(Math.min(IIAX.tg.t, IIAX.tMax), true);
+  veIIA(); veDTIIA1(); veDTIIA2(); ccIIA();
+}
+function veIIA() {
+  const r = IIAX.r, t = IIAX.tg.t, f = t / IIAX.tMax, svg = $('iiaSvg'); svg.innerHTML = '';
+  const nCO2Now = IIA.nCO2 * f;
+  const rNow = tinhIIA(Object.assign({}, IIA, { nCO2: nCO2Now }));
+  el('rect', { x: 112, y: 100, width: 136, height: 106, fill: 'rgba(190,225,250,.55)' }, svg);
+  const hKT = Math.min(46, (rNow.nKT / IIA.nB) * 42);
+  if (hKT > 0.8) {
+    el('rect', { x: 114, y: 206 - hKT, width: 132, height: hKT, rx: 4, fill: '#f8fafc', stroke: '#94a3b8' }, svg);
+    txt(svg, 180, 200 - hKT / 2 + 4, '↓ ' + r.B.kt + ' (' + so(rNow.mKT, 1) + ' g)', { 'font-size': 10, 'font-weight': 700, fill: '#334155' });
+  }
+  el('path', { d: 'M110,64 V200 Q110,208 118,208 H242 Q250,208 250,200 V64', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  el('line', { x1: 180, x2: 180, y1: 20, y2: 150, stroke: '#64748b', 'stroke-width': 4 }, svg);
+  txt(svg, 215, 36, 'khí CO₂ →', { 'font-size': 10, 'font-weight': 700, fill: '#475569' });
+  txt(svg, 180, 226, 'n CO₂ = ' + so(nCO2Now, 3) + ' mol · n ' + r.B.ct + ' = ' + so(IIA.nB, 2) + ' mol', { 'font-size': 10, 'font-weight': 600 });
+  $('iiaHT').innerHTML = '<b>t = ' + so(t, 1) + ' s (đã sục ' + so(nCO2Now, 3) + ' mol CO₂).</b> ' + rNow.giaiDoan;
+  $('iiaKQ').innerHTML = '<div class="pt">' + r.pt1 + '</div><div class="pt">' + r.pt2 + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Số mol kết tủa ' + r.B.kt + '</td><td class="r">' + so(r.nKT, 4) + ' mol</td></tr>' +
+    '<tr><td>Khối lượng kết tủa ' + r.B.kt + '</td><td class="r"><b>' + so(r.mKT, 2) + ' g</b></td></tr>' +
+    '<tr><td>Số mol muối tan ' + r.B.muoiTan + '</td><td class="r">' + so(r.nTan, 4) + ' mol</td></tr></table>';
+}
+function veDTIIA1() {
+  const r = IIAX.r, series = [];
+  IIAX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này (' + IIA.base + ')', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  IIAX.dt1 = veDT($('iiaDT1'), { xTen: 'Thời gian sục khí (s)', xDon: 's', yTen: 'Khối lượng kết tủa (g)', xMax: IIAX.tMax, series, cur: IIAX.tg.t, onCur: x => IIAX.tg.dat(x) });
+}
+function veDTIIA2() {
+  const xMax = Math.max(IIA.nCO2 * 1.15, IIA.nB * 2.4);
+  const fy = x => tinhIIA(Object.assign({}, IIA, { nCO2: x })).mKT;
+  const pts = []; for (let i = 0; i <= 160; i++) pts.push([xMax * i / 160, fy(xMax * i / 160)]);
+  const gay = timGay(fy, xMax, 240);
+  const marks = gay.map((x, i) => ({ x, nhan: i === 0 ? 'Kết tủa cực đại (n_CO₂ = n_base)' : 'Kết tủa tan hết (n_CO₂ = 2n_base)' }));
+  IIAX.dt2 = veDT($('iiaDT2'), { xTen: 'Số mol CO₂ (mol)', xDon: 'mol', yTen: 'Khối lượng kết tủa ' + IIAX.r.B.kt + ' (g)', xMax, series: [{ ten: 'm ' + IIAX.r.B.kt, pts }], marks, cur: IIA.nCO2 });
+}
+function ccIIA() {
+  const r = IIAX.r;
+  IIAX.cc.set([
+    { loai: 'ghep', trai: 'CO₂ + ' + r.B.ct, phai: r.B.kt + '↓ + H₂O', tieuDe: 'Giai đoạn 1: Tạo kết tủa cực đại', phu: '0 < n_CO₂ ≤ n_base', chu: '<b>Bước 1:</b> Khi sục CO₂ vào, kết tủa trắng ' + r.B.kt + ' tăng tuyến tính đến cực đại khi n_CO₂ = n_' + r.B.ct + '.' },
+    { loai: 'ghep', trai: r.B.kt + ' + CO₂ + H₂O', phai: r.B.muoiTan + ' (tan)', tieuDe: 'Giai đoạn 2: Hòa tan kết tủa', phu: 'n_base < n_CO₂ ≤ 2n_base', chu: '<b>Bước 2:</b> Tiếp tục sục CO₂ dư, kết tủa tan dần tạo muối hydrocarbonate tan. Khi n_CO₂ = 2n_base thì kết tủa tan hết.' }
+  ]);
+}
+function initIIA() {
+  IIAX.tg = ThanhTG('iiaT', 'iiaPlay', 'iiaTtxt', 60, t => 't = ' + so(t, 1) + ' s', () => { veIIA(); if (IIAX.dt1) IIAX.dt1.veCur(IIAX.tg.t); });
+  IIAX.cc = CoChe($('iiaCC'));
+  $('iiaLuu').onclick = () => { IIAX.luu.push({ ten: IIA.base + ' (n=' + so(IIA.nB, 2) + ')', pts: IIAX.r.pts.map(x => [x[0], x[1]]) }); if (IIAX.luu.length > 2) IIAX.luu.shift(); tinhLaiIIA(); };
+  $('iiaXoa').onclick = () => { IIAX.luu = []; tinhLaiIIA(); };
+  ctlIIA(); ganVid($('iiaVid'), 'iia');
+  tinhLaiIIA(); IIAX.tg.dat(IIAX.tMax, true); veIIA(); if (IIAX.dt1) IIAX.dt1.veCur(IIAX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 3: PHÒNG MỞ (NƯỚC CỨNG & MÀU NGỌN LỬA)
+   ===================================================================== */
+const MO = { loai: 'TamThoi', pp: 'Na2CO3', ion: 'Na', nCa: 0.05 };
+const MOX = { luu: [] };
+function ctlMO() {
+  const defs = [{ k: 'loai', ten: 'Chọn thí nghiệm', loai: 'sel', rong: true, ds: Object.keys(MO_LOAI).map(k => [k, MO_LOAI[k].ten]) }];
+  if (MO.loai === 'NgonLua') {
+    defs.push({ k: 'ion', ten: 'Chọn ion kim loại thử ngọn lửa', loai: 'sel', rong: true, ds: Object.keys(LUA_ION).map(k => [k, LUA_ION[k].ten]) });
+  } else {
+    defs.push({ k: 'pp', ten: 'Phương pháp làm mềm', loai: 'sel', ds: Object.keys(MO_PP).map(k => [k, MO_PP[k].ten]) });
+    defs.push({ k: 'nCa', ten: 'Số mol ion Ca²⁺ trong mẫu nước', min: 0.01, max: 0.2, step: 0.01, don: 'mol' });
+  }
+  taoCtl($('moCtl'), defs, MO, k => { if (k === 'loai') ctlMO(); tinhLaiMO(); });
+}
+function tinhLaiMO() {
+  MOX.r = tinhMO(MO); MOX.tMax = MOX.r.tEnd;
+  MOX.tg.max = MOX.tMax; MOX.tg.dat(Math.min(MOX.tg.t, MOX.tMax), true);
+  veMO(); veDTMO1(); veDTMO2(); ccMO();
+}
+function veMO() {
+  const r = MOX.r, t = MOX.tg.t, f = r.coPU ? noiSuy(r.pts.map(x => [x[0], x[2]]), t) : 0, svg = $('moSvg'); svg.innerHTML = '';
+  if (MO.loai === 'NgonLua') {
+    const L = LUA_ION[MO.ion];
+    el('rect', { x: 162, y: 170, width: 36, height: 50, fill: '#475569' }, svg);
+    el('path', { d: 'M152,170 Q180,45 208,170 Z', fill: L.mau, opacity: .88 }, svg);
+    el('path', { d: 'M166,170 Q180,105 194,170 Z', fill: '#fff', opacity: .45 }, svg);
+    txt(svg, 180, 34, 'Thử màu ngọn lửa: ' + L.ten + ' → ' + L.chu, { 'font-size': 12, 'font-weight': 700, fill: L.mau });
+  } else {
+    el('rect', { x: 112, y: 100, width: 136, height: 106, fill: 'rgba(190,225,250,.55)' }, svg);
+    if (r.coPU && f > 0.1) {
+      el('rect', { x: 114, y: 206 - 28 * f, width: 132, height: 28 * f, rx: 4, fill: '#f8fafc', stroke: '#94a3b8' }, svg);
+      txt(svg, 180, 198, '↓ ' + r.tenKT, { 'font-size': 10, 'font-weight': 700, fill: '#334155' });
+    }
+    el('path', { d: 'M110,64 V200 Q110,208 118,208 H242 Q250,208 250,200 V64', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+    txt(svg, 180, 226, MO_LOAI[MO.loai].ten + ' + ' + MO_PP[MO.pp].ten, { 'font-size': 9.5, 'font-weight': 600 });
+  }
+  if (!r.coPU) {
+    $('moHT').innerHTML = '⚠️ <b>Không làm mềm được.</b> ' + r.lyDo;
+    $('moKQ').innerHTML = '<div class="loi">' + r.lyDo + '</div>'; return;
+  }
+  $('moHT').innerHTML = '<b>t = ' + so(t, 1) + ' s.</b> ' + r.hienTuong;
+  $('moKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' + (r.mKT > 0 ? '<table class="bang"><tr><td>Khối lượng kết tủa ' + r.tenKT + '</td><td class="r"><b>' + so(r.mKT, 2) + ' g</b></td></tr></table>' : '');
+}
+function veDTMO1() {
+  const r = MOX.r, box = $('moDT1');
+  if (!r.coPU || MO.loai === 'NgonLua') { box.innerHTML = '<p class="sub">Không có đồ thị khối lượng cho phép thử này.</p>'; return; }
+  const series = []; MOX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + MO_PP[MO.pp].ten, pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  MOX.dt1 = veDT(box, { xTen: 'Thời gian (s)', xDon: 's', yTen: 'Khối lượng kết tủa (g)', xMax: MOX.tMax, series, cur: MOX.tg.t, onCur: x => MOX.tg.dat(x) });
+}
+function veDTMO2() {
+  const r = MOX.r, box = $('moDT2');
+  if (!r.coPU || MO.loai === 'NgonLua') { box.innerHTML = ''; return; }
+  const xMax = Math.max(0.1, MO.nCa * 1.6);
+  const fy = x => tinhMO(Object.assign({}, MO, { nCa: x })).mKT;
+  const pts = []; for (let i = 0; i <= 100; i++) pts.push([xMax * i / 100, fy(xMax * i / 100)]);
+  MOX.dt2 = veDT(box, { xTen: 'Số mol Ca²⁺ (mol)', xDon: 'mol', yTen: 'Khối lượng ' + r.tenKT + ' (g)', xMax, series: [{ ten: 'm ' + r.tenKT, pts }], cur: MO.nCa });
+}
+function ccMO() {
+  const r = MOX.r;
+  if (!r.coPU) { MOX.cc.set([{ loai: 'none', trai: 'Không làm mềm được', tieuDe: 'Sai phương pháp xử lí nước cứng', chu: r.lyDo }]); return; }
+  MOX.cc.set([{ loai: 'ghep', trai: MO.loai === 'NgonLua' ? LUA_ION[MO.ion].ten : 'Ion Ca²⁺, Mg²⁺', phai: MO.loai === 'NgonLua' ? 'Màu ' + LUA_ION[MO.ion].chu : 'Kết tủa không tan', tieuDe: 'Nguyên tắc thí nghiệm', chu: r.hienTuong }]);
+}
+function initMO() {
+  MOX.tg = ThanhTG('moT', 'moPlay', 'moTtxt', 40, t => 't = ' + so(t, 1) + ' s', () => { veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t); });
+  MOX.cc = CoChe($('moCC'));
+  $('moLuu').onclick = () => { if (!MOX.r.coPU || MO.loai === 'NgonLua') return; MOX.luu.push({ ten: (MO.loai === 'TamThoi' ? 'Tạm thời' : 'Vĩnh cửu') + ' + ' + MO_PP[MO.pp].ten, pts: MOX.r.pts.map(x => [x[0], x[1]]) }); if (MOX.luu.length > 2) MOX.luu.shift(); tinhLaiMO(); };
+  $('moXoa').onclick = () => { MOX.luu = []; tinhLaiMO(); };
+  ctlMO(); ganVid($('moVid'), 'mo');
+  tinhLaiMO(); MOX.tg.dat(MOX.tMax * 0.6, true); veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t);
+}
+
+/* =====================================================================
+   HỌC SINH + GỬI SỔ LỚP (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const HS = (() => { try { const x = JSON.parse(sessionStorage.getItem('ptn_hs') || 'null'); return x && x.url && x.mahs ? x : null; } catch (e) { return null; } })();
+const LUU_DUOC = !!(HS && !HS.xem);
+(function () {
+  const b = $('hsBan'), demo = /[?&]demo\b/.test(location.search) || (HS && HS.demo);
+  $('veTK').href = 'XEM-LAI.html' + (demo ? '?demo' : '');
+  $('veTK').onclick = ev => { if (/XEM-LAI\.html/.test(document.referrer) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  if (HS && HS.xem) b.innerHTML = '<span class="canh">👁 Thầy/cô đang xem như học sinh: kết quả phiếu không ghi vào sổ.</span>';
+  else if (HS) b.innerHTML = 'Em: <b>' + esc(HS.hoten || '') + '</b> · Lớp ' + esc(HS.lop || '') + ' · SBD ' + esc(HS.mahs) + ' · kết quả phiếu nhiệm vụ được ghi vào sổ lớp.';
+  else b.innerHTML = '<span class="canh">Em chưa vào từ Tài khoản HS nên <b>kết quả không lưu</b>.</span> Muốn được ghi điểm: vào Tài khoản HS → 🧪 Phòng thí nghiệm ảo.';
+})();
+function guiSo(tram, dung, tong, chitiet) {
+  if (!LUU_DUOC) return Promise.resolve({ ok: false, khongLuu: true });
+  const body = { action: 'hs_ptn_nop', mahs: HS.mahs, maxem: HS.maxem, tram, dung, tong, chitiet };
+  try { const tb = localStorage.getItem('gv_tb'); if (tb) body.tb = tb; } catch (e) {}
+  return fetch(HS.url, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(e => ({ ok: false, msg: 'Không kết nối được (' + e.message + ')' }));
+}
+
+/* =====================================================================
+   📝 PHIẾU NHIỆM VỤ – Chương 7: Nguyên tố nhóm IA và nhóm IIA
+   ===================================================================== */
+const KT = {
+  ia:  'Nguyên tố nhóm IA: đơn chất, hợp chất quan trọng (NaOH, NaHCO₃, Na₂CO₃)',
+  iia: 'Nguyên tố nhóm IIA: đơn chất, hợp chất; bài toán CO₂ tác dụng với dung dịch kiềm',
+  nc:  'Nước cứng: phân loại, tác hại và cách làm mềm nước cứng'
+};
+const LAMTRON = { 2: 'làm tròn đến hàng phần trăm', 3: 'làm tròn đến hàng phần nghìn' };
+function tnQ(o) { const idx = tron(o.pa.map((_, i) => i)); return Object.assign(o, { loai: 'tn', pa: idx.map(i => o.pa[i]), da: idx.indexOf(o.da) }); }
+
+const PHIEU = {
+  'c7-ia'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.ia, md: 'Biết', de: 'Đốt cháy hợp chất của kim loại sodium (Na) trên ngọn lửa đèn khí thấy ngọn lửa có màu:', pa: ['Vàng', 'Đỏ tía', 'Tím nhạt', 'Lục vàng'], da: 0, giai: 'Ion Na⁺ nhuộm ngọn lửa đèn khí thành màu vàng đặc trưng.' }),
+      () => tnQ({ kt: KT.ia, md: 'Biết', de: 'Trong công nghiệp, muối <b>NaHCO₃</b> (baking soda) được dùng làm bột nở trong chế biến thực phẩm vì khi đun nóng nó bị phân hủy giải phóng khí nào sau đây?', pa: ['CO₂', 'H₂', 'O₂', 'NH₃'], da: 0, giai: '2NaHCO₃ —(t°)→ Na₂CO₃ + CO₂↑ + H₂O.' }),
+      () => tnQ({ kt: KT.ia, md: 'Hiểu', de: 'Kim loại kiềm được bảo quản bằng cách ngâm chìm trong:', pa: ['Dầu hỏa', 'Nước', 'Ethanol', 'Dung dịch HCl'], da: 0, giai: 'Kim loại kiềm phản ứng mạnh với nước, O₂ nên được ngâm trong dầu hỏa để cách li.' }),
+      () => tnQ({ kt: KT.ia, md: 'Hiểu', de: 'Khi cho Li, Na, K lần lượt vào nước, mức độ phản ứng biến đổi như thế nào?', pa: ['Tăng dần từ Li đến K', 'Giảm dần từ Li đến K', 'Như nhau', 'Chỉ K phản ứng'], da: 0, giai: 'Từ Li đến K bán kính nguyên tử tăng, tính khử tăng nên phản ứng với nước mãnh liệt dần (K tự bốc cháy).' }),
+      () => tnQ({ kt: KT.ia, md: 'Biết', de: 'Ion K⁺ làm ngọn lửa đèn khí có màu:', pa: ['Tím nhạt', 'Vàng', 'Đỏ tía', 'Lục vàng'], da: 0, giai: 'Thử màu ngọn lửa: Li⁺ đỏ tía, Na⁺ vàng, K⁺ tím nhạt.' })
+    ]).slice(0, 2).forEach(f => qs.push(f()));
+    const k3 = pick(['Li', 'Na', 'K']), K3 = IA_KL[k3], n3 = rnd(0.05, 0.25, 0.05), m3 = +(n3 * K3.A).toFixed(2);
+    const r3 = tinhIA({ kl: k3, m: m3, phenol: true });
+    qs.push({ kt: KT.ia, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'L', de: 'Cho ' + so(m3, 2) + ' gam kim loại ' + K3.ten + ' (M = ' + K3.A + ') tác dụng hoàn toàn với nước dư. Thể tích khí H₂ thoát ra ở đkc (24.79 L/mol) là bao nhiêu lít? (' + LAMTRON[2] + ')', da: r3.VH2, giai: 'n ' + k3 + ' = ' + so(m3, 2) + ' / ' + K3.A + ' = ' + so(n3, 2) + ' mol. 2' + k3 + ' + 2H₂O → 2' + k3 + 'OH + H₂ → n H₂ = ' + so(r3.nH2, 3) + ' mol → V H₂ = ' + so(r3.nH2, 3) + ' × 24.79 = <b>' + so(r3.VH2, 2) + ' L</b>.' });
+    qs.push({ kt: KT.ia, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(m3, 2) + ' gam kim loại ' + K3.ten + ' tác dụng hoàn toàn với nước dư. Khối lượng chất tan ' + k3 + 'OH (M = ' + (K3.A + 17) + ') thu được trong dung dịch là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mBase, giai: 'n ' + k3 + 'OH = n ' + k3 + ' = ' + so(n3, 2) + ' mol → m ' + k3 + 'OH = ' + so(n3, 2) + ' × ' + (K3.A + 17) + ' = <b>' + so(r3.mBase, 2) + ' g</b>.' });
+    return qs;
+  },
+  'c7-iia'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.iia, md: 'Biết', de: 'Khi sục khí CO₂ từ từ đến dư vào dung dịch nước vôi trong Ca(OH)₂, hiện tượng quan sát được là:', pa: ['Xuất hiện kết tủa trắng tăng dần đến cực đại, sau đó kết tủa tan dần tạo dung dịch trong suốt', 'Chỉ xuất hiện kết tủa trắng và không tan khi CO₂ dư', 'Không có kết tủa xuất hiện', 'Dung dịch chuyển sang màu xanh lam'], da: 0, giai: 'Ban đầu tạo kết tủa CaCO₃; khi CO₂ dư kết tủa tan tạo Ca(HCO₃)₂.' }),
+      () => tnQ({ kt: KT.iia, md: 'Hiểu', de: 'Sục khí CO₂ dư vào dung dịch Ca(OH)₂, kết tủa sinh ra rồi tan hết. Dung dịch thu được chứa chất tan:', pa: ['Ca(HCO₃)₂', 'CaCO₃', 'Ca(OH)₂', 'CaO'], da: 0, giai: 'CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂ (tan).' }),
+      () => tnQ({ kt: KT.iia, md: 'Biết', de: 'Thạch cao nung (CaSO₄·H₂O) được dùng để:', pa: ['Bó bột khi gãy xương, đúc tượng', 'Làm bột nở', 'Làm mềm nước cứng', 'Sản xuất xà phòng'], da: 0, giai: 'Thạch cao nung trộn nước đông cứng nhanh, dùng bó bột, đúc tượng, làm khuôn.' })
+    ]).slice(0, 1).forEach(f => qs.push(f()));
+    const nB2 = rnd(0.05, 0.2, 0.05), nC2 = +(nB2 * rnd(1.2, 1.8, 0.2)).toFixed(3);
+    const r2 = tinhIIA({ base: 'Ca', nB: nB2, nCO2: nC2 });
+    qs.push({ kt: KT.iia, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Sục ' + so(nC2, 3) + ' mol khí CO₂ vào dung dịch chứa ' + so(nB2, 2) + ' mol Ca(OH)₂. Sau khi phản ứng xảy ra hoàn toàn, khối lượng kết tủa CaCO₃ (M = 100) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r2.mKT, giai: 'Vì n_Ca(OH)₂ < n_CO₂ < 2n_Ca(OH)₂ nên kết tủa đã bị tan một phần: n CaCO₃ = 2 × ' + so(nB2, 2) + ' − ' + so(nC2, 3) + ' = ' + so(r2.nKT, 3) + ' mol → m CaCO₃ = <b>' + so(r2.mKT, 2) + ' g</b>.' });
+    const nB3 = rnd(0.05, 0.2, 0.05), nC3 = +(nB3 * rnd(0.4, 0.8, 0.2)).toFixed(3);
+    const r3 = tinhIIA({ base: 'Ba', nB: nB3, nCO2: nC3 });
+    qs.push({ kt: KT.iia, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Sục ' + so(nC3, 3) + ' mol khí CO₂ vào dung dịch chứa ' + so(nB3, 2) + ' mol Ba(OH)₂. Khối lượng kết tủa BaCO₃ (M = 197) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mKT, giai: 'Vì n_CO₂ < n_Ba(OH)₂ nên chỉ tạo muối trung hòa: n BaCO₃ = n CO₂ = ' + so(nC3, 3) + ' mol → m BaCO₃ = ' + so(nC3, 3) + ' × 197 = <b>' + so(r3.mKT, 2) + ' g</b>.' });
+    qs.push(tnQ({ kt: KT.iia, md: 'Hiểu', de: 'Độ tan trong nước của các muối sulfate nhóm IIA (từ MgSO₄ đến BaSO₄) biến đổi như thế nào?', pa: ['Giảm dần (MgSO₄ tan tốt, BaSO₄ hầu như không tan)', 'Tăng dần', 'Tất cả đều tan tốt trong nước', 'Tất cả đều không tan trong nước'], da: 0, giai: 'Từ MgSO₄ đến BaSO₄, độ tan giảm dần; BaSO₄ là kết tủa trắng không tan trong nước và acid.' }));
+    return qs;
+  },
+  'c7-mo'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.nc, md: 'Biết', de: 'Nước cứng là nước chứa nhiều hai ion nào sau đây?', pa: ['Ca²⁺ và Mg²⁺', 'Na⁺ và K⁺', 'Fe²⁺ và Fe³⁺', 'Cl⁻ và SO₄²⁻'], da: 0, giai: 'Nước cứng là nước có chứa nhiều cation Ca²⁺ và Mg²⁺.' }),
+      () => tnQ({ kt: KT.nc, md: 'Hiểu', de: 'Chất nào sau đây có thể dùng để làm mềm <b>cả nước cứng tạm thời và nước cứng vĩnh cửu</b>?', pa: ['Na₂CO₃ (hoặc Na₃PO₄)', 'HCl', 'NaCl', 'Ca(OH)₂'], da: 0, giai: 'Na₂CO₃ và Na₃PO₄ cung cấp ion CO₃²⁻, PO₄³⁻ kết tủa hoàn toàn Ca²⁺ và Mg²⁺ nên làm mềm được mọi loại nước cứng.' }),
+      () => tnQ({ kt: KT.nc, md: 'Hiểu', de: 'Phương pháp đun sôi chỉ có thể làm mềm loại nước cứng nào sau đây?', pa: ['Nước cứng tạm thời', 'Nước cứng vĩnh cửu', 'Nước cứng toàn phần', 'Không làm mềm được loại nào'], da: 0, giai: 'Đun sôi phân hủy muối Ca(HCO₃)₂, Mg(HCO₃)₂ thành kết tủa CaCO₃, MgCO₃ nên chỉ làm mềm được nước cứng tạm thời.' }),
+      () => tnQ({ kt: KT.nc, md: 'Biết', de: 'Nước cứng tạm thời chứa các anion nào?', pa: ['HCO₃⁻', 'Cl⁻ và SO₄²⁻', 'NO₃⁻', 'CO₃²⁻ và OH⁻'], da: 0, giai: 'Nước cứng tạm thời chứa Ca²⁺, Mg²⁺ và HCO₃⁻; nước cứng vĩnh cửu chứa Cl⁻, SO₄²⁻.' }),
+      () => tnQ({ kt: KT.nc, md: 'Hiểu', de: 'Tác hại nào sau đây là của nước cứng?', pa: ['Tạo cặn trong ấm đun, nồi hơi và làm giảm tác dụng của xà phòng', 'Làm nước có màu xanh', 'Làm thực phẩm chín nhanh hơn', 'Làm tăng bọt của xà phòng'], da: 0, giai: 'Nước cứng tạo cặn CaCO₃, MgCO₃ khi đun và tạo kết tủa với xà phòng nên giảm tác dụng giặt rửa.' })
+    ]).slice(0, 3).forEach(f => qs.push(f()));
+    const n4 = rnd(0.02, 0.1, 0.02), r4 = tinhMO({ loai: 'TamThoi', pp: 'Na2CO3', nCa: n4 });
+    qs.push({ kt: KT.nc, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Để làm mềm một mẫu nước cứng chứa ' + so(n4, 2) + ' mol ion Ca²⁺, người ta thêm lượng vừa đủ dung dịch Na₂CO₃. Khối lượng kết tủa CaCO₃ (M = 100) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mKT, giai: 'Ca²⁺ + CO₃²⁻ → CaCO₃↓ → n CaCO₃ = ' + so(n4, 2) + ' mol → m CaCO₃ = ' + so(n4, 2) + ' × 100 = <b>' + so(r4.mKT, 2) + ' g</b>.' });
+    return qs;
+  }
+};
+const TEN_TRAM = { 'c7-ia': '🔥 Nhóm IA + H₂O', 'c7-iia': '🫧 CO₂ + Ca(OH)₂ / Ba(OH)₂', 'c7-mo': '💧 Phòng mở (Nước cứng & Ngọn lửa)' };
+const PH = { tram: null, qs: null, xong: false };
+function chamCau(q, tl) {
+  if (q.loai === 'tn') return tl === q.da;
+  const x = parseFloat(String(tl == null ? '' : tl).replace(',', '.').trim());
+  if (!isFinite(x)) return false;
+  return Math.abs(x - q.da) <= Math.max(Math.abs(q.da) * 0.02, 0.5 * Math.pow(10, -q.lam) + 1e-9);
+}
+function vePhieuChon() {
+  PH.tram = null; PH.qs = null;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<p class="sub" style="margin-bottom:10px">Chọn một trạm. Em nên thử trạm đó trước rồi mới làm phiếu. Số liệu mỗi lần làm khác nhau; nộp xong có lời giải chi tiết. ' + (LUU_DUOC ? 'Mỗi lần nộp được ghi vào sổ lớp.' : '<b>Kết quả không lưu</b> (chưa vào từ Tài khoản HS).') + '</p><div class="phieuChon"></div>';
+  const g = b.querySelector('.phieuChon');
+  Object.keys(TEN_TRAM).forEach(k => { const x = document.createElement('button'); x.innerHTML = '<b>' + TEN_TRAM[k] + '</b><span>4 câu: trắc nghiệm và điền số</span>'; x.onclick = () => batDauPhieu(k); g.appendChild(x); });
+}
+function batDauPhieu(tram) {
+  PH.tram = tram; PH.qs = PHIEU[tram](); PH.xong = false;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<div class="hangNut" style="margin-top:0"><button class="nut" id="phLai">◀ Chọn trạm khác</button></div><h3 style="margin-top:10px">' + TEN_TRAM[tram] + '</h3><div id="phCau"></div><div class="hangNut"><button class="nut chinh" id="phNop">Nộp phiếu</button></div><div id="phKQ"></div>';
+  $('phLai').onclick = vePhieuChon;
+  const box = $('phCau');
+  PH.qs.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'cau'; d.id = 'cau' + i;
+    let h = '<div><span class="so">Câu ' + (i + 1) + '.</span> <span class="de">' + q.de + '</span></div><div class="nhanKT">Kiến thức: ' + esc(q.kt) + ' · Mức độ: ' + q.md + '</div>';
+    if (q.loai === 'tn') h += q.pa.map((p, j) => '<label class="pa"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + 'ABCD'[j] + '.</b> ' + p + '</span></label>').join('');
+    else h += '<div style="margin-top:6px"><input class="soNhap" inputmode="decimal" autocomplete="off" placeholder="Nhập số (dấu chấm)" id="so' + i + '"> ' + (q.dv || '') + '</div>';
+    h += '<div class="kqCau"></div><div class="giai"><b>Lời giải:</b> ' + q.giai + '</div>';
+    d.innerHTML = h; box.appendChild(d);
+  });
+  $('phNop').onclick = nopPhieu;
+  window.scrollTo(0, 0);
+}
+function nopPhieu() {
+  if (PH.xong) return;
+  const tl = PH.qs.map((q, i) => { if (q.loai === 'tn') { const c = document.querySelector('input[name=q' + i + ']:checked'); return c ? +c.value : null; } return $('so' + i).value.trim(); });
+  const thieu = tl.filter(x => x === null || x === '').length;
+  if (thieu && !confirm('Em còn ' + thieu + ' câu chưa trả lời. Vẫn nộp?')) return;
+  PH.xong = true;
+  let dung = 0; const ct = [];
+  PH.qs.forEach((q, i) => {
+    const ok = chamCau(q, tl[i]); if (ok) dung++;
+    const d = $('cau' + i); d.classList.add('xong');
+    const k = d.querySelector('.kqCau'); k.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng' + (q.loai === 'so' ? ' – đáp án: ' + so(q.da, q.lam) + ' ' + (q.dv || '') : ' – đáp án: ' + 'ABCD'[q.da]); k.style.color = ok ? 'var(--ok)' : 'var(--sai)';
+    if (q.loai === 'tn') d.querySelectorAll('label.pa').forEach((l, j) => { if (j === q.da) l.classList.add('dung'); else if (j === tl[i]) l.classList.add('sai'); l.querySelector('input').disabled = true; });
+    else $('so' + i).disabled = true;
+    ct.push({ c: i + 1, kt: q.kt, md: q.md, d: ok ? 1 : 0, tl: tl[i] == null ? '' : (q.loai === 'tn' ? 'ABCD'[tl[i]] : String(tl[i]).slice(0, 12)), da: q.loai === 'tn' ? 'ABCD'[q.da] : so(q.da, q.lam) });
+  });
+  $('phNop').disabled = true;
+  const kq = $('phKQ');
+  kq.innerHTML = '<div class="diem">Em đúng ' + dung + '/' + PH.qs.length + ' câu</div><div class="trangThai" id="phTT">' + (LUU_DUOC ? 'Đang ghi vào sổ lớp…' : 'Kết quả không lưu (chưa vào từ Tài khoản HS).') + '</div><div class="hangNut"><button class="nut chinh" id="phMoi">Làm phiếu mới (số liệu khác)</button><button class="nut" id="phIn">🖨 In phiếu</button></div>';
+  $('phMoi').onclick = () => batDauPhieu(PH.tram); $('phIn').onclick = () => window.print();
+  guiSo(PH.tram, dung, PH.qs.length, JSON.stringify(ct).slice(0, 2000)).then(j => {
+    const t = $('phTT'); if (!t || j.khongLuu) return;
+    t.textContent = j.ok ? '✓ Đã ghi vào sổ lớp.' : '⚠️ Chưa ghi được vào sổ: ' + (j.msg || 'lỗi');
+    t.style.color = j.ok ? 'var(--ok)' : 'var(--sai)';
+  });
+  kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   KHỞI ĐỘNG + VÒNG HOẠT HÌNH
+   ===================================================================== */
+let TRAM = 'c7-ia';
+function moTram(k) {
+  TRAM = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tram').forEach(s => s.classList.toggle('on', s.id === 't-' + k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => moTram(b.dataset.t));
+initIA(); initIIA(); initMO(); vePhieuChon();
+if (/^#(c7-ia|c7-iia|c7-mo|phieu)$/.test(location.hash)) moTram(location.hash.slice(1));
+function vong(now) {
+  if (!document.hidden) {
+    if (TRAM === 'c7-ia') { IAX.tg.buoc(now); IAX.cc.frame(now); }
+    else if (TRAM === 'c7-iia') { IIAX.tg.buoc(now); IIAX.cc.frame(now); }
+    else if (TRAM === 'c7-mo') { MOX.tg.buoc(now); MOX.cc.frame(now); }
+  }
+  requestAnimationFrame(vong);
+}
+requestAnimationFrame(vong);
+</script>
+<script src="ptn-chuong.js"></script>
+</body>
+</html>

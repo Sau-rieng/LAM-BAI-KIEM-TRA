@@ -6,7 +6,10 @@ var PTN_CHUONG = [
   ['PTN-H12-C1-ESTER.html', '🧪 Chương 1 · Ester – Lipid'],
   ['PTN-H12-C2-CARBOHYDRATE.html', '🍬 Chương 2 · Carbohydrate'],
   ['PTN-H12-C3-NITROGEN.html', '🧬 Chương 3 · Hợp chất chứa nitrogen'],
-  ['PTN-H12-C4-POLYMER.html', '🔗 Chương 4 · Polymer']
+  ['PTN-H12-C4-POLYMER.html', '🔗 Chương 4 · Polymer'],
+  ['PTN-H12-C6-KIMLOAI.html', '⚙️ Chương 6 · Đại cương về kim loại'],
+  ['PTN-H12-C7-NHOM-IA-IIA.html', '🔥 Chương 7 · Nhóm IA và nhóm IIA'],
+  ['PTN-H12-C8-CHUYENTIEP-PHUCCHAT.html', '🔷 Chương 8 · Kim loại chuyển tiếp, phức chất']
 ];
 (function () {
   var dau = document.querySelector('.dauTren');
