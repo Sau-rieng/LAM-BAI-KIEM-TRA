@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Phòng thí nghiệm ảo · Chương 4: Polymer</title>
+<style>
+:root{--ink:#172033;--sub:#5b6b82;--pri:#1f5fbf;--nen:#f3f7fc;--vien:#dce6f3;--ok:#15803d;--sai:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--nen);padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.dau{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 10px rgba(23,32,51,.05)}
+.dauTren{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;max-width:1180px;margin:0 auto}
+.dauTren b{display:block;font-size:16px}
+.dauTren small{color:var(--sub);font-size:12.5px}
+.ve{text-decoration:none;color:var(--pri);font-weight:600;border:1px solid var(--vien);border-radius:10px;padding:6px 10px;white-space:nowrap;font-size:13.5px}
+.hsBan{max-width:1180px;margin:0 auto;padding:0 12px;font-size:13px;color:var(--sub)}
+.hsBan .canh{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:3px 8px;display:inline-block;margin:2px 0}
+.tab{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.tram{display:none}
+.tram.on{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.tram.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tram.on.mot{grid-template-columns:1fr}}
+.cot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:12px;min-width:0}
+.the h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.the h3 small{font-weight:400;color:var(--sub);font-size:12.5px}
+.mp svg{width:100%;height:auto;display:block;background:linear-gradient(#f8fbff,#eef4fb);border-radius:10px;touch-action:pan-y}
+.tg{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tg input{flex:1;min-width:0}
+.tg span{font-variant-numeric:tabular-nums;font-size:13px;min-width:7.5em;text-align:right}
+.play{border:0;background:var(--pri);color:#fff;border-radius:10px;width:40px;height:34px;font-size:15px;flex:0 0 auto}
+.hienTuong{margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.hienTuong b{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.ctl{grid-template-columns:1fr 1fr}}
+.o{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.o .nhan{display:flex;justify-content:space-between;gap:6px;color:var(--sub)}
+.o .nhan b{color:var(--ink);font-variant-numeric:tabular-nums}
+.o select{border:1px solid var(--vien);border-radius:9px;padding:7px 8px;background:#fff;font-size:14px;width:100%}
+.o.rong{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.kq{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.kq .dong{display:flex;flex-wrap:wrap;gap:4px 10px}
+.kq .pt{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f6f9fe;border-radius:8px;padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.kq .so{font-variant-numeric:tabular-nums;font-weight:700}
+.kq .loi{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td,.bang th{border-bottom:1px solid #e8eef7;padding:4px 6px;text-align:left;vertical-align:top}
+.bang th{color:var(--sub);font-weight:600}
+.bang td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip button{border:1px solid var(--vien);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip button.on{background:#e8f0fc;border-color:var(--pri);color:var(--pri);font-weight:600}
+.dt svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dt .chuGiai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:2px}
+.dt .chuGiai span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dt .doc{font-size:12.5px;background:#f6f9fe;border-radius:8px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.dt .goiY{font-size:12px;color:var(--sub);margin-top:4px}
+.nut{border:1px solid var(--vien);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
+.nut.chinh{background:var(--pri);border-color:var(--pri);color:#fff}
+.hangNut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e8eef7;border-radius:10px}
+.cc .ccChu{font-size:13.5px;margin-top:6px;min-height:3em}
+.cc .ccNut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cc .ccNut span{font-size:13px;color:var(--sub)}
+.vid a.btnV{display:inline-block;text-decoration:none;background:#b91c1c;color:#fff;font-weight:700;border-radius:10px;padding:8px 13px;font-size:14px}
+.ghichu{font-size:12.5px;color:var(--sub)}
+.ghichu ul{padding-left:18px}
+.phieuChon{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.phieuChon{grid-template-columns:1fr 1fr 1fr}}
+.phieuChon button{text-align:left;border:1px solid var(--vien);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.phieuChon button b{font-size:16px}
+.phieuChon button span{font-size:13px;color:var(--sub)}
+.cau{border:1px solid var(--vien);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.cau .so{font-weight:700;color:var(--pri)}
+.cau .nhanKT{font-size:12px;color:var(--sub);margin-top:2px}
+.cau .de{margin:6px 0}
+.cau label.pa{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaf4;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:14px}
+.cau label.pa input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--pri)}
+.cau label.pa.dung{border-color:var(--ok);background:#f0fdf4}
+.cau label.pa.sai{border-color:var(--sai);background:#fef2f2}
+.cau input.soNhap{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:16px;width:12em;max-width:100%}
+.cau .giai{display:none;margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.cau.xong .giai{display:block}
+.cau .kqCau{font-weight:700;margin-top:6px;display:none}
+.cau.xong .kqCau{display:block}
+.diem{font-size:18px;font-weight:800;margin:10px 0 4px}
+.trangThai{font-size:13px;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+@media print{
+  .dau,.tg,.play,.chip,.hangNut,.ccNut,.vid,.ctl,input[type=range]{display:none!important}
+  body{background:#fff}
+  .the{border:1px solid #999;break-inside:avoid}
+  .dt .ln{stroke:#000!important}
+  .dt .mk{stroke:#000!important;fill:#fff!important}
+  .dt .chuGiai svg *{stroke:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dauTren"><a class="ve" id="veTK" href="XEM-LAI.html">◀ Tài khoản</a><div><b>🧪 Phòng thí nghiệm ảo</b><small>Hóa 12 · Chương 4: Polymer (Bài 12, 13)</small></div></div>
+  <div class="hsBan" id="hsBan"></div>
+  <nav class="tab" id="tabs">
+    <button data-t="c4-trunghop" class="on">🔗 Phản ứng Trùng hợp</button>
+    <button data-t="c4-trungngung">💧 Phản ứng Trùng ngưng</button>
+    <button data-t="c4-mo">🏭 Phòng mở (Vật liệu Polymer)</button>
+    <button data-t="phieu">📝 Phiếu nhiệm vụ</button>
+  </nav>
+</header>
+<main>
+<!-- ======================= TRẠM 1: TRÙNG HỢP ======================= -->
+<section class="tram on" id="t-c4-trunghop">
+  <div class="cot">
+    <div class="the mp"><svg id="thSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="thPlay" aria-label="Chạy">▶</button><input type="range" id="thT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="thTtxt"></span></div>
+      <div class="hienTuong" id="thHT"></div>
+    </div>
+    <div class="the"><h3>Chọn phản ứng trùng hợp <small>kéo thanh trượt để đổi số liệu</small></h3><div class="ctl" id="thCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="thKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian <small>so sánh ảnh hưởng của nhiệt độ</small></h3><div class="dt" id="thDT1"></div>
+      <div class="hangNut"><button class="nut" id="thLuu">📌 Lưu đường để so sánh</button><button class="nut" id="thXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng polymer theo khối lượng monomer đem dùng</h3><div class="dt" id="thDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="thCC"></div></div>
+    <div class="the vid"><a class="btnV" id="thVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Điều kiện để monomer tham gia phản ứng trùng hợp: phân tử phải có liên kết bội (C=C) hoặc vòng kém bền (như caprolactam).</li>
+      <li>Trong phản ứng trùng hợp không giải phóng phân tử nhỏ, nên nếu hiệu suất 100% thì khối lượng polymer đúng bằng khối lượng monomer ban đầu (m_polymer = m_monomer · H/100).</li>
+      <li>Hệ số polymer hóa n (độ polymer hóa) tính theo công thức: n = M_polymer / M_mắt xích.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 2: TRÙNG NGƯNG ======================= -->
+<section class="tram" id="t-c4-trungngung">
+  <div class="cot">
+    <div class="the mp"><svg id="tnSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="tnPlay" aria-label="Chạy">▶</button><input type="range" id="tnT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="tnTtxt"></span></div>
+      <div class="hienTuong" id="tnHT"></div>
+    </div>
+    <div class="the"><h3>Chọn hệ đồng trùng ngưng</h3><div class="ctl" id="tnCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="tnKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian</h3><div class="dt" id="tnDT1"></div>
+      <div class="hangNut"><button class="nut" id="tnLuu">📌 Lưu đường để so sánh</button><button class="nut" id="tnXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng polymer theo số mol Monomer 2 <small>có điểm gãy tại tỉ lệ 1:1</small></h3><div class="dt" id="tnDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="tnCC"></div></div>
+    <div class="the vid"><a class="btnV" id="tnVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Điều kiện trùng ngưng: monomer phải có ít nhất 2 nhóm chức có khả năng phản ứng tạo liên kết với nhau (như -COOH, -NH₂, -OH).</li>
+      <li>Phản ứng trùng ngưng giải phóng phân tử nhỏ (thường là H₂O), nên khối lượng mắt xích polymer nhỏ hơn tổng khối lượng các monomer tạo nên nó.</li>
+      <li>Khi đồng trùng ngưng tỉ lệ 1:1 (như nylon-6,6 hoặc PET), lượng polymer bị giới hạn bởi monomer có số mol ít hơn (tạo điểm gãy trên đồ thị).</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 3: PHÒNG MỞ (VẬT LIỆU POLYMER) ======================= -->
+<section class="tram" id="t-c4-mo">
+  <div class="cot">
+    <div class="the mp"><svg id="moSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="moPlay" aria-label="Chạy">▶</button><input type="range" id="moT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="moTtxt"></span></div>
+      <div class="hienTuong" id="moHT"></div>
+    </div>
+    <div class="the"><h3>Phòng mở: Phản ứng cắt, giữ, tăng mạch &amp; Vật liệu</h3><div class="ctl" id="moCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="moKQ"></div></div>
+    <div class="the"><h3>Đồ thị tiến trình phản ứng theo thời gian</h3><div class="dt" id="moDT1"></div>
+      <div class="hangNut"><button class="nut" id="moLuu">📌 Lưu đường để so sánh</button><button class="nut" id="moXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng sản phẩm theo khối lượng Polymer ban đầu</h3><div class="dt" id="moDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="moCC"></div></div>
+    <div class="the vid"><a class="btnV" id="moVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Phản ứng tăng mạch (khâu mạch): lưu hóa cao su thiên nhiên (polyisoprene) bằng lưu huỳnh tạo cầu nối disulfide (-S-S-) giúp cao su tăng độ bền cơ học, đàn hồi tốt hơn.</li>
+      <li>Phản ứng cắt mạch: thủy phân tơ polyamide (nylon-6,6), tơ polyester (PET) trong môi trường acid hoặc kiềm khi đun nóng; thủy phân tinh bột, cellulose.</li>
+      <li>Phản ứng giữ nguyên mạch: cộng HCl hoặc Cl₂ vào cao su, thủy phân poly(vinyl acetate) tạo poly(vinyl alcohol).</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= PHIẾU NHIỆM VỤ ======================= -->
+<section class="tram mot" id="t-phieu">
+  <div class="the" id="phieuThe">
+    <h3>📝 Phiếu nhiệm vụ <small>mỗi phiếu 4 câu, số liệu ngẫu nhiên, chấm tự động</small></h3>
+    <div id="phieuNoiDung"></div>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   PHÒNG THÍ NGHIỆM ẢO – Hóa 12 KNTT, Chương 4: Polymer
+   Số thập phân dùng dấu chấm · V khí đkc = 24.79 L/mol · F = 96500 C/mol
+   ===================================================================== */
+const F = 96500, VM = 24.79;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- Tiện ích (giữ nguyên từ file mẫu) ---------- */
+function so(x, d) { if (!isFinite(x)) return '–'; const v = Math.abs(x) < 1e-12 ? 0 : x; return v.toFixed(d); }
+function soG(x) { if (!isFinite(x)) return '–'; const a = Math.abs(x); return a >= 100 ? x.toFixed(1) : a >= 10 ? x.toFixed(2) : a >= 0.1 ? x.toFixed(3) : a === 0 ? '0' : x.toFixed(4); }
+function hs(x) { return x === 1 ? '' : String(x); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 11, 'text-anchor': 'middle', fill: '#172033' }, attrs || {}), parent); t.textContent = s; return t; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b, buoc) { const n = Math.round((b - a) / buoc); return +(a + buoc * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function tron(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mauDD(ion) { return 'rgba(190,225,250,.45)'; }
+
+/* =====================================================================
+   DỮ LIỆU CHƯƠNG 4: POLYMER (theo SGK KNTT)
+   ===================================================================== */
+const TH_DATA = {
+  PE:   { ten: 'Polyethylene (PE)', mono: 'Ethylene (CH₂=CH₂)', ct: '(-CH₂-CH₂-)ₙ', M: 28, loai: 'Chất dẻo', ud: 'màng bọc, túi nilon, ống nhựa', mau: '#60a5fa' },
+  PP:   { ten: 'Polypropylene (PP)', mono: 'Propylene (CH₂=CH-CH₃)', ct: '(-CH₂-CH(CH₃)-)ₙ', M: 42, loai: 'Chất dẻo', ud: 'hộp đựng thực phẩm, bao bì, ống nước', mau: '#38bdf8' },
+  PVC:  { ten: 'Poly(vinyl chloride) (PVC)', mono: 'Vinyl chloride (CH₂=CH-Cl)', ct: '(-CH₂-CH(Cl)-)ₙ', M: 62.5, loai: 'Chất dẻo', ud: 'ống dẫn nước, vỏ bọc dây điện, vật liệu xây dựng', mau: '#94a3b8' },
+  PS:   { ten: 'Polystyrene (PS)', mono: 'Styrene (C₆H₅-CH=CH₂)', ct: '(-CH₂-CH(C₆H₅)-)ₙ', M: 104, loai: 'Chất dẻo', ud: 'hộp xốp, đồ dùng một lần', mau: '#a78bfa' },
+  PMMA: { ten: 'Poly(methyl methacrylate) (PMMA)', mono: 'Methyl methacrylate', ct: '(-CH₂-C(CH₃)(COOCH₃)-)ₙ', M: 100, loai: 'Chất dẻo', ud: 'thủy tinh hữu cơ, kính máy bay, đèn ô tô', mau: '#34d399' },
+  Buna: { ten: 'Cao su buna (Polybutadiene)', mono: 'Buta-1,3-diene (CH₂=CH-CH=CH₂)', ct: '(-CH₂-CH=CH-CH₂-)ₙ', M: 54, loai: 'Cao su tổng hợp', ud: 'lốp xe, đệm cao su', mau: '#fb923c' },
+  Olon: { ten: 'Tơ nitron / olon (Polyacrylonitrile)', mono: 'Acrylonitrile (CH₂=CH-CN)', ct: '(-CH₂-CH(CN)-)ₙ', M: 53, loai: 'Tơ tổng hợp', ud: 'dệt vải may quần áo ấm, bện sợi len', mau: '#f472b6' }
+};
+
+const TN_DATA = {
+  N66: { ten: 'Tơ nylon-6,6', m1: 'Hexamethylenediamine (H₂N-[CH₂]₆-NH₂)', M1: 116, m2: 'Adipic acid (HOOC-[CH₂]₄-COOH)', M2: 146, Mpoly: 226, nH2O: 2, ct: '(-NH-[CH₂]₆-NH-CO-[CH₂]₄-CO-)ₙ', loai: 'Tơ polyamide (tơ tổng hợp)' },
+  PET: { ten: 'Poly(ethylene terephthalate) (PET / Tơ lapsan)', m1: 'Ethylene glycol (HO-CH₂-CH₂-OH)', M1: 62, m2: 'Terephthalic acid (HOOC-C₆H₄-COOH)', M2: 166, Mpoly: 192, nH2O: 2, ct: '(-O-CH₂-CH₂-O-CO-C₆H₄-CO-)ₙ', loai: 'Chất dẻo / Tơ polyester' }
+};
+
+/* =====================================================================
+   ENGINE 1: PHẢN ỨNG TRÙNG HỢP
+   p = { pl, mMono (kg), H (%), T (°C), Mpoly (g/mol) }
+   ===================================================================== */
+function tinhTH(p) {
+  const D = TH_DATA[p.pl];
+  const mPoly = p.mMono * (p.H / 100);
+  const nMat = (mPoly * 1000) / D.M;
+  const heSoN = Math.round(p.Mpoly / D.M);
+  const pt = 'n ' + D.mono.split(' (')[0] + ' —(t°, p, xt)→ ' + D.ct;
+  const k = 0.02 * Math.pow(2, (p.T - 80) / 25);
+  const tEnd = Math.min(180, Math.max(20, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-k * t); pts.push([t, mPoly * f, f]); }
+  return { D, p, mPoly, nMat, heSoN, pt, pts, tEnd };
+}
+
+/* =====================================================================
+   ENGINE 2: PHẢN ỨNG ĐỒNG TRÙNG NGƯNG
+   p = { pl, n1 (mol), n2 (mol), H (%), T (°C) }
+   ===================================================================== */
+function tinhTN(p) {
+  const D = TN_DATA[p.pl];
+  const nPuMax = Math.min(p.n1, p.n2);
+  const nPu = nPuMax * (p.H / 100);
+  const mPoly = nPu * D.Mpoly;
+  const mH2O = nPu * D.nH2O * 18;
+  const n1Du = Math.max(0, p.n1 - nPu);
+  const n2Du = Math.max(0, p.n2 - nPu);
+  const pt = 'n ' + D.m1.split(' (')[0] + ' + n ' + D.m2.split(' (')[0] + ' —(t°, xt)→ ' + D.ct + ' + ' + D.nH2O + 'n H₂O';
+  const k = 0.02 * Math.pow(2, (p.T - 150) / 30);
+  const tEnd = Math.min(180, Math.max(20, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-k * t); pts.push([t, mPoly * f, f]); }
+  return { D, p, nPu, mPoly, mH2O, n1Du, n2Du, pt, pts, tEnd };
+}
+
+/* =====================================================================
+   ENGINE 3: PHÒNG MỞ (VẬT LIỆU POLYMER & PHẢN ỨNG CẮT / GIỮ / TĂNG MẠCH)
+   ===================================================================== */
+const MO_PL = {
+  CaoSuTN: { ten: 'Cao su thiên nhiên (Polyisoprene)', M: 68 },
+  Nylon66: { ten: 'Tơ nylon-6,6 (Polyamide)', M: 226 },
+  PE:      { ten: 'Polyethylene (PE)', M: 28 },
+  PVC:     { ten: 'Poly(vinyl chloride) (PVC)', M: 62.5 }
+};
+const MO_TN = {
+  LuuHoa:   { ten: 'Lưu hóa với lưu huỳnh (S, t°)' },
+  ThuyPhan: { ten: 'Đun nóng với dung dịch NaOH / HCl' },
+  NhietDeo: { ten: 'Đun nóng (tính dẻo / nhiệt rắn)' }
+};
+function tinhMO(p) {
+  const PL = MO_PL[p.pl], tn = p.tn, m = p.m;
+  const r = { PL, p, coPU: false, loaiMach: '', pt: '', hienTuong: '', lyDo: '', mSP: 0, tenSP: '' };
+  if (tn === 'LuuHoa') {
+    if (p.pl === 'CaoSuTN') {
+      r.coPU = true; r.loaiMach = 'Tăng mạch (khâu mạch tạo mạng không gian)';
+      r.pt = 'Cao su thiên nhiên + S —(t°)→ Cao su lưu hóa (cầu nối –S–S–)';
+      r.hienTuong = 'Các mạch polyisoprene được nối với nhau bằng cầu nối disulfide (–S–S–), tạo cấu trúc <b>mạng không gian</b> giúp cao su bền hơn, đàn hồi tốt hơn, chịu nhiệt và khó tan hơn.';
+      r.tenSP = 'Cao su lưu hóa (giả sử 2% S)'; r.mSP = m / 0.98;
+    } else r.lyDo = PL.ten + ' không có liên kết đôi C=C trong mạch chính như cao su thiên nhiên nên không thực hiện phản ứng lưu hóa với lưu huỳnh.';
+  } else if (tn === 'ThuyPhan') {
+    if (p.pl === 'Nylon66') {
+      r.coPU = true; r.loaiMach = 'Cắt mạch polymer';
+      r.pt = '(-NH-[CH₂]₆-NH-CO-[CH₂]₄-CO-)ₙ + 2nNaOH —(t°)→ nH₂N-[CH₂]₆-NH₂ + nNaOOC-[CH₂]₄-COONa';
+      r.hienTuong = 'Liên kết amide (-CO-NH-) bị thủy phân cắt đứt mạch. Vì vậy <b>tơ polyamide kém bền trong môi trường kiềm và acid</b> (không nên giặt quần áo nylon bằng xà phòng có độ kiềm cao).';
+      r.tenSP = 'Hỗn hợp diamine và muối adipate'; r.mSP = m / 226 * (116 + 190);
+    } else r.lyDo = PL.ten + ' có mạch chính chỉ gồm liên kết C–C bền vững, không có nhóm chức ester hay amide nên <b>không bị thủy phân</b> trong dung dịch acid hoặc kiềm.';
+  } else if (tn === 'NhietDeo') {
+    if (p.pl === 'PE' || p.pl === 'PVC') {
+      r.coPU = true; r.loaiMach = 'Biến đổi vật lí (Chất dẻo nhiệt dẻo)';
+      r.pt = PL.ten + ' (rắn) ⇌ ' + PL.ten + ' (mềm, nóng chảy khi đun nóng)';
+      r.hienTuong = PL.ten + ' là <b>chất dẻo nhiệt dẻo</b> (mạch không có cấu trúc mạng không gian), khi đun nóng mềm ra, nóng chảy và khi để nguội lại đóng rắn nên có thể tái chế nhiều lần.';
+      r.tenSP = PL.ten + ' (đã mềm/nóng chảy)'; r.mSP = 0;
+    } else {
+      r.coPU = true; r.loaiMach = 'Biến đổi vật lí khi đun nóng';
+      r.pt = PL.ten + ' —(t° cao)→ Mềm ra hoặc phân hủy';
+      r.hienTuong = p.pl === 'CaoSuTN' ? 'Cao su chưa lưu hóa khi đun nóng bị mềm, dính và mất tính đàn hồi.' : 'Tơ nylon-6,6 bị nóng chảy ở nhiệt độ cao (~260 °C), kém bền nhiệt.';
+      r.tenSP = PL.ten; r.mSP = 0;
+    }
+  }
+  const tEnd = 40, pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = r.coPU ? (1 - Math.exp(-0.1 * t)) : 0; pts.push([t, (r.mSP || 100) * f, f]); }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ĐỒ THỊ SVG (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const DASH = ['', '8 4', '2 3', '10 3 2 3', '14 5', '5 2 1 2'];
+const MAU_DT = ['#1f5fbf', '#c2410c', '#15803d', '#7c3aed', '#0f766e', '#9d174d'];
+const KH = ['o', 's', 't', 'd', 'x', 'v'];
+function kyHieu(g, k, x, y, mau) {
+  const a = { class: 'mk', stroke: mau, 'stroke-width': 1.4, fill: '#fff' };
+  if (k === 'o') el('circle', Object.assign({ cx: x, cy: y, r: 3.2 }, a), g);
+  else if (k === 's') el('rect', Object.assign({ x: x - 3, y: y - 3, width: 6, height: 6 }, a), g);
+  else if (k === 't') el('path', Object.assign({ d: `M${x},${y - 3.8}L${x + 3.6},${y + 2.8}L${x - 3.6},${y + 2.8}Z` }, a), g);
+  else if (k === 'v') el('path', Object.assign({ d: `M${x},${y + 3.8}L${x + 3.6},${y - 2.8}L${x - 3.6},${y - 2.8}Z` }, a), g);
+  else if (k === 'd') el('path', Object.assign({ d: `M${x},${y - 4}L${x + 4},${y}L${x},${y + 4}L${x - 4},${y}Z` }, a), g);
+  else el('path', Object.assign({ d: `M${x - 3},${y - 3}L${x + 3},${y + 3}M${x + 3},${y - 3}L${x - 3},${y + 3}`, fill: 'none' }, a), g);
+}
+function nice(max) {
+  if (!(max > 0)) return { max: 1, step: 0.2 };
+  const e = Math.pow(10, Math.floor(Math.log10(max / 5))), cands = [1, 2, 2.5, 5, 10];
+  let step = e; for (const c of cands) { if (max / (c * e) <= 6) { step = c * e; break; } }
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+function noiSuy(pts, x) {
+  if (!pts.length) return NaN;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], t = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + t * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+function soTruc(v, step) { const d = Math.min(4, ((+step.toFixed(6)).toString().split('.')[1] || '').length); return (+v.toFixed(6)).toFixed(d); }
+function veDT(box, cfg) {
+  box.innerHTML = '';
+  const W = 360, H = 230, L = 48, R = 12, T = 12, B = 38, pw = W - L - R, ph = H - T - B;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.yTen + ' theo ' + cfg.xTen }, box);
+  let ym = 0, yn = Infinity; cfg.series.forEach(s => s.pts.forEach(p => { if (isFinite(p[1])) { if (p[1] > ym) ym = p[1]; if (p[1] < yn) yn = p[1]; } }));
+  let y0 = 0, ny;
+  if (yn > 0.45 * ym && ym > 0) { const r = nice((ym - yn) * 1.3 || ym * 0.1); y0 = Math.max(0, Math.floor((yn - (ym - yn) * 0.15) / r.step) * r.step); ny = nice(ym - y0); ny.max = Math.ceil((ym - y0) * 1.08 / ny.step) * ny.step; }
+  else ny = nice(ym * 1.08 || 1);
+  const nx = nice(cfg.xMax);
+  const xMax = cfg.xMax, X = x => L + pw * x / xMax, Y = y => T + ph * (1 - (y - y0) / ny.max);
+  const g = el('g', {}, svg);
+  for (let v = y0; v <= y0 + ny.max + 1e-9; v += ny.step) { el('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: '#e5ecf5', 'stroke-width': 1 }, g); txt(g, L - 4, Y(v) + 3.5, soTruc(v, ny.step), { 'text-anchor': 'end', 'font-size': 9.5, fill: '#5b6b82' }); }
+  for (let v = 0; v <= xMax + 1e-9; v += nx.step) { el('line', { x1: X(v), x2: X(v), y1: T + ph, y2: T + ph + 4, stroke: '#7b8aa0' }, g); txt(g, X(v), T + ph + 14, soTruc(v, nx.step), { 'font-size': 9.5, fill: '#5b6b82' }); }
+  el('line', { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  el('line', { x1: L, x2: L, y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  txt(g, L + pw / 2, H - 6, cfg.xTen, { 'font-size': 10.5, 'font-weight': 600 });
+  txt(g, 12, T + ph / 2, cfg.yTen, { 'font-size': 10.5, 'font-weight': 600, transform: `rotate(-90 12 ${T + ph / 2})` });
+  (cfg.marks || []).forEach((m, i) => {
+    if (!(m.x > 0 && m.x <= xMax)) return;
+    el('line', { x1: X(m.x), x2: X(m.x), y1: T, y2: T + ph, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
+    txt(g, X(m.x) + 3, T + 9 + (i % 3) * 11, '▼ ' + m.nhan, { 'text-anchor': X(m.x) > L + pw * 0.62 ? 'end' : 'start', 'font-size': 9, fill: '#475569', dx: X(m.x) > L + pw * 0.62 ? -6 : 0 });
+  });
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, mau = MAU_DT[st % 6];
+    const d = s.pts.filter(p => p[0] <= xMax + 1e-9).map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d, class: 'ln', fill: 'none', stroke: mau, 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6], 'stroke-linejoin': 'round' }, g);
+    const nK = 6; for (let k = 0; k <= nK; k++) { const xx = xMax * (k + (st % 3) * 0.3) / (nK + 0.9); if (xx > xMax) continue; const yy = noiSuy(s.pts, xx); if (isFinite(yy)) kyHieu(g, KH[st % 6], X(xx), Y(yy), mau); }
+  });
+  const cur = el('g', {}, svg);
+  function veCur(x) {
+    cur.innerHTML = '';
+    if (x == null || !isFinite(x)) return;
+    x = Math.max(0, Math.min(xMax, x));
+    el('line', { x1: X(x), x2: X(x), y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.3 }, cur);
+    cfg.series.forEach((s, i) => { const y = noiSuy(s.pts, x); if (isFinite(y)) el('circle', { cx: X(x), cy: Y(y), r: 4, fill: MAU_DT[(s.kieu == null ? i : s.kieu) % 6], stroke: '#fff', 'stroke-width': 1.5 }, cur); });
+    doc.innerHTML = '<b>' + esc(cfg.xTen.replace(/\s*\(.*\)/, '')) + ' = ' + soG(x) + (cfg.xDon ? ' ' + cfg.xDon : '') + '</b>' + (cfg.phu ? ' · ' + cfg.phu(x) : '') + '<br>' +
+      cfg.series.map(s => esc(s.ten) + ': <b>' + soG(noiSuy(s.pts, x)) + '</b>').join(' · ');
+  }
+  const cg = document.createElement('div'); cg.className = 'chuGiai'; box.appendChild(cg);
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, sp = document.createElement('span');
+    const mini = el('svg', { width: 34, height: 12, viewBox: '0 0 34 12' }, sp);
+    el('line', { x1: 1, x2: 33, y1: 6, y2: 6, stroke: MAU_DT[st % 6], 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6] }, mini);
+    kyHieu(mini, KH[st % 6], 17, 6, MAU_DT[st % 6]);
+    sp.appendChild(document.createTextNode(s.ten)); cg.appendChild(sp);
+  });
+  const doc = document.createElement('div'); doc.className = 'doc'; box.appendChild(doc);
+  const gy = document.createElement('div'); gy.className = 'goiY'; gy.textContent = 'Chạm hoặc kéo ngang trên đồ thị để đọc số liệu (đường nét liền, nét đứt, chấm chấm và ký hiệu khác nhau để in đen trắng).'; box.appendChild(gy);
+  let keo = false;
+  const tuX = ev => { const bb = svg.getBoundingClientRect(); return (((ev.clientX - bb.left) / bb.width * W) - L) / pw * xMax; };
+  svg.addEventListener('pointerdown', ev => { keo = true; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  svg.addEventListener('pointermove', ev => { if (!keo && ev.pointerType !== 'mouse') return; if (!keo) return; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  window.addEventListener('pointerup', () => { keo = false; });
+  veCur(cfg.cur);
+  return { veCur };
+}
+function timGay(f, xMax, N) {
+  N = N || 240; const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { xs.push(xMax * i / N); ys.push(f(xMax * i / N)); }
+  const s = []; for (let i = 0; i < N; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const sm = Math.max(1e-12, ...s.map(Math.abs)), gay = [];
+  for (let i = 1; i < N; i++) {
+    if (Math.abs(s[i] - s[i - 1]) > 1e-4 * sm + 1e-12) {
+      const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 1);
+      const s1 = s[a], s2 = s[b], x1 = xs[a], y1 = ys[a], x2 = xs[b], y2 = ys[b];
+      let x = Math.abs(s1 - s2) > 1e-12 ? (y2 - y1 + s1 * x1 - s2 * x2) / (s1 - s2) : xs[i];
+      if (!(x >= xs[i - 1] - 1e-9 && x <= xs[i + 1] + 1e-9)) x = xs[i];
+      if (!gay.length || x - gay[gay.length - 1] > xMax * 0.012) gay.push(x);
+    }
+  }
+  return gay;
+}
+
+/* =====================================================================
+   CƠ CHẾ TỪNG BƯỚC
+   ===================================================================== */
+function CoChe(box) {
+  box.innerHTML = '<svg viewBox="0 0 360 170"></svg><p class="ccChu"></p><div class="ccNut"><button class="nut" data-d="-1">◀ Bước trước</button><span></span><button class="nut chinh" data-d="1">Bước tiếp ▶</button></div>';
+  const svg = box.querySelector('svg'), chu = box.querySelector('.ccChu'), dem = box.querySelector('span');
+  const o = { steps: [], i: 0 };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if (!o.steps.length) return; o.i = (o.i + (+b.dataset.d) + o.steps.length) % o.steps.length; ve(); });
+  function ve() {
+    const s = o.steps[o.i]; if (!s) { chu.textContent = ''; dem.textContent = ''; svg.innerHTML = ''; return; }
+    chu.innerHTML = s.chu; dem.textContent = 'Bước ' + (o.i + 1) + '/' + o.steps.length;
+  }
+  o.set = steps => { const giu = o.steps.length === steps.length ? o.i : 0; o.steps = steps; o.i = Math.min(giu, steps.length - 1); ve(); };
+  function boxPT(g, x, y, w, s, fill) {
+    el('rect', { x: x - w / 2, y: y - 16, width: w, height: 32, rx: 8, fill, stroke: '#475569', 'stroke-width': 1.2 }, g);
+    txt(g, x, y + 4, s, { 'font-size': 10.5, 'font-weight': 700, fill: '#172033' });
+  }
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  o.frame = now => {
+    const s = o.steps[o.i]; if (!s) return;
+    const p = (now % 3000) / 3000;
+    svg.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: '#fbfdff' }, svg);
+    const g = el('g', {}, svg);
+    if (s.loai === 'noi') {
+      const dx = lerp(28, 0, Math.min(1, p * 1.4));
+      for (let i = 0; i < 4; i++) {
+        const x = 66 + i * 76 + (i - 1.5) * dx;
+        el('circle', { cx: x, cy: 88, r: 18, fill: s.mau || '#60a5fa', stroke: '#334155', 'stroke-width': 1.2 }, g);
+        txt(g, x, 92, 'M', { 'font-size': 11, 'font-weight': 700, fill: '#fff' });
+        if (i < 3 && dx < 4) el('line', { x1: x + 18, x2: x + 58, y1: 88, y2: 88, stroke: '#172033', 'stroke-width': 2.5 }, g);
+      }
+      if (s.phu) txt(g, 180, 145, s.phu, { 'font-size': 10.5, fill: '#15803d', 'font-weight': 600 });
+    } else if (s.loai === 'ghep') {
+      const dx = lerp(30, 0, Math.min(1, p * 1.4));
+      boxPT(g, 115 - dx, 85, 104, s.trai, '#dbeafe');
+      boxPT(g, 215 + dx, 85, 104, s.phai, '#dcfce7');
+      if (s.phu) txt(g, 180, 145, s.phu, { 'font-size': 10.5, fill: '#15803d', 'font-weight': 600 });
+    } else {
+      boxPT(g, 180, 85, 220, s.trai || 'Không phản ứng', '#f1f5f9');
+    }
+    txt(g, 180, 26, s.tieuDe || '', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+  };
+  return o;
+}
+
+/* =====================================================================
+   ĐIỀU KHIỂN + THANH THỜI GIAN + VIDEO
+   ===================================================================== */
+function taoCtl(box, defs, S, doi) {
+  box.innerHTML = '';
+  defs.forEach(d => {
+    const o = document.createElement('label'); o.className = 'o' + (d.rong ? ' rong' : '');
+    if (d.loai === 'sel') {
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span></span>';
+      const s = document.createElement('select'); d.ds.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); });
+      s.value = S[d.k]; s.onchange = () => { S[d.k] = s.value; doi(d.k); }; o.appendChild(s);
+    } else if (d.loai === 'chk') {
+      o.className = 'chk' + (d.rong ? ' rong' : ''); o.innerHTML = '<input type="checkbox"><span>' + d.ten + '</span>';
+      const c = o.querySelector('input'); c.checked = !!S[d.k]; c.onchange = () => { S[d.k] = c.checked; doi(d.k); };
+    } else {
+      const dec = (String(d.step).split('.')[1] || '').length;
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span><b></b></span><input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
+      const r = o.querySelector('input'), b = o.querySelector('b');
+      r.value = S[d.k]; b.textContent = (+S[d.k]).toFixed(dec) + (d.don ? ' ' + d.don : '');
+      r.oninput = () => { S[d.k] = +r.value; b.textContent = (+r.value).toFixed(dec) + (d.don ? ' ' + d.don : ''); doi(d.k); };
+    }
+    box.appendChild(o);
+  });
+}
+function chip(box, ds, chon, doi) {
+  box.innerHTML = '';
+  ds.forEach(x => { const b = document.createElement('button'); b.textContent = x[1]; b.className = x[0] === chon ? 'on' : ''; b.onclick = () => doi(x[0]); box.appendChild(b); });
+}
+function ThanhTG(idR, idP, idT, tMax, dinhDang, doi) {
+  const r = $(idR), pBtn = $(idP), tx = $(idT), o = { t: 0, max: tMax, chay: false };
+  o.dat = (t, tuNgoai) => { o.t = Math.max(0, Math.min(o.max, t)); r.value = Math.round(o.t / o.max * 1000); tx.textContent = dinhDang(o.t); if (!tuNgoai) doi(o.t); };
+  r.oninput = () => { o.chay = false; pBtn.textContent = '▶'; o.dat(o.max * r.value / 1000); };
+  pBtn.onclick = () => { o.chay = !o.chay; pBtn.textContent = o.chay ? '⏸' : '▶'; if (o.chay && o.t >= o.max - 1e-9) o.dat(0); o.lan = null; };
+  o.buoc = now => { if (!o.chay) { o.lan = null; return; } if (o.lan != null) { const dt = (now - o.lan) / 1000; o.dat(o.t + o.max * dt / 10); if (o.t >= o.max - 1e-9) { o.chay = false; pBtn.textContent = '▶'; } } o.lan = now; };
+  return o;
+}
+const VID = {
+  trunghop: { ds: [], q: 'thí nghiệm phản ứng trùng hợp polystyrene polymer' },
+  trungngung: { ds: [], q: 'thí nghiệm điều chế tơ nylon 6 6 nylon rope trick' },
+  mo: { ds: [], q: 'thí nghiệm lưu hóa cao su tính chất chất dẻo khi đun nóng' }
+};
+function ganVid(a, key) {
+  const v = VID[key], yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), u = id => 'https://www.youtube.com/watch?v=' + id;
+  a.href = v.ds.length ? u(v.ds[0][0]) : yt(v.q);
+  a.textContent = v.ds.length ? '▶ Xem thí nghiệm thật' : '▶ Tìm thí nghiệm thật trên YouTube';
+  if (v.ds.length) a.title = '[' + v.ds[0][1] + '] ' + v.ds[0][2];
+  let p = a.nextElementSibling; if (!p) { p = document.createElement('div'); a.insertAdjacentElement('afterend', p); }
+  p.style.cssText = 'margin-top:6px;font-size:.8rem;line-height:1.8;color:#475569';
+  p.innerHTML = 'Clip khác: ' + v.ds.slice(1).map(c => '<a href="' + u(c[0]) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap">[' + c[1] + '] ' + esc(c[2]) + '</a>').concat(['<a href="' + yt(v.q) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none">🔎 Tìm thêm</a>']).join(' · ');
+}
+
+/* =====================================================================
+   TRẠM 1: TRÙNG HỢP
+   ===================================================================== */
+const TH = { pl: 'PE', mMono: 10, H: 85, T: 100, Mpoly: 28000 };
+const THX = { luu: [] };
+function ctlTH() {
+  taoCtl($('thCtl'), [
+    { k: 'pl', ten: 'Chọn Polymer trùng hợp', loai: 'sel', rong: true, ds: Object.keys(TH_DATA).map(k => [k, TH_DATA[k].ten + ' (M=' + TH_DATA[k].M + ')']) },
+    { k: 'mMono', ten: 'Khối lượng monomer', min: 1, max: 50, step: 1, don: 'kg' },
+    { k: 'H', ten: 'Hiệu suất trùng hợp', min: 30, max: 100, step: 5, don: '%' },
+    { k: 'T', ten: 'Nhiệt độ phản ứng', min: 60, max: 200, step: 10, don: '°C' },
+    { k: 'Mpoly', ten: 'Phân tử khối trung bình M', min: 10000, max: 100000, step: 2000, don: 'g/mol' }
+  ], TH, () => tinhLaiTH());
+}
+function tinhLaiTH() {
+  THX.r = tinhTH(TH);
+  const tMax = Math.max(THX.r.tEnd, ...THX.luu.map(l => l.tEnd));
+  THX.tMax = Math.ceil(tMax);
+  THX.tg.max = THX.tMax; THX.tg.dat(Math.min(THX.tg.t, THX.tMax), true);
+  veTH(); veDTTH1(); veDTTH2(); ccTH();
+}
+function veTH() {
+  const r = THX.r, t = THX.tg.t, f = noiSuy(r.pts.map(x => [x[0], x[2]]), t), svg = $('thSvg'); svg.innerHTML = '';
+  // Vẽ bình phản ứng áp suất cao
+  el('rect', { x: 40, y: 36, width: 280, height: 164, rx: 16, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 2.4 }, svg);
+  const soNoi = Math.round(f * 7);
+  for (let i = 1; i <= soNoi; i++) el('line', { x1: 68 + (i - 1) * 32, x2: 68 + i * 32, y1: 118, y2: 118, stroke: '#172033', 'stroke-width': 3 }, svg);
+  for (let i = 0; i < 8; i++) {
+    const x = 68 + i * 32, y = i <= soNoi ? 118 : 76 + (i % 3) * 38;
+    if (false) el('line', { x1: 68 + (i - 1) * 32, x2: x, y1: 118, y2: 118, stroke: '#172033', 'stroke-width': 3 }, svg);
+    el('circle', { cx: x, cy: y, r: 11, fill: r.D.mau, stroke: '#1e293b', 'stroke-width': 1.2 }, svg);
+    txt(svg, x, y + 3.5, 'M', { 'font-size': 9.5, 'font-weight': 700, fill: '#fff' });
+  }
+  txt(svg, 180, 222, r.D.ten + ' · ' + r.D.loai, { 'font-size': 11, 'font-weight': 700 });
+  txt(svg, 180, 24, 'Lò phản ứng trùng hợp (' + TH.T + ' °C, p, xt) · ' + so(f * 100, 0) + '%', { 'font-size': 10.5, fill: '#475569' });
+  $('thHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> Các phân tử monomer <b>' + r.D.mono + '</b> phá vỡ liên kết π (C=C) và nối tiếp nhau tạo mạch dài ' + r.D.ct + '. Ứng dụng: ' + r.D.ud + '.';
+  $('thKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Khối lượng polymer thu được</td><td class="r"><b>' + so(r.mPoly, 2) + ' kg</b></td></tr>' +
+    '<tr><td>Số mol mắt xích (M = ' + r.D.M + ')</td><td class="r">' + so(r.nMat, 1) + ' mol</td></tr>' +
+    '<tr><td>Hệ số polymer hóa n (với M = ' + TH.Mpoly + ')</td><td class="r"><b>' + r.heSoN + ' mắt xích</b></td></tr></table>';
+}
+function veDTTH1() {
+  const r = THX.r, series = [];
+  THX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này (' + TH.T + ' °C)', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  THX.dt1 = veDT($('thDT1'), { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: 'Khối lượng polymer (kg)', xMax: THX.tMax, series, cur: THX.tg.t, onCur: x => THX.tg.dat(x) });
+}
+function veDTTH2() {
+  const xMax = Math.max(20, TH.mMono * 1.5);
+  const fy = x => tinhTH(Object.assign({}, TH, { mMono: x })).mPoly;
+  const pts = []; for (let i = 0; i <= 100; i++) pts.push([xMax * i / 100, fy(xMax * i / 100)]);
+  THX.dt2 = veDT($('thDT2'), { xTen: 'Khối lượng monomer (kg)', xDon: 'kg', yTen: 'Khối lượng polymer (kg)', xMax, series: [{ ten: 'm ' + TH.pl, pts }], cur: TH.mMono });
+}
+function ccTH() {
+  const D = THX.r.D;
+  THX.cc.set([
+    { loai: 'noi', mau: D.mau, tieuDe: 'Phản ứng trùng hợp tạo ' + D.ten, phu: 'Không tách phân tử nhỏ (m_polymer = m_monomer phản ứng)', chu: '<b>Cơ chế:</b> Dưới tác dụng của nhiệt độ, áp suất và xúc tác, liên kết π kém bền trong ' + D.mono + ' bị đứt ra, các phân tử kết hợp liên tiếp thành mạch dài <b>' + D.ct + '</b>.' }
+  ]);
+}
+function initTH() {
+  THX.tg = ThanhTG('thT', 'thPlay', 'thTtxt', 60, t => 't = ' + so(t, 1) + ' phút', () => { veTH(); if (THX.dt1) THX.dt1.veCur(THX.tg.t); });
+  THX.cc = CoChe($('thCC'));
+  $('thLuu').onclick = () => { THX.luu.push({ ten: TH.pl + ', ' + TH.T + ' °C', pts: THX.r.pts.map(x => [x[0], x[1]]), tEnd: THX.r.tEnd }); if (THX.luu.length > 2) THX.luu.shift(); tinhLaiTH(); };
+  $('thXoa').onclick = () => { THX.luu = []; tinhLaiTH(); };
+  ctlTH(); ganVid($('thVid'), 'trunghop');
+  tinhLaiTH(); THX.tg.dat(THX.tMax * 0.6, true); veTH(); if (THX.dt1) THX.dt1.veCur(THX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 2: TRÙNG NGƯNG
+   ===================================================================== */
+const TN = { pl: 'N66', n1: 0.2, n2: 0.25, H: 80, T: 180 };
+const TNX = { luu: [] };
+function ctlTN() {
+  taoCtl($('tnCtl'), [
+    { k: 'pl', ten: 'Chọn Polymer trùng ngưng', loai: 'sel', rong: true, ds: Object.keys(TN_DATA).map(k => [k, TN_DATA[k].ten]) },
+    { k: 'n1', ten: 'Số mol Monomer 1 (diamine / diol)', min: 0.05, max: 1.0, step: 0.05, don: 'mol' },
+    { k: 'n2', ten: 'Số mol Monomer 2 (diacid)', min: 0.05, max: 1.0, step: 0.05, don: 'mol' },
+    { k: 'H', ten: 'Hiệu suất trùng ngưng', min: 30, max: 100, step: 5, don: '%' },
+    { k: 'T', ten: 'Nhiệt độ phản ứng', min: 100, max: 250, step: 10, don: '°C' }
+  ], TN, () => tinhLaiTN());
+}
+function tinhLaiTN() {
+  TNX.r = tinhTN(TN);
+  const tMax = Math.max(TNX.r.tEnd, ...TNX.luu.map(l => l.tEnd));
+  TNX.tMax = Math.ceil(tMax);
+  TNX.tg.max = TNX.tMax; TNX.tg.dat(Math.min(TNX.tg.t, TNX.tMax), true);
+  veTN(); veDTTN1(); veDTTN2(); ccTN();
+}
+function veTN() {
+  const r = TNX.r, t = TNX.tg.t, f = noiSuy(r.pts.map(x => [x[0], x[2]]), t), svg = $('tnSvg'); svg.innerHTML = '';
+  el('rect', { x: 40, y: 36, width: 280, height: 164, rx: 16, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 2.4 }, svg);
+  const soNoi = Math.round(f * 5);
+  for (let i = 1; i <= soNoi; i++) el('line', { x1: 76 + (i - 1) * 42, x2: 76 + i * 42, y1: 116, y2: 116, stroke: '#172033', 'stroke-width': 3 }, svg);
+  for (let i = 0; i < 6; i++) {
+    const x = 76 + i * 42, y = i <= soNoi ? 116 : 74 + (i % 2) * 34;
+    if (false) el('line', { x1: 76 + (i - 1) * 42, x2: x, y1: 116, y2: 116, stroke: '#172033', 'stroke-width': 3 }, svg);
+    el('rect', { x: x - 12, y: y - 12, width: 24, height: 24, rx: i % 2 ? 12 : 4, fill: i % 2 ? '#f59e0b' : '#2563eb', stroke: '#1e293b' }, svg);
+    txt(svg, x, y + 3.5, i % 2 ? 'B' : 'A', { 'font-size': 10, 'font-weight': 700, fill: '#fff' });
+    if (i > 0 && i <= soNoi) txt(svg, x - 21, 152, '+ H₂O', { 'font-size': 8.5, fill: '#0284c7', 'font-weight': 700 });
+  }
+  txt(svg, 180, 222, r.D.ten + ' · ' + r.D.loai, { 'font-size': 10.5, 'font-weight': 700 });
+  $('tnHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> Hai loại monomer (A và B) kết hợp xen kẽ nhau, đồng thời <b>giải phóng phân tử nhỏ H₂O</b> tạo thành ' + r.D.ten + '.';
+  $('tnKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Số mol mắt xích tạo thành</td><td class="r">' + so(r.nPu, 4) + ' mol (M = ' + r.D.Mpoly + ')</td></tr>' +
+    '<tr><td>Khối lượng polymer thu được</td><td class="r"><b>' + so(r.mPoly, 2) + ' g</b></td></tr>' +
+    '<tr><td>Khối lượng H₂O tách ra</td><td class="r">' + so(r.mH2O, 2) + ' g</td></tr>' +
+    '<tr><td>Monomer 1 / Monomer 2 còn dư</td><td class="r">' + so(r.n1Du, 3) + ' / ' + so(r.n2Du, 3) + ' mol</td></tr></table>';
+}
+function veDTTN1() {
+  const r = TNX.r, series = [];
+  TNX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này (' + TN.T + ' °C)', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  TNX.dt1 = veDT($('tnDT1'), { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: 'Khối lượng polymer (g)', xMax: TNX.tMax, series, cur: TNX.tg.t, onCur: x => TNX.tg.dat(x) });
+}
+function veDTTN2() {
+  const xMax = Math.max(TN.n2 * 1.2, TN.n1 * 1.8);
+  const fy = x => tinhTN(Object.assign({}, TN, { n2: x })).mPoly;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = timGay(fy, xMax, 200);
+  TNX.dt2 = veDT($('tnDT2'), { xTen: 'Số mol Monomer 2 (mol)', xDon: 'mol', yTen: 'Khối lượng polymer (g)', xMax, series: [{ ten: 'm ' + TN.pl, pts }], marks: gay.map(x => ({ x, nhan: 'Monomer 1 hết (1:1)' })), cur: TN.n2 });
+}
+function ccTN() {
+  const D = TNX.r.D;
+  TNX.cc.set([
+    { loai: 'ghep', trai: 'Nhóm chức 1', phai: 'Nhóm chức 2', tieuDe: 'Phản ứng trùng ngưng tách H₂O', phu: 'Tạo liên kết ' + (TN.pl === 'N66' ? 'amide (-CO-NH-)' : 'ester (-COO-)') + ' + H₂O', chu: '<b>Cơ chế:</b> Nhóm chức của ' + D.m1.split(' (')[0] + ' kết hợp với nhóm –COOH của ' + D.m2.split(' (')[0] + ', tách ra phân tử H₂O để nối dài mạch polymer.' }
+  ]);
+}
+function initTN() {
+  TNX.tg = ThanhTG('tnT', 'tnPlay', 'tnTtxt', 60, t => 't = ' + so(t, 1) + ' phút', () => { veTN(); if (TNX.dt1) TNX.dt1.veCur(TNX.tg.t); });
+  TNX.cc = CoChe($('tnCC'));
+  $('tnLuu').onclick = () => { TNX.luu.push({ ten: TN.pl + ', ' + TN.T + ' °C', pts: TNX.r.pts.map(x => [x[0], x[1]]), tEnd: TNX.r.tEnd }); if (TNX.luu.length > 2) TNX.luu.shift(); tinhLaiTN(); };
+  $('tnXoa').onclick = () => { TNX.luu = []; tinhLaiTN(); };
+  ctlTN(); ganVid($('tnVid'), 'trungngung');
+  tinhLaiTN(); TNX.tg.dat(TNX.tMax * 0.6, true); veTN(); if (TNX.dt1) TNX.dt1.veCur(TNX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 3: PHÒNG MỞ (VẬT LIỆU POLYMER)
+   ===================================================================== */
+const MO = { pl: 'CaoSuTN', tn: 'LuuHoa', m: 100 };
+const MOX = { luu: [] };
+function ctlMO() {
+  taoCtl($('moCtl'), [
+    { k: 'pl', ten: 'Chọn Vật liệu Polymer', loai: 'sel', ds: Object.keys(MO_PL).map(k => [k, MO_PL[k].ten]) },
+    { k: 'tn', ten: 'Chọn Tác nhân / Thử nghiệm', loai: 'sel', ds: Object.keys(MO_TN).map(k => [k, MO_TN[k].ten]) },
+    { k: 'm', ten: 'Khối lượng mẫu Polymer', min: 10, max: 500, step: 10, don: 'g', rong: true }
+  ], MO, () => tinhLaiMO());
+}
+function tinhLaiMO() {
+  MOX.r = tinhMO(MO); MOX.tMax = MOX.r.tEnd;
+  MOX.tg.max = MOX.tMax; MOX.tg.dat(Math.min(MOX.tg.t, MOX.tMax), true);
+  veMO(); veDTMO1(); veDTMO2(); ccMO();
+}
+function veMO() {
+  const r = MOX.r, t = MOX.tg.t, f = r.coPU ? noiSuy(r.pts.map(x => [x[0], x[2]]), t) : 0, svg = $('moSvg'); svg.innerHTML = '';
+  el('rect', { x: 40, y: 40, width: 280, height: 156, rx: 14, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 2 }, svg);
+  // Vẽ 2 mạch polymer song song
+  const y1 = 92, y2 = 144, x0 = 64, x1 = 296;
+  if (MO.tn === 'ThuyPhan' && r.coPU) {
+    // Cắt mạch: các đoạn tách xa nhau dần
+    for (const y of [y1, y2]) for (let s = 0; s < 5; s++) {
+      const a = x0 + s * 46, dx = (s - 2) * 7 * f;
+      el('line', { x1: a + dx, x2: a + 40 + dx, y1: y, y2: y, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
+    }
+    txt(svg, 180, 122, f > 0.2 ? '✂ liên kết –CO–NH– bị cắt' : 'Đang đun nóng…', { 'font-size': 10.5, fill: '#b91c1c', 'font-weight': 700 });
+  } else {
+    const song = MO.tn === 'NhietDeo' && r.coPU ? 6 * f : 0;
+    for (const y of [y1, y2]) {
+      let d = 'M' + x0 + ',' + y;
+      for (let x = x0 + 8; x <= x1; x += 8) d += 'L' + x + ',' + (y + Math.sin(x / 9 + y) * song).toFixed(1);
+      el('path', { d, fill: 'none', stroke: MO.pl === 'CaoSuTN' ? '#b45309' : '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
+    }
+    if (MO.tn === 'LuuHoa' && r.coPU) {
+      const soCau = Math.round(f * 6);
+      for (let i = 0; i < soCau; i++) {
+        const x = x0 + 22 + i * 38;
+        el('line', { x1: x, x2: x, y1: y1 + 3, y2: y2 - 3, stroke: '#ca8a04', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, svg);
+        txt(svg, x + 12, (y1 + y2) / 2 + 4, 'S–S', { 'font-size': 8.5, fill: '#a16207', 'font-weight': 700 });
+      }
+    }
+  }
+  txt(svg, 180, 26, r.PL.ten, { 'font-size': 11, 'font-weight': 700 });
+  txt(svg, 180, 216, MO_TN[MO.tn].ten + (r.loaiMach ? ' · ' + r.loaiMach : ''), { 'font-size': 9.5, fill: '#475569' });
+  if (!r.coPU) {
+    $('moHT').innerHTML = '⚠️ <b>Không có phản ứng.</b> ' + r.lyDo;
+    $('moKQ').innerHTML = '<div class="loi">' + r.lyDo + '</div>'; return;
+  }
+  $('moHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> ' + r.hienTuong;
+  $('moKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang"><tr><td>Loại biến đổi</td><td class="r"><b>' + r.loaiMach + '</b></td></tr>' +
+    (r.mSP > 0 ? '<tr><td>Khối lượng sản phẩm (' + r.tenSP + ')</td><td class="r"><b>' + so(r.mSP, 2) + ' g</b></td></tr>' : '') + '</table>';
+}
+function veDTMO1() {
+  const r = MOX.r, box = $('moDT1');
+  if (!r.coPU) { box.innerHTML = '<p class="sub">Không có phản ứng nên không có đồ thị.</p>'; return; }
+  const series = []; MOX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  MOX.dt1 = veDT(box, { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: r.mSP > 0 ? 'Khối lượng sản phẩm (g)' : 'Mức độ biến đổi (%)', xMax: MOX.tMax, series, cur: MOX.tg.t, onCur: x => MOX.tg.dat(x) });
+}
+function veDTMO2() {
+  const r = MOX.r, box = $('moDT2');
+  if (!r.coPU || r.mSP <= 0) { box.innerHTML = '<p class="sub">Thử nghiệm này chỉ quan sát hiện tượng, không tính khối lượng sản phẩm. Chọn lưu hóa cao su hoặc thủy phân tơ nylon-6,6 để xem đồ thị.</p>'; return; }
+  const xMax = Math.max(100, MO.m * 1.5);
+  const fy = x => tinhMO(Object.assign({}, MO, { m: x })).mSP;
+  const pts = []; for (let i = 0; i <= 100; i++) pts.push([xMax * i / 100, fy(xMax * i / 100)]);
+  MOX.dt2 = veDT(box, { xTen: 'Khối lượng polymer ban đầu (g)', xDon: 'g', yTen: 'Khối lượng sản phẩm (g)', xMax, series: [{ ten: 'm sản phẩm', pts }], cur: MO.m });
+}
+function ccMO() {
+  const r = MOX.r;
+  if (!r.coPU) { MOX.cc.set([{ loai: 'none', trai: 'Không phản ứng', tieuDe: 'Không có biến đổi', chu: r.lyDo }]); return; }
+  MOX.cc.set([{ loai: 'ghep', trai: r.PL.ten.split(' (')[0], phai: r.loaiMach.split(' (')[0], tieuDe: r.loaiMach, chu: '<b>Phương trình / sơ đồ:</b> ' + r.pt + '<br>' + r.hienTuong }]);
+}
+function initMO() {
+  MOX.tg = ThanhTG('moT', 'moPlay', 'moTtxt', 40, t => 't = ' + so(t, 1) + ' phút', () => { veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t); });
+  MOX.cc = CoChe($('moCC'));
+  $('moLuu').onclick = () => { if (!MOX.r.coPU) return; MOX.luu.push({ ten: MO_PL[MO.pl].ten.split(' (')[0] + ' + ' + MO_TN[MO.tn].ten.split(' (')[0], pts: MOX.r.pts.map(x => [x[0], x[1]]) }); if (MOX.luu.length > 2) MOX.luu.shift(); tinhLaiMO(); };
+  $('moXoa').onclick = () => { MOX.luu = []; tinhLaiMO(); };
+  ctlMO(); ganVid($('moVid'), 'mo');
+  tinhLaiMO(); MOX.tg.dat(MOX.tMax * 0.6, true); veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t);
+}
+
+/* =====================================================================
+   HỌC SINH + GỬI SỔ LỚP (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const HS = (() => { try { const x = JSON.parse(sessionStorage.getItem('ptn_hs') || 'null'); return x && x.url && x.mahs ? x : null; } catch (e) { return null; } })();
+const LUU_DUOC = !!(HS && !HS.xem);
+(function () {
+  const b = $('hsBan'), demo = /[?&]demo\b/.test(location.search) || (HS && HS.demo);
+  $('veTK').href = 'XEM-LAI.html' + (demo ? '?demo' : '');
+  $('veTK').onclick = ev => { if (/XEM-LAI\.html/.test(document.referrer) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  if (HS && HS.xem) b.innerHTML = '<span class="canh">👁 Thầy/cô đang xem như học sinh: kết quả phiếu không ghi vào sổ.</span>';
+  else if (HS) b.innerHTML = 'Em: <b>' + esc(HS.hoten || '') + '</b> · Lớp ' + esc(HS.lop || '') + ' · SBD ' + esc(HS.mahs) + ' · kết quả phiếu nhiệm vụ được ghi vào sổ lớp.';
+  else b.innerHTML = '<span class="canh">Em chưa vào từ Tài khoản HS nên <b>kết quả không lưu</b>.</span> Muốn được ghi điểm: vào Tài khoản HS → 🧪 Phòng thí nghiệm ảo.';
+})();
+function guiSo(tram, dung, tong, chitiet) {
+  if (!LUU_DUOC) return Promise.resolve({ ok: false, khongLuu: true });
+  const body = { action: 'hs_ptn_nop', mahs: HS.mahs, maxem: HS.maxem, tram, dung, tong, chitiet };
+  try { const tb = localStorage.getItem('gv_tb'); if (tb) body.tb = tb; } catch (e) {}
+  return fetch(HS.url, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(e => ({ ok: false, msg: 'Không kết nối được (' + e.message + ')' }));
+}
+
+/* =====================================================================
+   📝 PHIẾU NHIỆM VỤ – Chép nguyên văn tên kiến thức từ Danh-muc-kien-thuc.md
+   ===================================================================== */
+const KT = {
+  pl: 'Polymer: khái niệm, danh pháp, tính chất, trùng hợp – trùng ngưng; bài toán polymer',
+  cd: 'Chất dẻo, vật liệu composite',
+  to: 'Tơ',
+  cs: 'Cao su, keo dán'
+};
+const LAMTRON = { 2: 'làm tròn đến hàng phần trăm', 3: 'làm tròn đến hàng phần nghìn' };
+function tnQ(o) { const idx = tron(o.pa.map((_, i) => i)); return Object.assign(o, { loai: 'tn', pa: idx.map(i => o.pa[i]), da: idx.indexOf(o.da) }); }
+
+const PHIEU = {
+  'c4-trunghop'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.pl, md: 'Biết', de: 'Chất nào sau đây tham gia được phản ứng <b>trùng hợp</b>?', pa: ['Vinyl chloride (CH₂=CH–Cl)', 'Ethane (CH₃–CH₃)', 'Ethanol (C₂H₅OH)', 'Acetic acid (CH₃COOH)'], da: 0, giai: 'Monomer trùng hợp phải có liên kết bội (như C=C) hoặc vòng kém bền. Vinyl chloride có liên kết C=C.' }),
+      () => tnQ({ kt: KT.cd, md: 'Biết', de: 'Polymer nào sau đây được dùng làm <b>thủy tinh hữu cơ</b>?', pa: ['Poly(methyl methacrylate)', 'Polyethylene', 'Poly(vinyl chloride)', 'Polystyrene'], da: 0, giai: 'Poly(methyl methacrylate) (PMMA) trong suốt, bền, dùng làm thủy tinh hữu cơ.' }),
+      () => tnQ({ kt: KT.to, md: 'Biết', de: 'Tơ nitron (olon) được điều chế bằng phản ứng trùng hợp monomer nào?', pa: ['Acrylonitrile (CH₂=CH–CN)', 'Vinyl chloride (CH₂=CH–Cl)', 'Styrene (C₆H₅–CH=CH₂)', 'Propylene (CH₂=CH–CH₃)'], da: 0, giai: 'nCH₂=CH–CN → (–CH₂–CH(CN)–)ₙ (tơ nitron/olon).' }),
+      () => tnQ({ kt: KT.pl, md: 'Hiểu', de: 'Trong phản ứng trùng hợp với hiệu suất 100%, khối lượng polymer thu được so với khối lượng monomer phản ứng thì:', pa: ['Bằng nhau', 'Nhỏ hơn vì có tách nước', 'Lớn hơn vì có cộng thêm nước', 'Không xác định được'], da: 0, giai: 'Trùng hợp không giải phóng phân tử nhỏ nên khối lượng được bảo toàn: m polymer = m monomer phản ứng.' })
+    ]).slice(0, 2).forEach(f => qs.push(f()));
+    const k3 = pick(['PE', 'PVC', 'PS', 'PP']), D3 = TH_DATA[k3], n3 = rnd(500, 3000, 100), M3 = n3 * D3.M;
+    qs.push({ kt: KT.pl, md: 'Vận dụng', loai: 'so', lam: 0, dv: 'mắt xích', de: 'Một mẫu ' + D3.ten + ' có phân tử khối trung bình là ' + M3.toFixed(M3 % 1 ? 1 : 0) + '. Hệ số polymer hóa (số mắt xích) của mẫu này là bao nhiêu? (M mắt xích = ' + D3.M + ')', da: n3, giai: 'n = M polymer / M mắt xích = ' + M3.toFixed(M3 % 1 ? 1 : 0) + ' / ' + D3.M + ' = <b>' + n3 + '</b>.' });
+    const k4 = pick(['PE', 'PVC', 'PS', 'PP']), m4 = rnd(2, 20, 1), H4 = pick([60, 70, 75, 80, 85, 90]), r4 = tinhTH({ pl: k4, mMono: m4, H: H4, T: 100, Mpoly: 28000 });
+    qs.push({ kt: KT.pl, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'kg', de: 'Trùng hợp ' + m4 + ' kg ' + TH_DATA[k4].mono + ' với hiệu suất ' + H4 + '%. Khối lượng ' + TH_DATA[k4].ten + ' thu được là bao nhiêu kg? (' + LAMTRON[2] + ')', da: r4.mPoly, giai: 'Trùng hợp không tách phân tử nhỏ nên m polymer = m monomer × H = ' + m4 + ' × ' + H4 + '% = <b>' + so(r4.mPoly, 2) + ' kg</b>.' });
+    return qs;
+  },
+  'c4-trungngung'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.to, md: 'Biết', de: 'Tơ nylon-6,6 được điều chế bằng phản ứng trùng ngưng giữa:', pa: ['Hexamethylenediamine và adipic acid', 'Ethylene glycol và terephthalic acid', 'Acrylonitrile và buta-1,3-diene', 'Caprolactam và nước'], da: 0, giai: 'nH₂N–[CH₂]₆–NH₂ + nHOOC–[CH₂]₄–COOH → nylon-6,6 + 2nH₂O.' }),
+      () => tnQ({ kt: KT.pl, md: 'Hiểu', de: 'Điều kiện cần để một chất tham gia phản ứng <b>trùng ngưng</b> là phân tử phải có:', pa: ['Ít nhất hai nhóm chức có khả năng phản ứng', 'Liên kết đôi C=C', 'Vòng kém bền', 'Nguyên tử halogen'], da: 0, giai: 'Monomer trùng ngưng phải có ít nhất hai nhóm chức có khả năng phản ứng (như –COOH, –NH₂, –OH) để nối mạch và tách phân tử nhỏ.' }),
+      () => tnQ({ kt: KT.to, md: 'Biết', de: 'Tơ lapsan (poly(ethylene terephthalate)) thuộc loại tơ nào?', pa: ['Tơ polyester', 'Tơ polyamide', 'Tơ thiên nhiên', 'Tơ bán tổng hợp'], da: 0, giai: 'Mắt xích của PET chứa nhóm ester –COO– nên tơ lapsan là tơ polyester.' }),
+      () => tnQ({ kt: KT.pl, md: 'Hiểu', de: 'Khác với phản ứng trùng hợp, phản ứng trùng ngưng luôn:', pa: ['Giải phóng phân tử nhỏ (thường là H₂O)', 'Cần monomer có liên kết C=C', 'Tạo polymer có khối lượng bằng tổng khối lượng monomer', 'Chỉ dùng một loại monomer'], da: 0, giai: 'Trùng ngưng là quá trình kết hợp nhiều monomer thành polymer đồng thời giải phóng các phân tử nhỏ như H₂O.' })
+    ]).slice(0, 2).forEach(f => qs.push(f()));
+    const k3 = pick(['N66', 'PET']), D3 = TN_DATA[k3], n3 = rnd(0.1, 0.5, 0.05), H3 = pick([70, 75, 80, 90, 100]), r3 = tinhTN({ pl: k3, n1: n3, n2: n3, H: H3, T: 200 });
+    qs.push({ kt: KT.pl, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Trùng ngưng ' + so(n3, 2) + ' mol ' + D3.m1.split(' (')[0] + ' với ' + so(n3, 2) + ' mol ' + D3.m2.split(' (')[0] + ' (hiệu suất ' + H3 + '%) tạo ' + D3.ten.split(' (')[0] + ' (M mắt xích = ' + D3.Mpoly + '). Khối lượng polymer thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mPoly, giai: 'n mắt xích = ' + so(n3, 2) + ' × ' + H3 + '% = ' + so(r3.nPu, 4) + ' mol → m = ' + so(r3.nPu, 4) + ' × ' + D3.Mpoly + ' = <b>' + so(r3.mPoly, 2) + ' g</b>.' });
+    const n4a = rnd(0.1, 0.4, 0.05), n4b = rnd(0.1, 0.4, 0.05), r4 = tinhTN({ pl: 'N66', n1: n4a, n2: n4b, H: 100, T: 200 });
+    qs.push({ kt: KT.pl, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(n4a, 2) + ' mol hexamethylenediamine phản ứng trùng ngưng với ' + so(n4b, 2) + ' mol adipic acid (hiệu suất 100%). Khối lượng nước tách ra là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mH2O, giai: 'Tỉ lệ 1:1 nên n mắt xích = min(' + so(n4a, 2) + ', ' + so(n4b, 2) + ') = ' + so(r4.nPu, 2) + ' mol. Mỗi mắt xích tách 2 H₂O → m H₂O = 2 × ' + so(r4.nPu, 2) + ' × 18 = <b>' + so(r4.mH2O, 2) + ' g</b>.' });
+    return qs;
+  },
+  'c4-mo'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.cs, md: 'Biết', de: 'Lưu hóa cao su thiên nhiên bằng lưu huỳnh tạo ra các cầu nối nào giữa các mạch polymer?', pa: ['Cầu nối disulfide –S–S–', 'Liên kết amide –CO–NH–', 'Liên kết ester –COO–', 'Liên kết hydrogen'], da: 0, giai: 'Khi lưu hóa, các cầu nối –S–S– nối các mạch polyisoprene thành mạng không gian.' }),
+      () => tnQ({ kt: KT.cs, md: 'Hiểu', de: 'So với cao su chưa lưu hóa, cao su lưu hóa:', pa: ['Đàn hồi tốt hơn, bền nhiệt hơn, khó tan hơn', 'Dễ tan trong xăng hơn', 'Dính và mềm hơn khi trời nóng', 'Không còn tính đàn hồi'], da: 0, giai: 'Cấu trúc mạng không gian làm cao su lưu hóa đàn hồi, bền cơ học và bền nhiệt hơn, khó tan hơn.' }),
+      () => tnQ({ kt: KT.to, md: 'Hiểu', de: 'Không nên giặt quần áo bằng tơ nylon trong nước xà phòng có độ kiềm cao hoặc là ủi quá nóng vì:', pa: ['Liên kết amide trong tơ dễ bị thủy phân và tơ kém bền nhiệt', 'Tơ nylon tan trong nước', 'Tơ nylon có liên kết C=C dễ bị oxi hóa', 'Tơ nylon là tơ thiên nhiên'], da: 0, giai: 'Nylon là tơ polyamide: nhóm –CO–NH– bị thủy phân trong môi trường kiềm/acid, tơ cũng kém bền với nhiệt.' }),
+      () => tnQ({ kt: KT.cd, md: 'Hiểu', de: 'PE, PVC có thể nấu chảy để tái chế nhiều lần vì chúng là:', pa: ['Chất dẻo nhiệt dẻo (không có cấu trúc mạng không gian)', 'Chất dẻo nhiệt rắn', 'Polymer có cấu trúc mạng không gian', 'Polymer thiên nhiên'], da: 0, giai: 'Chất dẻo nhiệt dẻo mềm ra khi đun nóng và đóng rắn khi để nguội, nên tái chế được.' }),
+      () => tnQ({ kt: KT.cd, md: 'Biết', de: 'Polymer nào sau đây <b>không</b> bị thủy phân khi đun nóng với dung dịch NaOH?', pa: ['Polyethylene', 'Tơ nylon-6,6', 'Poly(ethylene terephthalate)', 'Poly(vinyl acetate)'], da: 0, giai: 'PE có mạch chính chỉ gồm liên kết C–C, không có nhóm amide hay ester nên không bị thủy phân.' })
+    ]).slice(0, 3).forEach(f => qs.push(f()));
+    const m4 = rnd(22.6, 113, 22.6), r4 = tinhMO({ pl: 'Nylon66', tn: 'ThuyPhan', m: m4 });
+    qs.push({ kt: KT.to, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Thủy phân hoàn toàn ' + so(m4, 1) + ' gam tơ nylon-6,6 (M mắt xích = 226) bằng dung dịch NaOH dư, đun nóng. Tổng khối lượng hexamethylenediamine (M = 116) và sodium adipate (M = 190) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mSP, giai: 'n mắt xích = ' + so(m4, 1) + ' / 226 = ' + so(m4 / 226, 3) + ' mol. Mỗi mắt xích + 2NaOH → 1 diamine + 1 sodium adipate → m = ' + so(m4 / 226, 3) + ' × (116 + 190) = <b>' + so(r4.mSP, 2) + ' g</b>.' });
+    return qs;
+  }
+};
+const TEN_TRAM = { 'c4-trunghop': '🔗 Phản ứng Trùng hợp', 'c4-trungngung': '💧 Phản ứng Trùng ngưng', 'c4-mo': '🏭 Phòng mở (Vật liệu Polymer)' };
+const PH = { tram: null, qs: null, xong: false };
+function chamCau(q, tl) {
+  if (q.loai === 'tn') return tl === q.da;
+  const x = parseFloat(String(tl == null ? '' : tl).replace(',', '.').trim());
+  if (!isFinite(x)) return false;
+  return Math.abs(x - q.da) <= Math.max(Math.abs(q.da) * 0.02, 0.5 * Math.pow(10, -q.lam) + 1e-9);
+}
+function vePhieuChon() {
+  PH.tram = null; PH.qs = null;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<p class="sub" style="margin-bottom:10px">Chọn một trạm. Em nên thử trạm đó trước rồi mới làm phiếu. Số liệu mỗi lần làm khác nhau; nộp xong có lời giải chi tiết. ' + (LUU_DUOC ? 'Mỗi lần nộp được ghi vào sổ lớp.' : '<b>Kết quả không lưu</b> (chưa vào từ Tài khoản HS).') + '</p><div class="phieuChon"></div>';
+  const g = b.querySelector('.phieuChon');
+  Object.keys(TEN_TRAM).forEach(k => { const x = document.createElement('button'); x.innerHTML = '<b>' + TEN_TRAM[k] + '</b><span>4 câu: trắc nghiệm và điền số</span>'; x.onclick = () => batDauPhieu(k); g.appendChild(x); });
+}
+function batDauPhieu(tram) {
+  PH.tram = tram; PH.qs = PHIEU[tram](); PH.xong = false;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<div class="hangNut" style="margin-top:0"><button class="nut" id="phLai">◀ Chọn trạm khác</button></div><h3 style="margin-top:10px">' + TEN_TRAM[tram] + '</h3><div id="phCau"></div><div class="hangNut"><button class="nut chinh" id="phNop">Nộp phiếu</button></div><div id="phKQ"></div>';
+  $('phLai').onclick = vePhieuChon;
+  const box = $('phCau');
+  PH.qs.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'cau'; d.id = 'cau' + i;
+    let h = '<div><span class="so">Câu ' + (i + 1) + '.</span> <span class="de">' + q.de + '</span></div><div class="nhanKT">Kiến thức: ' + esc(q.kt) + ' · Mức độ: ' + q.md + '</div>';
+    if (q.loai === 'tn') h += q.pa.map((p, j) => '<label class="pa"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + 'ABCD'[j] + '.</b> ' + p + '</span></label>').join('');
+    else h += '<div style="margin-top:6px"><input class="soNhap" inputmode="decimal" autocomplete="off" placeholder="Nhập số (dấu chấm)" id="so' + i + '"> ' + (q.dv || '') + '</div>';
+    h += '<div class="kqCau"></div><div class="giai"><b>Lời giải:</b> ' + q.giai + '</div>';
+    d.innerHTML = h; box.appendChild(d);
+  });
+  $('phNop').onclick = nopPhieu;
+  window.scrollTo(0, 0);
+}
+function nopPhieu() {
+  if (PH.xong) return;
+  const tl = PH.qs.map((q, i) => { if (q.loai === 'tn') { const c = document.querySelector('input[name=q' + i + ']:checked'); return c ? +c.value : null; } return $('so' + i).value.trim(); });
+  const thieu = tl.filter(x => x === null || x === '').length;
+  if (thieu && !confirm('Em còn ' + thieu + ' câu chưa trả lời. Vẫn nộp?')) return;
+  PH.xong = true;
+  let dung = 0; const ct = [];
+  PH.qs.forEach((q, i) => {
+    const ok = chamCau(q, tl[i]); if (ok) dung++;
+    const d = $('cau' + i); d.classList.add('xong');
+    const k = d.querySelector('.kqCau'); k.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng' + (q.loai === 'so' ? ' – đáp án: ' + so(q.da, q.lam) + ' ' + (q.dv || '') : ' – đáp án: ' + 'ABCD'[q.da]); k.style.color = ok ? 'var(--ok)' : 'var(--sai)';
+    if (q.loai === 'tn') d.querySelectorAll('label.pa').forEach((l, j) => { if (j === q.da) l.classList.add('dung'); else if (j === tl[i]) l.classList.add('sai'); l.querySelector('input').disabled = true; });
+    else $('so' + i).disabled = true;
+    ct.push({ c: i + 1, kt: q.kt, md: q.md, d: ok ? 1 : 0, tl: tl[i] == null ? '' : (q.loai === 'tn' ? 'ABCD'[tl[i]] : String(tl[i]).slice(0, 12)), da: q.loai === 'tn' ? 'ABCD'[q.da] : so(q.da, q.lam) });
+  });
+  $('phNop').disabled = true;
+  const kq = $('phKQ');
+  kq.innerHTML = '<div class="diem">Em đúng ' + dung + '/' + PH.qs.length + ' câu</div><div class="trangThai" id="phTT">' + (LUU_DUOC ? 'Đang ghi vào sổ lớp…' : 'Kết quả không lưu (chưa vào từ Tài khoản HS).') + '</div><div class="hangNut"><button class="nut chinh" id="phMoi">Làm phiếu mới (số liệu khác)</button><button class="nut" id="phIn">🖨 In phiếu</button></div>';
+  $('phMoi').onclick = () => batDauPhieu(PH.tram); $('phIn').onclick = () => window.print();
+  guiSo(PH.tram, dung, PH.qs.length, JSON.stringify(ct).slice(0, 2000)).then(j => {
+    const t = $('phTT'); if (!t || j.khongLuu) return;
+    t.textContent = j.ok ? '✓ Đã ghi vào sổ lớp.' : '⚠️ Chưa ghi được vào sổ: ' + (j.msg || 'lỗi');
+    t.style.color = j.ok ? 'var(--ok)' : 'var(--sai)';
+  });
+  kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   KHỞI ĐỘNG + VÒNG HOẠT HÌNH
+   ===================================================================== */
+let TRAM = 'c4-trunghop';
+function moTram(k) {
+  TRAM = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tram').forEach(s => s.classList.toggle('on', s.id === 't-' + k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => moTram(b.dataset.t));
+initTH(); initTN(); initMO(); vePhieuChon();
+if (/^#(c4-trunghop|c4-trungngung|c4-mo|phieu)$/.test(location.hash)) moTram(location.hash.slice(1));
+function vong(now) {
+  if (!document.hidden) {
+    if (TRAM === 'c4-trunghop') { THX.tg.buoc(now); THX.cc.frame(now); }
+    else if (TRAM === 'c4-trungngung') { TNX.tg.buoc(now); TNX.cc.frame(now); }
+    else if (TRAM === 'c4-mo') { MOX.tg.buoc(now); MOX.cc.frame(now); }
+  }
+  requestAnimationFrame(vong);
+}
+requestAnimationFrame(vong);
+</script>
+</body>
+</html>

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Phòng thí nghiệm ảo · Chương 3: Hợp chất chứa nitrogen</title>
+<style>
+:root{--ink:#172033;--sub:#5b6b82;--pri:#1f5fbf;--nen:#f3f7fc;--vien:#dce6f3;--ok:#15803d;--sai:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--nen);padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.dau{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 10px rgba(23,32,51,.05)}
+.dauTren{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;max-width:1180px;margin:0 auto}
+.dauTren b{display:block;font-size:16px}
+.dauTren small{color:var(--sub);font-size:12.5px}
+.ve{text-decoration:none;color:var(--pri);font-weight:600;border:1px solid var(--vien);border-radius:10px;padding:6px 10px;white-space:nowrap;font-size:13.5px}
+.hsBan{max-width:1180px;margin:0 auto;padding:0 12px;font-size:13px;color:var(--sub)}
+.hsBan .canh{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:3px 8px;display:inline-block;margin:2px 0}
+.tab{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.tram{display:none}
+.tram.on{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.tram.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tram.on.mot{grid-template-columns:1fr}}
+.cot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:12px;min-width:0}
+.the h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.the h3 small{font-weight:400;color:var(--sub);font-size:12.5px}
+.mp svg{width:100%;height:auto;display:block;background:linear-gradient(#f8fbff,#eef4fb);border-radius:10px;touch-action:pan-y}
+.tg{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tg input{flex:1;min-width:0}
+.tg span{font-variant-numeric:tabular-nums;font-size:13px;min-width:7.5em;text-align:right}
+.play{border:0;background:var(--pri);color:#fff;border-radius:10px;width:40px;height:34px;font-size:15px;flex:0 0 auto}
+.hienTuong{margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.hienTuong b{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.ctl{grid-template-columns:1fr 1fr}}
+.o{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.o .nhan{display:flex;justify-content:space-between;gap:6px;color:var(--sub)}
+.o .nhan b{color:var(--ink);font-variant-numeric:tabular-nums}
+.o select{border:1px solid var(--vien);border-radius:9px;padding:7px 8px;background:#fff;font-size:14px;width:100%}
+.o.rong{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.kq{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.kq .dong{display:flex;flex-wrap:wrap;gap:4px 10px}
+.kq .pt{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f6f9fe;border-radius:8px;padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.kq .so{font-variant-numeric:tabular-nums;font-weight:700}
+.kq .loi{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td,.bang th{border-bottom:1px solid #e8eef7;padding:4px 6px;text-align:left;vertical-align:top}
+.bang th{color:var(--sub);font-weight:600}
+.bang td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip button{border:1px solid var(--vien);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip button.on{background:#e8f0fc;border-color:var(--pri);color:var(--pri);font-weight:600}
+.dt svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dt .chuGiai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:2px}
+.dt .chuGiai span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dt .doc{font-size:12.5px;background:#f6f9fe;border-radius:8px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.dt .goiY{font-size:12px;color:var(--sub);margin-top:4px}
+.nut{border:1px solid var(--vien);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
+.nut.chinh{background:var(--pri);border-color:var(--pri);color:#fff}
+.hangNut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e8eef7;border-radius:10px}
+.cc .ccChu{font-size:13.5px;margin-top:6px;min-height:3em}
+.cc .ccNut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cc .ccNut span{font-size:13px;color:var(--sub)}
+.vid a.btnV{display:inline-block;text-decoration:none;background:#b91c1c;color:#fff;font-weight:700;border-radius:10px;padding:8px 13px;font-size:14px}
+.ghichu{font-size:12.5px;color:var(--sub)}
+.ghichu ul{padding-left:18px}
+.phieuChon{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.phieuChon{grid-template-columns:1fr 1fr 1fr}}
+.phieuChon button{text-align:left;border:1px solid var(--vien);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.phieuChon button b{font-size:16px}
+.phieuChon button span{font-size:13px;color:var(--sub)}
+.cau{border:1px solid var(--vien);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.cau .so{font-weight:700;color:var(--pri)}
+.cau .nhanKT{font-size:12px;color:var(--sub);margin-top:2px}
+.cau .de{margin:6px 0}
+.cau label.pa{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaf4;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:14px}
+.cau label.pa input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--pri)}
+.cau label.pa.dung{border-color:var(--ok);background:#f0fdf4}
+.cau label.pa.sai{border-color:var(--sai);background:#fef2f2}
+.cau input.soNhap{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:16px;width:12em;max-width:100%}
+.cau .giai{display:none;margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.cau.xong .giai{display:block}
+.cau .kqCau{font-weight:700;margin-top:6px;display:none}
+.cau.xong .kqCau{display:block}
+.diem{font-size:18px;font-weight:800;margin:10px 0 4px}
+.trangThai{font-size:13px;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+@media print{
+  .dau,.tg,.play,.chip,.hangNut,.ccNut,.vid,.ctl,input[type=range]{display:none!important}
+  body{background:#fff}
+  .the{border:1px solid #999;break-inside:avoid}
+  .dt .ln{stroke:#000!important}
+  .dt .mk{stroke:#000!important;fill:#fff!important}
+  .dt .chuGiai svg *{stroke:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dauTren"><a class="ve" id="veTK" href="XEM-LAI.html">◀ Tài khoản</a><div><b>🧪 Phòng thí nghiệm ảo</b><small>Hóa 12 · Chương 3: Hợp chất chứa nitrogen (Bài 7, 8, 9)</small></div></div>
+  <div class="hsBan" id="hsBan"></div>
+  <nav class="tab" id="tabs">
+    <button data-t="c3-amine" class="on">🧪 Tính chất Amine</button>
+    <button data-t="c3-aminoacid">⚖️ Amino acid</button>
+    <button data-t="c3-mo">🧬 Phòng mở (Peptide &amp; Protein)</button>
+    <button data-t="phieu">📝 Phiếu nhiệm vụ</button>
+  </nav>
+</header>
+<main>
+<!-- ======================= TRẠM 1: TÍNH CHẤT AMINE ======================= -->
+<section class="tram on" id="t-c3-amine">
+  <div class="cot">
+    <div class="the mp"><svg id="amSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="amPlay" aria-label="Chạy">▶</button><input type="range" id="amT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="amTtxt"></span></div>
+      <div class="hienTuong" id="amHT"></div>
+    </div>
+    <div class="the"><h3>Chọn thí nghiệm Amine <small>kéo thanh trượt để đổi số liệu</small></h3><div class="ctl" id="amCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="amKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian</h3><div class="dt" id="amDT1"></div>
+      <div class="hangNut"><button class="nut" id="amLuu">📌 Lưu đường để so sánh</button><button class="nut" id="amXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng sản phẩm theo số mol thuốc thử <small>có điểm gãy</small></h3><div class="dt" id="amDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="amCC"></div></div>
+    <div class="the vid"><a class="btnV" id="amVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Các alkylamine (methylamine, ethylamine, dimethylamine) có tính base mạnh hơn NH₃, làm quỳ tím hóa xanh và phenolphthalein hóa hồng.</li>
+      <li>Aniline (C₆H₅NH₂) có tính base rất yếu (do vòng benzene hút electron), ít tan trong nước, không làm đổi màu quỳ tím nhưng vẫn tác dụng với dung dịch HCl tạo muối tan.</li>
+      <li>Aniline tác dụng với nước Br₂ ngay ở nhiệt độ thường tạo kết tủa trắng 2,4,6-tribromoaniline (tỉ lệ 1:3); các alkylamine không phản ứng với nước Br₂.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 2: AMINO ACID ======================= -->
+<section class="tram" id="t-c3-aminoacid">
+  <div class="cot">
+    <div class="the mp"><svg id="aaSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="aaPlay" aria-label="Chạy">▶</button><input type="range" id="aaT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="aaTtxt"></span></div>
+      <div class="hienTuong" id="aaHT"></div>
+    </div>
+    <div class="the"><h3>Chọn thí nghiệm Amino acid</h3><div class="ctl" id="aaCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="aaKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian</h3><div class="dt" id="aaDT1"></div>
+      <div class="hangNut"><button class="nut" id="aaLuu">📌 Lưu đường để so sánh</button><button class="nut" id="aaXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng muối theo số mol HCl / NaOH <small>có điểm gãy</small></h3><div class="dt" id="aaDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="aaCC"></div></div>
+    <div class="the vid"><a class="btnV" id="aaVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Amino acid có tính chất lưỡng tính: nhóm -NH₂ phản ứng với acid (HCl), nhóm -COOH phản ứng với base (NaOH).</li>
+      <li>Ảnh hưởng đến quỳ tím: Glycine, Alanine, Valine (1 -NH₂, 1 -COOH) không làm đổi màu quỳ tím; Lysine (2 -NH₂, 1 -COOH) làm quỳ tím hóa xanh; Glutamic acid (1 -NH₂, 2 -COOH) làm quỳ tím hóa đỏ.</li>
+      <li>Phản ứng trung hòa xảy ra nhanh và hoàn toàn ở nhiệt độ thường.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 3: PHÒNG MỞ (PEPTIDE & PROTEIN) ======================= -->
+<section class="tram" id="t-c3-mo">
+  <div class="cot">
+    <div class="the mp"><svg id="moSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="moPlay" aria-label="Chạy">▶</button><input type="range" id="moT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="moTtxt"></span></div>
+      <div class="hienTuong" id="moHT"></div>
+    </div>
+    <div class="the"><h3>Phòng mở: Phản ứng của Peptide &amp; Protein</h3><div class="ctl" id="moCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="moKQ"></div></div>
+    <div class="the"><h3>Đồ thị tiến trình phản ứng theo thời gian</h3><div class="dt" id="moDT1"></div>
+      <div class="hangNut"><button class="nut" id="moLuu">📌 Lưu đường để so sánh</button><button class="nut" id="moXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng sản phẩm theo số mol Peptide</h3><div class="dt" id="moDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="moCC"></div></div>
+    <div class="the vid"><a class="btnV" id="moVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Phản ứng màu biuret: các peptide có từ 2 liên kết peptide trở lên (tripeptide trở lên) và protein tác dụng với Cu(OH)₂ trong môi trường kiềm tạo phức chất màu tím đặc trưng. Dipeptide (chỉ có 1 liên kết peptide) không có phản ứng này.</li>
+      <li>Thủy phân hoàn toàn peptide trong môi trường acid hoặc kiềm thu được hỗn hợp các α-amino acid (hoặc muối của chúng).</li>
+      <li>Protein (như lòng trắng trứng - albumin) bị đông tụ khi đun nóng hoặc khi thêm acid, base, muối kim loại nặng.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= PHIẾU NHIỆM VỤ ======================= -->
+<section class="tram mot" id="t-phieu">
+  <div class="the" id="phieuThe">
+    <h3>📝 Phiếu nhiệm vụ <small>mỗi phiếu 4 câu, số liệu ngẫu nhiên, chấm tự động</small></h3>
+    <div id="phieuNoiDung"></div>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   PHÒNG THÍ NGHIỆM ẢO – Hóa 12 KNTT, Chương 3: Hợp chất chứa nitrogen
+   Số thập phân dùng dấu chấm · V khí đkc = 24.79 L/mol · F = 96500 C/mol
+   ===================================================================== */
+const F = 96500, VM = 24.79;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- Tiện ích (giữ nguyên từ file mẫu) ---------- */
+function so(x, d) { if (!isFinite(x)) return '–'; const v = Math.abs(x) < 1e-12 ? 0 : x; return v.toFixed(d); }
+function soG(x) { if (!isFinite(x)) return '–'; const a = Math.abs(x); return a >= 100 ? x.toFixed(1) : a >= 10 ? x.toFixed(2) : a >= 0.1 ? x.toFixed(3) : a === 0 ? '0' : x.toFixed(4); }
+function hs(x) { return x === 1 ? '' : String(x); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 11, 'text-anchor': 'middle', fill: '#172033' }, attrs || {}), parent); t.textContent = s; return t; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b, buoc) { const n = Math.round((b - a) / buoc); return +(a + buoc * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function tron(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mauDD(ion) {
+  const MAU_ION = { Xanh: '37,99,235', Hong: '236,72,153', Do: '220,38,38', Br2: '217,119,6', Tim: '126,34,206' };
+  let best = null, c = 0;
+  for (const k in MAU_ION) if ((ion[k] || 0) > c + 1e-9) { c = ion[k]; best = k; }
+  if (!best) return 'rgba(190,225,250,.45)';
+  return 'rgba(' + MAU_ION[best] + ',' + (0.18 + 0.72 * Math.min(1, c)).toFixed(3) + ')';
+}
+
+/* =====================================================================
+   DỮ LIỆU CHƯƠNG 3: AMINE – AMINO ACID – PEPTIDE – PROTEIN (SGK KNTT)
+   ===================================================================== */
+const AMINE = {
+  MeNH2: { ten: 'Methylamine', ct: 'CH₃NH₂', M: 31, bac: 1, quy: 'xanh', phenol: 'hồng', br2: false, muoiHCl: 'CH₃NH₃Cl', Mmuoi: 67.5, ion: 'CH₃NH₃⁺' },
+  EtNH2: { ten: 'Ethylamine', ct: 'C₂H₅NH₂', M: 45, bac: 1, quy: 'xanh', phenol: 'hồng', br2: false, muoiHCl: 'C₂H₅NH₃Cl', Mmuoi: 81.5, ion: 'C₂H₅NH₃⁺' },
+  DiMeNH: { ten: 'Dimethylamine', ct: '(CH₃)₂NH', M: 45, bac: 2, quy: 'xanh', phenol: 'hồng', br2: false, muoiHCl: '(CH₃)₂NH₂Cl', Mmuoi: 81.5, ion: '(CH₃)₂NH₂⁺' },
+  Anilin: { ten: 'Aniline', ct: 'C₆H₅NH₂', M: 93, bac: 1, quy: 'không đổi màu', phenol: 'không đổi màu', br2: true, muoiHCl: 'C₆H₅NH₃Cl', Mmuoi: 129.5 }
+};
+
+const AA = {
+  Gly: { ten: 'Glycine', ct: 'H₂N–CH₂–COOH', M: 75, nNH2: 1, nCOOH: 1, quy: 'không đổi màu', muoiHCl: 'ClH₃N–CH₂–COOH', muoiNa: 'H₂N–CH₂–COONa' },
+  Ala: { ten: 'Alanine', ct: 'H₂N–CH(CH₃)–COOH', M: 89, nNH2: 1, nCOOH: 1, quy: 'không đổi màu', muoiHCl: 'ClH₃N–CH(CH₃)–COOH', muoiNa: 'H₂N–CH(CH₃)–COONa' },
+  Val: { ten: 'Valine', ct: '(CH₃)₂CH–CH(NH₂)–COOH', M: 117, nNH2: 1, nCOOH: 1, quy: 'không đổi màu', muoiHCl: '(CH₃)₂CH–CH(NH₃Cl)–COOH', muoiNa: '(CH₃)₂CH–CH(NH₂)–COONa' },
+  Lys: { ten: 'Lysine', ct: 'H₂N–(CH₂)₄–CH(NH₂)–COOH', M: 146, nNH2: 2, nCOOH: 1, quy: 'xanh', muoiHCl: '(ClH₃N)₂C₅H₉COOH', muoiNa: '(H₂N)₂C₅H₉COONa' },
+  Glu: { ten: 'Glutamic acid', ct: 'HOOC–(CH₂)₂–CH(NH₂)–COOH', M: 147, nNH2: 1, nCOOH: 2, quy: 'đỏ', muoiHCl: 'ClH₃N–C₃H₅(COOH)₂', muoiNa: 'H₂N–C₃H₅(COONa)₂' }
+};
+
+/* =====================================================================
+   ENGINE 1: TÍNH CHẤT AMINE
+   p = { am, tt ('HCl'|'Br2'|'Quy'), nA (mol), nTT (mol) }
+   ===================================================================== */
+function tinhAM(p) {
+  const A = AMINE[p.am];
+  const r = { A, p, coPU: false, pt: '', mSP: 0, nSP: 0, tenSP: '', nADu: p.nA, nTTDu: p.nTT, lyDo: '' };
+  if (p.tt === 'HCl') {
+    r.coPU = true;
+    const nPu = Math.min(p.nA, p.nTT);
+    r.nSP = nPu; r.mSP = nPu * A.Mmuoi; r.tenSP = 'Muối ' + A.muoiHCl;
+    r.nADu = Math.max(0, p.nA - nPu); r.nTTDu = Math.max(0, p.nTT - nPu);
+    r.pt = A.ct + ' + HCl → ' + A.muoiHCl;
+  } else if (p.tt === 'Br2') {
+    if (!A.br2) {
+      r.lyDo = A.ten + ' là alkylamine (không có vòng benzene) nên không tham gia phản ứng thế với nước bromine ở điều kiện thường.';
+      r.pts = [[0, 0, 0], [30, 0, 0]]; r.tEnd = 30; return r;
+    }
+    r.coPU = true;
+    const nPu = Math.min(p.nA, p.nTT / 3);
+    r.nSP = nPu; r.mSP = nPu * 330; r.tenSP = 'Kết tủa trắng 2,4,6-tribromoaniline';
+    r.nADu = Math.max(0, p.nA - nPu); r.nTTDu = Math.max(0, p.nTT - 3 * nPu);
+    r.pt = 'C₆H₅NH₂ + 3Br₂ → C₆H₂Br₃NH₂↓ (trắng) + 3HBr';
+  } else {
+    r.coPU = true;
+    r.pt = A.quy === 'xanh' ? A.ct + ' + H₂O ⇌ ' + A.ion + ' + OH⁻' : 'C₆H₅NH₂ có tính base rất yếu, không làm đổi màu quỳ tím.';
+    r.tenSP = 'Quỳ tím ' + A.quy; r.mSP = 0;
+  }
+  const tEnd = 30, pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-0.15 * t); pts.push([t, r.mSP * f, f]); }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ENGINE 2: AMINO ACID
+   p = { aa, tt ('HCl'|'NaOH'), nA (mol), nTT (mol) }
+   ===================================================================== */
+function tinhAA(p) {
+  const A = AA[p.aa];
+  const tl = p.tt === 'HCl' ? A.nNH2 : A.nCOOH;
+  const nPu = Math.min(p.nA, p.nTT / tl);
+  const Mmuoi = p.tt === 'HCl' ? (A.M + 36.5 * A.nNH2) : (A.M + 22 * A.nCOOH);
+  const mMuoi = nPu * Mmuoi;
+  const nADu = Math.max(0, p.nA - nPu);
+  const nTTDu = Math.max(0, p.nTT - nPu * tl);
+  const pt = p.tt === 'HCl'
+    ? A.ct + ' + ' + hs(tl) + 'HCl → ' + A.muoiHCl
+    : A.ct + ' + ' + hs(tl) + 'NaOH → ' + A.muoiNa + ' + ' + hs(tl) + 'H₂O';
+  const tEnd = 30, pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-0.15 * t); pts.push([t, mMuoi * f, f]); }
+  return { A, p, tl, nPu, Mmuoi, mMuoi, nADu, nTTDu, pt, pts, tEnd };
+}
+
+/* =====================================================================
+   ENGINE 3: PHÒNG MỞ (PEPTIDE & PROTEIN)
+   ===================================================================== */
+const MO_C = {
+  GlyAla:    { ten: 'Gly-Ala (dipeptide)', M: 146, soLK: 1, soMat: 2, biuret: false, dongTu: false, MspNaOH: 97 + 111 },
+  GlyAlaGly: { ten: 'Gly-Ala-Gly (tripeptide)', M: 203, soLK: 2, soMat: 3, biuret: true, dongTu: false, MspNaOH: 97 * 2 + 111 },
+  AlaValGly: { ten: 'Ala-Val-Gly (tripeptide)', M: 245, soLK: 2, soMat: 3, biuret: true, dongTu: false, MspNaOH: 111 + 139 + 97 },
+  Albumin:   { ten: 'Lòng trắng trứng (Albumin - Protein)', M: 0, soLK: 100, soMat: 101, biuret: true, dongTu: true, MspNaOH: 0 }
+};
+const MO_TT = {
+  Biuret: { ten: 'Cu(OH)₂ / OH⁻ (phản ứng màu biuret)' },
+  NaOH:   { ten: 'Dung dịch NaOH dư (đun nóng - thủy phân)' },
+  Nhiet:  { ten: 'Đun nóng (hoặc thêm acid/base mạnh)' }
+};
+function tinhMO(p) {
+  const C = MO_C[p.ch], tt = p.tt, n = p.n;
+  const r = { C, p, coPU: false, pt: '', hienTuong: '', lyDo: '', mSP: 0, tenSP: '', mauSau: '' };
+  if (tt === 'Biuret') {
+    if (C.biuret) {
+      r.coPU = true; r.mauSau = 'Tim';
+      r.pt = C.ten + ' + Cu(OH)₂ / OH⁻ → Phức chất màu tím đặc trưng';
+      r.hienTuong = 'Kết tủa Cu(OH)₂ tan ra, dung dịch chuyển sang <b>màu tím đặc trưng</b> (phản ứng màu biuret).';
+      r.tenSP = 'Phức màu tím'; r.mSP = 0;
+    } else r.lyDo = C.ten + ' là dipeptide (chỉ có 1 liên kết peptide) nên KHÔNG có phản ứng màu biuret với Cu(OH)₂/OH⁻.';
+  } else if (tt === 'NaOH') {
+    r.coPU = true;
+    if (p.ch === 'Albumin') {
+      r.pt = 'Protein + nNaOH → Hỗn hợp muối sodium của các α-amino acid + H₂O (t°)';
+      r.hienTuong = 'Các liên kết peptide bị thủy phân tạo thành hỗn hợp muối của các α-amino acid tan trong nước.';
+      r.tenSP = 'Muối α-amino acid'; r.mSP = 0;
+    } else {
+      r.pt = C.ten.split(' ')[0] + ' + ' + C.soMat + 'NaOH → Muối sodium các α-amino acid + H₂O (t°)';
+      r.hienTuong = 'Thủy phân hoàn toàn ' + C.soLK + ' liên kết peptide, thu được muối sodium của các α-amino acid.';
+      r.tenSP = 'Hỗn hợp muối sodium'; r.mSP = n * C.MspNaOH;
+    }
+  } else if (tt === 'Nhiet') {
+    if (C.dongTu) {
+      r.coPU = true;
+      r.pt = 'Albumin (lỏng, tan) —(t° / H⁺ / OH⁻)→ Albumin đông tụ (kết tủa trắng)';
+      r.hienTuong = 'Lòng trắng trứng bị <b>đông tụ thành khối rắn màu trắng</b> (sự đông tụ protein).';
+      r.tenSP = 'Protein đông tụ'; r.mSP = 0;
+    } else r.lyDo = C.ten + ' là phân tử peptide nhỏ, không bị đông tụ khi đun nóng như protein.';
+  }
+  const tEnd = 40, pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = r.coPU ? (1 - Math.exp(-0.1 * t)) : 0; pts.push([t, (r.mSP || 100) * f, f]); }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ĐỒ THỊ SVG (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const DASH = ['', '8 4', '2 3', '10 3 2 3', '14 5', '5 2 1 2'];
+const MAU_DT = ['#1f5fbf', '#c2410c', '#15803d', '#7c3aed', '#0f766e', '#9d174d'];
+const KH = ['o', 's', 't', 'd', 'x', 'v'];
+function kyHieu(g, k, x, y, mau) {
+  const a = { class: 'mk', stroke: mau, 'stroke-width': 1.4, fill: '#fff' };
+  if (k === 'o') el('circle', Object.assign({ cx: x, cy: y, r: 3.2 }, a), g);
+  else if (k === 's') el('rect', Object.assign({ x: x - 3, y: y - 3, width: 6, height: 6 }, a), g);
+  else if (k === 't') el('path', Object.assign({ d: `M${x},${y - 3.8}L${x + 3.6},${y + 2.8}L${x - 3.6},${y + 2.8}Z` }, a), g);
+  else if (k === 'v') el('path', Object.assign({ d: `M${x},${y + 3.8}L${x + 3.6},${y - 2.8}L${x - 3.6},${y - 2.8}Z` }, a), g);
+  else if (k === 'd') el('path', Object.assign({ d: `M${x},${y - 4}L${x + 4},${y}L${x},${y + 4}L${x - 4},${y}Z` }, a), g);
+  else el('path', Object.assign({ d: `M${x - 3},${y - 3}L${x + 3},${y + 3}M${x + 3},${y - 3}L${x - 3},${y + 3}`, fill: 'none' }, a), g);
+}
+function nice(max) {
+  if (!(max > 0)) return { max: 1, step: 0.2 };
+  const e = Math.pow(10, Math.floor(Math.log10(max / 5))), cands = [1, 2, 2.5, 5, 10];
+  let step = e; for (const c of cands) { if (max / (c * e) <= 6) { step = c * e; break; } }
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+function noiSuy(pts, x) {
+  if (!pts.length) return NaN;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], t = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + t * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+function soTruc(v, step) { const d = Math.min(4, ((+step.toFixed(6)).toString().split('.')[1] || '').length); return (+v.toFixed(6)).toFixed(d); }
+function veDT(box, cfg) {
+  box.innerHTML = '';
+  const W = 360, H = 230, L = 48, R = 12, T = 12, B = 38, pw = W - L - R, ph = H - T - B;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.yTen + ' theo ' + cfg.xTen }, box);
+  let ym = 0, yn = Infinity; cfg.series.forEach(s => s.pts.forEach(p => { if (isFinite(p[1])) { if (p[1] > ym) ym = p[1]; if (p[1] < yn) yn = p[1]; } }));
+  let y0 = 0, ny;
+  if (yn > 0.45 * ym && ym > 0) { const r = nice((ym - yn) * 1.3 || ym * 0.1); y0 = Math.max(0, Math.floor((yn - (ym - yn) * 0.15) / r.step) * r.step); ny = nice(ym - y0); ny.max = Math.ceil((ym - y0) * 1.08 / ny.step) * ny.step; }
+  else ny = nice(ym * 1.08 || 1);
+  const nx = nice(cfg.xMax);
+  const xMax = cfg.xMax, X = x => L + pw * x / xMax, Y = y => T + ph * (1 - (y - y0) / ny.max);
+  const g = el('g', {}, svg);
+  for (let v = y0; v <= y0 + ny.max + 1e-9; v += ny.step) { el('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: '#e5ecf5', 'stroke-width': 1 }, g); txt(g, L - 4, Y(v) + 3.5, soTruc(v, ny.step), { 'text-anchor': 'end', 'font-size': 9.5, fill: '#5b6b82' }); }
+  for (let v = 0; v <= xMax + 1e-9; v += nx.step) { el('line', { x1: X(v), x2: X(v), y1: T + ph, y2: T + ph + 4, stroke: '#7b8aa0' }, g); txt(g, X(v), T + ph + 14, soTruc(v, nx.step), { 'font-size': 9.5, fill: '#5b6b82' }); }
+  el('line', { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  el('line', { x1: L, x2: L, y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  txt(g, L + pw / 2, H - 6, cfg.xTen, { 'font-size': 10.5, 'font-weight': 600 });
+  txt(g, 12, T + ph / 2, cfg.yTen, { 'font-size': 10.5, 'font-weight': 600, transform: `rotate(-90 12 ${T + ph / 2})` });
+  (cfg.marks || []).forEach((m, i) => {
+    if (!(m.x > 0 && m.x <= xMax)) return;
+    el('line', { x1: X(m.x), x2: X(m.x), y1: T, y2: T + ph, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
+    txt(g, X(m.x) + 3, T + 9 + (i % 3) * 11, '▼ ' + m.nhan, { 'text-anchor': X(m.x) > L + pw * 0.62 ? 'end' : 'start', 'font-size': 9, fill: '#475569', dx: X(m.x) > L + pw * 0.62 ? -6 : 0 });
+  });
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, mau = MAU_DT[st % 6];
+    const d = s.pts.filter(p => p[0] <= xMax + 1e-9).map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d, class: 'ln', fill: 'none', stroke: mau, 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6], 'stroke-linejoin': 'round' }, g);
+    const nK = 6; for (let k = 0; k <= nK; k++) { const xx = xMax * (k + (st % 3) * 0.3) / (nK + 0.9); if (xx > xMax) continue; const yy = noiSuy(s.pts, xx); if (isFinite(yy)) kyHieu(g, KH[st % 6], X(xx), Y(yy), mau); }
+  });
+  const cur = el('g', {}, svg);
+  function veCur(x) {
+    cur.innerHTML = '';
+    if (x == null || !isFinite(x)) return;
+    x = Math.max(0, Math.min(xMax, x));
+    el('line', { x1: X(x), x2: X(x), y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.3 }, cur);
+    cfg.series.forEach((s, i) => { const y = noiSuy(s.pts, x); if (isFinite(y)) el('circle', { cx: X(x), cy: Y(y), r: 4, fill: MAU_DT[(s.kieu == null ? i : s.kieu) % 6], stroke: '#fff', 'stroke-width': 1.5 }, cur); });
+    doc.innerHTML = '<b>' + esc(cfg.xTen.replace(/\s*\(.*\)/, '')) + ' = ' + soG(x) + (cfg.xDon ? ' ' + cfg.xDon : '') + '</b>' + (cfg.phu ? ' · ' + cfg.phu(x) : '') + '<br>' +
+      cfg.series.map(s => esc(s.ten) + ': <b>' + soG(noiSuy(s.pts, x)) + '</b>').join(' · ');
+  }
+  const cg = document.createElement('div'); cg.className = 'chuGiai'; box.appendChild(cg);
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, sp = document.createElement('span');
+    const mini = el('svg', { width: 34, height: 12, viewBox: '0 0 34 12' }, sp);
+    el('line', { x1: 1, x2: 33, y1: 6, y2: 6, stroke: MAU_DT[st % 6], 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6] }, mini);
+    kyHieu(mini, KH[st % 6], 17, 6, MAU_DT[st % 6]);
+    sp.appendChild(document.createTextNode(s.ten)); cg.appendChild(sp);
+  });
+  const doc = document.createElement('div'); doc.className = 'doc'; box.appendChild(doc);
+  const gy = document.createElement('div'); gy.className = 'goiY'; gy.textContent = 'Chạm hoặc kéo ngang trên đồ thị để đọc số liệu (đường nét liền, nét đứt, chấm chấm và ký hiệu khác nhau để in đen trắng).'; box.appendChild(gy);
+  let keo = false;
+  const tuX = ev => { const bb = svg.getBoundingClientRect(); return (((ev.clientX - bb.left) / bb.width * W) - L) / pw * xMax; };
+  svg.addEventListener('pointerdown', ev => { keo = true; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  svg.addEventListener('pointermove', ev => { if (!keo && ev.pointerType !== 'mouse') return; if (!keo) return; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  window.addEventListener('pointerup', () => { keo = false; });
+  veCur(cfg.cur);
+  return { veCur };
+}
+function timGay(f, xMax, N) {
+  N = N || 240; const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { xs.push(xMax * i / N); ys.push(f(xMax * i / N)); }
+  const s = []; for (let i = 0; i < N; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const sm = Math.max(1e-12, ...s.map(Math.abs)), gay = [];
+  for (let i = 1; i < N; i++) {
+    if (Math.abs(s[i] - s[i - 1]) > 1e-4 * sm + 1e-12) {
+      const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 1);
+      const s1 = s[a], s2 = s[b], x1 = xs[a], y1 = ys[a], x2 = xs[b], y2 = ys[b];
+      let x = Math.abs(s1 - s2) > 1e-12 ? (y2 - y1 + s1 * x1 - s2 * x2) / (s1 - s2) : xs[i];
+      if (!(x >= xs[i - 1] - 1e-9 && x <= xs[i + 1] + 1e-9)) x = xs[i];
+      if (!gay.length || x - gay[gay.length - 1] > xMax * 0.012) gay.push(x);
+    }
+  }
+  return gay;
+}
+
+/* =====================================================================
+   CƠ CHẾ TỪNG BƯỚC
+   ===================================================================== */
+function CoChe(box) {
+  box.innerHTML = '<svg viewBox="0 0 360 170"></svg><p class="ccChu"></p><div class="ccNut"><button class="nut" data-d="-1">◀ Bước trước</button><span></span><button class="nut chinh" data-d="1">Bước tiếp ▶</button></div>';
+  const svg = box.querySelector('svg'), chu = box.querySelector('.ccChu'), dem = box.querySelector('span');
+  const o = { steps: [], i: 0 };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if (!o.steps.length) return; o.i = (o.i + (+b.dataset.d) + o.steps.length) % o.steps.length; ve(); });
+  function ve() {
+    const s = o.steps[o.i]; if (!s) { chu.textContent = ''; dem.textContent = ''; svg.innerHTML = ''; return; }
+    chu.innerHTML = s.chu; dem.textContent = 'Bước ' + (o.i + 1) + '/' + o.steps.length;
+  }
+  o.set = steps => { const giu = o.steps.length === steps.length ? o.i : 0; o.steps = steps; o.i = Math.min(giu, steps.length - 1); ve(); };
+  function boxPT(g, x, y, w, s, fill) {
+    el('rect', { x: x - w / 2, y: y - 16, width: w, height: 32, rx: 8, fill, stroke: '#475569', 'stroke-width': 1.2 }, g);
+    txt(g, x, y + 4, s, { 'font-size': 11, 'font-weight': 700, fill: '#172033' });
+  }
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  o.frame = now => {
+    const s = o.steps[o.i]; if (!s) return;
+    const p = (now % 3000) / 3000;
+    svg.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: '#fbfdff' }, svg);
+    const g = el('g', {}, svg);
+    if (s.loai === 'ghep') {
+      const dx = lerp(32, 0, Math.min(1, p * 1.4));
+      boxPT(g, 115 - dx, 85, 100, s.trai, '#dbeafe');
+      boxPT(g, 215 + dx, 85, 100, s.phai, '#dcfce7');
+      if (s.phu) txt(g, 180, 145, s.phu, { 'font-size': 10.5, fill: '#15803d', 'font-weight': 600 });
+    } else {
+      boxPT(g, 180, 85, 220, s.trai || 'Không phản ứng', '#f1f5f9');
+    }
+    txt(g, 180, 26, s.tieuDe || '', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+  };
+  return o;
+}
+
+/* =====================================================================
+   ĐIỀU KHIỂN + THANH THỜI GIAN + VIDEO
+   ===================================================================== */
+function taoCtl(box, defs, S, doi) {
+  box.innerHTML = '';
+  defs.forEach(d => {
+    const o = document.createElement('label'); o.className = 'o' + (d.rong ? ' rong' : '');
+    if (d.loai === 'sel') {
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span></span>';
+      const s = document.createElement('select'); d.ds.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); });
+      s.value = S[d.k]; s.onchange = () => { S[d.k] = s.value; doi(d.k); }; o.appendChild(s);
+    } else if (d.loai === 'chk') {
+      o.className = 'chk' + (d.rong ? ' rong' : ''); o.innerHTML = '<input type="checkbox"><span>' + d.ten + '</span>';
+      const c = o.querySelector('input'); c.checked = !!S[d.k]; c.onchange = () => { S[d.k] = c.checked; doi(d.k); };
+    } else {
+      const dec = (String(d.step).split('.')[1] || '').length;
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span><b></b></span><input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
+      const r = o.querySelector('input'), b = o.querySelector('b');
+      r.value = S[d.k]; b.textContent = (+S[d.k]).toFixed(dec) + (d.don ? ' ' + d.don : '');
+      r.oninput = () => { S[d.k] = +r.value; b.textContent = (+r.value).toFixed(dec) + (d.don ? ' ' + d.don : ''); doi(d.k); };
+    }
+    box.appendChild(o);
+  });
+}
+function chip(box, ds, chon, doi) {
+  box.innerHTML = '';
+  ds.forEach(x => { const b = document.createElement('button'); b.textContent = x[1]; b.className = x[0] === chon ? 'on' : ''; b.onclick = () => doi(x[0]); box.appendChild(b); });
+}
+function ThanhTG(idR, idP, idT, tMax, dinhDang, doi) {
+  const r = $(idR), pBtn = $(idP), tx = $(idT), o = { t: 0, max: tMax, chay: false };
+  o.dat = (t, tuNgoai) => { o.t = Math.max(0, Math.min(o.max, t)); r.value = Math.round(o.t / o.max * 1000); tx.textContent = dinhDang(o.t); if (!tuNgoai) doi(o.t); };
+  r.oninput = () => { o.chay = false; pBtn.textContent = '▶'; o.dat(o.max * r.value / 1000); };
+  pBtn.onclick = () => { o.chay = !o.chay; pBtn.textContent = o.chay ? '⏸' : '▶'; if (o.chay && o.t >= o.max - 1e-9) o.dat(0); o.lan = null; };
+  o.buoc = now => { if (!o.chay) { o.lan = null; return; } if (o.lan != null) { const dt = (now - o.lan) / 1000; o.dat(o.t + o.max * dt / 10); if (o.t >= o.max - 1e-9) { o.chay = false; pBtn.textContent = '▶'; } } o.lan = now; };
+  return o;
+}
+const VID = {
+  amine: { ds: [], q: 'thí nghiệm tính base của methylamine anilin tác dụng với nước brom' },
+  aa: { ds: [], q: 'thí nghiệm tính lưỡng tính của amino acid glycine' },
+  mo: { ds: [], q: 'thí nghiệm phản ứng màu biuret của lòng trắng trứng đông tụ protein' }
+};
+function ganVid(a, key) {
+  const v = VID[key], yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), u = id => 'https://www.youtube.com/watch?v=' + id;
+  a.href = v.ds.length ? u(v.ds[0][0]) : yt(v.q);
+  a.textContent = v.ds.length ? '▶ Xem thí nghiệm thật' : '▶ Tìm thí nghiệm thật trên YouTube';
+  let p = a.nextElementSibling; if (!p) { p = document.createElement('div'); a.insertAdjacentElement('afterend', p); }
+  p.style.cssText = 'margin-top:6px;font-size:.8rem;line-height:1.8;color:#475569';
+  p.innerHTML = 'Clip khác: ' + v.ds.slice(1).map(c => '<a href="' + u(c[0]) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap">[' + c[1] + '] ' + esc(c[2]) + '</a>').concat(['<a href="' + yt(v.q) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none">🔎 Tìm thêm</a>']).join(' · ');
+}
+
+/* =====================================================================
+   TRẠM 1: TÍNH CHẤT AMINE
+   ===================================================================== */
+const AM = { am: 'Anilin', tt: 'Br2', nA: 0.05, nTT: 0.2 };
+const AMX = { luu: [] };
+function ctlAM() {
+  taoCtl($('amCtl'), [
+    { k: 'am', ten: 'Chọn Amine', loai: 'sel', ds: Object.keys(AMINE).map(k => [k, AMINE[k].ten + ' (' + AMINE[k].ct + ')']) },
+    { k: 'tt', ten: 'Chọn Thuốc thử', loai: 'sel', ds: [['HCl', 'Dung dịch HCl'], ['Br2', 'Dung dịch nước Br₂'], ['Quy', 'Giấy quỳ tím ẩm']] },
+    { k: 'nA', ten: 'Số mol Amine', min: 0.01, max: 0.2, step: 0.01, don: 'mol' },
+    { k: 'nTT', ten: 'Số mol HCl hoặc Br₂', min: 0.02, max: 0.6, step: 0.02, don: 'mol' }
+  ], AM, () => tinhLaiAM());
+}
+function tinhLaiAM() {
+  AMX.r = tinhAM(AM); AMX.tMax = AMX.r.tEnd;
+  AMX.tg.max = AMX.tMax; AMX.tg.dat(Math.min(AMX.tg.t, AMX.tMax), true);
+  veAM(); veDTAM1(); veDTAM2(); ccAM();
+}
+function veAM() {
+  const r = AMX.r, t = AMX.tg.t, f = r.coPU ? noiSuy(r.pts.map(x => [x[0], x[2]]), t) : 0, svg = $('amSvg'); svg.innerHTML = '';
+  let mau = 'rgba(190,225,250,.55)';
+  if (AM.tt === 'Br2') mau = mauDD({ Br2: r.coPU ? Math.max(0, 1 - f * (1 - r.nTTDu / AM.nTT)) : 1 });
+  el('rect', { x: 146, y: 92, width: 68, height: 108, fill: mau }, svg);
+  if (AM.tt === 'Br2' && r.coPU && f > 0.1) {
+    el('rect', { x: 148, y: 200 - 32 * f, width: 64, height: 32 * f, rx: 6, fill: '#f8fafc', stroke: '#94a3b8' }, svg);
+    txt(svg, 180, 194, '↓ Trắng', { 'font-size': 9.5, 'font-weight': 700, fill: '#334155' });
+  }
+  if (AM.tt === 'Quy') {
+    const mauQuy = r.A.quy === 'xanh' ? '#2563eb' : '#a855f7';
+    el('rect', { x: 172, y: 40, width: 16, height: 90, fill: f > 0.1 ? mauQuy : '#a855f7', stroke: '#475569' }, svg);
+  }
+  el('path', { d: 'M144,32 V196 Q144,214 180,214 Q216,214 216,196 V32', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 180, 232, r.A.ten + ' + ' + (AM.tt === 'Quy' ? 'Quỳ tím' : AM.tt), { 'font-size': 10.5, 'font-weight': 600 });
+  if (!r.coPU) {
+    $('amHT').innerHTML = '⚠️ <b>Không có phản ứng.</b> ' + r.lyDo;
+    $('amKQ').innerHTML = '<div class="loi">' + r.lyDo + '</div>'; return;
+  }
+  $('amHT').innerHTML = '<b>t = ' + so(t, 1) + ' s.</b> ' + (AM.tt === 'Quy' ? 'Giấy quỳ tím <b>' + r.A.quy + '</b>.' : AM.tt === 'Br2' ? (r.nTTDu > 1e-9 ? 'Nước bromine nhạt màu (Br₂ còn dư nên vẫn còn màu vàng) và xuất hiện' : 'Nước bromine mất màu và xuất hiện') + ' <b>kết tủa trắng 2,4,6-tribromoaniline</b>.' : 'Tạo dung dịch muối <b>' + r.A.muoiHCl + '</b> tan trong nước (nếu là aniline thì lớp dầu không tan ban đầu tan hoàn toàn).');
+  $('amKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' + (AM.tt === 'Quy' ? '' :
+    '<table class="bang">' +
+    '<tr><td>Sản phẩm (' + r.tenSP + ')</td><td class="r"><b>' + so(r.mSP, 2) + ' g</b> (' + so(r.nSP, 4) + ' mol)</td></tr>' +
+    '<tr><td>Amine còn dư</td><td class="r">' + so(r.nADu, 4) + ' mol</td></tr>' +
+    '<tr><td>' + (AM.tt === 'Br2' ? 'Br₂' : AM.tt) + ' còn dư</td><td class="r">' + so(r.nTTDu, 4) + ' mol</td></tr></table>');
+}
+function veDTAM1() {
+  const r = AMX.r, box = $('amDT1');
+  if (!r.coPU || AM.tt === 'Quy') { box.innerHTML = '<p class="sub">Không có đồ thị khối lượng cho phép thử này.</p>'; return; }
+  const series = []; AMX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + r.A.ten, pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  AMX.dt1 = veDT(box, { xTen: 'Thời gian (s)', xDon: 's', yTen: 'Khối lượng sản phẩm (g)', xMax: AMX.tMax, series, cur: AMX.tg.t, onCur: x => AMX.tg.dat(x) });
+}
+function veDTAM2() {
+  const r = AMX.r, box = $('amDT2');
+  if (!r.coPU || AM.tt === 'Quy') { box.innerHTML = ''; return; }
+  const tl = AM.tt === 'Br2' ? 3 : 1, xMax = Math.max(AM.nTT * 1.2, AM.nA * tl * 1.6);
+  const fy = x => tinhAM(Object.assign({}, AM, { nTT: x })).mSP;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = timGay(fy, xMax, 200);
+  AMX.dt2 = veDT(box, { xTen: 'Số mol ' + AM.tt + ' (mol)', xDon: 'mol', yTen: 'Khối lượng sản phẩm (g)', xMax, series: [{ ten: 'm ' + r.tenSP, pts }], marks: gay.map(x => ({ x, nhan: 'Amine hết (tỉ lệ 1:' + tl + ')' })), cur: AM.nTT });
+}
+function ccAM() {
+  const r = AMX.r;
+  if (!r.coPU) { AMX.cc.set([{ loai: 'none', trai: 'Không phản ứng', tieuDe: 'Không có biến đổi hóa học', chu: r.lyDo }]); return; }
+  AMX.cc.set([{ loai: 'ghep', trai: r.A.ct, phai: AM.tt === 'Quy' ? 'H₂O' : AM.tt, tieuDe: 'Cơ chế phản ứng', chu: '<b>Phương trình:</b> ' + r.pt }]);
+}
+function initAM() {
+  AMX.tg = ThanhTG('amT', 'amPlay', 'amTtxt', 30, t => 't = ' + so(t, 1) + ' s', () => { veAM(); if (AMX.dt1) AMX.dt1.veCur(AMX.tg.t); });
+  AMX.cc = CoChe($('amCC'));
+  $('amLuu').onclick = () => { if (!AMX.r.coPU || AM.tt === 'Quy') return; AMX.luu.push({ ten: AMINE[AM.am].ten + '+' + AM.tt, pts: AMX.r.pts.map(x => [x[0], x[1]]) }); if (AMX.luu.length > 2) AMX.luu.shift(); tinhLaiAM(); };
+  $('amXoa').onclick = () => { AMX.luu = []; tinhLaiAM(); };
+  ctlAM(); ganVid($('amVid'), 'amine');
+  tinhLaiAM(); AMX.tg.dat(AMX.tMax * 0.6, true); veAM(); if (AMX.dt1) AMX.dt1.veCur(AMX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 2: AMINO ACID
+   ===================================================================== */
+const AA_S = { aa: 'Gly', tt: 'HCl', nA: 0.1, nTT: 0.15 };
+const AAX = { luu: [] };
+function ctlAA() {
+  taoCtl($('aaCtl'), [
+    { k: 'aa', ten: 'Chọn Amino acid', loai: 'sel', ds: Object.keys(AA).map(k => [k, AA[k].ten + ' (M=' + AA[k].M + ')']) },
+    { k: 'tt', ten: 'Chọn Thuốc thử', loai: 'sel', ds: [['HCl', 'Dung dịch HCl (tính base)'], ['NaOH', 'Dung dịch NaOH (tính acid)']] },
+    { k: 'nA', ten: 'Số mol Amino acid', min: 0.02, max: 0.3, step: 0.02, don: 'mol' },
+    { k: 'nTT', ten: 'Số mol HCl / NaOH', min: 0.02, max: 0.6, step: 0.02, don: 'mol' }
+  ], AA_S, () => tinhLaiAA());
+}
+function tinhLaiAA() {
+  AAX.r = tinhAA(AA_S); AAX.tMax = AAX.r.tEnd;
+  AAX.tg.max = AAX.tMax; AAX.tg.dat(Math.min(AAX.tg.t, AAX.tMax), true);
+  veAA(); veDTAA1(); veDTAA2(); ccAA();
+}
+function veAA() {
+  const r = AAX.r, t = AAX.tg.t, svg = $('aaSvg'); svg.innerHTML = '';
+  el('rect', { x: 146, y: 92, width: 68, height: 108, fill: 'rgba(190,225,250,.55)' }, svg);
+  el('path', { d: 'M144,32 V196 Q144,214 180,214 Q216,214 216,196 V32', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 180, 232, r.A.ten + ' (' + r.A.nNH2 + ' –NH₂, ' + r.A.nCOOH + ' –COOH) + ' + AA_S.tt, { 'font-size': 10, 'font-weight': 600 });
+  $('aaHT').innerHTML = '<b>t = ' + so(t, 1) + ' s.</b> Dung dịch ' + r.A.ten + ' ban đầu làm quỳ tím <b>' + r.A.quy + '</b>. Khi cho ' + AA_S.tt + ' vào xảy ra phản ứng trung hòa nhanh tạo dung dịch muối tan.';
+  $('aaKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Tỉ lệ mol Amino acid : ' + AA_S.tt + '</td><td class="r"><b>1 : ' + r.tl + '</b></td></tr>' +
+    '<tr><td>Số mol muối thu được</td><td class="r">' + so(r.nPu, 4) + ' mol (M = ' + so(r.Mmuoi, 1) + ')</td></tr>' +
+    '<tr><td>Khối lượng muối thu được</td><td class="r"><b>' + so(r.mMuoi, 2) + ' g</b></td></tr>' +
+    '<tr><td>' + r.A.ten + ' còn dư</td><td class="r">' + so(r.nADu, 4) + ' mol</td></tr>' +
+    '<tr><td>' + AA_S.tt + ' còn dư</td><td class="r">' + so(r.nTTDu, 4) + ' mol</td></tr></table>';
+}
+function veDTAA1() {
+  const r = AAX.r, series = []; AAX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + r.A.ten + '+' + AA_S.tt, pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  AAX.dt1 = veDT($('aaDT1'), { xTen: 'Thời gian (s)', xDon: 's', yTen: 'Khối lượng muối (g)', xMax: AAX.tMax, series, cur: AAX.tg.t, onCur: x => AAX.tg.dat(x) });
+}
+function veDTAA2() {
+  const r = AAX.r, xMax = Math.max(AA_S.nTT * 1.2, AA_S.nA * r.tl * 1.6);
+  const fy = x => tinhAA(Object.assign({}, AA_S, { nTT: x })).mMuoi;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = timGay(fy, xMax, 200);
+  AAX.dt2 = veDT($('aaDT2'), { xTen: 'Số mol ' + AA_S.tt + ' (mol)', xDon: 'mol', yTen: 'Khối lượng muối (g)', xMax, series: [{ ten: 'm muối', pts }], marks: gay.map(x => ({ x, nhan: 'Amino acid hết (1:' + r.tl + ')' })), cur: AA_S.nTT });
+}
+function ccAA() {
+  const r = AAX.r;
+  AAX.cc.set([{ loai: 'ghep', trai: AA_S.tt === 'HCl' ? 'Nhóm –NH₂' : 'Nhóm –COOH', phai: AA_S.tt, tieuDe: 'Tính lưỡng tính của ' + r.A.ten, phu: 'Tỉ lệ 1 : ' + r.tl, chu: '<b>Phương trình:</b> ' + r.pt }]);
+}
+function initAA() {
+  AAX.tg = ThanhTG('aaT', 'aaPlay', 'aaTtxt', 30, t => 't = ' + so(t, 1) + ' s', () => { veAA(); if (AAX.dt1) AAX.dt1.veCur(AAX.tg.t); });
+  AAX.cc = CoChe($('aaCC'));
+  $('aaLuu').onclick = () => { AAX.luu.push({ ten: AA[AA_S.aa].ten + '+' + AA_S.tt, pts: AAX.r.pts.map(x => [x[0], x[1]]) }); if (AAX.luu.length > 2) AAX.luu.shift(); tinhLaiAA(); };
+  $('aaXoa').onclick = () => { AAX.luu = []; tinhLaiAA(); };
+  ctlAA(); ganVid($('aaVid'), 'aa');
+  tinhLaiAA(); AAX.tg.dat(AAX.tMax * 0.6, true); veAA(); if (AAX.dt1) AAX.dt1.veCur(AAX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 3: PHÒNG MỞ (PEPTIDE & PROTEIN)
+   ===================================================================== */
+const MO = { ch: 'GlyAlaGly', tt: 'Biuret', n: 0.05 };
+const MOX = { luu: [] };
+function ctlMO() {
+  taoCtl($('moCtl'), [
+    { k: 'ch', ten: 'Chọn Peptide / Protein', loai: 'sel', ds: Object.keys(MO_C).map(k => [k, MO_C[k].ten]) },
+    { k: 'tt', ten: 'Chọn Tác nhân / Thuốc thử', loai: 'sel', ds: Object.keys(MO_TT).map(k => [k, MO_TT[k].ten]) },
+    { k: 'n', ten: 'Số mol Peptide (nếu có)', min: 0.01, max: 0.2, step: 0.01, don: 'mol', rong: true }
+  ], MO, () => tinhLaiMO());
+}
+function tinhLaiMO() {
+  MOX.r = tinhMO(MO); MOX.tMax = MOX.r.tEnd;
+  MOX.tg.max = MOX.tMax; MOX.tg.dat(Math.min(MOX.tg.t, MOX.tMax), true);
+  veMO(); veDTMO1(); veDTMO2(); ccMO();
+}
+function veMO() {
+  const r = MOX.r, t = MOX.tg.t, f = r.coPU ? noiSuy(r.pts.map(x => [x[0], x[2]]), t) : 0, svg = $('moSvg'); svg.innerHTML = '';
+  const mau = r.coPU && r.mauSau ? mauDD({ [r.mauSau]: f }) : 'rgba(190,225,250,.55)';
+  el('rect', { x: 146, y: 92, width: 68, height: 108, fill: mau }, svg);
+  if (MO.tt === 'Nhiet' && r.coPU && f > 0.1) {
+    el('rect', { x: 150, y: 120, width: 60, height: 70, rx: 12, fill: '#f8fafc', opacity: (0.2 + 0.75 * f).toFixed(2), stroke: '#94a3b8' }, svg);
+    txt(svg, 180, 160, 'Đông tụ', { 'font-size': 10, 'font-weight': 700, fill: '#334155' });
+  }
+  el('path', { d: 'M144,32 V196 Q144,214 180,214 Q216,214 216,196 V32', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 180, 232, r.C.ten.split(' (')[0] + ' + ' + MO_TT[MO.tt].ten.split(' (')[0], { 'font-size': 10, 'font-weight': 600 });
+  if (!r.coPU) {
+    $('moHT').innerHTML = '⚠️ <b>Không có phản ứng.</b> ' + r.lyDo;
+    $('moKQ').innerHTML = '<div class="loi">' + r.lyDo + '</div>'; return;
+  }
+  $('moHT').innerHTML = '<b>t = ' + so(t, 1) + ' s.</b> ' + r.hienTuong;
+  $('moKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' + (r.mSP > 0 ? '<table class="bang"><tr><td>Khối lượng sản phẩm (' + r.tenSP + ')</td><td class="r"><b>' + so(r.mSP, 2) + ' g</b></td></tr></table>' : '');
+}
+function veDTMO1() {
+  const r = MOX.r, box = $('moDT1');
+  if (!r.coPU) { box.innerHTML = '<p class="sub">Không có phản ứng nên không có đồ thị.</p>'; return; }
+  const series = []; MOX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  MOX.dt1 = veDT(box, { xTen: 'Thời gian (s)', xDon: 's', yTen: r.mSP > 0 ? 'Khối lượng sản phẩm (g)' : 'Mức độ phản ứng (%)', xMax: MOX.tMax, series, cur: MOX.tg.t, onCur: x => MOX.tg.dat(x) });
+}
+function veDTMO2() {
+  const r = MOX.r, box = $('moDT2');
+  if (!r.coPU || r.mSP <= 0) { box.innerHTML = '<p class="sub">Phép thử này chỉ quan sát hiện tượng, không tính khối lượng sản phẩm. Chọn "Dung dịch NaOH dư" với một peptide để xem đồ thị.</p>'; return; }
+  const xMax = Math.max(0.1, MO.n * 1.6);
+  const fy = x => tinhMO(Object.assign({}, MO, { n: x })).mSP;
+  const pts = []; for (let i = 0; i <= 100; i++) pts.push([xMax * i / 100, fy(xMax * i / 100)]);
+  MOX.dt2 = veDT(box, { xTen: 'Số mol Peptide (mol)', xDon: 'mol', yTen: 'Khối lượng sản phẩm (g)', xMax, series: [{ ten: 'm ' + r.tenSP, pts }], cur: MO.n });
+}
+function ccMO() {
+  const r = MOX.r;
+  if (!r.coPU) { MOX.cc.set([{ loai: 'none', trai: 'Không phản ứng', tieuDe: 'Không có biến đổi hóa học', chu: r.lyDo }]); return; }
+  MOX.cc.set([{ loai: 'ghep', trai: r.C.ten.split(' ')[0], phai: r.tenSP, tieuDe: 'Phản ứng đặc trưng', chu: '<b>Phương trình:</b> ' + r.pt + '<br>' + r.hienTuong }]);
+}
+function initMO() {
+  MOX.tg = ThanhTG('moT', 'moPlay', 'moTtxt', 40, t => 't = ' + so(t, 1) + ' s', () => { veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t); });
+  MOX.cc = CoChe($('moCC'));
+  $('moLuu').onclick = () => { if (!MOX.r.coPU) return; MOX.luu.push({ ten: MO.ch + '+' + MO.tt, pts: MOX.r.pts.map(x => [x[0], x[1]]) }); if (MOX.luu.length > 2) MOX.luu.shift(); tinhLaiMO(); };
+  $('moXoa').onclick = () => { MOX.luu = []; tinhLaiMO(); };
+  ctlMO(); ganVid($('moVid'), 'mo');
+  tinhLaiMO(); MOX.tg.dat(MOX.tMax * 0.6, true); veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t);
+}
+
+/* =====================================================================
+   HỌC SINH + GỬI SỔ LỚP (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const HS = (() => { try { const x = JSON.parse(sessionStorage.getItem('ptn_hs') || 'null'); return x && x.url && x.mahs ? x : null; } catch (e) { return null; } })();
+const LUU_DUOC = !!(HS && !HS.xem);
+(function () {
+  const b = $('hsBan'), demo = /[?&]demo\b/.test(location.search) || (HS && HS.demo);
+  $('veTK').href = 'XEM-LAI.html' + (demo ? '?demo' : '');
+  $('veTK').onclick = ev => { if (/XEM-LAI\.html/.test(document.referrer) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  if (HS && HS.xem) b.innerHTML = '<span class="canh">👁 Thầy/cô đang xem như học sinh: kết quả phiếu không ghi vào sổ.</span>';
+  else if (HS) b.innerHTML = 'Em: <b>' + esc(HS.hoten || '') + '</b> · Lớp ' + esc(HS.lop || '') + ' · SBD ' + esc(HS.mahs) + ' · kết quả phiếu nhiệm vụ được ghi vào sổ lớp.';
+  else b.innerHTML = '<span class="canh">Em chưa vào từ Tài khoản HS nên <b>kết quả không lưu</b>.</span> Muốn được ghi điểm: vào Tài khoản HS → 🧪 Phòng thí nghiệm ảo.';
+})();
+function guiSo(tram, dung, tong, chitiet) {
+  if (!LUU_DUOC) return Promise.resolve({ ok: false, khongLuu: true });
+  const body = { action: 'hs_ptn_nop', mahs: HS.mahs, maxem: HS.maxem, tram, dung, tong, chitiet };
+  try { const tb = localStorage.getItem('gv_tb'); if (tb) body.tb = tb; } catch (e) {}
+  return fetch(HS.url, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(e => ({ ok: false, msg: 'Không kết nối được (' + e.message + ')' }));
+}
+
+/* =====================================================================
+   📝 PHIẾU NHIỆM VỤ – Chép nguyên văn tên kiến thức từ Danh-muc-kien-thuc.md
+   ===================================================================== */
+const KT = {
+  am1: 'Amine: khái niệm, phân loại, danh pháp, đồng phân, tính chất vật lí',
+  am2: 'Amine: tính chất hóa học, điều chế, ứng dụng',
+  aa:  'Amino acid: cấu tạo, tính chất; bài toán amino acid',
+  pp:  'Peptide, protein, enzyme'
+};
+const LAMTRON = { 2: 'làm tròn đến hàng phần trăm', 3: 'làm tròn đến hàng phần nghìn' };
+function tnQ(o) { const idx = tron(o.pa.map((_, i) => i)); return Object.assign(o, { loai: 'tn', pa: idx.map(i => o.pa[i]), da: idx.indexOf(o.da) }); }
+
+const PHIEU = {
+  'c3-amine'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.am1, md: 'Biết', de: 'Amine nào sau đây là amine <b>bậc hai</b>?', pa: ['Dimethylamine (CH₃-NH-CH₃)', 'Methylamine (CH₃NH₂)', 'Ethylamine (C₂H₅NH₂)', 'Aniline (C₆H₅NH₂)'], da: 0, giai: 'Dimethylamine có nguyên tử N liên kết trực tiếp với 2 gốc hydrocarbon nên là amine bậc hai.' }),
+      () => tnQ({ kt: KT.am2, md: 'Hiểu', de: 'Nhỏ vài giọt nước bromine vào ống nghiệm chứa dung dịch aniline thấy xuất hiện hiện tượng:', pa: ['Kết tủa trắng 2,4,6-tribromoaniline', 'Dung dịch chuyển sang màu xanh lam', 'Sủi bọt khí không màu', 'Không có hiện tượng gì'], da: 0, giai: 'Do ảnh hưởng của nhóm -NH₂ làm tăng mật độ electron ở vị trí ortho và para, aniline phản ứng ngay với nước Br₂ tạo kết tủa trắng 2,4,6-tribromoaniline.' }),
+      () => tnQ({ kt: KT.am2, md: 'Biết', de: 'Dung dịch chất nào sau đây làm giấy quỳ tím hóa <b>xanh</b>?', pa: ['Methylamine', 'Aniline', 'Glycine', 'Ethanol'], da: 0, giai: 'Methylamine là alkylamine có tính base mạnh hơn NH₃ nên làm quỳ tím hóa xanh; aniline có tính base rất yếu, không làm đổi màu quỳ tím.' }),
+      () => tnQ({ kt: KT.am2, md: 'Hiểu', de: 'Aniline ít tan trong nước nhưng tan được trong dung dịch HCl vì:', pa: ['Aniline có tính base, tác dụng với HCl tạo muối tan', 'Aniline có tính acid', 'HCl phá vỡ vòng benzene của aniline', 'Aniline bị oxi hóa bởi HCl'], da: 0, giai: 'C₆H₅NH₂ + HCl → C₆H₅NH₃Cl, muối phenylammonium chloride tan trong nước.' })
+    ]).slice(0, 2).forEach(f => qs.push(f()));
+    const k3 = pick(['MeNH2', 'EtNH2', 'Anilin']), A3 = AMINE[k3], nA3 = rnd(0.04, 0.2, 0.02), nH3 = rnd(0.04, 0.24, 0.02);
+    const r3 = tinhAM({ am: k3, tt: 'HCl', nA: nA3, nTT: nH3 });
+    qs.push({ kt: KT.am2, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(nA3 * A3.M, 2) + ' gam ' + A3.ten + ' (' + A3.ct + ', M = ' + A3.M + ') tác dụng với dung dịch chứa ' + so(nH3, 2) + ' mol HCl. Khối lượng muối ' + A3.muoiHCl + ' thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mSP, giai: 'n amine = ' + so(nA3, 2) + ' mol. Tỉ lệ 1:1 nên n muối = min(' + so(nA3, 2) + ', ' + so(nH3, 2) + ') = ' + so(r3.nSP, 2) + ' mol → m muối = ' + so(r3.nSP, 2) + ' × ' + A3.Mmuoi + ' = <b>' + so(r3.mSP, 2) + ' g</b>.' });
+    const nA4 = rnd(0.02, 0.08, 0.02), r4 = tinhAM({ am: 'Anilin', tt: 'Br2', nA: nA4, nTT: nA4 * 4 });
+    qs.push({ kt: KT.am2, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(nA4 * 93, 2) + ' gam aniline (M = 93) tác dụng với lượng dư dung dịch nước Br₂. Khối lượng kết tủa trắng 2,4,6-tribromoaniline (M = 330) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mSP, giai: 'n aniline = ' + so(nA4, 2) + ' mol → n kết tủa = ' + so(nA4, 2) + ' mol → m = ' + so(nA4, 2) + ' × 330 = <b>' + so(r4.mSP, 2) + ' g</b>.' });
+    return qs;
+  },
+  'c3-aminoacid'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.aa, md: 'Biết', de: 'Dung dịch amino acid nào sau đây làm giấy quỳ tím chuyển sang màu <b>xanh</b>?', pa: ['Lysine', 'Glycine', 'Alanine', 'Glutamic acid'], da: 0, giai: 'Lysine có 2 nhóm -NH₂ và 1 nhóm -COOH nên dung dịch có môi trường base, làm quỳ tím hóa xanh.' }),
+      () => tnQ({ kt: KT.aa, md: 'Biết', de: 'Dung dịch amino acid nào sau đây làm giấy quỳ tím chuyển sang màu <b>đỏ</b>?', pa: ['Glutamic acid', 'Glycine', 'Valine', 'Lysine'], da: 0, giai: 'Glutamic acid có 2 nhóm -COOH và 1 nhóm -NH₂ nên dung dịch có môi trường acid, làm quỳ tím hóa đỏ.' }),
+      () => tnQ({ kt: KT.aa, md: 'Hiểu', de: 'Glycine tác dụng được với cả dung dịch HCl và dung dịch NaOH. Điều này chứng tỏ glycine có tính:', pa: ['Lưỡng tính', 'Chỉ có tính base', 'Chỉ có tính acid', 'Trung tính, không phản ứng'], da: 0, giai: 'Nhóm –NH₂ thể hiện tính base (phản ứng với HCl), nhóm –COOH thể hiện tính acid (phản ứng với NaOH).' }),
+      () => tnQ({ kt: KT.aa, md: 'Biết', de: 'Amino acid là hợp chất hữu cơ tạp chức, phân tử chứa đồng thời:', pa: ['Nhóm amino (–NH₂) và nhóm carboxyl (–COOH)', 'Nhóm hydroxyl (–OH) và nhóm carboxyl (–COOH)', 'Nhóm amino (–NH₂) và nhóm aldehyde (–CHO)', 'Hai nhóm carboxyl (–COOH)'], da: 0, giai: 'Amino acid chứa đồng thời nhóm amino và nhóm carboxyl.' })
+    ]).slice(0, 2).forEach(f => qs.push(f()));
+    const k3 = pick(['Gly', 'Ala', 'Val', 'Lys']), A3 = AA[k3], nA3 = rnd(0.05, 0.2, 0.05), r3 = tinhAA({ aa: k3, tt: 'HCl', nA: nA3, nTT: nA3 * 3 });
+    qs.push({ kt: KT.aa, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(nA3 * A3.M, 2) + ' gam ' + A3.ten + ' (M = ' + A3.M + ') tác dụng hoàn toàn với dung dịch HCl dư. Khối lượng muối thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mMuoi, giai: 'n ' + A3.ten + ' = ' + so(nA3, 2) + ' mol. ' + A3.ten + ' có ' + A3.nNH2 + ' nhóm -NH₂ nên tác dụng với HCl theo tỉ lệ 1:' + A3.nNH2 + '. m muối = ' + so(nA3, 2) + ' × ' + so(r3.Mmuoi, 1) + ' = <b>' + so(r3.mMuoi, 2) + ' g</b>.' });
+    const k4 = pick(['Gly', 'Ala', 'Glu']), A4 = AA[k4], nA4 = rnd(0.05, 0.2, 0.05), r4 = tinhAA({ aa: k4, tt: 'NaOH', nA: nA4, nTT: nA4 * 3 });
+    qs.push({ kt: KT.aa, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Cho ' + so(nA4 * A4.M, 2) + ' gam ' + A4.ten + ' (M = ' + A4.M + ') tác dụng hoàn toàn với dung dịch NaOH dư. Khối lượng muối sodium thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mMuoi, giai: 'n ' + A4.ten + ' = ' + so(nA4, 2) + ' mol. ' + A4.ten + ' có ' + A4.nCOOH + ' nhóm -COOH nên tác dụng với NaOH theo tỉ lệ 1:' + A4.nCOOH + '. m muối = ' + so(nA4, 2) + ' × ' + so(r4.Mmuoi, 1) + ' = <b>' + so(r4.mMuoi, 2) + ' g</b>.' });
+    return qs;
+  },
+  'c3-mo'() {
+    const qs = [];
+    tron([
+      () => tnQ({ kt: KT.pp, md: 'Biết', de: 'Chất nào sau đây <b>không</b> có phản ứng màu biuret với Cu(OH)₂ trong môi trường kiềm?', pa: ['Gly-Ala (dipeptide)', 'Gly-Ala-Gly (tripeptide)', 'Ala-Val-Gly (tripeptide)', 'Albumin (lòng trắng trứng)'], da: 0, giai: 'Chỉ các peptide có từ 2 liên kết peptide trở lên (tripeptide trở lên) và protein mới có phản ứng màu biuret tạo phức màu tím.' }),
+      () => tnQ({ kt: KT.pp, md: 'Biết', de: 'Hiện tượng xảy ra khi đun nóng dung dịch lòng trắng trứng (albumin) là:', pa: ['Xuất hiện kết tủa trắng do sự đông tụ protein', 'Dung dịch chuyển sang màu tím', 'Sủi bọt khí không màu', 'Không có hiện tượng gì'], da: 0, giai: 'Protein (như albumin trong lòng trắng trứng) bị đông tụ khi đun nóng hoặc khi thêm acid, base, muối kim loại nặng.' }),
+      () => tnQ({ kt: KT.pp, md: 'Hiểu', de: 'Số liên kết peptide có trong phân tử tripeptide Gly-Ala-Val là:', pa: ['2', '3', '1', '4'], da: 0, giai: 'Tripeptide được tạo từ 3 đơn vị α-amino acid nên có 3 − 1 = 2 liên kết peptide (-CO-NH-).' }),
+      () => tnQ({ kt: KT.pp, md: 'Biết', de: 'Thủy phân hoàn toàn protein đơn giản thu được:', pa: ['Các α-amino acid', 'Glucose', 'Glycerol và acid béo', 'Các amine'], da: 0, giai: 'Protein đơn giản được tạo thành từ các gốc α-amino acid nên thủy phân hoàn toàn thu được các α-amino acid.' }),
+      () => tnQ({ kt: KT.pp, md: 'Biết', de: 'Liên kết peptide là liên kết –CO–NH– giữa hai đơn vị:', pa: ['α-amino acid', 'Glucose', 'Amine bất kì', 'Acid béo'], da: 0, giai: 'Liên kết peptide là liên kết –CO–NH– giữa hai đơn vị α-amino acid.' })
+    ]).slice(0, 3).forEach(f => qs.push(f()));
+    const n4 = rnd(0.02, 0.1, 0.02), r4 = tinhMO({ ch: 'GlyAlaGly', tt: 'NaOH', n: n4 });
+    qs.push({ kt: KT.pp, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Thủy phân hoàn toàn ' + so(n4 * 203, 2) + ' gam tripeptide Gly-Ala-Gly (M = 203) trong dung dịch NaOH dư, đun nóng. Khối lượng hỗn hợp muối sodium thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r4.mSP, giai: 'n Gly-Ala-Gly = ' + so(n4, 2) + ' mol. Phương trình: Gly-Ala-Gly + 3NaOH → 2Gly-Na (M=97) + Ala-Na (M=111) + H₂O. m muối = ' + so(n4, 2) + ' × (2 × 97 + 111) = <b>' + so(r4.mSP, 2) + ' g</b>.' });
+    return qs;
+  }
+};
+const TEN_TRAM = { 'c3-amine': '🧪 Tính chất Amine', 'c3-aminoacid': '⚖️ Amino acid', 'c3-mo': '🧬 Phòng mở (Peptide & Protein)' };
+const PH = { tram: null, qs: null, xong: false };
+function chamCau(q, tl) {
+  if (q.loai === 'tn') return tl === q.da;
+  const x = parseFloat(String(tl == null ? '' : tl).replace(',', '.').trim());
+  if (!isFinite(x)) return false;
+  return Math.abs(x - q.da) <= Math.max(Math.abs(q.da) * 0.02, 0.5 * Math.pow(10, -q.lam) + 1e-9);
+}
+function vePhieuChon() {
+  PH.tram = null; PH.qs = null;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<p class="sub" style="margin-bottom:10px">Chọn một trạm. Em nên thử trạm đó trước rồi mới làm phiếu. Số liệu mỗi lần làm khác nhau; nộp xong có lời giải chi tiết. ' + (LUU_DUOC ? 'Mỗi lần nộp được ghi vào sổ lớp.' : '<b>Kết quả không lưu</b> (chưa vào từ Tài khoản HS).') + '</p><div class="phieuChon"></div>';
+  const g = b.querySelector('.phieuChon');
+  Object.keys(TEN_TRAM).forEach(k => { const x = document.createElement('button'); x.innerHTML = '<b>' + TEN_TRAM[k] + '</b><span>4 câu: trắc nghiệm và điền số</span>'; x.onclick = () => batDauPhieu(k); g.appendChild(x); });
+}
+function batDauPhieu(tram) {
+  PH.tram = tram; PH.qs = PHIEU[tram](); PH.xong = false;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<div class="hangNut" style="margin-top:0"><button class="nut" id="phLai">◀ Chọn trạm khác</button></div><h3 style="margin-top:10px">' + TEN_TRAM[tram] + '</h3><div id="phCau"></div><div class="hangNut"><button class="nut chinh" id="phNop">Nộp phiếu</button></div><div id="phKQ"></div>';
+  $('phLai').onclick = vePhieuChon;
+  const box = $('phCau');
+  PH.qs.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'cau'; d.id = 'cau' + i;
+    let h = '<div><span class="so">Câu ' + (i + 1) + '.</span> <span class="de">' + q.de + '</span></div><div class="nhanKT">Kiến thức: ' + esc(q.kt) + ' · Mức độ: ' + q.md + '</div>';
+    if (q.loai === 'tn') h += q.pa.map((p, j) => '<label class="pa"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + 'ABCD'[j] + '.</b> ' + p + '</span></label>').join('');
+    else h += '<div style="margin-top:6px"><input class="soNhap" inputmode="decimal" autocomplete="off" placeholder="Nhập số (dấu chấm)" id="so' + i + '"> ' + (q.dv || '') + '</div>';
+    h += '<div class="kqCau"></div><div class="giai"><b>Lời giải:</b> ' + q.giai + '</div>';
+    d.innerHTML = h; box.appendChild(d);
+  });
+  $('phNop').onclick = nopPhieu;
+  window.scrollTo(0, 0);
+}
+function nopPhieu() {
+  if (PH.xong) return;
+  const tl = PH.qs.map((q, i) => { if (q.loai === 'tn') { const c = document.querySelector('input[name=q' + i + ']:checked'); return c ? +c.value : null; } return $('so' + i).value.trim(); });
+  const thieu = tl.filter(x => x === null || x === '').length;
+  if (thieu && !confirm('Em còn ' + thieu + ' câu chưa trả lời. Vẫn nộp?')) return;
+  PH.xong = true;
+  let dung = 0; const ct = [];
+  PH.qs.forEach((q, i) => {
+    const ok = chamCau(q, tl[i]); if (ok) dung++;
+    const d = $('cau' + i); d.classList.add('xong');
+    const k = d.querySelector('.kqCau'); k.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng' + (q.loai === 'so' ? ' – đáp án: ' + so(q.da, q.lam) + ' ' + (q.dv || '') : ' – đáp án: ' + 'ABCD'[q.da]); k.style.color = ok ? 'var(--ok)' : 'var(--sai)';
+    if (q.loai === 'tn') d.querySelectorAll('label.pa').forEach((l, j) => { if (j === q.da) l.classList.add('dung'); else if (j === tl[i]) l.classList.add('sai'); l.querySelector('input').disabled = true; });
+    else $('so' + i).disabled = true;
+    ct.push({ c: i + 1, kt: q.kt, md: q.md, d: ok ? 1 : 0, tl: tl[i] == null ? '' : (q.loai === 'tn' ? 'ABCD'[tl[i]] : String(tl[i]).slice(0, 12)), da: q.loai === 'tn' ? 'ABCD'[q.da] : so(q.da, q.lam) });
+  });
+  $('phNop').disabled = true;
+  const kq = $('phKQ');
+  kq.innerHTML = '<div class="diem">Em đúng ' + dung + '/' + PH.qs.length + ' câu</div><div class="trangThai" id="phTT">' + (LUU_DUOC ? 'Đang ghi vào sổ lớp…' : 'Kết quả không lưu (chưa vào từ Tài khoản HS).') + '</div><div class="hangNut"><button class="nut chinh" id="phMoi">Làm phiếu mới (số liệu khác)</button><button class="nut" id="phIn">🖨 In phiếu</button></div>';
+  $('phMoi').onclick = () => batDauPhieu(PH.tram); $('phIn').onclick = () => window.print();
+  guiSo(PH.tram, dung, PH.qs.length, JSON.stringify(ct).slice(0, 2000)).then(j => {
+    const t = $('phTT'); if (!t || j.khongLuu) return;
+    t.textContent = j.ok ? '✓ Đã ghi vào sổ lớp.' : '⚠️ Chưa ghi được vào sổ: ' + (j.msg || 'lỗi');
+    t.style.color = j.ok ? 'var(--ok)' : 'var(--sai)';
+  });
+  kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   KHỞI ĐỘNG + VÒNG HOẠT HÌNH
+   ===================================================================== */
+let TRAM = 'c3-amine';
+function moTram(k) {
+  TRAM = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tram').forEach(s => s.classList.toggle('on', s.id === 't-' + k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => moTram(b.dataset.t));
+initAM(); initAA(); initMO(); vePhieuChon();
+if (/^#(c3-amine|c3-aminoacid|c3-mo|phieu)$/.test(location.hash)) moTram(location.hash.slice(1));
+function vong(now) {
+  if (!document.hidden) {
+    if (TRAM === 'c3-amine') { AMX.tg.buoc(now); AMX.cc.frame(now); }
+    else if (TRAM === 'c3-aminoacid') { AAX.tg.buoc(now); AAX.cc.frame(now); }
+    else if (TRAM === 'c3-mo') { MOX.tg.buoc(now); MOX.cc.frame(now); }
+  }
+  requestAnimationFrame(vong);
+}
+requestAnimationFrame(vong);
+</script>
+</body>
+</html>
