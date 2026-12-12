@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Phòng thí nghiệm ảo · Chương 1: Ester – Lipid</title>
+<style>
+:root{--ink:#172033;--sub:#5b6b82;--pri:#1f5fbf;--nen:#f3f7fc;--vien:#dce6f3;--ok:#15803d;--sai:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--nen);padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.dau{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 10px rgba(23,32,51,.05)}
+.dauTren{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;max-width:1180px;margin:0 auto}
+.dauTren b{display:block;font-size:16px}
+.dauTren small{color:var(--sub);font-size:12.5px}
+.ve{text-decoration:none;color:var(--pri);font-weight:600;border:1px solid var(--vien);border-radius:10px;padding:6px 10px;white-space:nowrap;font-size:13.5px}
+.hsBan{max-width:1180px;margin:0 auto;padding:0 12px;font-size:13px;color:var(--sub)}
+.hsBan .canh{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:3px 8px;display:inline-block;margin:2px 0}
+.tab{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.tram{display:none}
+.tram.on{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.tram.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tram.on.mot{grid-template-columns:1fr}}
+.cot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:12px;min-width:0}
+.the h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.the h3 small{font-weight:400;color:var(--sub);font-size:12.5px}
+.mp svg{width:100%;height:auto;display:block;background:linear-gradient(#f8fbff,#eef4fb);border-radius:10px;touch-action:pan-y}
+.tg{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tg input{flex:1;min-width:0}
+.tg span{font-variant-numeric:tabular-nums;font-size:13px;min-width:7.5em;text-align:right}
+.play{border:0;background:var(--pri);color:#fff;border-radius:10px;width:40px;height:34px;font-size:15px;flex:0 0 auto}
+.hienTuong{margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.hienTuong b{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.ctl{grid-template-columns:1fr 1fr}}
+.o{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.o .nhan{display:flex;justify-content:space-between;gap:6px;color:var(--sub)}
+.o .nhan b{color:var(--ink);font-variant-numeric:tabular-nums}
+.o select{border:1px solid var(--vien);border-radius:9px;padding:7px 8px;background:#fff;font-size:14px;width:100%}
+.o.rong{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.kq{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.kq .dong{display:flex;flex-wrap:wrap;gap:4px 10px}
+.kq .pt{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f6f9fe;border-radius:8px;padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.kq .so{font-variant-numeric:tabular-nums;font-weight:700}
+.kq .loi{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td,.bang th{border-bottom:1px solid #e8eef7;padding:4px 6px;text-align:left;vertical-align:top}
+.bang th{color:var(--sub);font-weight:600}
+.bang td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip button{border:1px solid var(--vien);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip button.on{background:#e8f0fc;border-color:var(--pri);color:var(--pri);font-weight:600}
+.dt svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dt .chuGiai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:2px}
+.dt .chuGiai span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dt .doc{font-size:12.5px;background:#f6f9fe;border-radius:8px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.dt .goiY{font-size:12px;color:var(--sub);margin-top:4px}
+.nut{border:1px solid var(--vien);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
+.nut.chinh{background:var(--pri);border-color:var(--pri);color:#fff}
+.hangNut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e8eef7;border-radius:10px}
+.cc .ccChu{font-size:13.5px;margin-top:6px;min-height:3em}
+.cc .ccNut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cc .ccNut span{font-size:13px;color:var(--sub)}
+.vid a.btnV{display:inline-block;text-decoration:none;background:#b91c1c;color:#fff;font-weight:700;border-radius:10px;padding:8px 13px;font-size:14px}
+.ghichu{font-size:12.5px;color:var(--sub)}
+.ghichu ul{padding-left:18px}
+.phieuChon{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.phieuChon{grid-template-columns:1fr 1fr 1fr}}
+.phieuChon button{text-align:left;border:1px solid var(--vien);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.phieuChon button b{font-size:16px}
+.phieuChon button span{font-size:13px;color:var(--sub)}
+.cau{border:1px solid var(--vien);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.cau .so{font-weight:700;color:var(--pri)}
+.cau .nhanKT{font-size:12px;color:var(--sub);margin-top:2px}
+.cau .de{margin:6px 0}
+.cau label.pa{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaf4;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:14px}
+.cau label.pa input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--pri)}
+.cau label.pa.dung{border-color:var(--ok);background:#f0fdf4}
+.cau label.pa.sai{border-color:var(--sai);background:#fef2f2}
+.cau input.soNhap{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:16px;width:12em;max-width:100%}
+.cau .giai{display:none;margin-top:8px;font-size:13.5px;background:#f6f9fe;border-radius:10px;padding:8px 10px}
+.cau.xong .giai{display:block}
+.cau .kqCau{font-weight:700;margin-top:6px;display:none}
+.cau.xong .kqCau{display:block}
+.diem{font-size:18px;font-weight:800;margin:10px 0 4px}
+.trangThai{font-size:13px;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+@media print{
+  .dau,.tg,.play,.chip,.hangNut,.ccNut,.vid,.ctl,input[type=range]{display:none!important}
+  body{background:#fff}
+  .the{border:1px solid #999;break-inside:avoid}
+  .dt .ln{stroke:#000!important}
+  .dt .mk{stroke:#000!important;fill:#fff!important}
+  .dt .chuGiai svg *{stroke:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dauTren"><a class="ve" id="veTK" href="XEM-LAI.html">◀ Tài khoản</a><div><b>🧪 Phòng thí nghiệm ảo</b><small>Hóa 12 · Chương 1: Ester – Lipid (Bài 1, 2)</small></div></div>
+  <div class="hsBan" id="hsBan"></div>
+  <nav class="tab" id="tabs">
+    <button data-t="c1-thuyphan" class="on">🧪 Thủy phân Ester</button>
+    <button data-t="c1-xaphong">🧼 Xà phòng hóa</button>
+    <button data-t="c1-mo">⚗️ Phòng mở</button>
+    <button data-t="phieu">📝 Phiếu nhiệm vụ</button>
+  </nav>
+</header>
+<main>
+<!-- ======================= TRẠM 1: THỦY PHÂN ESTER ======================= -->
+<section class="tram on" id="t-c1-thuyphan">
+  <div class="cot">
+    <div class="the mp"><svg id="tpSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="tpPlay" aria-label="Chạy">▶</button><input type="range" id="tpT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="tpTtxt"></span></div>
+      <div class="hienTuong" id="tpHT"></div>
+    </div>
+    <div class="the"><h3>Chọn thí nghiệm thủy phân <small>kéo thanh trượt để đổi số liệu</small></h3><div class="ctl" id="tpCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="tpKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian <small>so sánh tốc độ và mức độ phản ứng</small></h3><div class="dt" id="tpDT1"></div>
+      <div class="hangNut"><button class="nut" id="tpLuu">📌 Lưu đường để so sánh</button><button class="nut" id="tpXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng muối theo số mol NaOH đem dùng <small>có điểm gãy</small></h3><div class="dt" id="tpDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="tpCC"></div></div>
+    <div class="the vid"><a class="btnV" id="tpVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Trong môi trường acid (H₂SO₄ loãng), phản ứng thủy phân là thuận nghịch; mô phỏng dùng hằng số cân bằng K ≈ 0.25 (nghịch đảo của K ester hóa ≈ 4), coi K không đổi theo nhiệt độ. Càng nhiều nước, ester bị thủy phân càng nhiều nhưng không bao giờ hết. Nhiệt độ chỉ làm phản ứng nhanh đạt cân bằng hơn.</li>
+      <li>Trong môi trường kiềm (NaOH), phản ứng xảy ra một chiều (hoàn toàn) khi đun nóng.</li>
+      <li>Đường cong theo thời gian là mô hình định tính để so sánh tốc độ (tăng nhiệt độ làm tăng tốc độ phản ứng), không phải số liệu đo thực nghiệm.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 2: XÀ PHÒNG HÓA CHẤT BÉO ======================= -->
+<section class="tram" id="t-c1-xaphong">
+  <div class="cot">
+    <div class="the mp"><svg id="xpSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="xpPlay" aria-label="Chạy">▶</button><input type="range" id="xpT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="xpTtxt"></span></div>
+      <div class="hienTuong" id="xpHT"></div>
+    </div>
+    <div class="the"><h3>Chọn hệ xà phòng hóa</h3><div class="ctl" id="xpCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả (khi phản ứng xong)</h3><div class="kq" id="xpKQ"></div></div>
+    <div class="the"><h3>Đồ thị theo thời gian</h3><div class="dt" id="xpDT1"></div>
+      <div class="hangNut"><button class="nut" id="xpLuu">📌 Lưu đường để so sánh</button><button class="nut" id="xpXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Khối lượng xà phòng theo số mol kiềm <small>có điểm gãy tại tỉ lệ 1:3</small></h3><div class="dt" id="xpDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="xpCC"></div></div>
+    <div class="the vid"><a class="btnV" id="xpVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Chất béo được xem là triglyceride tinh khiết (tristearin, tripalmitin, triolein, trilinolein); thực tế dầu mỡ tự nhiên là hỗn hợp nhiều triglyceride.</li>
+      <li>Hiệu suất phản ứng xà phòng hóa coi như 100% khi đun nóng đủ thời gian.</li>
+      <li>Thêm dung dịch NaCl bão hòa làm giảm độ tan của muối sodium của acid béo (xà phòng) và tăng khối lượng riêng dung dịch, giúp xà phòng nổi lên trên để tách lấy.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= TRẠM 3: PHÒNG MỞ ======================= -->
+<section class="tram" id="t-c1-mo">
+  <div class="cot">
+    <div class="the mp"><svg id="moSvg" viewBox="0 0 360 240"></svg>
+      <div class="tg"><button class="play" id="moPlay" aria-label="Chạy">▶</button><input type="range" id="moT" min="0" max="1000" value="0" aria-label="Thời điểm đang xem"><span id="moTtxt"></span></div>
+      <div class="hienTuong" id="moHT"></div>
+    </div>
+    <div class="the"><h3>Phòng mở: Ester hóa &amp; Phản ứng của Ester – Lipid</h3><div class="ctl" id="moCtl"></div></div>
+  </div>
+  <div class="cot">
+    <div class="the"><h3>Kết quả</h3><div class="kq" id="moKQ"></div></div>
+    <div class="the"><h3>Tốc độ phản ứng theo thời gian</h3><div class="dt" id="moDT1"></div>
+      <div class="hangNut"><button class="nut" id="moLuu">📌 Lưu đường để so sánh</button><button class="nut" id="moXoa">Xóa các đường đã lưu</button></div></div>
+    <div class="the"><h3>Lượng sản phẩm theo số mol chất 1 đem dùng</h3><div class="dt" id="moDT2"></div></div>
+    <div class="the cc"><h3>Cơ chế từng bước</h3><div id="moCC"></div></div>
+    <div class="the vid"><a class="btnV" id="moVid" target="_blank" rel="noopener noreferrer">▶ Xem thí nghiệm thật</a></div>
+    <div class="the ghichu"><b>Chỗ đơn giản hóa:</b><ul>
+      <li>Phản ứng ester hóa là phản ứng thuận nghịch, cần xúc tác H₂SO₄ đặc và đun nóng; hằng số cân bằng K_c ≈ 4 (với tỉ lệ mol 1:1, hiệu suất tối đa khoảng 66.7%).</li>
+      <li>Phản ứng cộng H₂ (hydrogen hóa chất béo lỏng thành chất béo rắn) cần xúc tác Ni, nhiệt độ và áp suất cao; coi phản ứng xảy ra hoàn toàn.</li>
+      <li>Các cặp chất không có trong bảng dữ liệu SGK sẽ báo không phản ứng kèm giải thích.</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= PHIẾU NHIỆM VỤ ======================= -->
+<section class="tram mot" id="t-phieu">
+  <div class="the" id="phieuThe">
+    <h3>📝 Phiếu nhiệm vụ <small>mỗi phiếu 4 câu, số liệu ngẫu nhiên, chấm tự động</small></h3>
+    <div id="phieuNoiDung"></div>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   PHÒNG THÍ NGHIỆM ẢO – Hóa 12 KNTT, Chương 1: Ester – Lipid
+   Số thập phân dùng dấu chấm · V khí đkc = 24.79 L/mol · F = 96500 C/mol
+   ===================================================================== */
+const F = 96500, VM = 24.79;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- Tiện ích (giữ nguyên từ file mẫu) ---------- */
+function so(x, d) { if (!isFinite(x)) return '–'; const v = Math.abs(x) < 1e-12 ? 0 : x; return v.toFixed(d); }
+function soG(x) { if (!isFinite(x)) return '–'; const a = Math.abs(x); return a >= 100 ? x.toFixed(1) : a >= 10 ? x.toFixed(2) : a >= 0.1 ? x.toFixed(3) : a === 0 ? '0' : x.toFixed(4); }
+function hs(x) { return x === 1 ? '' : String(x); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 11, 'text-anchor': 'middle', fill: '#172033' }, attrs || {}), parent); t.textContent = s; return t; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b, buoc) { const n = Math.round((b - a) / buoc); return +(a + buoc * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function tron(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mauDD(ion) {
+  const MAU_ION = { Br2: '217,119,6', Ester: '254,240,138', XP: '241,245,249' };
+  let best = null, c = 0;
+  for (const k in MAU_ION) if ((ion[k] || 0) > c + 1e-9) { c = ion[k]; best = k; }
+  if (!best) return 'rgba(190,225,250,.45)';
+  return 'rgba(' + MAU_ION[best] + ',' + (0.15 + 0.65 * Math.min(1, c)).toFixed(3) + ')';
+}
+
+/* =====================================================================
+   DỮ LIỆU CHƯƠNG 1: ESTER – LIPID (theo SGK KNTT)
+   ===================================================================== */
+const ESTER = {
+  EtAc: { ten: 'Ethyl acetate', ct: 'CH₃COOC₂H₅', M: 88, acid: 'CH₃COOH', Macid: 60, muoi: 'CH₃COONa', Mmuoi: 82, sp2: 'C₂H₅OH', Msp2: 46, tiLeNaOH: 1, mui: 'mùi táo/dứa nhẹ', loai: 'thuong' },
+  MeAc: { ten: 'Methyl acetate', ct: 'CH₃COOCH₃', M: 74, acid: 'CH₃COOH', Macid: 60, muoi: 'CH₃COONa', Mmuoi: 82, sp2: 'CH₃OH', Msp2: 32, tiLeNaOH: 1, mui: 'mùi thơm nhẹ', loai: 'thuong' },
+  MeFo: { ten: 'Methyl formate', ct: 'HCOOCH₃', M: 60, acid: 'HCOOH', Macid: 46, muoi: 'HCOONa', Mmuoi: 68, sp2: 'CH₃OH', Msp2: 32, tiLeNaOH: 1, mui: 'mùi thơm nhẹ', loai: 'thuong' },
+  EtFo: { ten: 'Ethyl formate', ct: 'HCOOC₂H₅', M: 74, acid: 'HCOOH', Macid: 46, muoi: 'HCOONa', Mmuoi: 68, sp2: 'C₂H₅OH', Msp2: 46, tiLeNaOH: 1, mui: 'mùi thơm nhẹ', loai: 'thuong' },
+  IsoAmAc: { ten: 'Isoamyl acetate', ct: 'CH₃COOCH₂CH₂CH(CH₃)₂', M: 130, acid: 'CH₃COOH', Macid: 60, muoi: 'CH₃COONa', Mmuoi: 82, sp2: '(CH₃)₂CHCH₂CH₂OH', Msp2: 88, tiLeNaOH: 1, mui: 'mùi chuối chín', loai: 'thuong' },
+  MePr: { ten: 'Methyl propionate', ct: 'C₂H₅COOCH₃', M: 88, acid: 'C₂H₅COOH', Macid: 74, muoi: 'C₂H₅COONa', Mmuoi: 96, sp2: 'CH₃OH', Msp2: 32, tiLeNaOH: 1, mui: 'mùi thơm trái cây', loai: 'thuong' },
+  VinAc: { ten: 'Vinyl acetate', ct: 'CH₃COOCH=CH₂', M: 86, acid: 'CH₃COOH', Macid: 60, muoi: 'CH₃COONa', Mmuoi: 82, sp2: 'CH₃CHO', Msp2: 44, tiLeNaOH: 1, mui: 'mùi ngọt hăng', loai: 'vinyl' },
+  PhAc: { ten: 'Phenyl acetate', ct: 'CH₃COOC₆H₅', M: 136, acid: 'CH₃COOH', Macid: 60, muoi: 'CH₃COONa + C₆H₅ONa', Mmuoi: 82 + 116, sp2: 'H₂O', Msp2: 18, tiLeNaOH: 2, mui: 'mùi thơm đặc trưng', loai: 'phenol' }
+};
+
+const LIPID = {
+  TriS: { ten: 'Tristearin', ct: '(C₁₇H₃₅COO)₃C₃H₅', M: 890, goc: 'C₁₇H₃₅COO', Mgoc: 283, trangThai: 'rắn', piCC: 0, mui: 'chất béo no (mỡ động vật)' },
+  TriP: { ten: 'Tripalmitin', ct: '(C₁₅H₃₁COO)₃C₃H₅', M: 806, goc: 'C₁₅H₃₁COO', Mgoc: 255, trangThai: 'rắn', piCC: 0, mui: 'chất béo no (mỡ động vật)' },
+  TriO: { ten: 'Triolein', ct: '(C₁₇H₃₃COO)₃C₃H₅', M: 884, goc: 'C₁₇H₃₃COO', Mgoc: 281, trangThai: 'lỏng', piCC: 3, mui: 'chất béo không no (dầu thực vật)' },
+  TriL: { ten: 'Trilinolein', ct: '(C₁₇H₃₁COO)₃C₃H₅', M: 878, goc: 'C₁₇H₃₁COO', Mgoc: 279, trangThai: 'lỏng', piCC: 6, mui: 'chất béo không no (dầu thực vật)' }
+};
+
+/* =====================================================================
+   ENGINE 1: THỦY PHÂN ESTER
+   p = { es, mt ('acid'|'kiem'), nE (mol), nNaOH (mol), T (°C) }
+   ===================================================================== */
+function tinhTP(p) {
+  const E = ESTER[p.es];
+  const r = { E, p };
+  if (p.mt === 'acid') {
+    r.pt = E.ct + ' + H₂O ⇌ ' + E.acid + ' + ' + (E.loai === 'phenol' ? 'C₆H₅OH' : E.sp2) + ' (H₂SO₄ loãng, t°)';
+    // Cân bằng: K(thủy phân) = [acid][alcohol]/([ester][H₂O]) ≈ 0.25 (nghịch đảo K ester hóa ≈ 4); nhiệt độ chỉ làm tăng tốc độ
+    const K = 0.25, nW = p.nW, A = 1 - K, B = K * (p.nE + nW), C = -K * p.nE * nW;
+    const x = (-B + Math.sqrt(B * B - 4 * A * C)) / (2 * A);
+    const Hmax = Math.min(1, x / p.nE);
+    r.nPu = p.nE * Hmax;
+    r.nEDu = p.nE - r.nPu;
+    r.H = Hmax * 100;
+    r.mAcid = r.nPu * E.Macid;
+    r.mSp2 = r.nPu * (E.loai === 'phenol' ? 94 : E.Msp2);
+    r.mMuoi = 0;
+    r.tanHet = false;
+  } else {
+    const tl = E.tiLeNaOH;
+    r.pt = E.ct + ' + ' + hs(tl) + 'NaOH → ' + E.muoi + ' + ' + E.sp2 + ' (t°)';
+    const nPuMax = Math.min(p.nE, p.nNaOH / tl);
+    r.nPu = nPuMax;
+    r.nEDu = Math.max(0, p.nE - nPuMax);
+    r.nNaOHDu = Math.max(0, p.nNaOH - nPuMax * tl);
+    r.mMuoi = r.nPu * E.Mmuoi;
+    r.mRan = r.mMuoi + r.nNaOHDu * 40;
+    r.mSp2 = r.nPu * E.Msp2;
+    r.tanHet = r.nEDu < 1e-9;
+    r.H = p.nE > 0 ? (r.nPu / p.nE * 100) : 0;
+  }
+  const k = 0.015 * (p.mt === 'kiem' ? 2.2 : 1) * Math.pow(2, (p.T - 50) / 15);
+  const tEnd = Math.min(180, Math.max(20, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) {
+    const t = tEnd * i / 100;
+    const f = 1 - Math.exp(-k * t);
+    pts.push([t, r.nPu * f, f]);
+  }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ENGINE 2: XÀ PHÒNG HÓA CHẤT BÉO
+   p = { lp, kiem ('NaOH'|'KOH'), mCB (g), nK (mol), T (°C), nacl (bool) }
+   ===================================================================== */
+function tinhXP(p) {
+  const L = LIPID[p.lp], MK = p.kiem === 'NaOH' ? 40 : 56, Mion = p.kiem === 'NaOH' ? 23 : 39;
+  const nCB = p.mCB / L.M;
+  const nPu = Math.min(nCB, p.nK / 3);
+  const nCBDu = Math.max(0, nCB - nPu);
+  const nKDu = Math.max(0, p.nK - 3 * nPu);
+  const nXP = 3 * nPu;
+  const Mxp = L.Mgoc + Mion;
+  const mXP = nXP * Mxp;
+  const mGly = nPu * 92;
+  const mRan = mXP + nKDu * MK;
+  const pt = L.ct + ' + 3' + p.kiem + ' → 3' + L.goc + (p.kiem === 'NaOH' ? 'Na' : 'K') + ' + C₃H₅(OH)₃ (t°)';
+  const k = 0.018 * Math.pow(2, (p.T - 50) / 15);
+  const tEnd = Math.min(180, Math.max(20, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) {
+    const t = tEnd * i / 100, f = 1 - Math.exp(-k * t);
+    pts.push([t, mXP * f, f]);
+  }
+  return { L, p, nCB, nPu, nCBDu, nKDu, nXP, Mxp, mXP, mGly, mRan, pt, pts, tEnd };
+}
+
+/* =====================================================================
+   ENGINE 3: PHÒNG MỞ (ESTER HÓA & PHẢN ỨNG KHÁC)
+   ===================================================================== */
+const MO_C1 = {
+  CH3COOH: { ten: 'Acetic acid (CH₃COOH)', M: 60 },
+  HCOOH: { ten: 'Formic acid (HCOOH)', M: 46 },
+  EtAc: { ten: 'Ethyl acetate (CH₃COOC₂H₅)', M: 88 },
+  TriO: { ten: 'Triolein ((C₁₇H₃₃COO)₃C₃H₅)', M: 884 },
+  TriS: { ten: 'Tristearin ((C₁₇H₃₅COO)₃C₃H₅)', M: 890 }
+};
+const MO_C2 = {
+  C2H5OH: { ten: 'Ethanol (C₂H₅OH)', M: 46 },
+  IsoAmOH: { ten: 'Isoamyl alcohol ((CH₃)₂CHCH₂CH₂OH)', M: 88 },
+  H2: { ten: 'Khí H₂ (xúc tác Ni, t°)', M: 2 },
+  Br2: { ten: 'Dung dịch nước Br₂', M: 160 },
+  NaOH: { ten: 'Dung dịch NaOH (t°)', M: 40 }
+};
+function tinhMO(p) {
+  const { c1, c2, n1, n2, T, xt } = p;
+  const r = { p, coPU: false, lyDo: '', pt: '', nSP: 0, mSP: 0, tenSP: '', H: 0, loai: '' };
+  // 1. Ester hóa: acid + alcohol
+  if ((c1 === 'CH3COOH' || c1 === 'HCOOH') && (c2 === 'C2H5OH' || c2 === 'IsoAmOH')) {
+    if (!xt) { r.lyDo = 'Phản ứng ester hóa giữa carboxylic acid và alcohol xảy ra cực kì chậm nếu không có xúc tác H₂SO₄ đặc và đun nóng.'; return r; }
+    r.coPU = true; r.loai = 'ester';
+    const Kc = 4.0;
+    // Giải Kc = x^2 / ((n1-x)(n2-x)) => (Kc-1)x^2 - Kc(n1+n2)x + Kc*n1*n2 = 0
+    const A = Kc - 1, B = -Kc * (n1 + n2), C = Kc * n1 * n2;
+    const x = (-B - Math.sqrt(Math.max(0, B * B - 4 * A * C))) / (2 * A);
+    const tenEs = (c1 === 'CH3COOH' ? (c2 === 'C2H5OH' ? 'Ethyl acetate' : 'Isoamyl acetate') : (c2 === 'C2H5OH' ? 'Ethyl formate' : 'Isoamyl formate'));
+    const ctEs = (c1 === 'CH3COOH' ? 'CH₃COO' : 'HCOO') + (c2 === 'C2H5OH' ? 'C₂H₅' : 'CH₂CH₂CH(CH₃)₂');
+    const Mes = MO_C1[c1].M + MO_C2[c2].M - 18;
+    r.pt = (c1 === 'CH3COOH' ? 'CH₃COOH' : 'HCOOH') + ' + ' + (c2 === 'C2H5OH' ? 'C₂H₅OH' : '(CH₃)₂CHCH₂CH₂OH') + ' ⇌ ' + ctEs + ' + H₂O (H₂SO₄ đặc, t°)';
+    r.nSP = x; r.mSP = x * Mes; r.tenSP = tenEs; r.H = Math.min(n1, n2) > 0 ? x / Math.min(n1, n2) * 100 : 0;
+  }
+  // 2. Hydrogen hóa chất béo lỏng
+  else if (c1 === 'TriO' && c2 === 'H2') {
+    r.coPU = true; r.loai = 'congH2';
+    r.pt = '(C₁₇H₃₃COO)₃C₃H₅ + 3H₂ → (C₁₇H₃₅COO)₃C₃H₅ (Ni, t°, p)';
+    r.nSP = Math.min(n1, n2 / 3); r.mSP = r.nSP * 890; r.tenSP = 'Tristearin (rắn)'; r.H = n1 > 0 ? r.nSP / n1 * 100 : 0;
+  }
+  // 3. Triolein + Br2
+  else if (c1 === 'TriO' && c2 === 'Br2') {
+    r.coPU = true; r.loai = 'congBr2';
+    r.pt = '(C₁₇H₃₃COO)₃C₃H₅ + 3Br₂ → (C₁₇H₃₃Br₂COO)₃C₃H₅';
+    r.nSP = Math.min(n1, n2 / 3); r.mSP = r.nSP * (884 + 3 * 160); r.tenSP = 'Sản phẩm cộng Br₂'; r.H = n1 > 0 ? r.nSP / n1 * 100 : 0;
+  }
+  // 3b. Formic acid + nước Br₂ (nhóm –CHO trong HCOOH)
+  else if (c1 === 'HCOOH' && c2 === 'Br2') {
+    r.coPU = true; r.loai = 'congBr2';
+    r.pt = 'HCOOH + Br₂ → CO₂ + 2HBr';
+    r.nSP = Math.min(n1, n2); r.mSP = r.nSP * 44; r.tenSP = 'CO₂ (khí)'; r.H = n1 > 0 ? r.nSP / n1 * 100 : 0;
+  }
+  // 4. Tristearin + H2 hoặc Br2
+  else if (c1 === 'TriS' && (c2 === 'H2' || c2 === 'Br2')) {
+    r.lyDo = 'Tristearin là chất béo no (chỉ chứa gốc C₁₇H₃₅- không có liên kết đôi C=C) nên không tham gia phản ứng cộng H₂ hay làm mất màu nước Br₂.';
+    return r;
+  }
+  // 5. Acid + NaOH
+  else if ((c1 === 'CH3COOH' || c1 === 'HCOOH') && c2 === 'NaOH') {
+    r.coPU = true; r.loai = 'trunghoa';
+    const Mmuoi = MO_C1[c1].M + 22;
+    r.pt = (c1 === 'CH3COOH' ? 'CH₃COOH + NaOH → CH₃COONa + H₂O' : 'HCOOH + NaOH → HCOONa + H₂O');
+    r.nSP = Math.min(n1, n2); r.mSP = r.nSP * Mmuoi; r.tenSP = c1 === 'CH3COOH' ? 'CH₃COONa' : 'HCOONa'; r.H = n1 > 0 ? r.nSP / n1 * 100 : 0;
+  }
+  // 6. Ester / Chất béo + NaOH
+  else if ((c1 === 'EtAc' || c1 === 'TriO' || c1 === 'TriS') && c2 === 'NaOH') {
+    r.coPU = true; r.loai = 'xaphong';
+    if (c1 === 'EtAc') { r.pt = 'CH₃COOC₂H₅ + NaOH → CH₃COONa + C₂H₅OH (t°)'; r.nSP = Math.min(n1, n2); r.mSP = r.nSP * 82; r.tenSP = 'CH₃COONa'; }
+    else {
+      const L = LIPID[c1];
+      r.pt = L.ct + ' + 3NaOH → 3' + L.goc + 'Na + C₃H₅(OH)₃ (t°)';
+      r.nSP = Math.min(n1, n2 / 3) * 3; r.mSP = r.nSP * (L.Mgoc + 23); r.tenSP = 'Xà phòng (' + L.goc + 'Na)';
+    }
+    r.H = n1 > 0 ? (c1 === 'EtAc' ? r.nSP / n1 : r.nSP / (3 * n1)) * 100 : 0;
+  }
+  else {
+    r.lyDo = 'Cặp chất ' + MO_C1[c1].ten + ' và ' + MO_C2[c2].ten + ' không phản ứng với nhau trong điều kiện thí nghiệm của chương Ester – Lipid.';
+    return r;
+  }
+  const k = 0.02 * Math.pow(2, (T - 50) / 15) * (r.loai === 'trunghoa' || r.loai === 'congBr2' ? 4 : 1);
+  const tEnd = Math.min(180, Math.max(15, 4.5 / k));
+  const pts = [];
+  for (let i = 0; i <= 100; i++) { const t = tEnd * i / 100, f = 1 - Math.exp(-k * t); pts.push([t, r.mSP * f, f]); }
+  r.pts = pts; r.tEnd = tEnd;
+  return r;
+}
+
+/* =====================================================================
+   ĐỒ THỊ SVG (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const DASH = ['', '8 4', '2 3', '10 3 2 3', '14 5', '5 2 1 2'];
+const MAU_DT = ['#1f5fbf', '#c2410c', '#15803d', '#7c3aed', '#0f766e', '#9d174d'];
+const KH = ['o', 's', 't', 'd', 'x', 'v'];
+function kyHieu(g, k, x, y, mau) {
+  const a = { class: 'mk', stroke: mau, 'stroke-width': 1.4, fill: '#fff' };
+  if (k === 'o') el('circle', Object.assign({ cx: x, cy: y, r: 3.2 }, a), g);
+  else if (k === 's') el('rect', Object.assign({ x: x - 3, y: y - 3, width: 6, height: 6 }, a), g);
+  else if (k === 't') el('path', Object.assign({ d: `M${x},${y - 3.8}L${x + 3.6},${y + 2.8}L${x - 3.6},${y + 2.8}Z` }, a), g);
+  else if (k === 'v') el('path', Object.assign({ d: `M${x},${y + 3.8}L${x + 3.6},${y - 2.8}L${x - 3.6},${y - 2.8}Z` }, a), g);
+  else if (k === 'd') el('path', Object.assign({ d: `M${x},${y - 4}L${x + 4},${y}L${x},${y + 4}L${x - 4},${y}Z` }, a), g);
+  else el('path', Object.assign({ d: `M${x - 3},${y - 3}L${x + 3},${y + 3}M${x + 3},${y - 3}L${x - 3},${y + 3}`, fill: 'none' }, a), g);
+}
+function nice(max) {
+  if (!(max > 0)) return { max: 1, step: 0.2 };
+  const e = Math.pow(10, Math.floor(Math.log10(max / 5))), cands = [1, 2, 2.5, 5, 10];
+  let step = e; for (const c of cands) { if (max / (c * e) <= 6) { step = c * e; break; } }
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+function noiSuy(pts, x) {
+  if (!pts.length) return NaN;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], t = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + t * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+function soTruc(v, step) { const d = Math.min(4, ((+step.toFixed(6)).toString().split('.')[1] || '').length); return (+v.toFixed(6)).toFixed(d); }
+function veDT(box, cfg) {
+  box.innerHTML = '';
+  const W = 360, H = 230, L = 48, R = 12, T = 12, B = 38, pw = W - L - R, ph = H - T - B;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.yTen + ' theo ' + cfg.xTen }, box);
+  let ym = 0, yn = Infinity; cfg.series.forEach(s => s.pts.forEach(p => { if (isFinite(p[1])) { if (p[1] > ym) ym = p[1]; if (p[1] < yn) yn = p[1]; } }));
+  let y0 = 0, ny;
+  if (yn > 0.45 * ym && ym > 0) { const r = nice((ym - yn) * 1.3 || ym * 0.1); y0 = Math.max(0, Math.floor((yn - (ym - yn) * 0.15) / r.step) * r.step); ny = nice(ym - y0); ny.max = Math.ceil((ym - y0) * 1.08 / ny.step) * ny.step; }
+  else ny = nice(ym * 1.08 || 1);
+  const nx = nice(cfg.xMax);
+  const xMax = cfg.xMax, X = x => L + pw * x / xMax, Y = y => T + ph * (1 - (y - y0) / ny.max);
+  const g = el('g', {}, svg);
+  for (let v = y0; v <= y0 + ny.max + 1e-9; v += ny.step) { el('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: '#e5ecf5', 'stroke-width': 1 }, g); txt(g, L - 4, Y(v) + 3.5, soTruc(v, ny.step), { 'text-anchor': 'end', 'font-size': 9.5, fill: '#5b6b82' }); }
+  for (let v = 0; v <= xMax + 1e-9; v += nx.step) { el('line', { x1: X(v), x2: X(v), y1: T + ph, y2: T + ph + 4, stroke: '#7b8aa0' }, g); txt(g, X(v), T + ph + 14, soTruc(v, nx.step), { 'font-size': 9.5, fill: '#5b6b82' }); }
+  el('line', { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  el('line', { x1: L, x2: L, y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.2 }, g);
+  txt(g, L + pw / 2, H - 6, cfg.xTen, { 'font-size': 10.5, 'font-weight': 600 });
+  txt(g, 12, T + ph / 2, cfg.yTen, { 'font-size': 10.5, 'font-weight': 600, transform: `rotate(-90 12 ${T + ph / 2})` });
+  (cfg.marks || []).forEach((m, i) => {
+    if (!(m.x > 0 && m.x <= xMax)) return;
+    el('line', { x1: X(m.x), x2: X(m.x), y1: T, y2: T + ph, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
+    txt(g, X(m.x) + 3, T + 9 + (i % 3) * 11, '▼ ' + m.nhan, { 'text-anchor': X(m.x) > L + pw * 0.62 ? 'end' : 'start', 'font-size': 9, fill: '#475569', dx: X(m.x) > L + pw * 0.62 ? -6 : 0 });
+  });
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, mau = MAU_DT[st % 6];
+    const d = s.pts.filter(p => p[0] <= xMax + 1e-9).map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d, class: 'ln', fill: 'none', stroke: mau, 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6], 'stroke-linejoin': 'round' }, g);
+    const nK = 6; for (let k = 0; k <= nK; k++) { const xx = xMax * (k + (st % 3) * 0.3) / (nK + 0.9); if (xx > xMax) continue; const yy = noiSuy(s.pts, xx); if (isFinite(yy)) kyHieu(g, KH[st % 6], X(xx), Y(yy), mau); }
+  });
+  const cur = el('g', {}, svg);
+  function veCur(x) {
+    cur.innerHTML = '';
+    if (x == null || !isFinite(x)) return;
+    x = Math.max(0, Math.min(xMax, x));
+    el('line', { x1: X(x), x2: X(x), y1: T, y2: T + ph, stroke: '#172033', 'stroke-width': 1.3 }, cur);
+    cfg.series.forEach((s, i) => { const y = noiSuy(s.pts, x); if (isFinite(y)) el('circle', { cx: X(x), cy: Y(y), r: 4, fill: MAU_DT[(s.kieu == null ? i : s.kieu) % 6], stroke: '#fff', 'stroke-width': 1.5 }, cur); });
+    doc.innerHTML = '<b>' + esc(cfg.xTen.replace(/\s*\(.*\)/, '')) + ' = ' + soG(x) + (cfg.xDon ? ' ' + cfg.xDon : '') + '</b>' + (cfg.phu ? ' · ' + cfg.phu(x) : '') + '<br>' +
+      cfg.series.map(s => esc(s.ten) + ': <b>' + soG(noiSuy(s.pts, x)) + '</b>').join(' · ');
+  }
+  const cg = document.createElement('div'); cg.className = 'chuGiai'; box.appendChild(cg);
+  cfg.series.forEach((s, i) => {
+    const st = s.kieu == null ? i : s.kieu, sp = document.createElement('span');
+    const mini = el('svg', { width: 34, height: 12, viewBox: '0 0 34 12' }, sp);
+    el('line', { x1: 1, x2: 33, y1: 6, y2: 6, stroke: MAU_DT[st % 6], 'stroke-width': 2, 'stroke-dasharray': DASH[st % 6] }, mini);
+    kyHieu(mini, KH[st % 6], 17, 6, MAU_DT[st % 6]);
+    sp.appendChild(document.createTextNode(s.ten)); cg.appendChild(sp);
+  });
+  const doc = document.createElement('div'); doc.className = 'doc'; box.appendChild(doc);
+  const gy = document.createElement('div'); gy.className = 'goiY'; gy.textContent = 'Chạm hoặc kéo ngang trên đồ thị để đọc số liệu (đường nét liền, nét đứt, chấm chấm và ký hiệu khác nhau để in đen trắng).'; box.appendChild(gy);
+  let keo = false;
+  const tuX = ev => { const bb = svg.getBoundingClientRect(); return (((ev.clientX - bb.left) / bb.width * W) - L) / pw * xMax; };
+  svg.addEventListener('pointerdown', ev => { keo = true; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  svg.addEventListener('pointermove', ev => { if (!keo && ev.pointerType !== 'mouse') return; if (!keo) return; const x = tuX(ev); veCur(x); if (cfg.onCur) cfg.onCur(Math.max(0, Math.min(xMax, x))); });
+  window.addEventListener('pointerup', () => { keo = false; });
+  veCur(cfg.cur);
+  return { veCur };
+}
+function timGay(f, xMax, N) {
+  N = N || 240; const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { xs.push(xMax * i / N); ys.push(f(xMax * i / N)); }
+  const s = []; for (let i = 0; i < N; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const sm = Math.max(1e-12, ...s.map(Math.abs)), gay = [];
+  for (let i = 1; i < N; i++) {
+    if (Math.abs(s[i] - s[i - 1]) > 1e-4 * sm + 1e-12) {
+      const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 1);
+      const s1 = s[a], s2 = s[b], x1 = xs[a], y1 = ys[a], x2 = xs[b], y2 = ys[b];
+      let x = Math.abs(s1 - s2) > 1e-12 ? (y2 - y1 + s1 * x1 - s2 * x2) / (s1 - s2) : xs[i];
+      if (!(x >= xs[i - 1] - 1e-9 && x <= xs[i + 1] + 1e-9)) x = xs[i];
+      if (!gay.length || x - gay[gay.length - 1] > xMax * 0.012) gay.push(x);
+    }
+  }
+  return gay;
+}
+
+/* =====================================================================
+   CƠ CHẾ TỪNG BƯỚC (giữ nguyên cấu trúc từ file mẫu, thêm kiểu phân tử)
+   ===================================================================== */
+function CoChe(box) {
+  box.innerHTML = '<svg viewBox="0 0 360 170"></svg><p class="ccChu"></p><div class="ccNut"><button class="nut" data-d="-1">◀ Bước trước</button><span></span><button class="nut chinh" data-d="1">Bước tiếp ▶</button></div>';
+  const svg = box.querySelector('svg'), chu = box.querySelector('.ccChu'), dem = box.querySelector('span');
+  const o = { steps: [], i: 0 };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if (!o.steps.length) return; o.i = (o.i + (+b.dataset.d) + o.steps.length) % o.steps.length; ve(); });
+  function ve() {
+    const s = o.steps[o.i]; if (!s) { chu.textContent = ''; dem.textContent = ''; svg.innerHTML = ''; return; }
+    chu.innerHTML = s.chu; dem.textContent = 'Bước ' + (o.i + 1) + '/' + o.steps.length;
+  }
+  o.set = steps => { const giu = o.steps.length === steps.length ? o.i : 0; o.steps = steps; o.i = Math.min(giu, steps.length - 1); ve(); };
+  function boxPT(g, x, y, w, s, fill, mauChu) {
+    el('rect', { x: x - w / 2, y: y - 16, width: w, height: 32, rx: 8, fill, stroke: '#475569', 'stroke-width': 1.2 }, g);
+    txt(g, x, y + 4, s, { 'font-size': 11, 'font-weight': 700, fill: mauChu || '#172033' });
+  }
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  o.frame = now => {
+    const s = o.steps[o.i]; if (!s) return;
+    const p = (now % 3000) / 3000;
+    svg.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: 360, height: 170, fill: '#fbfdff' }, svg);
+    const g = el('g', {}, svg);
+    if (s.loai === 'cat') {
+      const t = Math.min(1, p * 1.4);
+      const dx = lerp(0, 32, t);
+      boxPT(g, 110 - dx, 85, 86, s.trai, '#dbeafe');
+      boxPT(g, 200 + dx, 85, 86, s.phai, '#fef3c7');
+      if (t < 0.4) el('line', { x1: 153, x2: 157, y1: 85, y2: 85, stroke: '#b91c1c', 'stroke-width': 3 }, g);
+      else txt(g, 155, 88, '✂', { 'font-size': 16, fill: '#b91c1c' });
+      txt(g, 180, 26, s.tieuDe || 'Cắt liên kết C–O của nhóm chức ester', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+    } else if (s.loai === 'ghep') {
+      const t = Math.min(1, p * 1.4);
+      const dx = lerp(34, 0, t);
+      boxPT(g, 115 - dx, 85, 86, s.trai, '#dbeafe');
+      boxPT(g, 205 + dx, 85, 86, s.phai, '#dcfce7');
+      txt(g, 180, 26, s.tieuDe || 'Tạo sản phẩm mới', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+      if (s.phu) txt(g, 180, 145, s.phu, { 'font-size': 10.5, fill: '#15803d', 'font-weight': 600 });
+    } else {
+      boxPT(g, 180, 85, 220, s.trai || 'Không có phản ứng', '#f1f5f9');
+      txt(g, 180, 26, s.tieuDe || 'Trạng thái hệ', { 'font-size': 11, fill: '#475569', 'font-weight': 600 });
+    }
+  };
+  return o;
+}
+
+/* =====================================================================
+   ĐIỀU KHIỂN + THANH THỜI GIAN + VIDEO (giữ nguyên từ file mẫu)
+   ===================================================================== */
+function taoCtl(box, defs, S, doi) {
+  box.innerHTML = '';
+  defs.forEach(d => {
+    const o = document.createElement('label'); o.className = 'o' + (d.rong ? ' rong' : '');
+    if (d.loai === 'sel') {
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span></span>';
+      const s = document.createElement('select'); d.ds.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); });
+      s.value = S[d.k]; s.onchange = () => { S[d.k] = s.value; doi(d.k); }; o.appendChild(s);
+    } else if (d.loai === 'chk') {
+      o.className = 'chk' + (d.rong ? ' rong' : ''); o.innerHTML = '<input type="checkbox"><span>' + d.ten + '</span>';
+      const c = o.querySelector('input'); c.checked = !!S[d.k]; c.onchange = () => { S[d.k] = c.checked; doi(d.k); };
+    } else {
+      const dec = (String(d.step).split('.')[1] || '').length;
+      o.innerHTML = '<span class="nhan"><span>' + d.ten + '</span><b></b></span><input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
+      const r = o.querySelector('input'), b = o.querySelector('b');
+      r.value = S[d.k]; b.textContent = (+S[d.k]).toFixed(dec) + (d.don ? ' ' + d.don : '');
+      r.oninput = () => { S[d.k] = +r.value; b.textContent = (+r.value).toFixed(dec) + (d.don ? ' ' + d.don : ''); doi(d.k); };
+    }
+    box.appendChild(o);
+  });
+}
+function chip(box, ds, chon, doi) {
+  box.innerHTML = '';
+  ds.forEach(x => { const b = document.createElement('button'); b.textContent = x[1]; b.className = x[0] === chon ? 'on' : ''; b.onclick = () => doi(x[0]); box.appendChild(b); });
+}
+function ThanhTG(idR, idP, idT, tMax, dinhDang, doi) {
+  const r = $(idR), pBtn = $(idP), tx = $(idT), o = { t: 0, max: tMax, chay: false };
+  o.dat = (t, tuNgoai) => { o.t = Math.max(0, Math.min(o.max, t)); r.value = Math.round(o.t / o.max * 1000); tx.textContent = dinhDang(o.t); if (!tuNgoai) doi(o.t); };
+  r.oninput = () => { o.chay = false; pBtn.textContent = '▶'; o.dat(o.max * r.value / 1000); };
+  pBtn.onclick = () => { o.chay = !o.chay; pBtn.textContent = o.chay ? '⏸' : '▶'; if (o.chay && o.t >= o.max - 1e-9) o.dat(0); o.lan = null; };
+  o.buoc = now => { if (!o.chay) { o.lan = null; return; } if (o.lan != null) { const dt = (now - o.lan) / 1000; o.dat(o.t + o.max * dt / 10); if (o.t >= o.max - 1e-9) { o.chay = false; pBtn.textContent = '▶'; } } o.lan = now; };
+  return o;
+}
+const VID = {
+  thuyphan: { ds: [], q: 'thí nghiệm thủy phân ethyl acetate H2SO4 loãng và NaOH' },
+  xaphong: { ds: [['d-trlBos7fE', 'VI', 'Thí nghiệm xà phòng hóa chất béo'], ['j6DjtqvZm0g', 'VI', 'Phản ứng xà phòng hóa chất béo']], q: 'thí nghiệm xà phòng hóa chất béo dầu ăn NaOH' },
+  mo: { ds: [['T6-hdt-e6SM', 'VI', 'Phản ứng ester hóa điều chế ethyl acetate'], ['no7BLOUOwwA', 'VI', 'Mô phỏng điều chế ethyl acetate']], q: 'thí nghiệm điều chế ethyl acetate phản ứng ester hóa' }
+};
+function ganVid(a, key) {
+  const v = VID[key], yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), u = id => 'https://www.youtube.com/watch?v=' + id;
+  a.href = v.ds.length ? u(v.ds[0][0]) : yt(v.q);
+  a.textContent = v.ds.length ? '▶ Xem thí nghiệm thật' : '▶ Tìm thí nghiệm thật trên YouTube';
+  if (v.ds.length) a.title = '[' + v.ds[0][1] + '] ' + v.ds[0][2];
+  let p = a.nextElementSibling; if (!p) { p = document.createElement('div'); a.insertAdjacentElement('afterend', p); }
+  p.style.cssText = 'margin-top:6px;font-size:.8rem;line-height:1.8;color:#475569';
+  p.innerHTML = 'Clip khác: ' + v.ds.slice(1).map(c => '<a href="' + u(c[0]) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none;white-space:nowrap">[' + c[1] + '] ' + esc(c[2]) + '</a>').concat(['<a href="' + yt(v.q) + '" target="_blank" rel="noopener noreferrer" style="color:#0b5cab;font-weight:600;text-decoration:none">🔎 Tìm thêm</a>']).join(' · ');
+}
+
+/* =====================================================================
+   TRẠM 1: THỦY PHÂN ESTER
+   ===================================================================== */
+const TP = { es: 'EtAc', mt: 'kiem', nE: 0.1, nNaOH: 0.15, nW: 1, T: 75 };
+const TPX = { luu: [] };
+function ctlTP() {
+  const defs = [
+    { k: 'es', ten: 'Chọn Ester', loai: 'sel', ds: Object.keys(ESTER).map(k => [k, ESTER[k].ten + ' (' + ESTER[k].ct + ')']) },
+    { k: 'mt', ten: 'Môi trường', loai: 'sel', ds: [['kiem', 'Kiềm (NaOH, 1 chiều)'], ['acid', 'Acid (H₂SO₄ loãng, thuận nghịch)']] },
+    { k: 'nE', ten: 'Số mol Ester', min: 0.02, max: 0.5, step: 0.01, don: 'mol' },
+    { k: 'nNaOH', ten: 'Số mol NaOH (khi chọn kiềm)', min: 0.02, max: 1.0, step: 0.01, don: 'mol' },
+    { k: 'nW', ten: 'Số mol H₂O (khi chọn acid)', min: 0.2, max: 5, step: 0.1, don: 'mol' },
+    { k: 'T', ten: 'Nhiệt độ đun cách thủy', min: 25, max: 100, step: 5, don: '°C', rong: true }
+  ];
+  taoCtl($('tpCtl'), defs, TP, () => tinhLaiTP());
+}
+function tinhLaiTP() {
+  TPX.r = tinhTP(TP);
+  const tMax = Math.max(TPX.r.tEnd, ...TPX.luu.map(l => l.tEnd));
+  TPX.tMax = Math.ceil(tMax);
+  TPX.tg.max = TPX.tMax; TPX.tg.dat(Math.min(TPX.tg.t, TPX.tMax), true);
+  veTP(); veDTTP1(); veDTTP2(); ccTP();
+}
+function fTP(t) { return noiSuy(TPX.r.pts.map(x => [x[0], x[2]]), t); }
+function veTP() {
+  const r = TPX.r, t = TPX.tg.t, f = fTP(t), svg = $('tpSvg'); svg.innerHTML = '';
+  const nCon = TP.nE - r.nPu * f;
+  const tiLeLop = Math.max(0, nCon / TP.nE);
+  // Nồi cách thủy + đèn cồn
+  if (TP.T >= 45) { el('path', { d: 'M165,236 Q180,202 195,236 Z', fill: '#fb923c', opacity: .85 }, svg); el('path', { d: 'M172,236 Q180,216 188,236 Z', fill: '#fde047' }, svg); }
+  el('rect', { x: 100, y: 120, width: 160, height: 86, fill: 'rgba(186,230,253,.45)' }, svg);
+  el('path', { d: 'M98,108 V204 Q98,210 104,210 H256 Q262,210 262,204 V108', fill: 'none', stroke: '#64748b', 'stroke-width': 2 }, svg);
+  txt(svg, 295, 195, 'cách thủy ' + TP.T + ' °C', { 'font-size': 10, fill: '#475569' });
+  // Ống nghiệm ở giữa
+  el('rect', { x: 158, y: 100, width: 44, height: 88, fill: 'rgba(190,225,250,.65)' }, svg);
+  const hLop = 24 * tiLeLop;
+  if (hLop > 0.8) el('rect', { x: 158, y: 100 - hLop, width: 44, height: hLop, fill: 'rgba(253,224,71,.85)', stroke: '#ca8a04', 'stroke-width': .7 }, svg);
+  el('path', { d: 'M156,28 V186 Q156,204 180,204 Q204,204 204,186 V28', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 74, 52, r.E.ten, { 'font-size': 11, 'font-weight': 700 });
+  txt(svg, 74, 68, so(TP.nE, 2) + ' mol (' + so(TP.nE * r.E.M, 2) + ' g)', { 'font-size': 10 });
+  txt(svg, 74, 86, TP.mt === 'kiem' ? 'NaOH: ' + so(TP.nNaOH, 2) + ' mol' : 'H₂SO₄ loãng (xt)', { 'font-size': 10, fill: '#1f5fbf' });
+  const conLopAncol = TP.mt === 'kiem' && TP.es === 'IsoAmAc' && f > 0.3;
+  if (conLopAncol && hLop <= 0.8) el('rect', { x: 158, y: 92, width: 44, height: 8, fill: 'rgba(241,245,249,.95)', stroke: '#94a3b8', 'stroke-width': .7 }, svg);
+  txt(svg, 286, 60, hLop > 1 || conLopAncol ? 'Còn 2 lớp chất lỏng' : 'Dung dịch đồng nhất!', { 'font-size': 10.5, 'font-weight': 700, fill: hLop > 1 ? '#b45309' : '#15803d' });
+  TPX.anim = el('g', {}, svg);
+  // Hiện tượng
+  $('tpHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> ' + (t <= 0 ? 'Ban đầu chất lỏng tách thành 2 lớp vì ester nhẹ hơn và ít tan trong nước.' : (TP.mt === 'kiem' ? (r.tanHet && f > 0.92 ? (TP.es === 'IsoAmAc' ? 'Ester đã phản ứng hết (một chiều), nhưng isoamyl alcohol sinh ra ít tan trong nước nên vẫn còn một lớp mỏng phía trên.' : 'Lớp ester phía trên đã <b>tan hoàn toàn</b>, tạo dung dịch đồng nhất (phản ứng thủy phân trong kiềm xảy ra một chiều).') : 'Lớp ester phía trên mỏng dần do phản ứng với NaOH.' + (!r.tanHet ? ' Vì NaOH thiếu nên vẫn còn dư một lớp ester.' : '')) : 'Phản ứng thuận nghịch nên dù đun nóng lâu, chất lỏng <b>vẫn tách thành 2 lớp</b> (luôn còn ester dư).'));
+  // Kết quả
+  $('tpKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Ester đã phản ứng</td><td class="r">' + so(r.nPu, 4) + ' mol (' + so(r.H, 1) + '%)</td></tr>' +
+    '<tr><td>Ester còn dư</td><td class="r">' + so(r.nEDu, 4) + ' mol (' + so(r.nEDu * r.E.M, 2) + ' g)</td></tr>' +
+    (TP.mt === 'kiem' ? '<tr><td>NaOH còn dư</td><td class="r">' + so(r.nNaOHDu, 4) + ' mol</td></tr><tr><td>Khối lượng muối (' + r.E.muoi + ')</td><td class="r"><b>' + so(r.mMuoi, 2) + ' g</b></td></tr><tr><td>Chất rắn khan sau cô cạn</td><td class="r">' + so(r.mRan, 2) + ' g</td></tr>'
+      : '<tr><td>Khối lượng acid (' + r.E.acid + ')</td><td class="r">' + so(r.mAcid, 2) + ' g</td></tr>') +
+    '<tr><td>Sản phẩm còn lại (' + (TP.mt === 'acid' && r.E.loai === 'phenol' ? 'C₆H₅OH' : r.E.sp2) + ')</td><td class="r">' + so(r.mSp2, 2) + ' g</td></tr></table>';
+}
+function veDTTP1() {
+  const r = TPX.r, series = [];
+  TPX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + (TP.mt === 'kiem' ? 'NaOH' : 'H₂SO₄') + ', ' + TP.T + ' °C', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  TPX.dt1 = veDT($('tpDT1'), { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: 'n Ester đã thủy phân (mol)', xMax: TPX.tMax, series, cur: TPX.tg.t, onCur: x => TPX.tg.dat(x) });
+}
+function veDTTP2() {
+  const E = ESTER[TP.es], xMax = Math.max(TP.nNaOH * 1.2, TP.nE * E.tiLeNaOH * 1.8);
+  const fy = x => tinhTP(Object.assign({}, TP, { mt: 'kiem', nNaOH: x })).mMuoi;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = timGay(fy, xMax, 200);
+  const marks = gay.map(x => ({ x, nhan: 'Ester hết (tỉ lệ 1:' + E.tiLeNaOH + ')' }));
+  TPX.dt2 = veDT($('tpDT2'), { xTen: 'Số mol NaOH đem dùng (mol)', xDon: 'mol', yTen: 'Khối lượng muối (g)', xMax, series: [{ ten: 'm muối (' + E.muoi + ')', pts }], marks, cur: TP.nNaOH });
+}
+function ccTP() {
+  const E = ESTER[TP.es];
+  TPX.cc.set([
+    { loai: 'cat', trai: 'R–CO–', phai: '–OR\'', tieuDe: 'Bước 1: Cắt liên kết C–O của ester ' + E.ct, chu: '<b>Bước 1:</b> Dưới tác dụng của ' + (TP.mt === 'kiem' ? 'ion OH⁻ (NaOH)' : 'xúc tác H⁺ và H₂O') + ' khi đun nóng, liên kết C–O trong nhóm –COO– bị phân cắt.' },
+    { loai: 'ghep', trai: TP.mt === 'kiem' ? E.muoi : E.acid, phai: TP.mt === 'acid' && E.loai === 'phenol' ? 'C₆H₅OH' : E.sp2, tieuDe: 'Bước 2: Hình thành sản phẩm', phu: TP.mt === 'kiem' ? 'Phản ứng 1 chiều (hoàn toàn)' : 'Phản ứng thuận nghịch (⇌)', chu: '<b>Bước 2:</b> Tạo thành ' + (TP.mt === 'kiem' ? 'muối <b>' + E.muoi + '</b>' : 'acid <b>' + E.acid + '</b>') + ' và <b>' + (TP.mt === 'acid' && E.loai === 'phenol' ? 'phenol (C₆H₅OH)' : E.sp2) + '</b>.' + (E.loai === 'phenol' && TP.mt === 'kiem' ? ' Lưu ý: C₆H₅OH sinh ra tiếp tục tác dụng với NaOH tạo C₆H₅ONa và H₂O (tỉ lệ 1:2).' : E.loai === 'vinyl' ? ' Lưu ý: CH₂=CH–OH không bền chuyển hóa ngay thành aldehyde CH₃CHO.' : '') }
+  ]);
+}
+function initTP() {
+  TPX.tg = ThanhTG('tpT', 'tpPlay', 'tpTtxt', 60, t => 't = ' + so(t, 1) + ' phút', () => { veTP(); if (TPX.dt1) TPX.dt1.veCur(TPX.tg.t); });
+  TPX.cc = CoChe($('tpCC'));
+  $('tpLuu').onclick = () => { TPX.luu.push({ ten: (TP.mt === 'kiem' ? 'NaOH' : 'H₂SO₄') + ', ' + TP.T + ' °C', pts: TPX.r.pts.map(x => [x[0], x[1]]), tEnd: TPX.r.tEnd }); if (TPX.luu.length > 2) TPX.luu.shift(); tinhLaiTP(); };
+  $('tpXoa').onclick = () => { TPX.luu = []; tinhLaiTP(); };
+  ctlTP(); ganVid($('tpVid'), 'thuyphan');
+  tinhLaiTP(); TPX.tg.dat(TPX.tMax * 0.5, true); veTP(); TPX.dt1.veCur(TPX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 2: XÀ PHÒNG HÓA CHẤT BÉO
+   ===================================================================== */
+const XP = { lp: 'TriO', kiem: 'NaOH', mCB: 17.68, nK: 0.1, T: 80, nacl: true };
+const XPX = { luu: [] };
+function ctlXP() {
+  taoCtl($('xpCtl'), [
+    { k: 'lp', ten: 'Chất béo (Triglyceride)', loai: 'sel', ds: Object.keys(LIPID).map(k => [k, LIPID[k].ten + ' (' + LIPID[k].trangThai + ')']) },
+    { k: 'kiem', ten: 'Dung dịch kiềm', loai: 'sel', ds: [['NaOH', 'NaOH (xà phòng rắn)'], ['KOH', 'KOH (xà phòng mềm)']] },
+    { k: 'mCB', ten: 'Khối lượng chất béo', min: 4, max: 100, step: 0.5, don: 'g' },
+    { k: 'nK', ten: 'Số mol kiềm', min: 0.02, max: 0.5, step: 0.01, don: 'mol' },
+    { k: 'T', ten: 'Nhiệt độ đun nóng', min: 30, max: 100, step: 5, don: '°C' },
+    { k: 'nacl', ten: 'Thêm dung dịch NaCl bão hòa (tách xà phòng)', loai: 'chk' }
+  ], XP, () => tinhLaiXP());
+}
+function tinhLaiXP() {
+  XPX.r = tinhXP(XP);
+  const tMax = Math.max(XPX.r.tEnd, ...XPX.luu.map(l => l.tEnd));
+  XPX.tMax = Math.ceil(tMax);
+  XPX.tg.max = XPX.tMax; XPX.tg.dat(Math.min(XPX.tg.t, XPX.tMax), true);
+  veXP(); veDTXP1(); veDTXP2(); ccXP();
+}
+function veXP() {
+  const r = XPX.r, t = XPX.tg.t, f = noiSuy(r.pts.map(x => [x[0], x[2]]), t), svg = $('xpSvg'); svg.innerHTML = '';
+  if (XP.T >= 45) { el('path', { d: 'M165,236 Q180,202 195,236 Z', fill: '#fb923c', opacity: .85 }, svg); }
+  // Cốc phản ứng
+  el('rect', { x: 112, y: 110, width: 136, height: 96, fill: 'rgba(190,225,250,.55)' }, svg);
+  if (f < 0.85) el('rect', { x: 112, y: 110 - 16 * (1 - f), width: 136, height: 16 * (1 - f), fill: 'rgba(250,204,21,.75)' }, svg);
+  if (XP.nacl && f > 0.5) {
+    const hXP = 24 * (f - 0.4);
+    el('rect', { x: 112, y: 110 - hXP, width: 136, height: hXP, rx: 4, fill: '#f8fafc', stroke: '#94a3b8' }, svg);
+    txt(svg, 180, 110 - hXP / 2 + 4, 'Lớp xà phòng nổi lên', { 'font-size': 9.5, 'font-weight': 700, fill: '#334155' });
+  }
+  el('path', { d: 'M110,70 V202 Q110,208 116,208 H244 Q250,208 250,202 V70', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 180, 224, r.L.ten + ' (' + so(XP.mCB, 1) + ' g) + ' + XP.kiem + ' (' + so(XP.nK, 2) + ' mol)', { 'font-size': 10.5, 'font-weight': 600 });
+  $('xpHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> ' + (t <= 0 ? 'Chất béo không tan trong nước, nổi lên trên dung dịch kiềm.' : (f < 0.85 ? 'Đun nóng và khuấy đều, hỗn hợp dần trở nên đồng nhất, sánh đặc.' : (XP.nacl ? 'Khi thêm dung dịch NaCl bão hòa, <b>lớp chất rắn màu trắng (xà phòng) tách ra và nổi lên trên</b>.' : 'Hỗn hợp tạo thành dung dịch keo đặc chứa xà phòng và glycerol. Hãy bật tùy chọn thêm NaCl bão hòa để tách xà phòng!')));
+  $('xpKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>n chất béo ban đầu</td><td class="r">' + so(r.nCB, 4) + ' mol</td></tr>' +
+    '<tr><td>n chất béo phản ứng</td><td class="r">' + so(r.nPu, 4) + ' mol (' + (r.nCBDu < 1e-9 ? 'hết' : 'dư ' + so(r.nCBDu, 4) + ' mol') + ')</td></tr>' +
+    '<tr><td>n ' + XP.kiem + ' còn dư</td><td class="r">' + so(r.nKDu, 4) + ' mol</td></tr>' +
+    '<tr><td>Khối lượng xà phòng</td><td class="r"><b>' + so(r.mXP, 2) + ' g</b> (' + so(r.nXP, 4) + ' mol)</td></tr>' +
+    '<tr><td>Khối lượng glycerol C₃H₅(OH)₃</td><td class="r">' + so(r.mGly, 2) + ' g</td></tr></table>';
+}
+function veDTXP1() {
+  const r = XPX.r, series = [];
+  XPX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này: ' + XP.kiem + ', ' + XP.T + ' °C', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  XPX.dt1 = veDT($('xpDT1'), { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: 'Khối lượng xà phòng (g)', xMax: XPX.tMax, series, cur: XPX.tg.t, onCur: x => XPX.tg.dat(x) });
+}
+function veDTXP2() {
+  const nCB = XP.mCB / LIPID[XP.lp].M, xMax = Math.max(XP.nK * 1.2, 3 * nCB * 1.6);
+  const fy = x => tinhXP(Object.assign({}, XP, { nK: x })).mXP;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = timGay(fy, xMax, 200);
+  XPX.dt2 = veDT($('xpDT2'), { xTen: 'Số mol ' + XP.kiem + ' (mol)', xDon: 'mol', yTen: 'Khối lượng xà phòng (g)', xMax, series: [{ ten: 'm xà phòng', pts }], marks: gay.map(x => ({ x, nhan: 'Chất béo hết (n_kiềm = 3n_CB)' })), cur: XP.nK });
+}
+function ccXP() {
+  const L = LIPID[XP.lp];
+  XPX.cc.set([
+    { loai: 'cat', trai: '3 (R–COO–)', phai: 'C₃H₅', tieuDe: 'Bước 1: Thủy phân 3 liên kết ester của triglyceride', chu: '<b>Bước 1:</b> 3 ion OH⁻ tấn công cắt đứt cả 3 nhóm chức ester –COO– trong phân tử <b>' + L.ten + '</b>.' },
+    { loai: 'ghep', trai: '3 ' + L.goc + (XP.kiem === 'NaOH' ? 'Na' : 'K'), phai: 'C₃H₅(OH)₃', tieuDe: 'Bước 2: Tạo xà phòng và glycerol', phu: 'Tỉ lệ mol Chất béo : Kiềm = 1 : 3', chu: '<b>Bước 2:</b> Tạo 3 phân tử muối acid béo (<b>xà phòng</b>) và 1 phân tử <b>glycerol</b>. Phần đuôi hydrocarbon kị nước và đầu –COO⁻ ưa nước giúp xà phòng có tính giặt rửa.' }
+  ]);
+}
+function initXP() {
+  XPX.tg = ThanhTG('xpT', 'xpPlay', 'xpTtxt', 60, t => 't = ' + so(t, 1) + ' phút', () => { veXP(); if (XPX.dt1) XPX.dt1.veCur(XPX.tg.t); });
+  XPX.cc = CoChe($('xpCC'));
+  $('xpLuu').onclick = () => { XPX.luu.push({ ten: XP.kiem + ', ' + XP.T + ' °C', pts: XPX.r.pts.map(x => [x[0], x[1]]), tEnd: XPX.r.tEnd }); if (XPX.luu.length > 2) XPX.luu.shift(); tinhLaiXP(); };
+  $('xpXoa').onclick = () => { XPX.luu = []; tinhLaiXP(); };
+  ctlXP(); ganVid($('xpVid'), 'xaphong');
+  tinhLaiXP(); XPX.tg.dat(XPX.tMax * 0.6, true); veXP(); XPX.dt1.veCur(XPX.tg.t);
+}
+
+/* =====================================================================
+   TRẠM 3: PHÒNG MỞ
+   ===================================================================== */
+const MO = { c1: 'CH3COOH', c2: 'C2H5OH', n1: 0.2, n2: 0.2, T: 75, xt: true };
+const MOX = { luu: [] };
+function ctlMO() {
+  taoCtl($('moCtl'), [
+    { k: 'c1', ten: 'Chất 1', loai: 'sel', ds: Object.keys(MO_C1).map(k => [k, MO_C1[k].ten]) },
+    { k: 'c2', ten: 'Chất 2', loai: 'sel', ds: Object.keys(MO_C2).map(k => [k, MO_C2[k].ten]) },
+    { k: 'n1', ten: 'Số mol chất 1', min: 0.05, max: 1.0, step: 0.05, don: 'mol' },
+    { k: 'n2', ten: 'Số mol chất 2', min: 0.05, max: 1.0, step: 0.05, don: 'mol' },
+    { k: 'T', ten: 'Nhiệt độ', min: 25, max: 120, step: 5, don: '°C' },
+    { k: 'xt', ten: 'Có xúc tác H₂SO₄ đặc (cho phản ứng ester hóa)', loai: 'chk' }
+  ], MO, () => tinhLaiMO());
+}
+function tinhLaiMO() {
+  MOX.r = tinhMO(MO);
+  const tMax = MOX.r.coPU ? Math.max(MOX.r.tEnd, ...MOX.luu.map(l => l.tEnd)) : 60;
+  MOX.tMax = Math.ceil(tMax);
+  MOX.tg.max = MOX.tMax; MOX.tg.dat(Math.min(MOX.tg.t, MOX.tMax), true);
+  veMO(); veDTMO1(); veDTMO2(); ccMO();
+}
+function veMO() {
+  const r = MOX.r, t = MOX.tg.t, f = r.coPU ? noiSuy(r.pts.map(x => [x[0], x[2]]), t) : 0, svg = $('moSvg'); svg.innerHTML = '';
+  if (MO.T >= 45 && r.coPU) el('path', { d: 'M165,236 Q180,202 195,236 Z', fill: '#fb923c', opacity: .85 }, svg);
+  const mau = MO.c2 === 'Br2' ? mauDD({ Br2: r.coPU ? Math.max(0, 1 - f) : 1 }) : 'rgba(190,225,250,.55)';
+  el('rect', { x: 146, y: 92, width: 68, height: 108, fill: mau }, svg);
+  if (r.loai === 'ester' && f > 0.1) el('rect', { x: 146, y: 92 - 18 * f, width: 68, height: 18 * f, fill: 'rgba(253,224,71,.85)', stroke: '#ca8a04' }, svg);
+  el('path', { d: 'M144,32 V196 Q144,214 180,214 Q216,214 216,196 V32', fill: 'none', stroke: '#334155', 'stroke-width': 2.2 }, svg);
+  txt(svg, 180, 232, MO_C1[MO.c1].ten.split(' (')[0] + ' + ' + MO_C2[MO.c2].ten.split(' (')[0], { 'font-size': 10.5, 'font-weight': 600 });
+  if (!r.coPU) {
+    $('moHT').innerHTML = '⚠️ <b>Không có phản ứng.</b> ' + r.lyDo;
+    $('moKQ').innerHTML = '<div class="loi">' + r.lyDo + '</div>';
+    return;
+  }
+  $('moHT').innerHTML = '<b>t = ' + so(t, 1) + ' phút.</b> ' + (r.loai === 'ester' ? 'Tạo lớp ester <b>' + r.tenSP + '</b> nhẹ hơn nước nổi lên trên, có mùi thơm trái cây đặc trưng.' : r.loai === 'congBr2' ? (MO.c1 === 'HCOOH' ? 'Màu vàng nâu của nước Br₂ nhạt dần, có bọt khí CO₂: HCOOH có nhóm –CHO nên bị Br₂ oxi hóa.' : 'Màu vàng nâu của nước Br₂ nhạt dần (hoặc mất màu hoàn toàn) do phản ứng cộng vào liên kết đôi C=C.') : r.loai === 'congH2' ? 'Chất béo lỏng (triolein) chuyển dần thành chất béo rắn (tristearin).' : 'Phản ứng xảy ra tạo ' + r.tenSP + '.');
+  $('moKQ').innerHTML = '<div class="pt">' + r.pt + '</div>' +
+    '<table class="bang">' +
+    '<tr><td>Sản phẩm chính (' + r.tenSP + ')</td><td class="r"><b>' + so(r.mSP, 2) + ' g</b> (' + so(r.nSP, 4) + ' mol)</td></tr>' +
+    '<tr><td>Hiệu suất (theo chất ít hơn)</td><td class="r">' + so(r.H, 1) + '%</td></tr></table>';
+}
+function veDTMO1() {
+  const r = MOX.r, box = $('moDT1');
+  if (!r.coPU) { box.innerHTML = '<p class="sub">Không có phản ứng nên không có đồ thị.</p>'; return; }
+  const series = [];
+  MOX.luu.forEach((l, i) => series.push({ ten: l.ten, pts: l.pts, kieu: i + 1 }));
+  series.push({ ten: 'Lần này (' + MO.T + ' °C)', pts: r.pts.map(x => [x[0], x[1]]), kieu: 0 });
+  MOX.dt1 = veDT(box, { xTen: 'Thời gian (phút)', xDon: 'phút', yTen: 'Khối lượng sản phẩm (g)', xMax: MOX.tMax, series, cur: MOX.tg.t, onCur: x => MOX.tg.dat(x) });
+}
+function veDTMO2() {
+  const r = MOX.r, box = $('moDT2');
+  if (!r.coPU) { box.innerHTML = ''; return; }
+  const xMax = Math.max(MO.n1 * 1.3, MO.n2 * 1.5);
+  const fy = x => tinhMO(Object.assign({}, MO, { n1: x })).mSP;
+  const pts = []; for (let i = 0; i <= 120; i++) pts.push([xMax * i / 120, fy(xMax * i / 120)]);
+  const gay = r.loai === 'ester' ? [] : timGay(fy, xMax, 200);
+  MOX.dt2 = veDT(box, { xTen: 'Số mol chất 1 (mol)', xDon: 'mol', yTen: 'Khối lượng sản phẩm (g)', xMax, series: [{ ten: 'm ' + r.tenSP, pts }], marks: gay.map(x => ({ x, nhan: 'Chất 2 hết' })), cur: MO.n1 });
+}
+function ccMO() {
+  const r = MOX.r;
+  if (!r.coPU) { MOX.cc.set([{ loai: 'none', trai: 'Không phản ứng', tieuDe: 'Không có biến đổi hóa học', chu: r.lyDo }]); return; }
+  if (r.loai === 'ester') {
+    MOX.cc.set([
+      { loai: 'cat', trai: 'R–CO–OH', phai: 'H–OR\'', tieuDe: 'Bước 1: Tách nhóm –OH của acid và –H của alcohol', chu: '<b>Bước 1:</b> Nhờ xúc tác H₂SO₄ đặc và nhiệt độ, nhóm –OH của carboxylic acid kết hợp với –H của nhóm –OH trong alcohol tách ra phân tử H₂O.' },
+      { loai: 'ghep', trai: 'R–COO–R\'', phai: 'H₂O', tieuDe: 'Bước 2: Tạo Ester và H₂O', phu: 'H₂SO₄ đặc vừa xúc tác, vừa hút nước làm tăng hiệu suất', chu: '<b>Bước 2:</b> Tạo ester <b>' + r.tenSP + '</b>. Phản ứng thuận nghịch nên muốn tăng hiệu suất có thể tăng nồng độ 1 chất hoặc chưng cất lấy ester ra.' }
+    ]);
+  } else {
+    MOX.cc.set([{ loai: 'ghep', trai: r.tenSP, phai: 'Sản phẩm', tieuDe: 'Quá trình phản ứng', chu: '<b>Phương trình:</b> ' + r.pt }]);
+  }
+}
+function initMO() {
+  MOX.tg = ThanhTG('moT', 'moPlay', 'moTtxt', 60, t => 't = ' + so(t, 1) + ' phút', () => { veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t); });
+  MOX.cc = CoChe($('moCC'));
+  $('moLuu').onclick = () => { if (!MOX.r.coPU) return; MOX.luu.push({ ten: MO.c1 + '+' + MO.c2 + ' (' + MO.T + ' °C)', pts: MOX.r.pts.map(x => [x[0], x[1]]), tEnd: MOX.r.tEnd }); if (MOX.luu.length > 2) MOX.luu.shift(); tinhLaiMO(); };
+  $('moXoa').onclick = () => { MOX.luu = []; tinhLaiMO(); };
+  ctlMO(); ganVid($('moVid'), 'mo');
+  tinhLaiMO(); MOX.tg.dat(MOX.tMax * 0.5, true); veMO(); if (MOX.dt1) MOX.dt1.veCur(MOX.tg.t);
+}
+
+/* =====================================================================
+   HỌC SINH + GỬI SỔ LỚP (giữ nguyên từ file mẫu)
+   ===================================================================== */
+const HS = (() => { try { const x = JSON.parse(sessionStorage.getItem('ptn_hs') || 'null'); return x && x.url && x.mahs ? x : null; } catch (e) { return null; } })();
+const LUU_DUOC = !!(HS && !HS.xem);
+(function () {
+  const b = $('hsBan'), demo = /[?&]demo\b/.test(location.search) || (HS && HS.demo);
+  $('veTK').href = 'XEM-LAI.html' + (demo ? '?demo' : '');
+  $('veTK').onclick = ev => { if (/XEM-LAI\.html/.test(document.referrer) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  if (HS && HS.xem) b.innerHTML = '<span class="canh">👁 Thầy/cô đang xem như học sinh: kết quả phiếu không ghi vào sổ.</span>';
+  else if (HS) b.innerHTML = 'Em: <b>' + esc(HS.hoten || '') + '</b> · Lớp ' + esc(HS.lop || '') + ' · SBD ' + esc(HS.mahs) + ' · kết quả phiếu nhiệm vụ được ghi vào sổ lớp.';
+  else b.innerHTML = '<span class="canh">Em chưa vào từ Tài khoản HS nên <b>kết quả không lưu</b>.</span> Muốn được ghi điểm: vào Tài khoản HS → 🧪 Phòng thí nghiệm ảo.';
+})();
+function guiSo(tram, dung, tong, chitiet) {
+  if (!LUU_DUOC) return Promise.resolve({ ok: false, khongLuu: true });
+  const body = { action: 'hs_ptn_nop', mahs: HS.mahs, maxem: HS.maxem, tram, dung, tong, chitiet };
+  try { const tb = localStorage.getItem('gv_tb'); if (tb) body.tb = tb; } catch (e) {}
+  return fetch(HS.url, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(e => ({ ok: false, msg: 'Không kết nối được (' + e.message + ')' }));
+}
+
+/* =====================================================================
+   📝 PHIẾU NHIỆM VỤ – Chép nguyên văn tên kiến thức từ Danh-muc-kien-thuc.md
+   ===================================================================== */
+const KT = {
+  dp: 'Ester: khái niệm, danh pháp, đồng phân',
+  vl: 'Ester: tính chất vật lí, trạng thái tự nhiên, ứng dụng',
+  tp: 'Ester: phản ứng thủy phân, điều chế; bài toán ester',
+  cb: 'Chất béo, acid béo: cấu tạo, tính chất, vai trò; bài toán chất béo',
+  xp: 'Xà phòng và chất giặt rửa tổng hợp'
+};
+const LAMTRON = { 2: 'làm tròn đến hàng phần trăm', 3: 'làm tròn đến hàng phần nghìn' };
+function tnQ(o) { const idx = tron(o.pa.map((_, i) => i)); return Object.assign(o, { loai: 'tn', pa: idx.map(i => o.pa[i]), da: idx.indexOf(o.da) }); }
+
+const PHIEU = {
+  'c1-thuyphan'() {
+    const qs = [];
+    // Câu 1: Danh pháp
+    const k1 = pick(['EtAc', 'MeAc', 'MeFo', 'EtFo', 'MePr']);
+    const E1 = ESTER[k1], khac1 = tron(Object.values(ESTER).filter(x => x.ten !== E1.ten).map(x => x.ten)).slice(0, 3);
+    qs.push(tnQ({ kt: KT.dp, md: 'Biết', de: 'Tên gọi của ester có công thức <b>' + E1.ct + '</b> là:', pa: [E1.ten].concat(khac1), da: 0, giai: 'Ester ' + E1.ct + ' có tên gọi là <b>' + E1.ten + '</b>.' }));
+    // Câu 2: Hiện tượng thủy phân acid vs kiềm
+    qs.push(tnQ({ kt: KT.tp, md: 'Hiểu', de: 'Đun nóng ethyl acetate với lượng dư dung dịch NaOH so với đun nóng với dung dịch H₂SO₄ loãng. Điểm khác nhau quan sát được là:', pa: ['Ở ống nghiệm có NaOH, lớp chất lỏng phía trên tan hết tạo dung dịch đồng nhất; ở ống có H₂SO₄ loãng vẫn tách 2 lớp', 'Cả hai ống nghiệm đều tan hết tạo dung dịch đồng nhất', 'Ở ống nghiệm có H₂SO₄ loãng tan hết; ở ống có NaOH vẫn tách 2 lớp', 'Cả hai ống nghiệm đều không có phản ứng xảy ra'], da: 0, giai: 'Thủy phân ester trong môi trường kiềm (NaOH dư) là phản ứng một chiều nên ester tan hết tạo dung dịch đồng nhất. Trong môi trường acid là phản ứng thuận nghịch nên luôn còn ester dư tách lớp.' }));
+    // Câu 3: Bài toán thủy phân ester trong NaOH (dùng engine tinhTP)
+    const k3 = pick(['EtAc', 'MeAc', 'EtFo', 'MePr']), E3 = ESTER[k3];
+    const nE3 = rnd(0.05, 0.25, 0.05), nNa3 = rnd(0.05, 0.30, 0.05);
+    const r3 = tinhTP({ es: k3, mt: 'kiem', nE: nE3, nNaOH: nNa3, nW: 1, T: 80 });
+    qs.push({ kt: KT.tp, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Đun nóng ' + so(nE3 * E3.M, 2) + ' gam ' + E3.ten + ' (' + E3.ct + ') với dung dịch chứa ' + so(nNa3, 2) + ' mol NaOH đến khi phản ứng xảy ra hoàn toàn. Khối lượng muối ' + E3.muoi + ' thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mMuoi, giai: 'n ' + E3.ten + ' = ' + so(nE3 * E3.M, 2) + ' / ' + E3.M + ' = ' + so(nE3, 2) + ' mol. Tỉ lệ phản ứng 1:1 nên n muối = min(' + so(nE3, 2) + ', ' + so(nNa3, 2) + ') = ' + so(r3.nPu, 2) + ' mol. m muối = ' + so(r3.nPu, 2) + ' × ' + E3.Mmuoi + ' = <b>' + so(r3.mMuoi, 2) + ' g</b>.' });
+    // Câu 4: Tính chất vật lí
+    qs.push(tnQ({ kt: KT.vl, md: 'Biết', de: 'Ester có mùi thơm của chuối chín, thường dùng làm hương liệu thực phẩm là:', pa: ['Isoamyl acetate', 'Ethyl formate', 'Methyl acetate', 'Phenyl acetate'], da: 0, giai: 'Isoamyl acetate (CH₃COOCH₂CH₂CH(CH₃)₂) có mùi thơm đặc trưng của chuối chín.' }));
+    return qs;
+  },
+  'c1-xaphong'() {
+    const qs = [];
+    // Câu 1: Khái niệm chất béo
+    qs.push(tnQ({ kt: KT.cb, md: 'Biết', de: 'Chất béo là triester của acid béo với alcohol nào sau đây?', pa: ['Glycerol', 'Ethylene glycol', 'Ethanol', 'Methanol'], da: 0, giai: 'Chất béo là triester của acid béo với glycerol (C₃H₅(OH)₃), gọi chung là triglyceride.' }));
+    // Câu 2: Vai trò của NaCl bão hòa
+    qs.push(tnQ({ kt: KT.xp, md: 'Hiểu', de: 'Trong thí nghiệm điều chế xà phòng từ chất béo và dung dịch NaOH, người ta thêm dung dịch NaCl bão hòa vào hỗn hợp sau phản ứng nhằm mục đích:', pa: ['Làm giảm độ tan của xà phòng và tăng khối lượng riêng dung dịch để xà phòng nổi lên trên', 'Tăng tốc độ phản ứng xà phòng hóa', 'Trung hòa lượng NaOH còn dư', 'Tạo thêm mùi thơm cho xà phòng'], da: 0, giai: 'Thêm NaCl bão hòa giúp tách muối sodium của acid béo (xà phòng) ra khỏi dung dịch, nổi thành lớp chất rắn trắng ở trên.' }));
+    // Câu 3: Bài toán xà phòng hóa (dùng engine tinhXP)
+    const k3 = pick(['TriS', 'TriP', 'TriO']), L3 = LIPID[k3];
+    const nCB3 = rnd(0.02, 0.1, 0.01), mCB3 = +(nCB3 * L3.M).toFixed(2), nK3 = +(nCB3 * 3 + 0.05).toFixed(2);
+    const r3 = tinhXP({ lp: k3, kiem: 'NaOH', mCB: mCB3, nK: nK3, T: 80, nacl: true });
+    qs.push({ kt: KT.cb, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Đun nóng ' + so(mCB3, 2) + ' gam ' + L3.ten + ' (M = ' + L3.M + ') với lượng dư dung dịch NaOH đến khi phản ứng xảy ra hoàn toàn. Khối lượng muối xà phòng thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: r3.mXP, giai: 'n ' + L3.ten + ' = ' + so(mCB3, 2) + ' / ' + L3.M + ' = ' + so(nCB3, 2) + ' mol. Theo phương trình (tỉ lệ 1:3): n xà phòng = 3 × ' + so(nCB3, 2) + ' = ' + so(r3.nXP, 2) + ' mol. m xà phòng = ' + so(r3.nXP, 2) + ' × ' + r3.Mxp + ' = <b>' + so(r3.mXP, 2) + ' g</b>.' });
+    // Câu 4: Khối lượng glycerol
+    const mGly4 = +(nCB3 * 92).toFixed(2);
+    qs.push({ kt: KT.cb, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Xà phòng hóa hoàn toàn ' + so(mCB3, 2) + ' gam ' + L3.ten + ' bằng dung dịch NaOH vừa đủ. Khối lượng glycerol (C₃H₅(OH)₃, M = 92) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: mGly4, giai: 'n glycerol = n chất béo = ' + so(nCB3, 2) + ' mol → m glycerol = ' + so(nCB3, 2) + ' × 92 = <b>' + so(mGly4, 2) + ' g</b>.' });
+    return qs;
+  },
+  'c1-mo'() {
+    const qs = [];
+    // Câu 1: Điều chế ester
+    qs.push(tnQ({ kt: KT.tp, md: 'Biết', de: 'Để điều chế ethyl acetate trong phòng thí nghiệm, người ta đun nóng hỗn hợp acetic acid và ethanol với xúc tác nào sau đây?', pa: ['H₂SO₄ đặc', 'NaOH đặc', 'HCl loãng', 'Ni'], da: 0, giai: 'H₂SO₄ đặc vừa đóng vai trò xúc tác, vừa có tính hút nước giúp chuyển dịch cân bằng về phía tạo ester.' }));
+    // Câu 2: Hydrogen hóa chất béo lỏng
+    qs.push(tnQ({ kt: KT.cb, md: 'Hiểu', de: 'Để chuyển hóa chất béo lỏng (triolein) thành chất béo rắn (tristearin) dùng trong sản xuất bơ nhân tạo, người ta thực hiện phản ứng:', pa: ['Cộng H₂ (xúc tác Ni, t°, p)', 'Thủy phân trong môi trường acid', 'Xà phòng hóa bằng NaOH', 'Cộng nước Br₂ ở nhiệt độ thường'], da: 0, giai: 'Triolein có 3 liên kết đôi C=C trong gốc acid béo; khi cộng H₂ (Ni, t°, p) sẽ tạo thành tristearin (chất béo no, rắn).' }));
+    // Câu 3: Bài toán hiệu suất ester hóa
+    const nA3 = rnd(0.2, 0.8, 0.1), nR3 = rnd(0.2, 0.8, 0.1), H3 = pick([60, 65, 70, 75, 80]);
+    const nMin3 = Math.min(nA3, nR3), da3 = nMin3 * (H3 / 100) * 88;
+    qs.push({ kt: KT.tp, md: 'Vận dụng', loai: 'so', lam: 2, dv: 'g', de: 'Đun nóng ' + so(nA3, 1) + ' mol CH₃COOH với ' + so(nR3, 1) + ' mol C₂H₅OH (có H₂SO₄ đặc xúc tác), hiệu suất phản ứng đạt ' + H3 + '%. Khối lượng ethyl acetate (M = 88) thu được là bao nhiêu gam? (' + LAMTRON[2] + ')', da: da3, giai: 'Tính theo chất ít hơn: n_lt = min(' + so(nA3, 1) + ', ' + so(nR3, 1) + ') = ' + so(nMin3, 1) + ' mol. n ester thực tế = ' + so(nMin3, 1) + ' × ' + H3 + '% = ' + so(nMin3 * H3 / 100, 3) + ' mol. m ester = ' + so(nMin3 * H3 / 100, 3) + ' × 88 = <b>' + so(da3, 2) + ' g</b>.' });
+    // Câu 4: Tính chất của chất béo không no
+    qs.push(tnQ({ kt: KT.cb, md: 'Hiểu', de: 'Chất nào sau đây làm mất màu dung dịch nước bromine ở điều kiện thường?', pa: ['Triolein', 'Tristearin', 'Tripalmitin', 'Ethyl acetate'], da: 0, giai: 'Triolein có liên kết đôi C=C trong gốc hydrocarbon nên làm mất màu nước bromine; các chất còn lại chỉ chứa gốc no.' }));
+    return qs;
+  }
+};
+const TEN_TRAM = { 'c1-thuyphan': '🧪 Thủy phân Ester', 'c1-xaphong': '🧼 Xà phòng hóa', 'c1-mo': '⚗️ Phòng mở' };
+const PH = { tram: null, qs: null, xong: false };
+function chamCau(q, tl) {
+  if (q.loai === 'tn') return tl === q.da;
+  const x = parseFloat(String(tl == null ? '' : tl).replace(',', '.').trim());
+  if (!isFinite(x)) return false;
+  return Math.abs(x - q.da) <= Math.max(Math.abs(q.da) * 0.02, 0.5 * Math.pow(10, -q.lam) + 1e-9);
+}
+function vePhieuChon() {
+  PH.tram = null; PH.qs = null;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<p class="sub" style="margin-bottom:10px">Chọn một trạm. Em nên thử trạm đó trước rồi mới làm phiếu. Số liệu mỗi lần làm khác nhau; nộp xong có lời giải chi tiết. ' + (LUU_DUOC ? 'Mỗi lần nộp được ghi vào sổ lớp.' : '<b>Kết quả không lưu</b> (chưa vào từ Tài khoản HS).') + '</p><div class="phieuChon"></div>';
+  const g = b.querySelector('.phieuChon');
+  Object.keys(TEN_TRAM).forEach(k => { const x = document.createElement('button'); x.innerHTML = '<b>' + TEN_TRAM[k] + '</b><span>4 câu: trắc nghiệm và điền số</span>'; x.onclick = () => batDauPhieu(k); g.appendChild(x); });
+}
+function batDauPhieu(tram) {
+  PH.tram = tram; PH.qs = PHIEU[tram](); PH.xong = false;
+  const b = $('phieuNoiDung');
+  b.innerHTML = '<div class="hangNut" style="margin-top:0"><button class="nut" id="phLai">◀ Chọn trạm khác</button></div><h3 style="margin-top:10px">' + TEN_TRAM[tram] + '</h3><div id="phCau"></div><div class="hangNut"><button class="nut chinh" id="phNop">Nộp phiếu</button></div><div id="phKQ"></div>';
+  $('phLai').onclick = vePhieuChon;
+  const box = $('phCau');
+  PH.qs.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'cau'; d.id = 'cau' + i;
+    let h = '<div><span class="so">Câu ' + (i + 1) + '.</span> <span class="de">' + q.de + '</span></div><div class="nhanKT">Kiến thức: ' + esc(q.kt) + ' · Mức độ: ' + q.md + '</div>';
+    if (q.loai === 'tn') h += q.pa.map((p, j) => '<label class="pa"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + 'ABCD'[j] + '.</b> ' + p + '</span></label>').join('');
+    else h += '<div style="margin-top:6px"><input class="soNhap" inputmode="decimal" autocomplete="off" placeholder="Nhập số (dấu chấm)" id="so' + i + '"> ' + (q.dv || '') + '</div>';
+    h += '<div class="kqCau"></div><div class="giai"><b>Lời giải:</b> ' + q.giai + '</div>';
+    d.innerHTML = h; box.appendChild(d);
+  });
+  $('phNop').onclick = nopPhieu;
+  window.scrollTo(0, 0);
+}
+function nopPhieu() {
+  if (PH.xong) return;
+  const tl = PH.qs.map((q, i) => { if (q.loai === 'tn') { const c = document.querySelector('input[name=q' + i + ']:checked'); return c ? +c.value : null; } return $('so' + i).value.trim(); });
+  const thieu = tl.filter(x => x === null || x === '').length;
+  if (thieu && !confirm('Em còn ' + thieu + ' câu chưa trả lời. Vẫn nộp?')) return;
+  PH.xong = true;
+  let dung = 0; const ct = [];
+  PH.qs.forEach((q, i) => {
+    const ok = chamCau(q, tl[i]); if (ok) dung++;
+    const d = $('cau' + i); d.classList.add('xong');
+    const k = d.querySelector('.kqCau'); k.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng' + (q.loai === 'so' ? ' – đáp án: ' + so(q.da, q.lam) + ' ' + (q.dv || '') : ' – đáp án: ' + 'ABCD'[q.da]); k.style.color = ok ? 'var(--ok)' : 'var(--sai)';
+    if (q.loai === 'tn') d.querySelectorAll('label.pa').forEach((l, j) => { if (j === q.da) l.classList.add('dung'); else if (j === tl[i]) l.classList.add('sai'); l.querySelector('input').disabled = true; });
+    else $('so' + i).disabled = true;
+    ct.push({ c: i + 1, kt: q.kt, md: q.md, d: ok ? 1 : 0, tl: tl[i] == null ? '' : (q.loai === 'tn' ? 'ABCD'[tl[i]] : String(tl[i]).slice(0, 12)), da: q.loai === 'tn' ? 'ABCD'[q.da] : so(q.da, q.lam) });
+  });
+  $('phNop').disabled = true;
+  const kq = $('phKQ');
+  kq.innerHTML = '<div class="diem">Em đúng ' + dung + '/' + PH.qs.length + ' câu</div><div class="trangThai" id="phTT">' + (LUU_DUOC ? 'Đang ghi vào sổ lớp…' : 'Kết quả không lưu (chưa vào từ Tài khoản HS).') + '</div><div class="hangNut"><button class="nut chinh" id="phMoi">Làm phiếu mới (số liệu khác)</button><button class="nut" id="phIn">🖨 In phiếu</button></div>';
+  $('phMoi').onclick = () => batDauPhieu(PH.tram); $('phIn').onclick = () => window.print();
+  guiSo(PH.tram, dung, PH.qs.length, JSON.stringify(ct).slice(0, 2000)).then(j => {
+    const t = $('phTT'); if (!t || j.khongLuu) return;
+    t.textContent = j.ok ? '✓ Đã ghi vào sổ lớp.' : '⚠️ Chưa ghi được vào sổ: ' + (j.msg || 'lỗi');
+    t.style.color = j.ok ? 'var(--ok)' : 'var(--sai)';
+  });
+  kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   KHỞI ĐỘNG + VÒNG HOẠT HÌNH
+   ===================================================================== */
+let TRAM = 'c1-thuyphan';
+function moTram(k) {
+  TRAM = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tram').forEach(s => s.classList.toggle('on', s.id === 't-' + k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => moTram(b.dataset.t));
+initTP(); initXP(); initMO(); vePhieuChon();
+if (/^#(c1-thuyphan|c1-xaphong|c1-mo|phieu)$/.test(location.hash)) moTram(location.hash.slice(1));
+function vong(now) {
+  if (!document.hidden) {
+    if (TRAM === 'c1-thuyphan') { TPX.tg.buoc(now); TPX.cc.frame(now); }
+    else if (TRAM === 'c1-xaphong') { XPX.tg.buoc(now); XPX.cc.frame(now); }
+    else if (TRAM === 'c1-mo') { MOX.tg.buoc(now); MOX.cc.frame(now); }
+  }
+  requestAnimationFrame(vong);
+}
+requestAnimationFrame(vong);
+</script>
+</body>
+</html>

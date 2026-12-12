@@ -49,4 +49,6 @@ Gửi cho AI **3 thứ**: file này, file mẫu `PHONG-THI-NGHIEM.html` (chươn
 - Làm thử mỗi phiếu vài lần: đáp án khớp với kết quả trạm cùng số liệu.
 
 ## 6. Sau khi có file
-Gửi file cho Claude ở kênh Mô phỏng 3D để: kiểm tra số liệu, đưa lên repo, thêm vào menu Phòng thí nghiệm ảo trong Tài khoản HS. Chỉ sửa HTML thì **không** cần dán lại sổ.
+Gửi file cho Claude ở kênh Mô phỏng 3D để: kiểm tra số liệu, đưa lên repo, thêm 1 dòng vào `DS_PTN` trong `XEM-LAI.html` (menu chọn chương) và thêm tên cột vào `PTN_TRAM` trong `GIAO-VIEN.html`. Chỉ sửa HTML thì **không** cần dán lại sổ.
+
+**Lỗi Gemini hay mắc (đã gặp ở Chương 1):** bịa mã video YouTube (phải là clip có thật, nếu không thì để trống `ds: []` cho nút tìm kiếm); cho hiệu suất cân bằng thay đổi theo nhiệt độ một cách tùy tiện; bỏ sót phản ứng có trong SGK; câu phiếu cố định (cần số liệu ngẫu nhiên, đáp án tính bằng engine).

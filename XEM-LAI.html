@@ -260,7 +260,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       <button id="moKS" class="ksBtn" hidden><b id="ksTen">📋 Khảo sát</b><span id="ksChu"></span></button>
       <button id="moBai"><span class="ic" aria-hidden="true" data-bt="xem"></span><i class="dem" id="moi_moBai" hidden></i><b>Xem lại bài</b><span id="soBai"></span></button>
       <button id="moTN" class="tnBtn"><span class="ic" aria-hidden="true" data-bt="tn"></span><i class="dem" id="moi_moTN" hidden></i><b>Tài nguyên</b><span id="soTN"></span></button>
-      <button id="moPTN" class="luyenBtn"><span class="ic" aria-hidden="true" style="font-size:34px">🧪</span><b>Phòng thí nghiệm ảo</b><span>Pin điện, điện phân, ống nghiệm + phiếu nhiệm vụ chấm tự động</span></button>
+      <button id="moPTN" class="luyenBtn"><span class="ic" aria-hidden="true" style="font-size:34px">🧪</span><b>Phòng thí nghiệm ảo</b><span>Thí nghiệm ảo từng chương + phiếu nhiệm vụ chấm tự động</span></button>
       <button id="moBD" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moBD" hidden></i><b>Bảng điểm của em</b><span>Mọi điểm kiểm tra, trò chơi, điểm TX</span></button>
       <button id="moNhan" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>🏷 Nhãn vở (mã QR)</b><span>Tải về, in và dán lên vở để nộp vở</span></button>
       <button id="moTX" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moTX" hidden></i><b>Điểm TX</b><span id="soTX">Điểm thầy/cô cho trên lớp</span></button>
@@ -1672,7 +1672,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   $('moPTN').onclick = function () {
     var l = LOP_CHINH || lopChon;
     try { sessionStorage.setItem('ptn_hs', JSON.stringify({ url: l ? l.url : '', mahs: duLieu.mahs, maxem: duLieu.maxem, hoten: duLieu.hoten, lop: l ? l.ten : '', xem: !!window.__XEMHS, demo: !!window.LAM_DEMO })); } catch (e) {}
-    location.href = 'PHONG-THI-NGHIEM.html' + (window.LAM_DEMO ? '?demo' : '');
+    var DS_PTN = [['PHONG-THI-NGHIEM.html', '🔋 Pin điện và điện phân', 'Hóa 12 · Bài 15, 16'], ['PTN-H12-C1-ESTER.html', '🧪 Ester – Lipid', 'Hóa 12 · Chương 1']];   // them chuong moi: them 1 dong
+    var di = function (f) { location.href = f + (window.LAM_DEMO ? '?demo' : ''); };
+    if (DS_PTN.length === 1) return di(DS_PTN[0][0]);
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;font:16px/1.4 system-ui,sans-serif"><b style="font-size:19px">🧪 Chọn chương</b><div id="ptnDs" style="display:flex;flex-direction:column;gap:8px;margin:12px 0"></div><button type="button" id="ptnDong" style="border:1px solid #c9def7;background:#fff;border-radius:10px;padding:8px 14px;font:inherit">Đóng</button></div>';
+    document.body.appendChild(ov);
+    DS_PTN.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'text-align:left;border:1.5px solid #c9def7;background:#eaf3fe;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;color:#172033'; b.innerHTML = '<b>' + c[1] + '</b><br><span style="font-size:14px;color:#5b6b82">' + c[2] + '</span>'; b.onclick = function () { di(c[0]); }; ov.querySelector('#ptnDs').appendChild(b); });
+    ov.onclick = function (e) { if (e.target === ov || e.target.id === 'ptnDong') ov.remove(); };
   };
 
   // ---------- Tin nhan voi thay/co ----------
