@@ -7931,7 +7931,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function anhTN(t) { return !t.anh ? '' : t.nguon === 'drive' ? t.anh : 'tai-nguyen/' + encodeURI(t.anh); }
   // ---------- Phong thi nghiem ao: bang HS x tram (diem cao nhat, so lan) ----------
-  var PTNX = { lop: null, data: {} }, PTN_TRAM = [['pin', '🔋 Pin điện hóa'], ['dp', '⚡ Điện phân'], ['on', '🧪 Ống nghiệm'], ['c1-thuyphan', 'C1 · Thủy phân ester'], ['c1-xaphong', 'C1 · Xà phòng hóa'], ['c1-mo', 'C1 · Phòng mở ester']];   // chuong moi: them ma tram + ten cot
+  var PTNX = { lop: null, data: {} }, PTN_TRAM = [['pin', '🔋 Pin điện hóa'], ['dp', '⚡ Điện phân'], ['on', '🧪 Ống nghiệm'], ['c1-thuyphan', 'C1 · Thủy phân ester'], ['c1-xaphong', 'C1 · Xà phòng hóa'], ['c1-mo', 'C1 · Phòng mở ester'], ['c2-trangbac', 'C2 · Tráng bạc'], ['c2-thuyphan', 'C2 · Thủy phân & lên men'], ['c2-mo', 'C2 · Phòng mở carbohydrate']];   // chuong moi: them ma tram + ten cot
   function moPTN() { man('scrPTN'); if (!PTNX.lop || !DS.some(function (l) { return l.ten === PTNX.lop; })) PTNX.lop = DS.length ? DS[0].ten : null; taiPTN(false); }
   function taiPTN(lamMoi) {
     var l = DS.filter(function (x) { return x.ten === PTNX.lop; })[0]; if (!l) return vePTN();
