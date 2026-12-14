@@ -1034,6 +1034,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <div class="voTay"><input id="voSBD" inputmode="numeric" maxlength="8" placeholder="Nhãn hỏng? Gõ 2 số cuối SBD" aria-label="Số báo danh"><button class="btn2" id="voGhiTay">Ghi</button></div>
   <div class="voTay"><button class="btn2" id="voTuTrang" style="flex:1">🤖 Tự chụp trang vở: TẮT</button><button class="btn2" id="voChupLai" style="flex:none" hidden>↻ Chụp lại</button></div>
   <div class="voTay" id="voZoomH" hidden><span style="flex:none">🔍 Phóng camera</span><input type="range" id="voZoom" min="1" max="1" step="0.1" value="1" style="flex:1"></div>
+  <div class="voTay"><button class="btn2 voLuuNut" style="flex:1">💾 Lưu trên máy: TẮT</button><button class="btn2 voChoNut" style="flex:1" hidden>⬆ Tải lên</button></div>
   <div class="voTay"><button class="btn2" id="voTrangC" style="flex:1">📄 Chụp trang vở</button><button class="btn2" id="voTrangT" style="flex:1">📁 Ảnh trang vở</button></div>
   <div class="voDs" id="voDs"><div class="sub">Đưa nhãn QR trên vở vào khung. Mỗi em quét một lần; quét lại sẽ báo “đã ghi”.</div></div>
 </div>
@@ -1582,6 +1583,69 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (q) xuLy(q.data);
     tiep();
   }
+  // 💾 Lưu trang vở trên máy (IndexedDB), tải lên Drive sau: mỗi trang 1 bản ghi; tải lên xong thì xóa khỏi máy
+  function voLuuMayBat() { try { return localStorage.getItem('vo_luumay') === '1'; } catch (e) { return false; } }
+  function voTuGuiBat() { try { return localStorage.getItem('vo_tugui') !== '0'; } catch (e) { return true; } }
+  function voDB() {
+    return new Promise(function (ok, no) {
+      if (!window.indexedDB) return no(new Error('trình duyệt không cho lưu ảnh trên máy'));
+      var q = indexedDB.open('vo_cho', 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore('trang', { keyPath: 'k' }); };
+      q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error || new Error('không mở được bộ nhớ máy')); };
+    });
+  }
+  function voDBLam(che, f) { return voDB().then(function (db) { return new Promise(function (ok, no) { var tx = db.transaction('trang', che), st = tx.objectStore('trang'), kq = f(st); tx.oncomplete = function () { ok(kq && kq.result !== undefined ? kq.result : kq); db.close(); }; tx.onerror = function () { no(tx.error); db.close(); }; }); }); }
+  function voChoDs() { return voDBLam('readonly', function (st) { return st.getAll(); }).catch(function () { return []; }); }
+  function voLuuHoacGui(l, id, mahs, u, trang, ten, ghi) {
+    if (!voLuuMayBat()) return voGuiAnh(l, id, mahs, u, false, trang);
+    var rec = { k: l.ten + '|' + id + '|' + mahs + '|' + trang, lop: l.ten, id: id, mahs: mahs, trang: trang, ten: ten || '', anh: u, ghi: ghi || '', luc: Date.now() };
+    return voDBLam('readwrite', function (st) { st.put(rec); }).then(voChoDs).then(function (ds) { voChoCapNhat(ds); return ds.length; });
+  }
+  var VO_GUI = false;
+  function voChoCapNhat(ds) {
+    var ve = function (d) {
+      var n = d.length;
+      [].forEach.call(document.querySelectorAll('.voChoNut'), function (b) { b.hidden = !n && !VO_GUI; if (!VO_GUI) b.textContent = '⬆ Tải lên (' + n + ' trang chờ)'; b.disabled = VO_GUI; });
+      [].forEach.call(document.querySelectorAll('.voLuuNut'), function (b) { var on = voLuuMayBat(); b.textContent = '💾 Lưu trên máy: ' + (on ? 'BẬT' : 'TẮT'); b.style.background = on ? '#1565c0' : ''; b.style.color = on ? '#fff' : ''; });
+      [].forEach.call(document.querySelectorAll('.voTuGui'), function (c) { c.checked = voTuGuiBat(); });
+    };
+    if (ds) ve(ds); else voChoDs().then(ve);
+  }
+  function voChoGui() {
+    if (VO_GUI) return;
+    voChoDs().then(function (ds) {
+      if (!ds.length) return;
+      if (navigator.onLine === false) { alert('Máy đang không có mạng. Các trang vẫn nằm trong máy, có mạng thì bấm lại.'); return; }
+      VO_GUI = true; var ok = 0, loi = [], daGhi = {}, i = 0, bt = document.querySelectorAll('.voChoNut');
+      var mot = function () {
+        if (i >= ds.length) return Promise.resolve();
+        var x = ds[i++], l = lopTheoTen(x.lop);
+        [].forEach.call(bt, function (b) { b.hidden = false; b.disabled = true; b.textContent = '⬆ Đang tải ' + i + '/' + ds.length + '…'; });
+        if (!l) { loi.push(x.ten + ' trang ' + x.trang + ': không thấy lớp ' + x.lop); return mot(); }
+        return voGuiAnh(l, x.id, x.mahs, x.anh, false, x.trang).then(function () {
+          var kk = x.lop + '|' + x.id + '|' + x.mahs, p = x.id.split('#');
+          var nop = daGhi[kk] ? Promise.resolve() : goi(l.url, { action: 'gv_tx_vo', ma: MA, mahs: x.mahs, ngay: p[0], tab: p[1], tt: 'V', ghichu: x.ghi }).then(function () { daGhi[kk] = 1; }).catch(function () {});
+          return nop.then(function () { return voDBLam('readwrite', function (st) { st.delete(x.k); }); }).then(function () { ok++; });
+        }).catch(function (e) { loi.push(x.ten + ' trang ' + x.trang + ': ' + e.message); }).then(mot);
+      };
+      mot().then(function () {
+        VO_GUI = false; voChoCapNhat();
+        Object.keys(daGhi).forEach(function (k) { delete HS_CACHE[k.split('|')[0]]; delete TX.data[k.split('|')[0]]; });
+        var m = '⬆ Đã tải lên ' + ok + ' trang' + (loi.length ? ' · còn ' + loi.length + ' trang chưa gửi được (vẫn giữ trong máy): ' + loi.join(' | ') : ' ✓');
+        if (VO) voBao(loi.length ? 'xau' : 'tot', '', m); else if ($('voTrangTT')) $('voTrangTT').textContent = m; else alert(m);
+        if (!VO && ok && $('voTrangTT')) { taiVO(); setTimeout(function () { if ($('voTrangTT')) $('voTrangTT').textContent = m; }, 1800); }
+      });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.voLuuNut, .voChoNut'); if (!b) return;
+    if (b.classList.contains('voChoNut')) { voChoGui(); return; }
+    try { localStorage.setItem('vo_luumay', voLuuMayBat() ? '0' : '1'); } catch (er) {}
+    voChoCapNhat();
+    if (VO) voBao('', '', voLuuMayBat() ? '💾 Trang vở chụp được sẽ lưu trong máy, bấm ⬆ Tải lên khi có mạng' : '☁ Trang vở chụp được sẽ gửi ngay lên Drive');
+  });
+  document.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('voTuGui')) { try { localStorage.setItem('vo_tugui', e.target.checked ? '1' : '0'); } catch (er) {} voChoCapNhat(); } });
+  window.addEventListener('online', function () { if (voTuGuiBat() && MA) voChoGui(); });
   // 🤖 Tự chụp trang vở: thấy mã QR trang → đếm giữ yên ~1.5 s, lấy khung hình NÉT NHẤT (hoặc ảnh chụp độ phân giải đầy đủ nếu máy hỗ trợ) → cắt đúng tờ → gắn
   function voDoNet(c) {   // độ nét = phương sai Laplacian trên ảnh xám thu nhỏ
     var w = 480, h = Math.round(c.height * w / c.width), t = document.createElement('canvas'); t.width = w; t.height = h;
@@ -1620,10 +1684,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         try { if (qr) c = voCatTrang(im, tp.trang, qr.pts); } catch (e) { c = null; }
         if (!c) { voBao('xau', ten + ' · trang ' + tp.trang, 'Chưa thấy đủ 4 ô vuông góc – đưa cả tờ vào camera, giữ yên để chụp lại'); bip(false); setTimeout(function () { V0.chup = false; }, 1800); return; }
         voBao('', ten, 'Đang gửi trang ' + tp.trang + '…');
-        return voGuiAnh(V0.l, V0.ngay + '#' + V0.tab, tp.sbd, c.toDataURL('image/jpeg', 0.8), false, tp.trang).then(function () {
+        var luu = voLuuMayBat();
+        return voLuuHoacGui(V0.l, V0.ngay + '#' + V0.tab, tp.sbd, c.toDataURL('image/jpeg', 0.8), tp.trang, ten, V0.ghichu).then(function (n) {
           if (VO !== V0) return;
           V0.trangDa[tp.sbd + '|' + tp.trang] = 1; V0.truoc = tp.sbd + '|' + tp.trang;
-          if (!V0.xong[tp.sbd]) { delete V0.gan[tp.sbd]; voGhi(tp.sbd); }
+          if (!V0.xong[tp.sbd] && (!luu || V0.lop)) { delete V0.gan[tp.sbd]; voGhi(tp.sbd); }
+          if (luu) { setTimeout(function () { voBao('tot', ten, '💾 Đã lưu trang ' + tp.trang + ' vào máy (chờ tải lên: ' + n + ') – lật sang trang / em khác'); bip(true); }, 300); setTimeout(function () { V0.chup = false; }, 1500); return; }
           var x = V0.ds.filter(function (z) { return z.mahs === tp.sbd; })[0]; if (x) { x.anh = true; voLuuMay(); voVeDs(); }
           setTimeout(function () { voBao('tot', ten, '📄 Đã chụp & gắn trang ' + tp.trang + ' – lật sang trang / em khác'); bip(true); }, 300);
           setTimeout(function () { V0.chup = false; }, 1500);
@@ -1778,7 +1844,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     inp.onchange = function () { var f = [].slice.call(inp.files || []); inp.remove(); if (f.length) xong(f); };
     inp.click();
   }
-  function voNapTrang(files, l, id, bao, moiEm) {   // nạp lần lượt; bao(chữ, loại); moiEm(sbd, hoten) khi gắn xong 1 trang
+  function voNapTrang(files, l, id, bao, moiEm, ghi) {   // nạp lần lượt; bao(chữ, loại); moiEm(sbd, hoten) khi gắn xong 1 trang
     var hsL = {}; ((TX.data[l.ten] || {}).hs || []).forEach(function (x) { hsL[x.mahs] = x.hoten; });
     var kq = { ok: 0, loi: [] }, i = 0;
     var mot = function () {
@@ -1797,7 +1863,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var c = null; try { c = voCatTrang(im, p.trang, qr.pts); } catch (e) { c = null; }
           if (c) kq.cat = (kq.cat || 0) + 1; else { var s = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); kq.khongCat = (kq.khongCat || 0) + 1; }
           bao('Đang gửi trang ' + p.trang + ' của ' + hsL[p.sbd] + ' (' + so + ')…', '');
-          return voGuiAnh(l, id, p.sbd, c.toDataURL('image/jpeg', 0.75), false, p.trang).then(function () { kq.ok++; if (moiEm) moiEm(p.sbd, hsL[p.sbd], p.trang); })
+          kq.luu = voLuuMayBat();
+          return voLuuHoacGui(l, id, p.sbd, c.toDataURL('image/jpeg', 0.8), p.trang, hsL[p.sbd], ghi).then(function () { kq.ok++; if (moiEm) moiEm(p.sbd, hsL[p.sbd], p.trang); })
             .catch(function (e) { kq.loi.push('Ảnh ' + so + ' – ' + hsL[p.sbd] + ' trang ' + p.trang + ': ' + e.message); });
         }).then(function () { URL.revokeObjectURL(im.src); });
       }).then(mot);
@@ -1806,7 +1873,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function moQuetVo(ngay, l, tab, tabTen, ghichu) {
     taoAm();
-    $('voTuTrang').textContent = '🤖 Tự chụp trang vở: TẮT'; $('voTuTrang').style.background = $('voTuTrang').style.color = ''; $('voChupLai').hidden = true;
+    voChoCapNhat(); $('voTuTrang').textContent = '🤖 Tự chụp trang vở: TẮT'; $('voTuTrang').style.background = $('voTuTrang').style.color = ''; $('voChupLai').hidden = true;
     VO = { ngay: ngay, l: l, tab: tab || 'v', tabTen: tabTen || 'Vở', ds: [], xong: {}, dang: {}, gan: {}, trangDa: {}, tuTrang: false, siso: 0, dung: false, tt: 'V', lop: null, cu: {}, ghichu: String(ghichu || '').trim().slice(0, 80) };
     var jL = TX.data[l.ten], idC = ngay + '#' + VO.tab;
     if (jL && jL.hs) {
@@ -1852,13 +1919,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   [['voTrangC', true], ['voTrangT', false]].forEach(function (k) { $(k[0]).onclick = function () {
     if (!VO) return; var V0 = VO;
     voChonTrang(k[1], function (files) {
+      var luu = voLuuMayBat();
       voNapTrang(files, V0.l, V0.ngay + '#' + V0.tab, function (t, lo) { if (VO === V0) voBao(lo, '', t); }, function (sbd, ten, trang) {
         if (VO !== V0) return;
-        if (!VO.xong[sbd]) { delete VO.gan[sbd]; voGhi(sbd); }
+        if (!VO.xong[sbd] && (!luu || VO.lop)) { delete VO.gan[sbd]; voGhi(sbd); }
         var x = VO.ds.filter(function (z) { return z.mahs === sbd; })[0]; if (x) { x.anh = true; voLuuMay(); voVeDs(); }
       }).then(function (kq) {
         if (VO !== V0) return;
-        voBao(kq.loi.length ? 'xau' : 'tot', '📄 ' + kq.ok + ' trang đã gắn', kq.loi.length ? ' · ' + kq.loi.length + ' ảnh lỗi: ' + kq.loi.join(' | ') : ''); bip(!kq.loi.length);
+        voBao(kq.loi.length ? 'xau' : 'tot', kq.luu ? '💾 ' + kq.ok + ' trang đã lưu vào máy, chờ tải lên' : '📄 ' + kq.ok + ' trang đã gắn', kq.loi.length ? ' · ' + kq.loi.length + ' ảnh lỗi: ' + kq.loi.join(' | ') : ''); bip(!kq.loi.length);
         voCheDo(VO.tt);
       });
     });
@@ -1955,7 +2023,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       th.innerHTML = '<h2>➕ Nộp ' + esc(tab.ten) + ' · lớp ' + esc(l.ten) + '</h2><div class="txHang"><label>Ngày <input type="date" id="voNgay" value="' + homNayISO() + '"></label></div>' +
         '<label class="voGhiQ">Lần này nộp bài gì? <input id="voNoiDung" maxlength="80" placeholder="vd: Bài 7 – phiếu học tập + BT 1–5 trang 42"></label>' +
         '<div class="txNut"><button class="btn" id="voQuetN">📷 Quét QR nhãn vở</button><button class="btn2" id="voTayN">✍ Ghi tay cả lớp</button></div>' +
-        '<div class="txNut"><button class="btn2" id="voTrangCN">📄 Chụp trang vở A4</button><button class="btn2" id="voTrangTN">📁 Chọn nhiều ảnh trang vở</button></div><div id="voTrangTT" class="sub"></div>' +
+        '<div class="txNut"><button class="btn2" id="voTrangCN">📄 Chụp trang vở A4</button><button class="btn2" id="voTrangTN">📁 Chọn nhiều ảnh trang vở</button></div>' +
+        '<div class="txNut"><button class="btn2 voLuuNut">💾 Lưu trên máy: TẮT</button><button class="btn2 voChoNut" hidden>⬆ Tải lên</button><label class="sub" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="voTuGui" style="width:auto"> Tự gửi khi có mạng</label></div><div id="voTrangTT" class="sub"></div>' +
         '<p class="sub">Quét: chọn chế độ <b>đúng hạn / trễ / vở trống / thiếu bài</b> rồi đưa nhãn QR vào khung. Quét xong bấm ✓ Xong để đặt <b>KN (không nộp)</b> cho em chưa quét.</p>';
       // Nội dung bài: điền sẵn nếu ngày đó đã có cột; đổi ngày thì điền lại
       var ndCot = function () { var c = cot.filter(function (z) { return z.id === ($('voNgay').value || homNayISO()) + '#' + tab.id; })[0]; return c && c.ghichu !== 'Nộp vở' ? c.ghichu || '' : ''; };
@@ -1965,12 +2034,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (!nd && !confirm('Chưa ghi nội dung bài của lần nộp này. Vẫn quét?')) { $('voNoiDung').focus(); return; }
         moQuetVo($('voNgay').value || homNayISO(), l, tab.id, tab.ten, nd);
       };
+      voChoCapNhat();
       [['voTrangCN', true], ['voTrangTN', false]].forEach(function (k) { $(k[0]).onclick = function () {
         var ng = $('voNgay').value || homNayISO(), id = ng + '#' + tab.id, nd = $('voNoiDung').value.trim(), tt = $('voTrangTT'), moi = {};
         var c0 = cot.filter(function (z) { return z.id === id; })[0], daCo = {}; Object.keys(T.nop || {}).forEach(function (m) { if (T.nop[m][id]) daCo[m] = 1; });
         voChonTrang(k[1], function (files) {
           [].forEach.call(document.querySelectorAll('#voTrangCN,#voTrangTN'), function (b) { b.disabled = true; });
-          voNapTrang(files, l, id, function (t) { tt.textContent = t; }, function (sbd) { if (!daCo[sbd]) moi[sbd] = 'V'; }).then(function (kq) {
+          voNapTrang(files, l, id, function (t) { tt.textContent = t; }, function (sbd) { if (!daCo[sbd]) moi[sbd] = 'V'; }, nd || (c0 && c0.ghichu !== 'Nộp vở' ? c0.ghichu : '')).then(function (kq) {
+            if (kq.luu) { tt.innerHTML = '<b>💾 Đã lưu ' + kq.ok + ' trang vào máy</b> – bấm ⬆ Tải lên khi có mạng.' + (kq.loi.length ? '<br><span class="loi">' + kq.loi.map(esc).join('<br>') + '</span>' : ''); [].forEach.call(document.querySelectorAll('#voTrangCN,#voTrangTN'), function (b) { b.disabled = false; }); voChoCapNhat(); return; }
             var xong = function (them) { tt.innerHTML = '<b>📄 Đã gắn ' + kq.ok + ' trang' + (them ? ' · ghi “nộp đúng hạn” cho ' + them + ' em mới' : '') + '.</b>' + (kq.khongCat ? '<br>' + kq.khongCat + ' ảnh không thấy đủ 4 ô góc nên giữ nguyên ảnh (chụp đủ cả tờ, không che góc).' : '') + (kq.loi.length ? '<br><span class="loi">' + kq.loi.map(esc).join('<br>') + '</span>' : ''); };
             var n = Object.keys(moi).length;
             if (!n) { xong(0); [].forEach.call(document.querySelectorAll('#voTrangCN,#voTrangTN'), function (b) { b.disabled = false; }); if (kq.ok) setTimeout(function () { var giu = tt.innerHTML; delete HS_CACHE[l.ten]; taiVO(); setTimeout(function () { if ($('voTrangTT')) $('voTrangTT').innerHTML = giu; }, 1500); }, 50); return; }
