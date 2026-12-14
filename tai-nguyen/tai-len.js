@@ -744,6 +744,22 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-15",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261215-052914",
+  "file": "tai-len/tl-261215-052914.xlsx",
+  "anh": "",
+  "tep": "xlsx",
+  "tenTep": "KHO-DE-H12-HK1-902.xlsx",
+  "kb": 32,
+  "ten": "KHO DE H12 HK1 902",
+  "khoi": "12",
+  "bai": "Luyện tập: Tơ, cao su, keo dán tổng hợp",
+  "loai": "Lý thuyết",
+  "kenh": "tl",
+  "ngay": "2026-12-15",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
