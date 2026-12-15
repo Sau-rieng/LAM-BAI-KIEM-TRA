@@ -2318,6 +2318,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         var ve = function (dung) {
           var chon = dung || (j.chon ? j.chon : ds.filter(yeu).map(function (h) { return h.mahs; }));
           c.innerHTML = '<b>Lớp ' + esc(j.lop) + '</b> <span class="sub">· ' + (j.chon ? 'đã lưu ' + j.chon.length + ' em' : 'chưa lưu – đang để mọi em có câu sai') + '</span>' +
+            (j.khoThieu && j.khoThieu.length ? '<div class="xdBox xau" style="margin:6px 0">⚠ Kho thiếu câu cùng yêu cầu cần đạt (em sẽ làm lại chính câu đã sai thay thế): ' + j.khoThieu.map(function (x) { return esc(x.kt) + ' <b>(có ' + x.co + '/cần ' + x.can + ')</b>'; }).join('; ') + '. Gửi danh sách này cho kênh ra đề soạn thêm câu (kèm lời giải, mức độ) rồi 📥 Nạp vào kho.</div>' : '') +
             (j.thieuLT && j.thieuLT.length ? '<div class="xdBox xau" style="margin:6px 0">📘 ' + j.thieuLT.length + ' kiến thức chưa có thẻ lý thuyết (em sẽ luyện câu luôn): ' + esc(j.thieuLT.slice(0, 6).join('; ')) + (j.thieuLT.length > 6 ? '…' : '') + '. Gửi danh sách này cho kênh ra đề soạn thẻ (quy ước <b>The-ly-thuyet.md</b>) rồi 📥 Nạp.</div>' : '') +
             '<div class="nvChonDs">' + ds.slice().sort(function (a, b) { return (Number(String(a.diem).replace(',', '.')) || 0) - (Number(String(b.diem).replace(',', '.')) || 0); }).map(function (h) {
               var yk = Object.keys(h.ktAll || {}).filter(function (t) { var a = h.ktAll[t]; return a[1] && a[0] / a[1] * 100 <= NG.pt; });
@@ -8740,10 +8741,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function maMoi(m) { return (NAP.doiMa && NAP.doiMa[m]) || m; }
   function duoiMa(m) { return (/-([A-Za-z0-9]+)$/.exec(m) || [])[1] || m; }
   function phanTichFile(tabs) {
-    NAP.tabs = tabs; NAP.lt = [];
+    NAP.tabs = tabs; NAP.lt = []; NAP.ltt = [];
     var ch = {}, kt = {}, gt = {}, tl = {}, rb = {}, de = [];
     tabs.forEach(function (t) {
       var ten = boDau(t.ten);
+      if (ten === 'LUYENTHEM' || ten === 'CAULUYEN' || ten === 'CAULUYENTHEM') {
+        // Câu luyện bổ sung theo yêu cầu cần đạt: Khoi | KienThuc | MucDo | Loai | NoiDung | A | B | C | D | DapAn | LoiGiai
+        var dL = hang(t.o, 0).map(boDau), iL = function (k, mac) { var j = dL.indexOf(k); return j >= 0 ? j : mac; };
+        var cotL = ['KHOI', 'KIENTHUC', 'MUCDO', 'LOAI', 'NOIDUNG', 'A', 'B', 'C', 'D', 'DAPAN', 'LOIGIAI'];
+        for (var r7 = 1; r7 < t.o.length; r7++) { var h7 = hang(t.o, r7), v7 = cotL.map(function (c, j) { return chuO(h7[iL(c, j)]).trim(); }); if (v7[1] && v7[4]) NAP.ltt.push(v7); }
+        return;
+      }
       if (ten === 'LYTHUYET' || ten === 'THELYTHUYET') {
         // Thẻ lý thuyết theo yêu cầu cần đạt: Khoi | KienThuc | LyThuyet | Sgk | Hoi | A | B | C | D | DapAn | GiaiThich
         var dLT = hang(t.o, 0).map(boDau), iLT = function (k, mac) { var j = dLT.indexOf(k); return j >= 0 ? j : mac; };
@@ -8953,6 +8961,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function veNap() {
     var box = $('napDs'); box.innerHTML = '';
+    if (NAP.ltt && NAP.ltt.length) {
+      var cq = document.createElement('div'); cq.className = 'card';
+      var theoKT = NAP.ltt.reduce(function (o, r) { o[r[1]] = (o[r[1]] || 0) + 1; return o; }, {});
+      cq.innerHTML = '<h2>🎯 ' + NAP.ltt.length + ' câu luyện bổ sung</h2><p class="sub">Dùng cho nhiệm vụ luyện tập và Luyện câu sai của học sinh (nạp vào là dùng ngay). ' + Object.keys(theoKT).map(function (k) { return esc(k) + ' (' + theoKT[k] + ')'; }).join(' · ') + '</p>' +
+        '<details><summary>Xem các câu</summary>' + NAP.ltt.map(function (r) { return '<div class="ltXem"><small>' + esc(r[1]) + ' · ' + esc(r[2]) + ' · ' + esc(r[3] || 'TN') + '</small><div>' + r[4] + '</div>' + (r[5] ? '<div class="sub">A. ' + r[5] + ' · B. ' + r[6] + (r[7] ? ' · C. ' + r[7] : '') + (r[8] ? ' · D. ' + r[8] : '') + '</div>' : '') + '<div class="sub">Đáp án: <b>' + esc(r[9]) + '</b></div></div>'; }).join('') + '</details>' +
+        '<div class="hangNut" style="justify-content:flex-start"><button class="btn napLTT">📥 Nạp ' + NAP.ltt.length + ' câu luyện</button><span class="sub lttTT"></span></div>';
+      box.appendChild(cq);
+      cq.querySelector('.napLTT').onclick = function () {
+        var b = this; b.disabled = true; cq.querySelector('.lttTT').textContent = 'Đang nạp…';
+        goiBatKy({ action: 'gv_nap_ltt', ma: MA, rows: NAP.ltt }).then(function (j) {
+          if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới).' : j.msg || 'lỗi');
+          cq.querySelector('.lttTT').textContent = '✓ Đã nạp: ' + j.moi + ' câu mới, ' + j.sua + ' câu cập nhật' + (j.bo ? ', bỏ ' + j.bo + ' câu sai định dạng' : ''); NAP.ltt = [];
+        }).catch(function (e) { b.disabled = false; cq.querySelector('.lttTT').textContent = 'Chưa nạp được: ' + e.message; });
+      };
+    }
     if (NAP.lt && NAP.lt.length) {
       var cl = document.createElement('div'); cl.className = 'card';
       var coHoi = NAP.lt.filter(function (r) { return r[4] && /^[ABCD]$/i.test(r[9]); }).length;
@@ -9210,7 +9233,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (fs.length > 1) $('napNhanChu').title = fs.map(function (f) { return f.name; }).join('\n');
         NAP.ds = phanTichFile(tabs);
         if (loiF.length) $('napMsg').textContent = 'Không đọc được: ' + loiF.join('; ');
-        if (!NAP.ds.length && NAP.lt && NAP.lt.length) { veNap(); return; }
+        if (!NAP.ds.length && ((NAP.lt && NAP.lt.length) || (NAP.ltt && NAP.ltt.length))) { veNap(); return; }
         if (!NAP.ds.length) { $('napMsg').textContent = (loiF.length ? $('napMsg').textContent + ' · ' : '') + 'Không thấy tab đề nào trong file (tab đề có dòng đầu: Cau | NoiDung | A | B | C | D | DapAn | Hinh | Loai | Diem).'; nutNap(); return; }
         if (NAP.ds.length > 20) $('napMsg').textContent = 'Có ' + NAP.ds.length + ' đề: mỗi lần nạp tối đa 20 đề, bỏ tích bớt rồi nạp làm 2 lần.';
         veNap();

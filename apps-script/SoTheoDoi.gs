@@ -141,6 +141,7 @@ function doPost(e) {
       case 'gv_luyen':
       case 'gv_luyen_ai':
       case 'gv_luyen_duyet':
+      case 'gv_nap_ltt':
       case 'gv_tx_luu':
       case 'gv_tx_xoa':
       case 'gv_tx_ai':
@@ -256,6 +257,7 @@ function doPost(e) {
         if (d.action === 'gv_luyen_hs') return json(gvLuyenHS(d));
         if (d.action === 'gv_luyen_ai') return json(gvLuyenAI(d));
         if (d.action === 'gv_luyen_duyet') return json(gvLuyenDuyet(d));
+        if (d.action === 'gv_nap_ltt') return json(gvNapLtt(d));
         if (d.action === 'gv_tx_vo') return json(gvTxVo(d));
         if (d.action === 'gv_tx_vo_chot') return json(gvTxVoChot(d));
         if (d.action === 'gv_vo_tab') return json(gvVoTab(d));
@@ -5149,14 +5151,14 @@ function nvCanHS(ma, g, kt, deMap) {
   if (!bai) return null;
   let de = deMap && deMap[md0]; if (!de) { try { de = docDe(md0); } catch (e) { return null; } if (deMap) deMap[md0] = de; }
   const chon = tachChiTiet(bai.chitiet), kq = chamBai(de, function (q, i) { return chon[i]; });
-  const can = {}, truoc = {}, md = {};
+  const can = {}, truoc = {}, md = {}, sai = {};
   kq.ct.forEach(function (r) {
     const x = kt[md0 + '|' + r.cau]; if (!x || !x.kt) return;
     const v = r.loai === 'DS' ? r.soY / 4 : (r.dung ? 1 : 0), o = truoc[x.kt] = truoc[x.kt] || [0, 0];
     o[0] += v; o[1]++;
-    if (v < 1) { can[x.kt] = (can[x.kt] || 0) + soCanNV(x.md); md[x.kt] = x.md || ''; }
+    if (v < 1) { can[x.kt] = (can[x.kt] || 0) + soCanNV(x.md); md[x.kt] = x.md || ''; (sai[x.kt] = sai[x.kt] || []).push(r.cau); }
   });
-  return {madot: md0, can: can, truoc: truoc, md: md, diem: bai.diem};
+  return {madot: md0, can: can, truoc: truoc, md: md, sai: sai, diem: bai.diem};
 }
 function docNVRows(ma) {   // {k: {dung: {kt: {nguon:1}}, thu: n, ktl: [...]}}
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_NV), o = {};
@@ -5286,6 +5288,21 @@ function hsNvLay(d) {
   });
   const het = con.filter(function (x) { return !(kho[x.kt] || []).some(function (q) { return !(X.r.dung[x.kt] || {})[q.nguon]; }); }).map(function (x) { return x.kt; });
   if (het.length) ghiCanThem(khoiLop(), het);
+  // Kho het cau cung YCCD -> lam lai chinh cau em da sai trong de (tron phuong an); moi lan dung tinh 1 (nguon SAI:...#n)
+  if (het.length) {
+    let de = []; try { de = docDe(X.c.madot); } catch (e) {}
+    const ktM = docKienThuc(), gtM = docGiaiThich();
+    con.forEach(function (x) {
+      if (het.indexOf(x.kt) < 0) return;
+      const cs = ((X.c.sai || {})[x.kt] || []).map(function (cau) { return de.filter(function (q) { return String(q.cau) === String(cau); })[0]; }).filter(Boolean);
+      if (!cs.length) return;
+      const da = X.r.dung[x.kt] || {}, n0 = Object.keys(da).length;
+      for (let j = 0; j < x.can - x.xong; j++) {
+        const q = cauLuyenTuDe(cs[j % cs.length], X.c.madot, ktM, gtM); q.kt = x.kt; q.nguon = 'SAI:' + q.nguon + '#' + (n0 + j + 1);
+        if (!da[q.nguon]) hang.push(q);
+      }
+    });
+  }
   if (!hang.length) return {ok: true, het: true, nv: T, msg: 'Kho chưa đủ câu cùng yêu cầu cần đạt. Em báo thầy/cô nhé.'};
   const lo = tron(hang).slice(0, NV_LO).map(nvTronPA);
   return Object.assign({ok: true, nv: T, thieu: het}, nvGuiCau(lo, 'LUYEN', X));
@@ -5378,7 +5395,11 @@ function gvNvCT(d) {
     hs.push(T);
   });
   const LT = docLyThuyet(khoiLop());
-  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), soLT: Object.keys(LT).length,
+  // Kien thuc kho thieu cau cung YCCD (so cau khac de goc < so cau em can nhieu nhat) -> GV bo sung
+  const canMax = {}; hs.forEach(function (h) { (h.kt || []).forEach(function (x) { canMax[x.kt] = Math.max(canMax[x.kt] || 0, x.can); }); });
+  const canKT = {}; Object.keys(canMax).forEach(function (t) { canKT[chuKT(t)] = t; });
+  let khoThieu = []; try { const K = Object.keys(canKT).length ? nvKho(canKT, g.madots) : {}; khoThieu = Object.keys(canMax).map(function (t) { return {kt: t, co: (K[t] || []).length, can: canMax[t]}; }).filter(function (x) { return x.co < x.can; }); } catch (e) {}
+  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), soLT: Object.keys(LT).length, khoThieu: khoThieu,
     thieuLT: Object.keys(hs.reduce(function (o, h) { (h.kt || []).forEach(function (x) { if (!LT[chuKT(x.kt)]) o[x.kt] = 1; }); return o; }, {}))};
 }
 // Ho so 1 em: moi nhiem vu / lo trinh da giao cho em (ke ca da qua han) – tien do, dung han, truoc -> sau tung kien thuc
@@ -5644,6 +5665,31 @@ function gvLuyenAI(d) {
   if (!dong.length) return {ok: false, msg: 'Cau AI soan sai dinh dang, thu lai'};
   sh.getRange(sh.getLastRow() + 1, 1, dong.length, HEAD_LTT.length).setNumberFormat('@').setValues(dong.map(function (r) { return r.map(String); }));
   return gvLuyen();
+}
+// GV nap cau luyen bo sung tu file (tab LUYENTHEM: Khoi | KienThuc | MucDo | Loai | NoiDung | A | B | C | D | DapAn | LoiGiai) -> DUYET ngay; trung noi dung thi cap nhat
+function gvNapLtt(d) {
+  const rows = Array.isArray(d.rows) ? d.rows : []; if (!rows.length) return {ok: false, msg: 'Khong co cau nao'};
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const ss = kho(); let sh = ss.getSheetByName(TAB_LTT);
+    if (!sh) { sh = ss.insertSheet(TAB_LTT); sh.getRange(1, 1, 1, HEAD_LTT.length).setValues([HEAD_LTT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    const khoa = function (t) { return String(t).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); };
+    const n = sh.getLastRow(), cu = n > 1 ? sh.getRange(2, 5, n - 1, 1).getValues() : [], viTri = {};
+    cu.forEach(function (r, i) { viTri[khoa(r[0])] = i + 2; });
+    const ngay = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), goc = Date.now().toString(36).toUpperCase();
+    let moi = 0, sua = 0, bo = 0;
+    rows.forEach(function (r0, i) {
+      const g = function (j) { return r0[j] == null ? '' : String(r0[j]).slice(0, 4000).trim(); };
+      const loai = ['DS', 'TLN'].indexOf(khongDau(g(3))) >= 0 ? khongDau(g(3)) : 'TN', da = loai === 'DS' ? chuanDS(g(9)) : loai === 'TN' ? g(9).toUpperCase().slice(0, 1) : g(9);
+      const ok = g(1) && g(4) && (loai === 'DS' ? /^[DS]{4}$/.test(da) : loai === 'TN' ? 'ABCD'.indexOf(da) >= 0 && da !== '' && g(5) && g(6) : da !== '');
+      if (!ok) { bo++; return; }
+      const v = [Number(g(0).replace(/\D/g, '')) || khoiLop() || '', g(1), g(2), loai, g(4), g(5), g(6), g(7), g(8), da, '', g(10), 'DUYET', 'GV nạp', ngay, 'N' + goc + i];
+      const k = khoa(g(4));
+      if (viTri[k]) { const m = sh.getRange(viTri[k], 16).getValue(); v[15] = String(m || v[15]); sh.getRange(viTri[k], 1, 1, HEAD_LTT.length).setNumberFormat('@').setValues([v.map(String)]); sua++; }
+      else { sh.getRange(sh.getLastRow() + 1, 1, 1, HEAD_LTT.length).setNumberFormat('@').setValues([v.map(String)]); viTri[k] = sh.getLastRow(); moi++; }
+    });
+    return {ok: true, moi: moi, sua: sua, bo: bo};
+  } finally { lock.releaseLock(); }
 }
 // GV duyet / sua / bo cau luyen bo sung
 function gvLuyenDuyet(d) {
