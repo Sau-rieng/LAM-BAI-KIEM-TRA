@@ -1606,8 +1606,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function voDBLam(che, f) { return voDB().then(function (db) { return new Promise(function (ok, no) { var tx = db.transaction('trang', che), st = tx.objectStore('trang'), kq = f(st); tx.oncomplete = function () { ok(kq && kq.result !== undefined ? kq.result : kq); db.close(); }; tx.onerror = function () { no(tx.error); db.close(); }; }); }); }
   function voChoDs() { return voDBLam('readonly', function (st) { return st.getAll(); }).catch(function () { return []; }); }
-  function voLuuHoacGui(l, id, mahs, u, trang, ten, ghi) {
-    if (!voLuuMayBat()) return voGuiAnh(l, id, mahs, u, false, trang);
+  function voLuuHoacGui(l, id, mahs, u, trang, ten, ghi, ep) {
+    if (!ep && !voLuuMayBat()) return voGuiAnh(l, id, mahs, u, false, trang);
     var rec = { k: l.ten + '|' + id + '|' + mahs + '|' + trang, lop: l.ten, id: id, mahs: mahs, trang: trang, ten: ten || '', anh: u, ghi: ghi || '', luc: Date.now() };
     return voDBLam('readwrite', function (st) { st.put(rec); }).then(voChoDs).then(function (ds) { voChoCapNhat(ds); return ds.length; });
   }
@@ -1642,7 +1642,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         VO_GUI = false; voChoCapNhat();
         Object.keys(daGhi).forEach(function (k) { delete HS_CACHE[k.split('|')[0]]; delete TX.data[k.split('|')[0]]; });
         var m = '⬆ Đã tải lên ' + ok + ' trang' + (loi.length ? ' · còn ' + loi.length + ' trang chưa gửi được (vẫn giữ trong máy): ' + loi.join(' | ') : ' ✓');
-        if (VO) voBao(loi.length ? 'xau' : 'tot', '', m); else if ($('voTrangTT')) $('voTrangTT').textContent = m; else alert(m);
+        if (VO) voBao(loi.length ? 'xau' : 'tot', '', m); else if ($('voTrangTT')) $('voTrangTT').textContent = m; else { var tb = document.createElement('div'); tb.textContent = m; tb.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:99;background:' + (loi.length ? '#b3261e' : '#2e7d32') + ';color:#fff;padding:12px 14px;border-radius:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3)'; document.body.appendChild(tb); setTimeout(function () { tb.remove(); }, 6000); }
         if (!VO && ok && $('voTrangTT')) { taiVO(); setTimeout(function () { if ($('voTrangTT')) $('voTrangTT').textContent = m; }, 1800); }
       });
     });
@@ -1672,14 +1672,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (!ten) { voBao('xau', '', 'Trang của SBD ' + tp.sbd + ' không thuộc lớp ' + V0.l.ten); setTimeout(function () { V0.chup = false; }, 2500); return; }
     var mot = function () {
       if (VO !== V0) return;
-      voBao('', ten + ' · trang ' + tp.trang, '📸 Giữ yên máy… ' + '●'.repeat(so + 1) + '○'.repeat(Math.max(0, 5 - so)));
+      voBao('', ten + ' · trang ' + tp.trang, '📸 Giữ yên máy… ' + '●'.repeat(so + 1) + '○'.repeat(Math.max(0, 3 - so)));
       var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
       var d = voDoNet(c); if (!tot || d > tot.d) tot = { c: c, d: d };
-      if (++so < 6) setTimeout(mot, 280); else layAnh();
+      if (++so < 4) setTimeout(mot, 200); else layAnh();
     };
     var layAnh = function () {   // máy Android có ImageCapture: chụp ảnh thật độ phân giải cao; còn lại dùng khung nét nhất
       var tr = V0.st && V0.st.getVideoTracks()[0];
-      var p = (window.ImageCapture && tr) ? new Promise(function (ok, no) { var h0 = setTimeout(function () { no(new Error('chậm')); }, 4000); new window.ImageCapture(tr).takePhoto().then(function (b) { clearTimeout(h0); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(b); }, no); }) : Promise.reject(new Error('không có'));
+      var p = (window.ImageCapture && tr) ? new Promise(function (ok, no) { var h0 = setTimeout(function () { no(new Error('chậm')); }, 2500); new window.ImageCapture(tr).takePhoto().then(function (b) { clearTimeout(h0); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(b); }, no); }) : Promise.reject(new Error('không có'));
       p.catch(function () { return tot.c; }).then(function (im) {
         if (VO !== V0) return;
         voBao('', ten, 'Đang đọc mã và cắt trang…');
@@ -1694,12 +1694,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         try { if (qr) c = voCatTrang(im, tp.trang, qr.pts); } catch (e) { c = null; }
         if (!c) { voBao('xau', ten + ' · trang ' + tp.trang, 'Chưa thấy đủ 4 ô vuông góc – đưa cả tờ vào camera, giữ yên để chụp lại'); bip(false); setTimeout(function () { V0.chup = false; }, 1800); return; }
         voBao('', ten, 'Đang gửi trang ' + tp.trang + '…');
-        var luu = voLuuMayBat();
-        return voLuuHoacGui(V0.l, V0.ngay + '#' + V0.tab, tp.sbd, c.toDataURL('image/jpeg', 0.8), tp.trang, ten, V0.ghichu).then(function (n) {
+        var luu = true;   // quét trang: lưu ngay trong máy cho nhanh, bấm ✓ Xong mới gửi lên (như quét phiếu thi)
+        return voLuuHoacGui(V0.l, V0.ngay + '#' + V0.tab, tp.sbd, c.toDataURL('image/jpeg', 0.8), tp.trang, ten, V0.ghichu, true).then(function (n) {
           if (VO !== V0) return;
           V0.trangDa[tp.sbd + '|' + tp.trang] = 1; V0.truoc = tp.sbd + '|' + tp.trang;
           if (!V0.xong[tp.sbd] && (!luu || V0.lop)) { delete V0.gan[tp.sbd]; voGhi(tp.sbd); }
-          if (luu) { setTimeout(function () { voBao('tot', ten, '💾 Đã lưu trang ' + tp.trang + ' vào máy (chờ tải lên: ' + n + ') – lật sang trang / em khác'); bip(true); }, 300); setTimeout(function () { V0.chup = false; }, 1500); return; }
+          if (luu) { voBao('tot', ten + ' · trang ' + tp.trang, '💾 Đã lưu' + (c.xapXi ? ' (chưa thấy đủ 4 ô góc, cắt gần đúng)' : '') + ' · chờ gửi: ' + n + ' – lật trang / em khác'); bip(true); setTimeout(function () { V0.chup = false; }, 900); return; }
           var x = V0.ds.filter(function (z) { return z.mahs === tp.sbd; })[0]; if (x) { x.anh = true; voLuuMay(); voVeDs(); }
           setTimeout(function () { voBao('tot', ten, '📄 Đã chụp & gắn trang ' + tp.trang + ' – lật sang trang / em khác'); bip(true); }, 300);
           setTimeout(function () { V0.chup = false; }, 1500);
@@ -1811,44 +1811,42 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (qx2 > 0 && toi[q - 1] && !nh[q - 1]) { nh[q - 1] = so; st.push(q - 1); } if (qx2 < w - 1 && toi[q + 1] && !nh[q + 1]) { nh[q + 1] = so; st.push(q + 1); }
         if (qy > 0 && toi[q - w] && !nh[q - w]) { nh[q - w] = so; st.push(q - w); } if (qy < h - 1 && toi[q + w] && !nh[q + w]) { nh[q + w] = so; st.push(q + w); } }
       var rw = bx - ax + 1, rh = by - ay + 1;
-      if (dt < mo * 0.2 || dt > mo * 4 || dt / (rw * rh) < 0.62 || rw / rh > 2 || rh / rw > 2) continue;
+      if (dt < mo * 0.12 || dt > mo * 4 || dt / (rw * rh) < 0.55 || rw / rh > 4 || rh / rw > 4) continue;   // ô góc có thể bị máy in xén mất một nửa
       ung.push([sx / dt, sy / dt]);
     }
-    if (ung.length < 4) return null;
-    // 2) thử từng mẫu trang (lề gáy 35 mm, mẫu cũ 28 mm): 2 ô góc trên gần chỗ mã QR đoán; 2 ô dưới: cặp nào làm mã QR khớp nhất
-    var qp = pts.map(function (p) { return [p.x * k, p.y * k]; }), MOC = null, thay = null;
-    // mẫu: [x QR trang lẻ, x QR trang chẵn, y QR, [ô góc trái, phải] trang lẻ, [..] trang chẵn]; mẫu mới: gáy 35 mm, QR ở mép ngoài
+    // 2) quy mọi khối về hệ tọa độ trang (mm) nhờ mã QR → mỗi góc chọn khối ở xa nhất về phía góc đó (chịu được bản in bị thu nhỏ / lệch lề)
+    var qp = pts.map(function (p) { return [p.x * k, p.y * k]; }), MOC = null, thay = null, Hq0 = null;
     [[176, 12, 14, [38, 202], [8, 172]], [28, 160, 10, [16, 202], [8, 194]]].some(function (L) {
       var qx = le ? L[0] : L[1], qy = L[2], qm = [[qx, qy], [qx + 22, qy], [qx + 22, qy + 22], [qx, qy + 22]], Hq = OMR.homo(qm, qp); if (!Hq) return false;
-      var mx = le ? L[3] : L[4], M = [[mx[0], 8], [mx[1], 8], [mx[1], 288], [mx[0], 288]];
-      // ô góc trên phía mã QR: gần chỗ đoán (≤ 7 mm); ô góc trên còn lại (đoán kém hơn, ≤ 25 mm) và 2 ô dưới: bộ nào làm mã QR khớp nhất
-      var iq = le ? 1 : 0, ik = 1 - iq, cq = OMR.ap(Hq, M[iq]), ck = OMR.ap(Hq, M[ik]), tq = null, dm = pxmm * 7;
-      ung.forEach(function (u) { var d = Math.hypot(u[0] - cq[0], u[1] - cq[1]); if (d < dm) { dm = d; tq = u; } });
-      if (!tq) return false;
-      var ko = ung.filter(function (u) { return u !== tq && Math.hypot(u[0] - ck[0], u[1] - ck[1]) < pxmm * 25; });
-      var tot = null;
-      ko.forEach(function (tk) { ung.forEach(function (a2) { if (a2 === tq || a2 === tk) return; ung.forEach(function (a3) {
-        if (a3 === tq || a3 === tk || a3 === a2) return;
-        var dd = []; dd[iq] = tq; dd[ik] = tk; dd[2] = a2; dd[3] = a3;
-        var Ht = OMR.homo(M, dd); if (!Ht) return;
-        var e = 0; qm.forEach(function (m, i) { var p = OMR.ap(Ht, m); e = Math.max(e, Math.hypot(p[0] - qp[i][0], p[1] - qp[i][1])); });
-        if (!tot || e < tot.e) tot = { e: e, d: dd };
-      }); }); });
-      if (!tot || tot.e > pxmm * 2.5) return false;
-      MOC = M; thay = tot.d; return true;
+      if (!Hq0) Hq0 = Hq;
+      var Hn = OMR.homo(qp, qm); if (!Hn) return false;   // ảnh → mm
+      var mm = ung.map(function (u) { var m = OMR.ap(Hn, u); return { u: u, x: m[0], y: m[1] }; })
+        .filter(function (c) { return c.x > -25 && c.x < 235 && c.y > -25 && c.y < 325 && !(c.x > qx - 4 && c.x < qx + 26 && c.y > qy - 4 && c.y < qy + 26); });
+      var chon = function (f, dk) { var t = null; mm.forEach(function (c) { if (dk(c) && (!t || f(c) > f(t))) t = c; }); return t; };
+      var tl = chon(function (c) { return -c.x - c.y; }, function (c) { return c.x < 105 && c.y < 80; }), tr = chon(function (c) { return c.x - c.y; }, function (c) { return c.x > 105 && c.y < 80; }),
+        br = chon(function (c) { return c.x + c.y; }, function (c) { return c.x > 105 && c.y > 210; }), bl = chon(function (c) { return -c.x + c.y; }, function (c) { return c.x < 105 && c.y > 210; });
+      if (!tl || !tr || !br || !bl) return false;
+      var d = [tl.u, tr.u, br.u, bl.u], mx = le ? L[3] : L[4], M = [[mx[0], 8], [mx[1], 8], [mx[1], 288], [mx[0], 288]];
+      var rong = Math.hypot(tr.x - tl.x, tr.y - tl.y), cao = Math.hypot(bl.x - tl.x, bl.y - tl.y), tl0 = (mx[1] - mx[0]) / 280;
+      if (rong < 100 || cao < 180 || Math.abs(rong / cao - tl0) > 0.12) return false;   // 4 ô phải tạo thành khung gần đúng tỉ lệ trang
+      MOC = M; thay = d; return true;
     });
-    if (!thay) return null;
+    if (!thay) {   // không đủ 4 ô góc: cắt theo mã QR, chừa rộng 8 mm quanh trang để không mất chữ
+      if (!Hq0) return null;
+      MOC = [[-8, -8], [218, -8], [218, 305], [-8, 305]]; thay = MOC.map(function (m) { return OMR.ap(Hq0, m); }); var xapXi = true;
+    }
     var Hp = OMR.homo(MOC, thay); if (!Hp) return null;
-    var OW = 1600, OH = Math.round(OW * 296 / 210), out = document.createElement('canvas'); out.width = OW; out.height = OH;
-    var og = out.getContext('2d'), od = og.createImageData(OW, OH), D = od.data, s = 210 / OW;
+    var X0 = Math.min(0, MOC[0][0]), Y0 = Math.min(0, MOC[0][1]), XW = Math.max(210, MOC[1][0]) - X0, YH = Math.max(296, MOC[2][1]) - Y0;
+    var OW = 1600, OH = Math.round(OW * YH / XW), out = document.createElement('canvas'); out.width = OW; out.height = OH;
+    var og = out.getContext('2d'), od = og.createImageData(OW, OH), D = od.data, s = XW / OW;
     for (var oy = 0; oy < OH; oy++) for (var ox = 0; ox < OW; ox++) {
-      var mmx = (ox + 0.5) * s, mmy = (oy + 0.5) * s, hw = Hp[6] * mmx + Hp[7] * mmy + Hp[8], px = (Hp[0] * mmx + Hp[1] * mmy + Hp[2]) / hw, py = (Hp[3] * mmx + Hp[4] * mmy + Hp[5]) / hw, o = (oy * OW + ox) * 4;
+      var mmx = X0 + (ox + 0.5) * s, mmy = Y0 + (oy + 0.5) * s, hw = Hp[6] * mmx + Hp[7] * mmy + Hp[8], px = (Hp[0] * mmx + Hp[1] * mmy + Hp[2]) / hw, py = (Hp[3] * mmx + Hp[4] * mmy + Hp[5]) / hw, o = (oy * OW + ox) * 4;
       if (px < 0 || py < 0 || px >= w - 1 || py >= h - 1) { D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 255; continue; }
       var x0b = px | 0, y0b = py | 0, fx = px - x0b, fy = py - y0b, a0 = (y0b * w + x0b) * 4, a1 = a0 + 4, a2 = a0 + w * 4, a3 = a2 + 4;
       for (var ch = 0; ch < 3; ch++) D[o + ch] = (dl[a0 + ch] * (1 - fx) + dl[a1 + ch] * fx) * (1 - fy) + (dl[a2 + ch] * (1 - fx) + dl[a3 + ch] * fx) * fy;
       D[o + 3] = 255;
     }
-    og.putImageData(od, 0, 0);
+    og.putImageData(od, 0, 0); out.xapXi = !!xapXi;
     return out;
   }
   function voChonTrang(chup, xong) {   // chụp 1 ảnh hoặc chọn nhiều ảnh trang vở
@@ -1959,6 +1957,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       return;
     }
     VO.dung = true; clearTimeout(VO.hen);
+    setTimeout(function () { voChoDs().then(function (ds) { if (ds.length) voChoGui(); }); }, 300);   // gửi các trang vở đã chụp lên Drive
     if (VO.st) VO.st.getTracks().forEach(function (t) { t.stop(); });
     $('voVideo').srcObject = null;
     var co = VO.ds.length || VO.gui, id = VO.ngay + '#' + VO.tab, l = VO.l; VO = null; $('voNen').hidden = true;
