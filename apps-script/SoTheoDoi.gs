@@ -658,8 +658,7 @@ function hsAnhPhieu(d) {
   if (!c || !c.giay || !c.xemlai) return {ok: false, msg: 'Bai nay chua mo xem lai'};
   const bai = timBaiDaNop(madot, ma), id = bai ? idTuUrl(bai.file) : '';
   if (!id) return {ok: false, msg: 'Khong co anh phieu'};
-  const b = DriveApp.getFileById(id).getBlob();
-  return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(b.getBytes())};
+  return anhTraVe(id, d);
 }
 // Cac luot tro khung cua em dang bai xem lai (madot = TC#<ma luot>)
 // Tro co "Cho HS xem lai" = CO moi gui cau/dap an; tro dang tat: chi gui diem
@@ -1627,6 +1626,7 @@ function gvDat(d) {
   if (['trangthai', 'mo', 'xemlai', 'ten', 'phut', 'lop', 'lamlai', 'nhiemvu', 'khaobai'].indexOf(d.truong) < 0) return {ok: false, msg: 'Truong khong hop le'};
   if (d.truong === 'trangthai' && ['MO', 'CHO'].indexOf(String(d.giatri)) >= 0 && khongDau(sh.getRange(i0 + 1, 9).getValue()) === 'GIAY')
     return {ok: false, msg: 'De giay khong mo tren iPad duoc'};
+  const nheDs = [];
   hang.forEach(function (i) {
     if (d.truong === 'trangthai') {
       const g = ['MO', 'CHO'].indexOf(String(d.giatri)) >= 0 ? String(d.giatri) : 'DONG';
@@ -1639,7 +1639,7 @@ function gvDat(d) {
       if (g === 'CHO') sh.getRange(i + 1, 7).setValue('');
       try { CacheService.getScriptCache().remove('tt_' + String(v[i][0]).trim()); } catch (e) {}
     } else if (d.truong === 'mo') sh.getRange(i + 1, 4).setValue(d.giatri ? 'MO' : 'DONG');
-    else if (d.truong === 'xemlai') sh.getRange(i + 1, 5).setValue(d.giatri ? 'CO' : 'KHONG');
+    else if (d.truong === 'xemlai') { sh.getRange(i + 1, 5).setValue(d.giatri ? 'CO' : 'KHONG'); if (d.giatri && khongDau(sh.getRange(i + 1, 9).getValue()) === 'GIAY') nheDs.push(String(v[i][0]).trim()); }
     else if (d.truong === 'lamlai') sh.getRange(i + 1, 11).setValue(d.giatri ? 'CO' : 'KHONG');
     else if (d.truong === 'khaobai') sh.getRange(i + 1, 9).setValue(d.giatri ? 'KHAOBAI' : '');
     else if (d.truong === 'nhiemvu') { const g = String(d.giatri || ''); sh.getRange(i + 1, 12).setValue(g ? new Date(Number(g.slice(0, 4)), Number(g.slice(5, 7)) - 1, Number(g.slice(8, 10)), 23, 59) : ''); }
@@ -1648,6 +1648,7 @@ function gvDat(d) {
     else if (d.truong === 'lop') sh.getRange(i + 1, 6).setValue(chuanDsLop(d.giatri));
   });
   SpreadsheetApp.flush();
+  if (nheDs.length) try { henAnhNhe(nheDs); } catch (e) {}
   return gvDot();
 }
 // Gop / tach ca thi: d.madot = ma de chinh, d.giatri = danh sach ma de cung ca (rong = tach)
@@ -2056,7 +2057,66 @@ function hsAnhTL(d) {
   if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
   if (!c || !c.giay || !c.xemlai) return {ok: false, msg: 'Bai nay chua mo xem lai'};
   const x = docTLDiem(c.ca || c.madot)[ma]; if (!x || !x.anh) return {ok: false, msg: 'Khong co anh'};
-  return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(x.anh).getBlob().getBytes())};
+  return anhTraVe(x.anh, d);
+}
+// ---------------------------------------------------------------------
+// Anh nhe cho HS xem nhanh: ban ~1400px nam canh anh goc ("...-nhe.jpg"), anh goc van giu nguyen tren Drive.
+// d.goc = true -> tra anh goc (nut "Xem ro"); mac dinh tra ban nhe neu co.
+function anhTraVe(id, d) {
+  const f = DriveApp.getFileById(id);
+  let b = null, nhe = false;
+  if (!d.goc) { try { b = anhNhe(f); nhe = !!b; } catch (e) { b = null; } }
+  if (!b) b = f.getBlob();
+  return {ok: true, nhe: nhe, anh: 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes())};
+}
+function tenNhe(f) { return String(f.getName()).replace(/\.\w+$/, '') + '-nhe.jpg'; }
+// Tra blob ban nhe (tao neu chua co); null neu anh goc da nho san hoac Drive chua co thumbnail
+function anhNhe(f) {
+  if (f.getSize() <= 260 * 1024) return null;
+  const ps = f.getParents(), cha = ps.hasNext() ? ps.next() : null, ten = tenNhe(f);
+  if (cha) { const it = cha.getFilesByName(ten); if (it.hasNext()) return it.next().getBlob(); }
+  const tk = {headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()}, muteHttpExceptions: true};
+  let b = null;
+  try {
+    const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.getId() + '?fields=thumbnailLink', tk);
+    const link = r.getResponseCode() === 200 ? String(JSON.parse(r.getContentText()).thumbnailLink || '') : '';
+    if (link) { const r2 = UrlFetchApp.fetch(link.replace(/=s\d+[^&]*$/, '') + '=s1400', tk); if (r2.getResponseCode() === 200) b = r2.getBlob(); }
+  } catch (e) {}
+  if (!b) try { const r3 = UrlFetchApp.fetch('https://drive.google.com/thumbnail?sz=w1400&id=' + f.getId(), tk); if (r3.getResponseCode() === 200) b = r3.getBlob(); } catch (e) {}
+  if (!b || !/^image\//.test(String(b.getContentType())) || b.getBytes().length < 15000 || b.getBytes().length >= f.getSize()) return null;
+  b.setName(ten);
+  if (cha) try { cha.createFile(b); } catch (e) {}
+  return b;
+}
+// Khi GV bat "Cho HS xem lai" de giay: lam san anh nhe o nen (trigger 1 lan, chia nhieu luot neu lop dong)
+function henAnhNhe(ds) {
+  const pr = PropertiesService.getScriptProperties();
+  let cho = []; try { cho = JSON.parse(pr.getProperty('nhe_cho') || '[]'); } catch (e) {}
+  ds.forEach(function (m) { if (cho.indexOf(m) < 0) cho.push(m); });
+  pr.setProperty('nhe_cho', JSON.stringify(cho));
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'lamAnhNheNen'; }))
+    ScriptApp.newTrigger('lamAnhNheNen').timeBased().after(30 * 1000).create();
+}
+function lamAnhNheNen() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'lamAnhNheNen') ScriptApp.deleteTrigger(t); });
+  const pr = PropertiesService.getScriptProperties(), t0 = Date.now();
+  let cho = []; try { cho = JSON.parse(pr.getProperty('nhe_cho') || '[]'); } catch (e) {}
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_BL);
+  const v = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_BL.length).getValues();
+  while (cho.length && Date.now() - t0 < 270000) {
+    const m = cho[0], c = timDot(m), ids = [];
+    v.forEach(function (r) { if (String(r[1]).trim() === m) { const id = idTuUrl(r[10]); if (id) ids.push(id); } });
+    if (c) { try { const tl = docTLDiem(c.ca || c.madot); Object.keys(tl).forEach(function (k) { if (tl[k].anh) ids.push(tl[k].anh); }); } catch (e) {} }
+    let het = true;
+    for (let i = 0; i < ids.length; i++) {
+      if (Date.now() - t0 >= 270000) { het = false; break; }
+      try { const f = DriveApp.getFileById(ids[i]), ps = f.getParents(); if (ps.hasNext() && ps.next().getFilesByName(tenNhe(f)).hasNext()) continue; anhNhe(f); } catch (e) {}
+    }
+    if (!het) break;
+    cho.shift();
+  }
+  pr.setProperty('nhe_cho', JSON.stringify(cho));
+  if (cho.length) ScriptApp.newTrigger('lamAnhNheNen').timeBased().after(60 * 1000).create();
 }
 // Luu 1 phieu: d.madot (ma de doc duoc), d.mahs, d.chon {cau: lua chon}, d.anh (data:image/jpeg;base64,... – tuy chon), d.ghichu, d.ghide
 function gvGiayNop(d) {
