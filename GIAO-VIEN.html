@@ -9049,6 +9049,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var md = ['Biết', 'Hiểu', 'Vận dụng'].filter(function (k) { return d.md[k]; }).map(function (k) { return k + ' ' + d.md[k]; }).join(' · ');
       var tom = '<span>' + d.cau.length + ' câu</span>' + ['TN', 'DS', 'TLN'].filter(function (k) { return d.dem[k]; }).map(function (k) { return '<span>' + d.dem[k] + ' ' + { TN: 'TN', DS: 'Đ/S', TLN: 'TLN' }[k] + '</span>'; }).join('') +
         '<span>Tổng ' + Number(d.tong.toFixed(2)) + ' điểm' + (Math.abs(d.tong - 10) > 1e-6 && !d.giay ? ' → quy về 10' : '') + '</span>' +
+        ((d.tl || []).length ? '<span class="' + ((d.rb || []).length ? 'tot' : 'xau') + '">✍ Phần IV: ' + d.tl.length + ' câu tự luận (' + Number(d.tl.reduce(function (a, t) { return a + (Number(String(t[3]).replace(',', '.')) || 0); }, 0).toFixed(2)) + ' điểm) · ' + ((d.rb || []).length ? 'hướng dẫn chấm ' + d.rb.length + ' bước' : 'chưa có hướng dẫn chấm') + '</span>' : '') +
         (d.hinh.length ? '<span class="hinhTT">' + d.hinh.length + ' hình: đang kiểm tra…</span>' : '') +
         '<span class="' + (d.kt.length === d.cau.length ? 'tot' : 'xau') + '">Kiến thức ' + d.kt.length + '/' + d.cau.length + ' câu</span>' +
         '<span class="' + (d.gt.length === d.cau.length ? 'tot' : 'xau') + '">💡 Lời giải ' + d.gt.length + '/' + d.cau.length + ' câu</span>' + (md ? '<span>' + md + '</span>' : '');
