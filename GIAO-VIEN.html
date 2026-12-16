@@ -833,7 +833,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .bong .ve summary{cursor:pointer;font-weight:700;color:var(--xanhDam)}
 .bong.tuGV .ve summary{color:#fff}
 .veNd{margin-top:6px;padding:8px 10px;background:#f4f8fd;border-radius:8px;color:var(--ink)}
-.tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
+.tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0;width:max-content;max-width:100%}.tinXem:not([hidden]){display:table}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;min-width:0;font-size:14px;line-height:26px;text-align:center;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
 .tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .btnXanh{background:var(--xanhDam);color:#fff;min-width:110px}
@@ -8577,7 +8577,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<select id="snNhanh"><option value="">⚡ Tích nhanh theo tình trạng…</option><option value="do">🔴 Báo động: TB &lt; 5 hoặc bài gần nhất ≤ 3.5</option><option value="docam">🔴🟠 Cần chú ý (đỏ + cam)</option><option value="chuanop">📝 Chưa nộp bài kiểm tra gần nhất</option><option value="kn">📒 KN / thiếu bài vở lần nộp gần nhất</option></select></div>' +
       '<input type="search" id="snTim" placeholder="🔍 Tìm tên hoặc SBD…" style="margin:4px 0"><div class="snDs" id="snDs"><div class="sub">Chọn lớp ở trên.</div></div><div class="sub" id="snDem"></div>' +
       '<div class="sub"><b>3. Nội dung</b></div><textarea id="snNd" rows="4" maxlength="3000" placeholder="Nội dung tin nhắn…"></textarea>' +
-      '<div class="tinNut"><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
+      '<div class="tinXem" id="snXem" hidden></div><div class="tinNut"><button type="button" class="btn2" id="snAnh" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
     var dem = function () { var n = Object.keys(SN.chon).length; $('snDem').textContent = n ? 'Đã chọn ' + n + ' em' : 'Chưa chọn em nào'; $('snGui').textContent = n > 1 ? 'Gửi cho ' + n + ' em' : 'Gửi'; };
     var veDs = function () {
       var o = $('snDs'); if (!o) return;
@@ -8631,15 +8631,23 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         sel.value = ''; $('snMsg').textContent = '⚡ Đã tích thêm ' + them + ' em. Bỏ tích em nào không muốn gửi.'; veDs();
       }).catch(function (e) { sel.value = ''; $('snMsg').textContent = 'Chưa lọc được: ' + e.message; });
     };
+    var snAnh = '';
+    var snXem = function () { var o = $('snXem'); o.hidden = !snAnh; o.innerHTML = snAnh ? '<img alt="Ảnh sẽ gửi" src="' + snAnh + '"><button type="button" title="Bỏ ảnh">✕</button>' : ''; if (snAnh) o.querySelector('button').onclick = function () { snAnh = ''; snXem(); }; };
+    $('snAnh').onclick = function () {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; $('snMsg').textContent = 'Đang nén ảnh…'; nenAnhTin(f).then(function (u) { snAnh = u; snXem(); $('snMsg').textContent = ''; }).catch(function (e) { $('snMsg').textContent = e.message; }); };
+      inp.click();
+    };
     $('snGui').onclick = function () {
       var nd = $('snNd').value.trim(), ks = Object.keys(SN.chon), b = this;
       if (!ks.length) { $('snMsg').textContent = 'Chưa chọn học sinh.'; return; }
-      if (!nd) { $('snNd').focus(); return; }
+      if (!nd && !snAnh) { $('snNd').focus(); return; }
       if (ks.length > 1 && !confirm('Gửi tin này cho ' + ks.length + ' em?')) return;
       b.disabled = true; b.textContent = 'Đang gửi…';
       if (ks.length === 1) {
         var p = ks[0].split('|'), l1 = lopTheoTen(p[0]);
-        goi(l1.url, { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }).then(function (r) { if (!r.ok) throw new Error(r.msg); SN.chon = {}; taiTinTatCa(); moCuoc(ks[0]); })
+        var du1 = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (snAnh) du1.anh = snAnh;
+        goi(l1.url, du1).then(function (r) { if (!r.ok) throw new Error(r.msg); SN.chon = {}; snAnh = ''; taiTinTatCa(); moCuoc(ks[0]); })
           .catch(function (e) { b.disabled = false; b.textContent = 'Gửi'; $('snMsg').textContent = 'Chưa gửi được: ' + e.message; });
         return;
       }
@@ -8647,11 +8655,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       ks.forEach(function (k) { var p = k.split('|'); (theoLop[p[0]] = theoLop[p[0]] || []).push(p[1]); });
       Promise.all(Object.keys(theoLop).map(function (t) {
         var l = lopTheoTen(t);
-        return goi(l.url, { action: 'gv_tin_nhieu', ma: MA, ds: theoLop[t], noidung: nd, nhom: nhom }).then(function (r) { if (!r.ok) throw new Error(r.msg); so += r.so; })
+        var du = { action: 'gv_tin_nhieu', ma: MA, ds: theoLop[t], noidung: nd, nhom: nhom }; if (snAnh) du.anh = snAnh;
+        return goi(l.url, du).then(function (r) { if (!r.ok) throw new Error(r.msg); so += r.so; })
           .catch(function (e) { loi.push(t + ': ' + (/hop le/i.test(e.message) ? 'sổ chưa dán SoTheoDoi.gs mới' : e.message)); });
       })).then(function () {
         b.disabled = false;
-        if (so) { $('snNd').value = ''; SN.chon = {}; veDs(); taiTinTatCa(); } else dem();
+        if (so) { $('snNd').value = ''; snAnh = ''; snXem(); SN.chon = {}; veDs(); taiTinTatCa(); } else dem();
         $('snMsg').innerHTML = (so ? '✓ Đã gửi cho ' + so + ' em. Xem ai đã đọc ở 📢 Tin đã gửi nhiều em.' : '') + (loi.length ? '<br><span class="loi">Chưa gửi được: ' + loi.map(esc).join(' · ') + '</span>' : '');
       });
     };

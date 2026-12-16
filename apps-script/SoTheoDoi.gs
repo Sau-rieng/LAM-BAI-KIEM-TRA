@@ -4544,11 +4544,13 @@ function gvTinGui(d) {
 // GV nhan nhieu em / ca lop: moi em 1 dong (vao cuoc tro chuyen rieng, em tra loi rieng); MaDot 'NHOM', Cau = ma nhom (de dem da xem)
 function gvTinNhieu(d) {
   const nd = String(d.noidung || '').trim().slice(0, 3000), nhom = String(d.nhom || '').replace(/[^\w-]/g, '').slice(0, 40);
-  if (!nd) return {ok: false, msg: 'Tin nhắn trống'};
+  if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
   const ten = {}; dsLopTX().forEach(function (h) { ten[h.mahs] = h.hoten; });
   const ds = (d.ds || []).map(function (x) { return String(x).trim(); }).filter(function (x, i, a) { return ten[x] && a.indexOf(x) === i; });
   if (!ds.length) return {ok: false, msg: 'Không có học sinh nào thuộc lớp này'};
-  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid(), '']; });
+  // 1 ảnh luu 1 lan tren Drive, moi em tro toi cung file
+  let anh = ''; try { anh = luuAnhTin(d, 'NHOM', nhom || 'GV'); } catch (e) { return {ok: false, msg: e.message}; }
+  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid(), anh]; });
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }
@@ -4559,7 +4561,7 @@ function gvTinNhom() {
   const m = {};
   docTin().forEach(function (x) {
     if (x.madot !== 'NHOM' || x.tu !== 'GV' || !x.cau) return;
-    const g = m[x.cau] = m[x.cau] || {nhom: x.cau, t: x.t, nd: x.nd, xem: [], chua: []};
+    const g = m[x.cau] = m[x.cau] || {nhom: x.cau, t: x.t, nd: (x.anh ? '📷 ' : '') + (x.nd || (x.anh ? '(hình)' : '')), xem: [], chua: []};
     (x.doc ? g.xem : g.chua).push({mahs: x.mahs, ten: x.ten});
   });
   return {ok: true, lop: lopNay(), ds: Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 40)};
