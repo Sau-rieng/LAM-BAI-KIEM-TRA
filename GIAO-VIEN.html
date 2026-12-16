@@ -886,6 +886,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <section id="scrNap" class="hidden">
   <div class="top"><button class="btn2" id="napLai">◀ Các đề</button></div>
   <div class="card">
+    <h2>⬆ Xuất bản kho luyện (cho HS tải nhanh)</h2>
+    <p class="sub">Đưa <b>câu luyện bổ sung đã duyệt</b> và <b>các đề đã bật “Làm lại câu sai”</b> (kèm đáp án, lời giải) lên GitHub Pages để học sinh luyện / làm lại / xem lại không phải chờ sổ. Bản gốc lưu Drive: <i>BAI LAM HOC SINH/SAO LUU KHO LUYEN/&lt;ngày&gt;</i>. Không đưa điểm, thông tin học sinh, đề chưa làm hoặc chưa bật làm lại. Bấm lại mỗi khi nạp câu mới hoặc bật/tắt làm lại một đề.</p>
+    <div class="hangNut" style="justify-content:flex-start"><button class="btn" id="xbLuyen">⬆ Xuất bản kho luyện</button></div><div class="sub" id="xbMsg"></div>
+  </div>
+  <div class="card">
     <h1>📥 Nạp đề mới vào kho</h1>
     <p class="sub">Chọn file <b>KHO-DE-&lt;mã đợt&gt;.xlsx</b> mà Claude gửi. Trang đọc file, cho thầy/cô xem lại đáp án, điểm và kiến thức từng câu, rồi mới ghi vào kho đề. Đề mới nạp luôn ở trạng thái <b>đóng</b>.</p>
     <label class="napChon" id="napNhan"><input type="file" id="napFile" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span id="napNhanChu">📂 Chọn file Excel (.xlsx) – chọn được nhiều file một lần</span></label>
@@ -9285,6 +9290,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (!DATHI) taiDaThi();
   }
   $('btnNap').onclick = moNap;
+  $('xbLuyen').onclick = function () {
+    var b = this, o = $('xbMsg'), kq = [], i = 0; b.disabled = true;
+    var mot = function () {
+      if (i >= DS.length) { b.disabled = false; o.innerHTML = kq.join('<br>') + '<br><b>Xong.</b> Học sinh tải lại trang là dùng bản mới (GitHub Pages cập nhật sau khoảng 1–2 phút).'; return; }
+      var l = DS[i++]; o.innerHTML = kq.join('<br>') + (kq.length ? '<br>' : '') + 'Đang xuất bản từ sổ ' + esc(l.ten) + '…';
+      goi(l.url, { action: 'gv_xb_luyen', ma: MA }).then(function (r) {
+        if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'sổ chưa dán SoTheoDoi.gs mới' : r.msg || 'lỗi');
+        kq.push('✓ ' + esc(l.ten) + ': ' + r.soDe + ' đề bật làm lại · ' + r.soLuyen + ' câu luyện' + (r.doi ? ' · cập nhật ' + r.doi + ' file' : ' · không đổi') + (r.bo && r.bo.length ? ' · gỡ ' + r.bo.length + ' đề' : ''));
+      }).catch(function (e) { kq.push('✗ ' + esc(l.ten) + ': ' + esc(e.message)); }).then(mot);
+    };
+    mot();
+  };
   $('napLai').onclick = function () { diDen('dot'); };
   // Gop nhieu file: tab trung ten (CAU HINH THEM, KIEN THUC THEM...) noi dong (bo dong tieu de cua file sau)
   function gopTabs(ds) {

@@ -728,6 +728,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function urlBai(b) { return ((b && b._l) || lopChon).url; }
   function taiCau(ids, tl, xong) {
     var b = baiDangXem;
+    if (!tl) return khoDe(b.madot).then(function (d) {
+      if (!d || !d.cau) return taiCauSo(ids, tl, xong);
+      var m = {}; d.cau.forEach(function (c) { m[String(c.cau)] = c; });
+      if (ids.some(function (k) { return !m[String(k)]; })) return taiCauSo(ids, tl, xong);
+      ids.forEach(function (k) { var c = m[String(k)], q = b.cau.filter(function (x) { return String(x.cau) === String(k); })[0]; if (q) Object.assign(q, { hoi: c.hoi, pa: c.pa, hinh: khoAnh(c.hinh), gt: c.gt }); });
+      xong(null);
+    });
+    return taiCauSo(ids, tl, xong);
+  }
+  function taiCauSo(ids, tl, xong) {
+    var b = baiDangXem;
     fetch(urlBai(b), { method: 'POST', body: JSON.stringify({ action: 'hs_bai', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: b.madot, cau: ids, tl: !!tl }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ lớp chưa cập nhật bản mới, em báo thầy/cô.' : (j.msg || 'lỗi'));
       if (j.bai) { Object.assign(b, j.bai); b.nhe = false; }   // sổ cũ: trả cả bài
@@ -853,8 +864,57 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     veTuLuan(box);
   }
   // ---------- LÀM LẠI CÂU SAI (Biết 14 · Hiểu 7 · khác 3 lần): làm trên app + chép vở ----------
+  // ===== KHO TĨNH (GitHub Pages) + HÀNG GỬI NGẦM =====
+  // Câu luyện, đề đã bật "làm lại câu sai", lời giải: tải thẳng từ kho-luyen/*.json (nhanh, không qua Apps Script).
+  // Kết quả làm bài: chấm ngay trên máy, lưu tiến độ trong máy, gửi lên sổ ở phía sau (mất mạng thì tự gửi lại).
+  var KHO = { p: null, idx: null, de: {}, lt: null };
+  function khoGoc() { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, ''); }
+  function khoIdx() {
+    if (!KHO.p) KHO.p = fetch(khoGoc() + 'kho-luyen/index.json?t=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { KHO.idx = j; return j; });
+    return KHO.p;
+  }
+  function khoAnh(h) { return h && /^hinh\//.test(h) ? khoGoc() + h : h || ''; }
+  function khoDe(md) {
+    return khoIdx().then(function (ix) {
+      if (!ix || !ix.de || !ix.de[md]) return null;
+      if (!KHO.de[md]) KHO.de[md] = fetch(khoGoc() + 'kho-luyen/de/' + encodeURIComponent(md) + '.json?v=' + ix.ver).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      return KHO.de[md];
+    });
+  }
+  function khoLuyen() {
+    return khoIdx().then(function (ix) {
+      if (!ix) return [];
+      if (!KHO.lt) KHO.lt = fetch(khoGoc() + 'kho-luyen/luyen.json?v=' + ix.ver).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+      return KHO.lt;
+    });
+  }
+  var HG = { dang: false, hen: null };
+  function hgKhoa() { return 'hg_' + (duLieu && duLieu.mahs || ''); }
+  function hgDoc() { try { return JSON.parse(localStorage.getItem(hgKhoa()) || '[]'); } catch (e) { return []; } }
+  function hgLuu(a) { try { localStorage.setItem(hgKhoa(), JSON.stringify(a.slice(-200))); } catch (e) {} }
+  function hgThem(url, body) { var a = hgDoc(); a.push({ u: url, b: body, t: Date.now() }); hgLuu(a); hgChay(); }
+  function hgChay() {
+    if (HG.dang) return HG.p; var a = hgDoc(); if (!a.length) return Promise.resolve();
+    HG.dang = true; clearTimeout(HG.hen);
+    HG.p = new Promise(function (xong) {
+      var mot = function () {
+        var a2 = hgDoc(); if (!a2.length) { HG.dang = false; return xong(); }
+        var x = a2[0];
+        fetch(x.u, { method: 'POST', body: JSON.stringify(x.b) }).then(function (r) { return r.json(); }).then(function (j) {
+          // sổ đã nhận (kể cả từ chối vì lý do nghiệp vụ như "đã nộp") → bỏ khỏi hàng; chỉ giữ lại khi lỗi mạng
+          var a3 = hgDoc(); a3.shift(); hgLuu(a3); mot();
+        }).catch(function () { HG.dang = false; HG.hen = setTimeout(hgChay, 15000); xong(); });
+      };
+      mot();
+    });
+    return HG.p;
+  }
+  function hgXa(ms) { return Promise.race([hgChay() || Promise.resolve(), new Promise(function (ok) { setTimeout(ok, ms || 8000); })]); }
+  window.addEventListener('online', function () { if (duLieu) hgChay(); });
+  function llKhoa(md, cau) { return 'll_' + (duLieu && duLieu.mahs) + '|' + md + '|' + cau; }
+  function llMay(md, cau) { try { return Number(localStorage.getItem(llKhoa(md, cau))) || 0; } catch (e) { return 0; } }
   function llCan(q) { var S = baiDangXem.lamlai.so, m = String(q.md || '').toLowerCase(); return /^biết/.test(m) ? S.biet : /^hiểu/.test(m) ? S.hieu : S.khac; }
-  function llDa(q) { return Math.min(llCan(q), (baiDangXem.lamlai.dung || {})[q.cau] || 0); }
+  function llDa(q) { return Math.min(llCan(q), Math.max((baiDangXem.lamlai.dung || {})[q.cau] || 0, llMay(baiDangXem.madot, q.cau))); }
   function khungLamLai(q) {
     var o = document.createElement('div'); o.className = 'llBox';
     var ve = function (tb) {
@@ -881,8 +941,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       k.querySelector('.llGui').onclick = function () {
         var gui = q.loai === 'DS' ? ds.join('') : q.loai === 'TLN' ? k.querySelector('.llO').value.trim().replace(',', '.') : chon;
         if (q.loai === 'DS' ? gui.length < 4 : !gui) { alert(q.loai === 'DS' ? 'Em chọn Đúng/Sai cho đủ 4 ý.' : 'Em chưa trả lời.'); return; }
-        var bt = this; bt.disabled = true; bt.textContent = 'Đang kiểm tra…';
-        fetch(lopChon.url, { method: 'POST', body: JSON.stringify({ action: 'hs_lamlai', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: baiDangXem.madot, cau: q.cau, chon: gui }) })
+        var bt = this, body = { action: 'hs_lamlai', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: baiDangXem.madot, cau: q.cau, chon: gui };
+        if (q.dapan && q.dapan !== '*' && (q.loai !== 'TN' || /^[ABCD]$/i.test(q.dapan))) {   // chấm ngay trên máy, gửi sổ ở phía sau
+          var kq = chamLy({ loai: q.loai, da: q.loai === 'DS' ? String(q.dapan).toUpperCase() : q.loai === 'TN' ? String(q.dapan).toUpperCase() : q.dapan }, gui);
+          if (kq.dung) { var moi = Math.min(llCan(q), llDa(q) + 1); try { localStorage.setItem(llKhoa(baiDangXem.madot, q.cau), moi); } catch (e) {} (baiDangXem.lamlai.dung = baiDangXem.lamlai.dung || {})[q.cau] = moi; }
+          hgThem(urlBai(baiDangXem), body);
+          ve(kq.dung ? '✓ Đúng rồi! ' + (llDa(q) >= llCan(q) ? 'Em đã làm đủ số lần câu này.' : 'Làm tiếp lần nữa nhé.') : '✗ Chưa đúng. Em xem lại đáp án, 💡 lời giải rồi làm lại (lần sai không tính).');
+          var t0 = document.querySelector('.llTong b'); if (t0) { var cs0 = baiDangXem.cau.filter(function (x) { return !x.dung; }); t0.textContent = '🔁 Làm lại câu sai: ' + cs0.filter(function (x) { return llDa(x) >= llCan(x); }).length + '/' + cs0.length; }
+          return;
+        }
+        bt.disabled = true; bt.textContent = 'Đang kiểm tra…';
+        fetch(lopChon.url, { method: 'POST', body: JSON.stringify(body) })
           .then(function (r) { return r.json(); }).then(function (j) {
             if (!j.ok) throw new Error(j.msg || 'lỗi');
             if (!j.gv) (baiDangXem.lamlai.dung = baiDangXem.lamlai.dung || {})[q.cau] = j.so;
@@ -931,7 +1000,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function moNV(x) { NV = x; man('scrNV'); veTTNV(x); buoc(x); }
   function buoc(x) {
     var n = x.n, o = $('nvLam');
-    if (n.xong < n.can) { o.innerHTML = '<p class="sub">Đang lấy câu…</p>'; guiNV(x, { action: 'hs_nv_lay' }).then(function (j) { veTTNV(x); if (j.xong) return buoc(x); if (j.lt) return theLT(x, j.lt); if (j.het || !j.cau) { o.innerHTML = '<p class="nvKQ sai">' + esc(j.msg || 'Chưa có câu để luyện.') + '</p>'; return; } lamLo(x, j, 0); }).catch(function (e) { o.innerHTML = '<p class="nvKQ sai">Chưa lấy được câu: ' + esc(e.message) + '</p><button class="llNut" type="button">Thử lại</button>'; o.querySelector('button').onclick = function () { buoc(x); }; }); return; }
+    if (n.xong < n.can) { o.innerHTML = '<p class="sub">Đang lấy câu…</p>'; hgXa().then(function () { return guiNV(x, { action: 'hs_nv_lay' }); }).then(function (j) { veTTNV(x); if (j.xong) return buoc(x); if (j.lt) return theLT(x, j.lt); if (j.het || !j.cau) { o.innerHTML = '<p class="nvKQ sai">' + esc(j.msg || 'Chưa có câu để luyện.') + '</p>'; return; } lamLo(x, j, 0); }).catch(function (e) { o.innerHTML = '<p class="nvKQ sai">Chưa lấy được câu: ' + esc(e.message) + '</p><button class="llNut" type="button">Thử lại</button>'; o.querySelector('button').onclick = function () { buoc(x); }; }); return; }
     var k = n.ktl;
     o.innerHTML = (k ? '<div class="nvSo"><div>Trong bài kiểm tra<b>' + (n.truoc == null ? '–' : n.truoc + '%') + '</b>đúng</div><div>Kiểm tra lại<b>' + k.sau + '%</b>' + k.dung + '/' + k.tong + ' câu</div></div><p class="nvKQ ' + (n.truoc == null || k.sau >= n.truoc ? 'dung' : 'sai') + '">' + (n.truoc != null && k.sau > n.truoc ? '🎉 Em đã tiến bộ ở phần kiến thức này!' : n.truoc != null && k.sau < n.truoc ? 'Em ôn thêm rồi làm lại nhé.' : 'Em đã hoàn thành nhiệm vụ.') + '</p>' : '<p class="nvKQ dung">✓ Em đã luyện xong. Làm bài kiểm tra lại 5 câu để thấy mình tiến bộ thế nào.</p>') +
       '<button class="llNut" type="button" id="nvKtlBtn">' + (k ? '🔁 Kiểm tra lại lần nữa' : '📝 Làm bài kiểm tra lại (5 câu)') + '</button>';
@@ -979,7 +1048,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     bt.onclick = function () {
       var tl = lay(q); if (!tl) { alert(q.loai === 'DS' ? 'Em chọn Đúng/Sai cho đủ 4 ý.' : 'Em chưa trả lời.'); return; }
       bt.disabled = true; bt.textContent = 'Đang chấm…';
-      guiNV(x, { action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl }).then(function (r) {
+      var p0 = q.da != null && q.da !== '' ? (function () {   // có đáp án: chấm ngay trên máy, gửi sổ ở phía sau
+        var kq = chamLy(q, tl);
+        hgThem(x.l.url, { mahs: duLieu.mahs, maxem: duLieu.maxem, k: x.n.k, action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl });
+        if (kq.dung) { x.n.xong = (x.n.xong || 0) + 1; (x.n.kt || []).forEach(function (k) { if (k.kt === q.kt) k.xong = (k.xong || 0) + 1; }); }
+        return Promise.resolve({ ok: true, dung: kq.dung, dapan: q.da, gt: q.gt });
+      })() : guiNV(x, { action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl });
+      p0.then(function (r) {
         veTTNV(x); veNV();
         var kq = el.querySelector('.nvKQ'); kq.hidden = false; kq.className = 'nvKQ ' + (r.dung ? 'dung' : 'sai');
         kq.innerHTML = (r.dung ? '✓ Đúng rồi!' : '✗ Chưa đúng. Đáp án: ' + daNV(q, r.dapan)) + (r.gt ? '<div class="giaiThich" style="font-weight:400;color:var(--ink)"><div class="gtTieu">💡 Lời giải</div>' + String(r.gt).replace(/\n/g, '<br>') + '</div>' : '');
@@ -990,7 +1065,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   // ③ Kiểm tra lại: từng câu một, mỗi câu có giờ (TN 30 giây · Đ/S, trả lời ngắn 60 giây), không quay lại – làm ở nhà hay trên iPad ở trường đều như nhau
   function ktl(x) {
     var o = $('nvLam'); o.innerHTML = '<p class="sub">Đang lấy bài kiểm tra lại…</p>';
-    guiNV(x, { action: 'hs_nv_ktl' }).then(function (j) {
+    hgXa().then(function () { return guiNV(x, { action: 'hs_nv_ktl' }); }).then(function (j) {
       var tl = [], i = 0, dh = null;
       var batDau = function () {
         o.innerHTML = '<div class="nvKtlDau"><b>📝 Kiểm tra lại ' + j.cau.length + ' câu</b><p class="sub">Mỗi câu có thời gian riêng (trắc nghiệm 30 giây, Đúng/Sai và trả lời ngắn 60 giây). Hết giờ tự sang câu sau, không quay lại câu trước. Em tự làm, không xem tài liệu nhé.</p><button type="button" class="llNut" id="ktlBD">Bắt đầu</button></div>';
@@ -1009,7 +1084,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
       var nop = function () {
         o.innerHTML = '<p class="sub">Đang chấm…</p>';
-        guiNV(x, { action: 'hs_nv_ktl_nop', id: j.id, chon: tl }).then(function (r) {
+        var coDa = j.cau.every(function (q) { return q.da != null && q.da !== ''; });
+        (coDa ? (function () {   // chấm ngay trên máy, gửi sổ ở phía sau
+          var ct = j.cau.map(function (q, k) { return { dung: chamLy(q, tl[k] || '').dung, dapan: q.da, gt: q.gt }; }), d = ct.filter(function (c) { return c.dung; }).length;
+          hgThem(x.l.url, { mahs: duLieu.mahs, maxem: duLieu.maxem, k: x.n.k, action: 'hs_nv_ktl_nop', id: j.id, chon: tl });
+          x.n.ktl = { dung: d, tong: ct.length, sau: Math.round(d / ct.length * 100) };
+          return Promise.resolve({ ok: true, dung: d, tong: ct.length, ct: ct });
+        })() : guiNV(x, { action: 'hs_nv_ktl_nop', id: j.id, chon: tl })).then(function (r) {
           veNV();
           var n = x.n, sau = Math.round(r.dung / r.tong * 100);
           o.innerHTML = '<div class="nvSo"><div>Trong bài kiểm tra<b>' + (n.truoc == null ? '–' : n.truoc + '%') + '</b>đúng</div><div>Kiểm tra lại<b>' + sau + '%</b>' + r.dung + '/' + r.tong + ' câu</div></div>' +
@@ -1559,9 +1640,63 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var LY = null;
   $('moLuyen').onclick = function () { batDauLuyen('tat', null); };
   $('lyLai').onclick = function () { nopLuyen(true); };
+  function chuKT(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); }
+  function tronMang(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function doiChuGT(gt, map) {
+    if (!gt) return gt;
+    return String(gt).replace(/(chọn|đáp án|phương án|phuong an|dap an|chon)(\s*:?\s*)([ABCD])\b/gi, function (m, a, b, c) { return a + b + (map[c.toUpperCase()] || c); })
+      .replace(/(^|\n|<br\s*\/?>|\.\s)\s*([ABCD])(\s*[.:)]|\s+(?:đúng|sai|Đúng|Sai|là))/g, function (m, a, c, d) { return a + (map[c] || c) + d; });
+  }
+  // Chọn 10 câu ngay trên máy (cùng cách chọn như sổ): kiến thức < 65% (hoặc em chọn), câu em từng sai trước; nguồn = kho tĩnh. Không đủ câu → nhờ sổ chọn.
+  function lyTinh(pham, ktMuon) {
+    if (!KT || !KT.dot) {   // chưa có danh sách kiến thức yếu: lấy từ sổ (nhẹ hơn nhờ sổ chọn câu) rồi chọn câu trên máy
+      return fetch(lopChon.url, { method: 'POST', body: JSON.stringify({ action: 'hs_kienthuc', mahs: duLieu.mahs, maxem: duLieu.maxem }) }).then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.ok || !j.dot) return null; KT = j; KT._lop = lopChon; return lyTinh(pham, ktMuon); });
+    }
+    var dot = pham === 'tat' ? KT.dot : KT.dot.filter(function (g) { return g.madot === pham; }), K = {};
+    dot.forEach(function (g) { (g.kt || []).forEach(function (k) { var x = K[k.kt] = K[k.kt] || { kt: k.kt, md: k.md, d: 0, n: 0, sai: [] }; x.d += k.d; x.n += k.n; (k.sai || []).forEach(function (c) { if (!g.tro) x.sai.push(c.madot + '|' + c.cau); }); }); });
+    var yeu = Object.keys(K).map(function (t) { var x = K[t]; x.p = x.n ? x.d / x.n : 1; return x; }), muon = (ktMuon || []).map(String);
+    yeu = muon.length ? yeu.filter(function (x) { return muon.indexOf(x.kt) >= 0; }) : yeu.filter(function (x) { return x.p < 0.65; });
+    yeu.sort(function (a, b) { return a.p - b.p; }); yeu = yeu.slice(0, 4);
+    if (!yeu.length) return Promise.resolve(null);
+    var canKT = {}, sai = {}; yeu.forEach(function (x) { canKT[chuKT(x.kt)] = x.kt; x.sai.forEach(function (k) { sai[k] = 1; }); });
+    var khoi = Number((/^(\d+)/.exec((lopChon && lopChon.ten) || '') || [])[1]) || 0;
+    return khoIdx().then(function (ix) {
+      if (!ix || !ix.de) return null;
+      var mds = Object.keys(ix.de).filter(function (m) { return !khoi || !ix.de[m].khoi || ix.de[m].khoi === khoi; });
+      return Promise.all(mds.map(khoDe).concat([khoLuyen()])).then(function (ds) {
+        var lt = ds.pop() || [], theo = {}, daCo = {};
+        var them = function (q) {
+          var t = canKT[chuKT(q.kt)]; if (!t) return;
+          var khoa = String(q.hoi).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); if (daCo[khoa]) { if (q.cu) daCo[khoa].cu = true; return; }
+          q.kt = t; daCo[khoa] = q; (theo[t] = theo[t] || []).push(q);
+        };
+        ds.forEach(function (d) { if (d && d.cau) d.cau.forEach(function (c) { var ng = d.madot + '|' + c.cau; them({ nguon: ng, loai: c.loai, hoi: c.hoi, pa: c.pa, da: c.da, hinh: khoAnh(c.hinh), gt: c.gt, kt: c.kt, md: c.md, cu: !!sai[ng] }); }); });
+        lt.forEach(function (c) { if (!khoi || !c.khoi || c.khoi === khoi) them({ nguon: c.nguon, loai: c.loai, hoi: c.hoi, pa: c.pa, da: c.da, hinh: khoAnh(c.hinh), gt: c.gt, kt: c.kt, md: c.md, cu: false }); });
+        var hang = yeu.map(function (x) { var a = theo[x.kt] || []; return tronMang(a.filter(function (q) { return q.cu; })).concat(tronMang(a.filter(function (q) { return !q.cu; }))); }), chon = [];
+        while (chon.length < 10 && hang.some(function (h) { return h.length; })) hang.forEach(function (h) { if (h.length && chon.length < 10) chon.push(h.shift()); });
+        if (chon.length < 3) return null;
+        var cau = chon.map(function (q, i) {
+          var pa = q.pa, da = q.da, gt = q.gt, ve = null;
+          if (q.loai === 'TN' && /^[ABCD]$/.test(da)) {
+            var co = ['A', 'B', 'C', 'D'].filter(function (k) { return String(q.pa[k] || '').trim() !== ''; });
+            if (co.length > 1) { var moi = tronMang(co.slice()), map = {}, pa2 = { A: '', B: '', C: '', D: '' }; ve = {}; moi.forEach(function (cu, j) { pa2[co[j]] = q.pa[cu]; map[cu] = co[j]; ve[co[j]] = cu; }); pa = pa2; da = map[q.da]; gt = doiChuGT(gt, map); }
+          }
+          return { i: i + 1, nguon: q.nguon, loai: q.loai, hoi: q.hoi, pa: pa, da: da, hinh: q.hinh, gt: gt, kt: q.kt, md: q.md, cu: q.cu, ve: ve };
+        });
+        return { ok: true, tinh: true, id: '', pham: pham, kt: yeu.map(function (x) { return { kt: x.kt, md: x.md, p: Math.round(x.p * 100) / 100, co: (theo[x.kt] || []).length }; }), cau: cau };
+      });
+    });
+  }
   function batDauLuyen(pham, kt) {
     man('scrLuyen'); $('lyLai').textContent = '◀ Kiến thức cần ôn';
     $('lyNoi').innerHTML = '<p class="sub">Đang chọn câu cho em…</p>';
+    lyTinh(pham, kt).catch(function () { return null; }).then(function (j) {
+      if (j) { LY = { j: j, pham: pham, kt: kt, i: 0, chon: [], kq: [], gui: false }; veLuyen(); return; }
+      batDauLuyenSo(pham, kt);
+    });
+  }
+  function batDauLuyenSo(pham, kt) {
     fetch(lopChon.url, { method: 'POST', body: JSON.stringify({ action: 'hs_luyen', mahs: duLieu.mahs, maxem: duLieu.maxem, pham: pham, kt: kt || undefined }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -1634,7 +1769,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function veKTLai() { man('scrKT'); if (KT) veKT(); else $('moKT').onclick(); }
   function nopLuyen(thoat) {
     var p = Promise.resolve(null);
-    if (LY && !LY.gui && LY.kq.some(Boolean)) {
+    if (LY && !LY.gui && LY.kq.some(Boolean) && LY.j.tinh) {   // câu lấy từ kho tĩnh: gửi ngầm, sổ chấm lại theo nguồn
+      LY.gui = true;
+      var ct = LY.j.cau.map(function (q, i) { return LY.kq[i] ? [q.nguon, q.kt, LY.chon[i], q.ve && q.ve[LY.chon[i]] || ''] : null; }).filter(Boolean);
+      hgThem(lopChon.url, { action: 'hs_luyen_ghi', mahs: duLieu.mahs, maxem: duLieu.maxem, pham: LY.pham, ct: ct });
+      p = Promise.resolve({ ok: true, ngam: true });
+    } else if (LY && !LY.gui && LY.kq.some(Boolean)) {
       LY.gui = true;
       var chon = LY.j.cau.map(function (q, i) { return LY.kq[i] ? LY.chon[i] : ''; });
       p = fetch(lopChon.url, { method: 'POST', body: JSON.stringify({ action: 'hs_luyen_nop', mahs: duLieu.mahs, maxem: duLieu.maxem, id: LY.j.id, chon: chon }) })
@@ -1658,7 +1798,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var pham = LY.pham, kt = LY.kt;
     nopLuyen(false).then(function (r) {
       var g = $('lyGhi'); if (!g) return;
-      g.textContent = r && r.ok ? 'Đã lưu. Thầy/cô xem được tiến bộ của em. Em đã luyện ' + (r.lich || []).length + ' lượt.' : 'Chưa lưu được kết quả (mạng yếu?). Em vẫn có thể luyện tiếp.';
+      g.textContent = r && r.ngam ? '✓ Đã lưu trên máy, đang gửi cho thầy/cô ở phía sau (mất mạng sẽ tự gửi lại).' : r && r.ok ? 'Đã lưu. Thầy/cô xem được tiến bộ của em. Em đã luyện ' + (r.lich || []).length + ' lượt.' : 'Chưa lưu được kết quả (mạng yếu?). Em vẫn có thể luyện tiếp.';
     });
     $('lyNua').onclick = function () { batDauLuyen(pham, kt); };
     $('lyVe').onclick = function () { LY = null; veKTLai(); };

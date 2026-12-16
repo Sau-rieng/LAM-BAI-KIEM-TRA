@@ -93,6 +93,7 @@ function doPost(e) {
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
       case 'hs_luyen_nop': return json(hsLuyenNop(d));
+      case 'hs_luyen_ghi': return json(hsLuyenGhi(d));
       case 'hs_nv_lay': return json(hsNvLay(d));
       case 'hs_nv_nop': return json(hsNvNop(d));
       case 'hs_nv_ktl': return json(hsNvKtl(d));
@@ -143,6 +144,7 @@ function doPost(e) {
       case 'gv_luyen_ai':
       case 'gv_luyen_duyet':
       case 'gv_nap_ltt':
+      case 'gv_xb_luyen':
       case 'gv_tx_luu':
       case 'gv_tx_xoa':
       case 'gv_tx_ai':
@@ -260,6 +262,7 @@ function doPost(e) {
         if (d.action === 'gv_luyen_ai') return json(gvLuyenAI(d));
         if (d.action === 'gv_luyen_duyet') return json(gvLuyenDuyet(d));
         if (d.action === 'gv_nap_ltt') return json(gvNapLtt(d));
+        if (d.action === 'gv_xb_luyen') return json(gvXuatBanLuyen(d));
         if (d.action === 'gv_tx_vo') return json(gvTxVo(d));
         if (d.action === 'gv_tx_vo_chot') return json(gvTxVoChot(d));
         if (d.action === 'gv_vo_tab') return json(gvVoTab(d));
@@ -5294,7 +5297,7 @@ function nvTronPA(q) {   // tron phuong an TN, doi chu trong loi giai theo
 function nvGuiCau(ds, loai, X) {
   const id = Utilities.getUuid().slice(0, 12);
   try { CacheService.getScriptCache().put('nv_' + id, JSON.stringify({ma: X.ma, k: X.g.k, loai: loai, xong: {}, cau: ds.map(function (q) { return {nguon: q.nguon, loai: q.loai, da: q.da, kt: q.kt, gt: q.gt}; })}), 21600); } catch (e) {}
-  return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md}; })};
+  return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md, da: q.da, gt: q.gt || ''}; })};
 }
 function hsNvLay(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
@@ -5472,6 +5475,75 @@ function hsLuyenNop(d) {
   sh.appendRow([new Date(), ma, p.pham, lam, dung, JSON.stringify(kt), JSON.stringify(ct)]);
   try { CacheService.getScriptCache().remove('lt_' + d.id); } catch (e) {}
   return {ok: true, lam: lam, dung: dung, kt: kt, lich: docLuyenHS(ma)};
+}
+// HS luyen tren may (cau lay tu kho tinh GitHub, cham ngay tren may) -> gui ngam ket qua: so cham lai theo nguon roi ghi LUYEN TAP
+function hsLuyenGhi(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const ds = (Array.isArray(d.ct) ? d.ct : []).slice(0, 30);
+  if (!ds.length) return {ok: false, msg: 'Em chua lam cau nao'};
+  const deDoc = {}, ltt = {}, ktM = docKienThuc();
+  const timQ = function (nguon) {
+    nguon = String(nguon || '').replace(/^SAI:/, '').replace(/#\d+$/, '');
+    if (/^LT:/.test(nguon)) {
+      if (!Object.keys(ltt).length) docLuyenThem(0, true).forEach(function (x) { ltt['LT:' + x.ma] = {loai: x.loai, da: x.loai === 'DS' ? chuanDS(x.da) : x.loai === 'TN' ? x.da.toUpperCase() : x.da, kt: x.kt}; });
+      return ltt[nguon] || null;
+    }
+    const p = nguon.split('|'); if (p.length !== 2) return null;
+    if (!(p[0] in deDoc)) { try { deDoc[p[0]] = docDe(p[0]); } catch (e) { deDoc[p[0]] = null; } }
+    const q = (deDoc[p[0]] || []).filter(function (z) { return String(z.cau) === p[1]; })[0];
+    return q ? {loai: q.loai, da: q.da, kt: (ktM[nguon] || {}).kt || ''} : null;
+  };
+  const kt = {}, ct = []; let dung = 0, lam = 0;
+  ds.forEach(function (x) {
+    const nguon = String(x[0] || ''), q = timQ(nguon), chon = String(x[2] == null ? '' : x[2]).slice(0, 30);
+    if (!q || chon === '') return;
+    // TN da tron phuong an tren may: may gui kem chu cai goc (x[3]) de so cham dung
+    const r = chamCau({loai: q.loai, da: q.da, w: 1}, q.loai === 'TN' && x[3] ? String(x[3]).slice(0, 1) : chon), v = q.loai === 'DS' ? r.soY / 4 : (r.dung ? 1 : 0), t = String(x[1] || q.kt || '');
+    lam++; if (r.dung) dung++;
+    const o = kt[t] = kt[t] || [0, 0]; o[0] += v; o[1]++;
+    ct.push([nguon, t, r.chon, v]);
+  });
+  if (!lam) return {ok: false, msg: 'Khong cham duoc cau nao'};
+  ghiDong(TAB_LT, HEAD_LT, [new Date(), ma, String(d.pham || 'tat').slice(0, 60), lam, dung, JSON.stringify(kt), JSON.stringify(ct)]);
+  return {ok: true, lam: lam, dung: dung, lich: docLuyenHS(ma)};
+}
+// =====================================================================
+// XUAT BAN KHO LUYEN (Drive -> GitHub, mot chieu): de da bat "Lam lai cau sai" + cau luyen bo sung da duyet
+// -> kho-luyen/index.json, kho-luyen/de/<madot>.json, kho-luyen/luyen.json tren GitHub Pages (tai nhanh, khong qua Apps Script)
+// Ban goc luu Drive: BAI LAM HOC SINH/SAO LUU KHO LUYEN/<yyyy-MM-dd>/. Khong dua diem, thong tin HS, de chua lam/chua bat lam lai.
+// =====================================================================
+function gvXuatBanLuyen(d) {
+  const gh = ghCauHinh(); if (!gh.token) return {ok: false, msg: 'Chưa có mã GitHub (dòng GithubToken ở tab MA của kho).'};
+  const ktM = docKienThuc(), gtM = docGiaiThich(), ngay = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const goc = layThuMuc(layThuMuc(layThuMuc(DriveApp.getRootFolder(), THU_MUC_GOC), 'SAO LUU KHO LUYEN'), ngay);
+  const luu = function (ten, obj) {   // ban goc tren Drive truoc, roi moi day len GitHub
+    const txt = JSON.stringify(obj);
+    const cu = goc.getFilesByName(ten.replace(/\//g, '__')); while (cu.hasNext()) cu.next().setTrashed(true);
+    goc.createFile(ten.replace(/\//g, '__'), txt, 'application/json');
+    const c0 = ghLay(gh, 'kho-luyen/' + ten);
+    if (c0 && c0.text === txt) return false;
+    ghGhi(gh, 'kho-luyen/' + ten, txt, 'Kho luyện: cập nhật ' + ten, c0 ? c0.sha : '');
+    return true;
+  };
+  const anh = function (h) { h = String(h || '').trim(); if (!h || h === '-') return ''; if (/^hinh\//.test(h) || /^https?:\/\//i.test(h)) return h; try { return anhDataUri(h); } catch (e) { return ''; } };
+  const idx0 = ghLay(gh, 'kho-luyen/index.json'); let idx = {de: {}};
+  try { if (idx0) idx = JSON.parse(idx0.text); } catch (e) {}
+  idx.de = idx.de || {};
+  let soDe = 0, doi = 0; const bo = [];
+  docCauHinh().forEach(function (c) {
+    const bat = c.xemlai && c.lamlai && !c.mo;
+    if (!bat) { if (idx.de[c.madot]) { try { ghXoa(gh, 'kho-luyen/de/' + c.madot + '.json', 'Kho luyện: gỡ ' + c.madot); } catch (e) {} delete idx.de[c.madot]; bo.push(c.madot); } return; }
+    let de = null; try { de = docDe(c.madot); } catch (e) {} if (!de || !de.length) return;
+    const o = {madot: c.madot, ten: c.ten, khoi: khoiMaDe(c.madot), cau: de.map(function (q) { const k = ktM[c.madot + '|' + q.cau] || {}; return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, da: q.da, hinh: anh(q.hinh), gt: gtM[c.madot + '|' + q.cau] || '', kt: k.kt || '', md: k.md || ''}; })};
+    if (luu('de/' + c.madot + '.json', o)) doi++;
+    idx.de[c.madot] = {ten: c.ten, khoi: o.khoi, so: de.length}; soDe++;
+  });
+  const lt = docLuyenThem(0, true).map(function (x) { return {nguon: 'LT:' + x.ma, khoi: x.khoi, loai: x.loai, hoi: x.hoi, pa: x.pa, da: x.loai === 'DS' ? chuanDS(x.da) : x.loai === 'TN' ? x.da.toUpperCase() : x.da, hinh: anh(x.hinh), gt: x.gt, kt: x.kt, md: x.md}; });
+  if (luu('luyen.json', lt)) doi++;
+  idx.ver = Date.now(); idx.ngay = ngay; idx.soLuyen = lt.length;
+  luu('index.json', idx);
+  return {ok: true, soDe: soDe, soLuyen: lt.length, doi: doi, bo: bo, ngay: ngay};
 }
 function docLuyenTap() {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_LT);
