@@ -29,7 +29,7 @@ const HEAD_CN = ['ThoiGian','MaTro','TenTro','Nhom','Diem','DungSai','ThoiGian_g
 const TAB_TN = 'XEM TAI NGUYEN';
 const HEAD_TN = ['ThoiGian','MaTN','MaHS','HoTen'];
 const TAB_TIN = 'TIN NHAN';
-const HEAD_TIN = ['ThoiGian','MaHS','HoTen','Tu','NoiDung','MaDot','Cau','DaDoc','MaTin'];
+const HEAD_TIN = ['ThoiGian','MaHS','HoTen','Tu','NoiDung','MaDot','Cau','DaDoc','MaTin','Anh'];
 const TAB_NH = 'NHOM';
 const HEAD_NH = ['Nhom','MaHS','HoTen','CapNhat'];
 // Luot choi tro khung (co chi tiet tung cau): ca nhan va nhom. ThanhVien = SBD cac em trong nhom luc choi.
@@ -107,6 +107,7 @@ function doPost(e) {
       case 'xemtn':  return json(ghiXemTN(d));
       case 'tn_gui': return json(hsGuiTin(d));
       case 'tn_xem': return json(hsXemTin(d));
+      case 'tn_anh': return json(hsTinAnh(d));
       case 'tc_vao': return json(tcVao(d));
       case 'tc_mokhoa': return json(tcMoKhoa(d));
       case 'tn_lay': return json(tnLay(d));
@@ -204,6 +205,7 @@ function doPost(e) {
       case 'gv_tin':
       case 'gv_tin_hs':
       case 'gv_tin_gui':
+      case 'gv_tin_anh':
       case 'gv_tin_goiy':
       case 'gv_tin_nhieu':
       case 'gv_tin_nhom':
@@ -318,6 +320,7 @@ function doPost(e) {
         if (d.action === 'gv_tin') return json(gvTin());
         if (d.action === 'gv_tin_hs') return json(gvTinHS(d));
         if (d.action === 'gv_tin_gui') return json(gvTinGui(d));
+        if (d.action === 'gv_tin_anh') return json(gvTinAnh(d));
         if (d.action === 'gv_tin_goiy') return json(gvTinGoiY(d));
         if (d.action === 'gv_tin_nhieu') return json(gvTinNhieu(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
@@ -4367,8 +4370,8 @@ function docTin() {
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_TIN.length).getValues().map(function (r, i) {
     return {dong: i + 2, t: r[0] instanceof Date ? r[0].getTime() : 0, mahs: String(r[1]).trim(), ten: String(r[2]).trim(), tu: String(r[3]).trim(),
-      nd: String(r[4]), madot: String(r[5]).trim(), cau: String(r[6]).trim(), doc: khongDau(r[7]) === 'CO', ma: String(r[8])};
-  }).filter(function (x) { return x.mahs && x.nd; });
+      nd: String(r[4]), madot: String(r[5]).trim(), cau: String(r[6]).trim(), doc: khongDau(r[7]) === 'CO', ma: String(r[8]), anh: String(r[9] || '').trim()};
+  }).filter(function (x) { return x.mahs && (x.nd || x.anh); });
 }
 function demTinMoi(mahs, tu) {
   return docTin().filter(function (x) { return x.mahs === mahs && x.tu === tu && !x.doc; }).length;
@@ -4378,7 +4381,26 @@ function danhDauDoc(mahs, tu) {
   if (!sh) return;
   docTin().forEach(function (x) { if (x.mahs === mahs && x.tu === tu && !x.doc) sh.getRange(x.dong, 8).setValue('CO'); });
 }
-function tinGon(x) { return {t: x.t, tu: x.tu, nd: x.nd, madot: x.madot, cau: x.cau, doc: x.doc}; }
+function tinGon(x) { const o = {t: x.t, tu: x.tu, nd: x.nd, madot: x.madot, cau: x.cau, doc: x.doc}; if (x.anh) { o.anh = 1; o.ma = x.ma; } return o; }
+// Anh kem tin nhan: chi nhan JPEG da nen o may (<= ~0.5 MB) -> luu Drive BAI LAM HOC SINH/<lop>/ANH TIN NHAN; tra ve fileId
+function luuAnhTin(d, ma, ten) {
+  const u = String(d.anh || '');
+  if (!u) return '';
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)) throw new Error('Ảnh không hợp lệ (chỉ nhận ảnh JPEG đã nén)');
+  const b = Utilities.base64Decode(u.split(',')[1]);
+  if (b.length > 600 * 1024) throw new Error('Ảnh quá lớn (tối đa 0.5 MB)');
+  if (!(b[0] === -1 && b[1] === -40)) throw new Error('Ảnh không hợp lệ');   // JPEG bat dau FF D8
+  const tm = layThuMuc(layThuMuc(layThuMuc(DriveApp.getRootFolder(), THU_MUC_GOC), lopNay()), 'ANH TIN NHAN');
+  return tm.createFile(Utilities.newBlob(b, 'image/jpeg', 'TIN - ' + ma + ' - ' + ten + ' - ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') + '.jpg')).getId();
+}
+function anhTinB64(ma, maTin) {
+  const x = docTin().filter(function (t) { return t.ma === String(maTin || '') && t.mahs === ma && t.anh; })[0];
+  if (!x) return {ok: false, msg: 'Không thấy ảnh'};
+  try { return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(x.anh).getBlob().getBytes())}; }
+  catch (e) { return {ok: false, msg: 'Không mở được ảnh'}; }
+}
+function hsTinAnh(d) { const hs = kiemHS(d); if (!hs) return {ok: false, msg: 'SBD hoac ma xem bai chua dung'}; return anhTinB64(hs.ma, d.matin); }
+function gvTinAnh(d) { return anhTinB64(String(d.mahs || '').trim(), d.matin); }
 // ---------------------------------------------------------------------
 // PHONG THI NGHIEM AO (PHONG-THI-NGHIEM.html): HS nop phieu nhiem vu cua tung tram
 // Tab PHONG TN: ThoiGian | MaHS | HoTen | Tram | Dung | Tong | ChiTiet (JSON: cau, kien thuc, muc do, dung/sai)
@@ -4416,8 +4438,9 @@ function hsGuiTin(d) {
   const hs = kiemHS(d);
   if (!hs) return {ok: false, msg: 'SBD hoac ma xem bai chua dung'};
   const nd = String(d.noidung || '').trim().slice(0, 1500);
-  if (!nd) return {ok: false, msg: 'Tin nhắn trống'};
-  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), hs.ma, hs.ten, 'HS', nd, String(d.madot || '').slice(0, 60), String(d.cau || '').slice(0, 20), '', Utilities.getUuid()]);
+  if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
+  let anh = ''; try { anh = luuAnhTin(d, hs.ma, hs.ten); } catch (e) { return {ok: false, msg: e.message}; }
+  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), hs.ma, hs.ten, 'HS', nd, String(d.madot || '').slice(0, 60), String(d.cau || '').slice(0, 20), '', Utilities.getUuid(), anh]);
   return hsXemTin(d);
 }
 function hsXemTin(d) {
@@ -4449,8 +4472,9 @@ function gvTinGui(d) {
   const ma = String(d.mahs || '').trim(), hs = timHS(ma);
   if (!hs) return {ok: false, msg: 'Khong tim thay hoc sinh'};
   const nd = String(d.noidung || '').trim().slice(0, 3000);
-  if (!nd) return {ok: false, msg: 'Tin nhắn trống'};
-  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), ma, hs.ten, 'GV', nd, String(d.madot || ''), String(d.cau || ''), '', Utilities.getUuid()]);
+  if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
+  let anh = ''; try { anh = luuAnhTin(d, ma, hs.ten); } catch (e) { return {ok: false, msg: e.message}; }
+  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), ma, hs.ten, 'GV', nd, String(d.madot || ''), String(d.cau || ''), '', Utilities.getUuid(), anh]);
   danhDauDoc(ma, 'HS');
   return gvTinHS({mahs: ma, danhdau: false});
 }
@@ -4461,7 +4485,7 @@ function gvTinNhieu(d) {
   const ten = {}; dsLopTX().forEach(function (h) { ten[h.mahs] = h.hoten; });
   const ds = (d.ds || []).map(function (x) { return String(x).trim(); }).filter(function (x, i, a) { return ten[x] && a.indexOf(x) === i; });
   if (!ds.length) return {ok: false, msg: 'Không có học sinh nào thuộc lớp này'};
-  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid()]; });
+  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid(), '']; });
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }
@@ -4531,7 +4555,7 @@ let KHO_NHO = null;
 function kho() { return KHO_NHO || (KHO_NHO = SpreadsheetApp.openById(KHO_DE_ID)); }
 // HS chi doc (dang nhap, mo bai…): nho ket qua doc trong lan chay (MEMO) + bo nho dem chung giua cac lan (CacheService)
 let HS_DOC = false;
-const HS_DOC_ACT = ['xemlai', 'hs_bai', 'hs_kienthuc', 'hs_anhphieu', 'hs_anhtl', 'hs_anhvo', 'tn_lay'];
+const HS_DOC_ACT = ['xemlai', 'hs_bai', 'hs_kienthuc', 'hs_anhphieu', 'hs_anhtl', 'hs_anhvo', 'tn_lay', 'tn_anh'];
 // Cache lon (de 40 cau co the > 100KB): chia khuc 90KB
 function cacheLon(khoa, giay, ham) {
   const c = CacheService.getScriptCache();

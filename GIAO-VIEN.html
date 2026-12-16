@@ -833,7 +833,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .bong .ve summary{cursor:pointer;font-weight:700;color:var(--xanhDam)}
 .bong.tuGV .ve summary{color:#fff}
 .veNd{margin-top:6px;padding:8px 10px;background:#f4f8fd;border-radius:8px;color:var(--ink)}
-.tinGo2{margin-top:10px}
+.tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
 .tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .btnXanh{background:var(--xanhDam);color:#fff;min-width:110px}
@@ -8709,6 +8709,36 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }).catch(function (e) { $('tinCuoc').innerHTML = '<div class="loi">Chưa tải được: ' + esc(e.message) + '</div>'; });
     if (window.innerWidth < 900) setTimeout(function () { $('tinCuoc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   }
+  // Ảnh kèm tin nhắn: luôn vẽ lại qua canvas thành JPEG (bỏ mọi dữ liệu lạ trong file gốc) và nén ≤ 0.5 MB
+  function nenAnhTin(f) {
+    return new Promise(function (ok, no) {
+      if (!f || !/^image\//.test(f.type || '')) return no(new Error('Chỉ gửi được hình ảnh'));
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var lon = 1600, q = 0.82, kq = '';
+        for (var i = 0; i < 8; i++) {
+          var s = Math.min(1, lon / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          kq = c.toDataURL('image/jpeg', q);
+          if ((kq.length - 23) * 0.75 <= 500 * 1024) return ok(kq);
+          if (q > 0.6) q -= 0.1; else lon = Math.round(lon * 0.8);
+        }
+        ok(kq);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('Không mở được ảnh này')); };
+      im.src = u;
+    });
+  }
+  var TIN_ANH = {};
+  function napAnhTin(box, lay) {   // điền các ảnh trong khung tin nhắn (tải khi cần, nhớ lại)
+    [].forEach.call(box.querySelectorAll('.tinAnh[data-ma]'), function (o) {
+      var ma = o.getAttribute('data-ma'), ve = function (a) { o.innerHTML = '<img alt="Ảnh kèm tin nhắn" src="' + a + '">'; o.querySelector('img').onclick = function () { o.classList.toggle('to'); }; };
+      if (TIN_ANH[ma]) { ve(TIN_ANH[ma]); return; }
+      lay(ma).then(function (r) { if (!r.ok) throw new Error(r.msg); TIN_ANH[ma] = r.anh; ve(r.anh); }).catch(function () { o.textContent = '📷 Chưa tải được ảnh'; });
+    });
+  }
   function veCuoc() {
     var box = $('tinCuoc'), k = TINX.chon;
     if (!k) { box.innerHTML = '<div class="tinTrong">Chọn một học sinh ở danh sách để xem và trả lời.</div>'; return; }
@@ -8724,14 +8754,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         ve = '<details class="ve"><summary>về Câu ' + esc(nhan(x.cau)) + ' · ' + esc(q ? q.ten : x.madot) + (q ? (q.dung ? ' · em làm đúng' : ' · em làm sai') : '') + '</summary>' +
           (q ? '<div class="veNd">' + esc(q.hoi) + (q.pa.length ? '<br>' + q.pa.map(esc).join('<br>') : '') + '<br><b>Đáp án: ' + esc(q.dapan) + '</b> · Em chọn: <b>' + esc(q.chon || 'bỏ trống') + '</b></div>' : '') + '</details>';
       }
-      h += '<div class="bong ' + (x.tu === 'GV' ? 'tuGV' : 'tuHS') + '">' + ve + esc(x.nd) + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + ngayGio(new Date(x.t).toISOString()) + '</span></div>';
+      h += '<div class="bong ' + (x.tu === 'GV' ? 'tuGV' : 'tuHS') + '">' + ve + (x.anh ? '<div class="tinAnh" data-ma="' + esc(x.ma) + '">📷 Đang tải ảnh…</div>' : '') + esc(x.nd) + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + ngayGio(new Date(x.t).toISOString()) + '</span></div>';
     });
     h += '</div><div class="tinGo2"><textarea id="tinTL" rows="3" maxlength="3000" placeholder="Trả lời em…"></textarea>' +
-      '<div class="tinNut"><button class="btn2" id="tinAI">✨ Gợi ý AI</button><button class="btnXanh" id="tinGuiGV">Gửi</button></div><div class="msg" id="tinMsgGV"></div></div>';
+      '<div class="tinXem" id="tinXemGV" hidden></div><div class="tinNut"><button class="btn2" id="tinAnhGV" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btn2" id="tinAI">✨ Gợi ý AI</button><button class="btnXanh" id="tinGuiGV">Gửi</button></div><div class="msg" id="tinMsgGV"></div></div>';
     var cu = $('tinTL') ? $('tinTL').value : '';
     box.innerHTML = h; $('tinTL').value = cu;
     var d2 = $('tinDs2'); d2.scrollTop = d2.scrollHeight;
-    var l = lopTheoTen(p[0]);
+    var l = lopTheoTen(p[0]), anhGui = '';
+    napAnhTin(d2, function (ma) { return goi(l.url, { action: 'gv_tin_anh', ma: MA, mahs: p[1], matin: ma }); });
+    var xemAnh = function () { var o = $('tinXemGV'); o.hidden = !anhGui; o.innerHTML = anhGui ? '<img alt="Ảnh sẽ gửi" src="' + anhGui + '"><button type="button" title="Bỏ ảnh">✕</button>' : ''; if (anhGui) o.querySelector('button').onclick = function () { anhGui = ''; xemAnh(); }; };
+    $('tinAnhGV').onclick = function () {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; $('tinMsgGV').textContent = 'Đang nén ảnh…'; nenAnhTin(f).then(function (u) { anhGui = u; xemAnh(); $('tinMsgGV').textContent = ''; }).catch(function (e) { $('tinMsgGV').textContent = e.message; }); };
+      inp.click();
+    };
     $('tinAI').onclick = function () {
       var b = this; b.disabled = true; b.textContent = 'AI đang soạn…'; $('tinMsgGV').textContent = '';
       goi(l.url, { action: 'gv_tin_goiy', ma: MA, mahs: p[1] }).then(function (r) {
@@ -8742,9 +8779,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }).catch(function (e) { b.disabled = false; b.textContent = '✨ Gợi ý AI'; $('tinMsgGV').textContent = 'Chưa gợi ý được: ' + e.message; });
     };
     $('tinGuiGV').onclick = function () {
-      var nd = $('tinTL').value.trim(); if (!nd) { $('tinTL').focus(); return; }
+      var nd = $('tinTL').value.trim(); if (!nd && !anhGui) { $('tinTL').focus(); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang gửi…';
-      goi(l.url, { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }).then(function (r) {
+      var du = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (anhGui) du.anh = anhGui;
+      goi(l.url, du).then(function (r) {
+        if (!r.ok && /khong hop le|chua cap nhat/i.test(r.msg || '') && anhGui) r.msg = 'Sổ lớp chưa cập nhật bản mới để gửi ảnh (dán SoTheoDoi.gs mới).';
         if (!r.ok) throw new Error(r.msg);
         $('tinTL').value = ''; TINX.ct = r; veCuoc(); taiTinTatCa();
       }).catch(function (e) { b.disabled = false; b.textContent = 'Gửi'; $('tinMsgGV').textContent = 'Chưa gửi được: ' + e.message; });
