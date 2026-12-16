@@ -835,7 +835,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .veNd{margin-top:6px;padding:8px 10px;background:#f4f8fd;border-radius:8px;color:var(--ink)}
 .tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0;width:max-content;max-width:100%}.tinXem:not([hidden]){display:table}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;min-width:0;font-size:14px;line-height:26px;text-align:center;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
-.tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;align-items:center}.nvNhacBar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}.nnKhung{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:#fafbff}.nnNhom{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.nnNhom label,.nnKhung .snMail{display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0;font-weight:400;width:auto;white-space:nowrap}.nnKhung input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}.nnNhom{flex-direction:column}.nnNd{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}.nnTu{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.nnTu select{font:inherit;padding:3px 6px}.snMail{display:inline-flex;align-items:center;gap:6px;margin:0 auto 0 0;font-size:14px;font-weight:500;cursor:pointer;width:auto;white-space:nowrap}.snMail input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
 .btnXanh{background:var(--xanhDam);color:#fff;min-width:110px}
 </style>
 </head>
@@ -2377,6 +2377,54 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
     }).then(function () { bt.disabled = false; });
   }
+  var NVNH = [];
+  var NHOM_NV = { chua: 'Chưa làm', dang: 'Đang làm chưa xong', ktl: 'Xong câu, chưa KT lại' };
+  function ngayNgan(t) { if (!t) return ''; var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }
+  function tomNhac(nh) { return nh ? '🔁 Tự nhắc: mỗi ' + nh.n + ' ngày lúc ~18h' + (nh.mail ? ' · kèm Gmail' : '') + (nh.last ? ' · lần gần nhất ' + ngayNgan(nh.last) : '') : '🔁 Tự nhắc: đang tắt'; }
+  // Nhắc hàng loạt em chưa xong nhiệm vụ (tin trong app + Gmail) và tự nhắc mỗi N ngày đến hạn
+  function veNhacNV(el, X) {
+    var nh = X.j.nhac, tong = X.G.chua.length + X.G.dang.length + X.G.ktl.length;
+    el.innerHTML = '<div class="nvNhacBar"><button type="button" class="btn2 nho nnMo">✉ Nhắc các em chưa xong (' + tong + ')</button><span class="sub nnTom">' + tomNhac(nh) + '</span></div><div class="nnKhung" hidden></div>';
+    var kh = el.querySelector('.nnKhung');
+    el.querySelector('.nnMo').onclick = function () {
+      if (!kh.hidden) { kh.hidden = true; return; }
+      var macDinh = '🔔 Nhắc nhiệm vụ: em chưa hoàn thành nhiệm vụ luyện tập bài "' + X.ten + '"' + (X.han ? ' (hạn ' + ngayNgan(X.han) + ')' : '') + '. Em mở app → Nhiệm vụ luyện tập để làm cho xong nhé!';
+      var chon = nh && nh.nhom ? nh.nhom : ['chua', 'dang', 'ktl'];
+      kh.innerHTML = '<div class="sub"><b>Nhắc nhóm:</b></div><div class="nnNhom">' + Object.keys(NHOM_NV).map(function (g) { return '<label><input type="checkbox" value="' + g + '"' + (chon.indexOf(g) >= 0 ? ' checked' : '') + '> ' + NHOM_NV[g] + ' <b>(' + X.G[g].length + ')</b></label>'; }).join('') + '</div>' +
+        '<textarea class="nnNd" rows="4" maxlength="1000"></textarea><div class="tinNut"><label class="snMail"><input type="checkbox" class="nnMail"' + (!nh || nh.mail ? ' checked' : '') + '> 📧 Kèm Gmail</label><button type="button" class="btnXanh nnGui">Gửi</button></div>' +
+        '<div class="nnTu"><b>🔁 Tự nhắc đến hạn:</b> <select class="nnN"><option value="0">Tắt</option>' + [1, 2, 3, 5, 7].map(function (n) { return '<option value="' + n + '"' + (nh && nh.n === n ? ' selected' : '') + '>Mỗi ' + n + ' ngày</option>'; }).join('') + '</select> <button type="button" class="btn2 nho nnLuu">Lưu tự nhắc</button>' +
+        '<div class="sub">Sổ tự gửi khoảng 18h cho các nhóm đã tích, dùng nội dung ở trên và ô Gmail. Em xong rồi thì thôi nhắc; quá hạn hoặc tắt nhiệm vụ thì tự dừng.</div></div><div class="sub nnMsg" style="font-weight:600;margin-top:6px"></div>';
+      kh.hidden = false;
+      var nd = kh.querySelector('.nnNd'); nd.value = nh && nh.nd ? nh.nd : macDinh;
+      var nhom = function () { return [].filter.call(kh.querySelectorAll('.nnNhom input'), function (c) { return c.checked; }).map(function (c) { return c.value; }); };
+      var dsChon = function () { var ds = []; nhom().forEach(function (g) { X.G[g].forEach(function (h) { ds.push(h.mahs); }); }); return ds; };
+      var dem = function () { var n = dsChon().length, g = kh.querySelector('.nnGui'); g.textContent = n ? 'Gửi cho ' + n + ' em' : 'Chưa chọn nhóm'; g.disabled = !n; };
+      [].forEach.call(kh.querySelectorAll('.nnNhom input'), function (c) { c.onchange = dem; }); dem();
+      var msg = kh.querySelector('.nnMsg');
+      kh.querySelector('.nnGui').onclick = function () {
+        var ds = dsChon(), t = nd.value.trim(), b = this, mail = kh.querySelector('.nnMail').checked;
+        if (!ds.length || !t) { nd.focus(); return; }
+        if (!confirm('Gửi tin nhắc cho ' + ds.length + ' em lớp ' + X.l.ten + (mail ? ' (kèm Gmail)' : '') + '?')) return;
+        b.disabled = true; b.textContent = 'Đang gửi…'; msg.textContent = '';
+        goi(X.l.url, { action: 'gv_tin_nhieu', ma: MA, ds: ds, noidung: t, nhom: 'N' + Date.now().toString(36), mail: mail }).then(function (r) {
+          if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
+          msg.innerHTML = '✓ Đã nhắn cho ' + r.so + ' em (trong app).' + (r.mail ? '<br>' + mailTom(r.mail) : '');
+          b.textContent = '✓ Đã gửi'; try { taiTinTatCa(); } catch (e) {}
+        }).catch(function (e) { b.disabled = false; dem(); msg.innerHTML = '<span class="loi">Chưa gửi được: ' + esc(e.message) + '</span>'; });
+      };
+      kh.querySelector('.nnLuu').onclick = function () {
+        var b = this, n = +kh.querySelector('.nnN').value, t = nd.value.trim();
+        if (n && !nhom().length) { msg.textContent = 'Tích ít nhất 1 nhóm cần nhắc.'; return; }
+        b.disabled = true; msg.textContent = 'Đang lưu…';
+        goi(X.l.url, { action: 'gv_nv_nhac', ma: MA, ca: X.k, n: n, mail: kh.querySelector('.nnMail').checked, nhom: nhom(), nd: t === macDinh ? '' : t }).then(function (r) {
+          b.disabled = false;
+          if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
+          X.j.nhac = r.nhac; nh = r.nhac; el.querySelector('.nnTom').textContent = tomNhac(nh);
+          msg.textContent = nh ? '✓ Đã bật tự nhắc mỗi ' + nh.n + ' ngày (lần đầu: tối nay khoảng 18h).' : '✓ Đã tắt tự nhắc.';
+        }).catch(function (e) { b.disabled = false; msg.innerHTML = '<span class="loi">Chưa lưu được: ' + esc(e.message) + '</span>'; });
+      };
+    };
+  }
   function theoDoiNV(d, k, o, bt) {
     if (o.innerHTML && !o.getAttribute('data-ll') && !o.getAttribute('data-ce') && !bt.disabled) { o.innerHTML = ''; return; }
     var lops = lopCuaDot(d); bt.disabled = true; o.removeAttribute('data-ll'); o.removeAttribute('data-ce'); o.innerHTML = '<p class="sub">Đang tải ' + lops.length + ' lớp…</p>';
@@ -2398,9 +2446,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var ktTom = '<b>' + kts.length + ' kiến thức</b> · ' + ktDat + ' xong câu' + (ktYeu ? ' · <span style="color:#c5221f">' + ktYeu + ' giảm</span>' : '') + ' <span class="sub">(bấm để xem)</span>';
           return '<tr><td>' + esc(h.hoten) + '</td><td>' + tt + '</td><td>' + (h.diem === '' || h.diem == null ? '' : String(h.diem).replace(',', '.')) + '</td><td>' + Math.min(h.xong, h.can) + '/' + h.can + '</td><td>' + h.thu + '</td><td>' + (h.ktl ? h.ktl.dung + '/' + h.ktl.tong : '') + '</td><td>' + ts + '</td><td class="nvKtO">' + (ktH ? '<details class="nvKtD"><summary>' + ktTom + '</summary>' + ktH + '</details>' : '') + '</td></tr>';
         }).join('');
-        return '<div class="card"><b>Lớp ' + esc(j.lop || j.l.ten) + '</b><p class="sub" style="margin:4px 0 8px">' + can.length + ' em cần luyện · <b>' + xong.length + '</b> hoàn thành · ' + dang.length + ' đang làm · <b style="color:#c5221f">' + chua.length + ' chưa làm</b>' + (co.length - can.length ? ' · ' + (co.length - can.length) + ' em không sai câu nào' : '') + (tTruoc != null ? ' · TB đúng (các em đã KT lại): <b>' + tTruoc + '% → ' + tSau + '%</b>' : '') + '</p>' +
+        var iN = NVNH.length; NVNH.push({ l: j.l, j: j, k: k, ten: j.ten || d.ten, han: j.han || d.nv, G: { chua: chua, dang: can.filter(function (h) { return h.thu > 0 && h.xong < h.can; }), ktl: can.filter(function (h) { return h.xong >= h.can && !h.ktl; }) } });
+        return '<div class="card"><b>Lớp ' + esc(j.lop || j.l.ten) + '</b><p class="sub" style="margin:4px 0 8px">' + can.length + ' em cần luyện · <b>' + xong.length + '</b> hoàn thành · ' + dang.length + ' đang làm · <b style="color:#c5221f">' + chua.length + ' chưa làm</b>' + (co.length - can.length ? ' · ' + (co.length - can.length) + ' em không sai câu nào' : '') + (tTruoc != null ? ' · TB đúng (các em đã KT lại): <b>' + tTruoc + '% → ' + tSau + '%</b>' : '') + '</p><div class="nvNhac" data-i="' + iN + '"></div>' +
           (rows ? '<p style="margin:0 0 6px"><button type="button" class="btn2 nho" onclick="var ds=this.closest(\'.card\').querySelectorAll(\'.nvKtD\'),mo=![].some.call(ds,function(x){return x.open});ds.forEach(function(x){x.open=mo});this.textContent=mo?\'▴ Thu gọn tất cả kiến thức\':\'▾ Mở tất cả kiến thức\'">▾ Mở tất cả kiến thức</button></p><div class="bangCuon"><table class="bangLL"><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Điểm bài</th><th>Câu đã đúng</th><th>Lần thử</th><th>KT lại</th><th>Trước → sau</th><th>Từng kiến thức (bài KT → KT lại)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</div>';
       }).join('') || '<p class="sub">Chưa lớp nào có bài.</p>';
+      [].forEach.call(o.querySelectorAll('.nvNhac'), function (el) { veNhacNV(el, NVNH[+el.getAttribute('data-i')]); });
     }).then(function () { bt.disabled = false; });
   }
   function alertLoi(el, m) {
@@ -8574,10 +8624,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     box.innerHTML = '<div class="tinDau"><b>✉ Soạn tin mới</b><span>Mỗi em nhận tin trong cuộc trò chuyện riêng và trả lời riêng cho thầy/cô.</span></div>' +
       '<div class="sub" style="margin-top:8px"><b>1. Chọn lớp</b></div><div class="snLop" id="snLop"></div>' +
       '<div class="sub"><b>2. Chọn học sinh</b></div><div class="snNut"><button type="button" id="snTat">☑ Cả lớp đã chọn</button><button type="button" id="snBo">☐ Bỏ chọn</button>' +
-      '<select id="snNhanh"><option value="">⚡ Tích nhanh theo tình trạng…</option><option value="do">🔴 Báo động: TB &lt; 5 hoặc bài gần nhất ≤ 3.5</option><option value="docam">🔴🟠 Cần chú ý (đỏ + cam)</option><option value="chuanop">📝 Chưa nộp bài kiểm tra gần nhất</option><option value="kn">📒 KN / thiếu bài vở lần nộp gần nhất</option></select></div>' +
+      '<select id="snNhanh"><option value="">⚡ Tích nhanh theo tình trạng…</option><option value="do">🔴 Báo động: TB &lt; 5 hoặc bài gần nhất ≤ 3.5</option><option value="docam">🔴🟠 Cần chú ý (đỏ + cam)</option><option value="chuanop">📝 Chưa nộp bài kiểm tra gần nhất</option><option value="kn">📒 KN / thiếu bài vở lần nộp gần nhất</option><option value="nv">🎯 Chưa xong nhiệm vụ luyện tập (còn hạn)</option></select></div>' +
       '<input type="search" id="snTim" placeholder="🔍 Tìm tên hoặc SBD…" style="margin:4px 0"><div class="snDs" id="snDs"><div class="sub">Chọn lớp ở trên.</div></div><div class="sub" id="snDem"></div>' +
       '<div class="sub"><b>3. Nội dung</b></div><textarea id="snNd" rows="4" maxlength="3000" placeholder="Nội dung tin nhắn…"></textarea>' +
-      '<div class="tinXem" id="snXem" hidden></div><div class="tinNut"><button type="button" class="btn2" id="snAnh" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
+      '<div class="tinXem" id="snXem" hidden></div><div class="tinNut"><label class="snMail" title="Em nào đã có email trong sổ sẽ nhận thêm thư Gmail – điện thoại báo ngay khi có mạng"><input type="checkbox" id="snMail"> 📧 Kèm Gmail</label><button type="button" class="btn2" id="snAnh" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
     var dem = function () { var n = Object.keys(SN.chon).length; $('snDem').textContent = n ? 'Đã chọn ' + n + ' em' : 'Chưa chọn em nào'; $('snGui').textContent = n > 1 ? 'Gửi cho ' + n + ' em' : 'Gửi'; };
     var veDs = function () {
       var o = $('snDs'); if (!o) return;
@@ -8618,13 +8668,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var lops = DS.filter(function (l) { return SN.lop[l.ten]; });
       if (!lops.length) { $('snMsg').textContent = 'Chọn lớp trước.'; sel.value = ''; return; }
       $('snMsg').textContent = 'Đang lọc…';
-      Promise.all(lops.map(function (l) { return Promise.all([snTaiHS(l), v === 'kn' ? null : snMuc(l).catch(function () { return null; })]); })).then(function () {
+      Promise.all(lops.map(function (l) { return Promise.all([snTaiHS(l), v === 'kn' ? null : v === 'nv' ? goi(l.url, { action: 'gv_nv_chuaxong', ma: MA }).then(function (r) { SN.nvx = SN.nvx || {}; SN.nvx[l.ten] = r.ok ? r.ds : []; if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ ' + l.ten + ' chưa dán SoTheoDoi.gs mới' : r.msg); }) : snMuc(l).catch(function () { return null; })]); })).then(function () {
         var them = 0;
         moiLop(function (l, x, j) {
           var bd = SN.bd[l.ten], ok = false;
           if (v === 'do') ok = bd && bd.muc[x.mahs] === 'do';
           else if (v === 'docam') ok = bd && !!bd.muc[x.mahs];
           else if (v === 'chuanop') ok = bd && bd.chuaNop[x.mahs];
+          else if (v === 'nv') ok = ((SN.nvx || {})[l.ten] || []).indexOf(x.mahs) >= 0;
           else if (v === 'kn') { var vc = (j.tx && j.tx.vocot) || [], c = vc.slice().sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : 0; }).pop(), tt = c && ((j.tx.nop || {})[x.mahs] || {})[c.id]; ok = !!c && (!tt || tt === 'K' || tt === 'D'); }
           if (ok) { if (!SN.chon[l.ten + '|' + x.mahs]) them++; SN.chon[l.ten + '|' + x.mahs] = 1; }
         });
@@ -8644,24 +8695,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (!nd && !snAnh) { $('snNd').focus(); return; }
       if (ks.length > 1 && !confirm('Gửi tin này cho ' + ks.length + ' em?')) return;
       b.disabled = true; b.textContent = 'Đang gửi…';
-      if (ks.length === 1) {
+      var mail = $('snMail').checked;
+      if (ks.length === 1 && !mail) {
         var p = ks[0].split('|'), l1 = lopTheoTen(p[0]);
         var du1 = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (snAnh) du1.anh = snAnh;
         goi(l1.url, du1).then(function (r) { if (!r.ok) throw new Error(r.msg); SN.chon = {}; snAnh = ''; taiTinTatCa(); moCuoc(ks[0]); })
           .catch(function (e) { b.disabled = false; b.textContent = 'Gửi'; $('snMsg').textContent = 'Chưa gửi được: ' + e.message; });
         return;
       }
-      var nhom = 'N' + Date.now().toString(36), theoLop = {}, loi = [], so = 0;
+      var nhom = 'N' + Date.now().toString(36), theoLop = {}, loi = [], so = 0, M = { gui: 0, khong: [], het: 0 };
       ks.forEach(function (k) { var p = k.split('|'); (theoLop[p[0]] = theoLop[p[0]] || []).push(p[1]); });
       Promise.all(Object.keys(theoLop).map(function (t) {
         var l = lopTheoTen(t);
-        var du = { action: 'gv_tin_nhieu', ma: MA, ds: theoLop[t], noidung: nd, nhom: nhom }; if (snAnh) du.anh = snAnh;
-        return goi(l.url, du).then(function (r) { if (!r.ok) throw new Error(r.msg); so += r.so; })
+        var du = { action: 'gv_tin_nhieu', ma: MA, ds: theoLop[t], noidung: nd, nhom: nhom, mail: mail }; if (snAnh) du.anh = snAnh;
+        return goi(l.url, du).then(function (r) { if (!r.ok) throw new Error(r.msg); so += r.so; if (r.mail) { M.gui += r.mail.gui; M.het += r.mail.het; M.khong = M.khong.concat(r.mail.khong); } })
           .catch(function (e) { loi.push(t + ': ' + (/hop le/i.test(e.message) ? 'sổ chưa dán SoTheoDoi.gs mới' : e.message)); });
       })).then(function () {
         b.disabled = false;
         if (so) { $('snNd').value = ''; snAnh = ''; snXem(); SN.chon = {}; veDs(); taiTinTatCa(); } else dem();
-        $('snMsg').innerHTML = (so ? '✓ Đã gửi cho ' + so + ' em. Xem ai đã đọc ở 📢 Tin đã gửi nhiều em.' : '') + (loi.length ? '<br><span class="loi">Chưa gửi được: ' + loi.map(esc).join(' · ') + '</span>' : '');
+        $('snMsg').innerHTML = (so ? '✓ Đã gửi cho ' + so + ' em. Xem ai đã đọc ở 📢 Tin đã gửi nhiều em.' : '') + (so && mail ? '<br>' + mailTom(M) : '') + (loi.length ? '<br><span class="loi">Chưa gửi được: ' + loi.map(esc).join(' · ') + '</span>' : '');
       });
     };
     veLop(); veDs();
@@ -8726,6 +8778,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (window.innerWidth < 900) setTimeout(function () { $('tinCuoc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   }
   // Ảnh kèm tin nhắn: luôn vẽ lại qua canvas thành JPEG (bỏ mọi dữ liệu lạ trong file gốc) và nén ≤ 0.5 MB
+  function mailTom(M) {
+    return '📧 Gmail: đã gửi ' + M.gui + ' em' + (M.het ? ' · <span class="loi">' + M.het + ' em chưa gửi được (hết lượt gửi thư hôm nay)</span>' : '') +
+      (M.khong.length ? ' · <span class="sub">' + M.khong.length + ' em chưa có email trong sổ: ' + M.khong.slice(0, 8).map(esc).join(', ') + (M.khong.length > 8 ? '…' : '') + '</span>' : '');
+  }
   function nenAnhTin(f) {
     return new Promise(function (ok, no) {
       if (!f || !/^image\//.test(f.type || '')) return no(new Error('Chỉ gửi được hình ảnh'));

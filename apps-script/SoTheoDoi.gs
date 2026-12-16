@@ -188,6 +188,8 @@ function doPost(e) {
       case 'gv_ll_ct':
       case 'gv_tt_ct':
       case 'gv_nv_ct':
+      case 'gv_nv_nhac':
+      case 'gv_nv_chuaxong':
       case 'gv_nv_chon':
       case 'gv_nv_hs':
       case 'gv_nap_lt':
@@ -337,6 +339,8 @@ function doPost(e) {
         if (d.action === 'gv_ll_ct') return json(gvLlCT(d));
         if (d.action === 'gv_tt_ct') return json(gvTuongTu(d));
         if (d.action === 'gv_nv_ct') return json(gvNvCT(d));
+        if (d.action === 'gv_nv_nhac') return json(gvNvNhac(d));
+        if (d.action === 'gv_nv_chuaxong') return json(gvNvChuaXong(d));
         if (d.action === 'gv_nv_chon') return json(gvNvChon(d));
         if (d.action === 'gv_nv_hs') return json(gvNvHS(d));
         if (d.action === 'gv_nap_lt') return json(gvNapLT(d));
@@ -4554,7 +4558,75 @@ function gvTinNhieu(d) {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }
-  return {ok: true, so: ds.length};
+  return {ok: true, so: ds.length, mail: d.mail ? guiMailTin(ds, ten, nd, !!anh) : null};
+}
+const LINK_HS = 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/XEM-LAI.html';
+// Bao tin qua Gmail cho em da co email trong so (Gmail tren may em tu hien thong bao khi co mang)
+function guiMailTin(ds, ten, nd, coAnh) {
+  const kq = {gui: 0, khong: [], het: 0};
+  let con = 0; try { con = MailApp.getRemainingDailyQuota(); } catch (e) { con = 0; }
+  ds.forEach(function (ma) {
+    const m = emailHS(ma);
+    if (!m) { kq.khong.push(ten[ma] || ma); return; }
+    if (con <= 0) { kq.het++; return; }
+    try {
+      MailApp.sendEmail(m, 'Thầy/cô nhắn cho em – Khám phá Hóa học',
+        'Chào ' + (ten[ma] || '') + ',\n\nThầy/cô vừa nhắn cho em (lớp ' + lopNay() + '):\n\n' + (nd || '') + (coAnh ? '\n\n(Tin có kèm hình – em mở app để xem.)' : '') +
+        '\n\nEm mở app để xem và trả lời: ' + LINK_HS + '\n\n– Khám phá Hóa học (thư tự động, em không cần trả lời thư này)', {name: 'Khám phá Hóa học'});
+      kq.gui++; con--;
+    } catch (e) { kq.het++; con = 0; }
+  });
+  return kq;
+}
+// Em chua xong nhiem vu (theo du lieu gvNvCT): nhom = chua | dang | ktl
+function nvChuaXong(k, nhom) {
+  const j = gvNvCT({ca: k}); if (!j.ok) return {j: j, ds: []};
+  const ds = j.hs.filter(function (h) {
+    if (h.chua || !(h.can > 0) || (j.chon && j.chon.indexOf(h.mahs) < 0)) return false;
+    if (h.xong >= h.can && h.ktl) return false;
+    const n = !h.thu ? 'chua' : h.xong < h.can ? 'dang' : 'ktl';
+    return !nhom || nhom.indexOf(n) >= 0;
+  }).map(function (h) { return h.mahs; });
+  return {j: j, ds: ds};
+}
+// Cac em chua xong moi nhiem vu dang con han (cho "Tich nhanh" khi soan tin)
+function gvNvChuaXong() {
+  const G = nvDangGiao(), out = {}, hom = new Date(); hom.setHours(0, 0, 0, 0);
+  Object.keys(G).forEach(function (k) { if (G[k].han && G[k].han < hom.getTime()) return; nvChuaXong(k).ds.forEach(function (m) { out[m] = 1; }); MEMO = {}; });
+  return {ok: true, ds: Object.keys(out)};
+}
+// Tu nhac: luu {n (ngay), mail, nhom, nd, last} theo ma de; trigger chay moi ngay luc ~18h
+function nvNhacLay(k) { try { const v = PropertiesService.getScriptProperties().getProperty('nvnhac|' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function gvNvNhac(d) {
+  const k = String(d.ca || '').trim(); if (!k) return {ok: false, msg: 'Thieu ma de'};
+  const P = PropertiesService.getScriptProperties(), n = Math.round(Number(d.n) || 0);
+  if (n <= 0) { P.deleteProperty('nvnhac|' + k); return {ok: true, nhac: null}; }
+  const cu = nvNhacLay(k) || {};
+  const c = {n: Math.min(n, 14), mail: !!d.mail, nhom: (d.nhom || ['chua', 'dang', 'ktl']).filter(function (x) { return ['chua', 'dang', 'ktl'].indexOf(x) >= 0; }), nd: String(d.nd || '').slice(0, 1000), last: cu.last || 0};
+  P.setProperty('nvnhac|' + k, JSON.stringify(c));
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'nhacNVHangNgay'; }))
+    ScriptApp.newTrigger('nhacNVHangNgay').timeBased().everyDays(1).atHour(18).create();
+  return {ok: true, nhac: c};
+}
+function nhacNVHangNgay() {
+  const P = PropertiesService.getScriptProperties(), all = P.getProperties(), tz = Session.getScriptTimeZone();
+  let con = 0;
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf('nvnhac|') !== 0) return;
+    con++;
+    try {
+      MEMO = {};
+      const k = key.slice(7), c = JSON.parse(all[key]), g = nvDangGiao()[k];
+      if (!g || (g.han && Date.now() > g.han + 864e5 - 1)) { P.deleteProperty(key); con--; return; }   // tat nhiem vu / het han -> thoi nhac
+      if (c.last && Date.now() - c.last < c.n * 864e5 - 3 * 3600e3) return;
+      const r = nvChuaXong(k, c.nhom); if (!r.ds.length) return;
+      const hanTxt = g.han ? Utilities.formatDate(new Date(g.han), tz, 'dd/MM') : '';
+      const nd = c.nd || ('🔔 Nhắc nhiệm vụ: em chưa hoàn thành nhiệm vụ luyện tập bài "' + g.ten + '"' + (hanTxt ? ' (hạn ' + hanTxt + ')' : '') + '. Em mở app → Nhiệm vụ luyện tập để làm cho xong nhé!');
+      gvTinNhieu({ds: r.ds, noidung: nd, nhom: 'A' + Date.now().toString(36), mail: c.mail});
+      c.last = Date.now(); P.setProperty(key, JSON.stringify(c));
+    } catch (e) {}
+  });
+  if (!con) ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'nhacNVHangNgay') ScriptApp.deleteTrigger(t); });
 }
 // Cac tin GV da gui nhieu em trong so nay: ai da xem / chua xem
 function gvTinNhom() {
@@ -5489,7 +5561,7 @@ function gvNvCT(d) {
   const canMax = {}; hs.forEach(function (h) { (h.kt || []).forEach(function (x) { canMax[x.kt] = Math.max(canMax[x.kt] || 0, x.can); }); });
   const canKT = {}; Object.keys(canMax).forEach(function (t) { canKT[chuKT(t)] = t; });
   let khoThieu = []; try { const K = Object.keys(canKT).length ? nvKho(canKT, g.madots) : {}; khoThieu = Object.keys(canMax).map(function (t) { return {kt: t, co: (K[t] || []).length, can: canMax[t]}; }).filter(function (x) { return x.co < x.can; }); } catch (e) {}
-  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), soLT: Object.keys(LT).length, khoThieu: khoThieu,
+  return {ok: true, lop: lopNay(), ten: g.ten, han: g.han, hs: hs, chon: nvChon(k), nhac: nvNhacLay(k), soLT: Object.keys(LT).length, khoThieu: khoThieu,
     thieuLT: Object.keys(hs.reduce(function (o, h) { (h.kt || []).forEach(function (x) { if (!LT[chuKT(x.kt)]) o[x.kt] = 1; }); return o; }, {}))};
 }
 // Ho so 1 em: moi nhiem vu / lo trinh da giao cho em (ke ca da qua han) – tien do, dung han, truoc -> sau tung kien thuc
