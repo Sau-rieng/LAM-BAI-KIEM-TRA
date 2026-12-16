@@ -2378,6 +2378,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }).then(function () { bt.disabled = false; });
   }
   var NVNH = [];
+  function soCong(v) { return v == null ? '' : v > 0 ? '+' + v : String(v).replace('-', '−'); }
+  function oCong(h) {
+    if (h.cong == null) return h.ptHan != null && h.can ? '<span class="sub">' + h.ptHan + '% · chờ hạn</span>' : '';
+    return '<b style="color:' + (h.cong > 0 ? '#1e8e3e' : '#c5221f') + '">' + soCong(h.cong) + '</b> <span class="sub">(' + h.ptHan + '%' + (h.chot ? '' : ', tạm') + ')</span>';
+  }
   var NHOM_NV = { chua: 'Chưa làm', dang: 'Đang làm chưa xong', ktl: 'Xong câu, chưa KT lại' };
   function ngayNgan(t) { if (!t) return ''; var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }
   function tomNhac(nh) { return nh ? '🔁 Tự nhắc: mỗi ' + nh.n + ' ngày lúc ~18h' + (nh.mail ? ' · kèm Gmail' : '') + (nh.last ? ' · lần gần nhất ' + ngayNgan(nh.last) : '') : '🔁 Tự nhắc: đang tắt'; }
@@ -2444,13 +2449,20 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var ktH = (h.kt || []).map(function (x) { return '<div class="nvKt">' + (x.lt ? '📘 ' : '') + esc(x.kt) + ': ' + (x.t == null ? '–' : x.t + '%') + ' → ' + (x.s == null ? '?' : '<b style="color:' + (x.t == null || x.s >= x.t ? '#1e8e3e' : '#c5221f') + '">' + x.s + '%</b>') + ' <span class="sub">(' + x.xong + '/' + x.can + ' câu)</span></div>'; }).join('');
           var kts = h.kt || [], ktDat = kts.filter(function (x) { return x.can && x.xong >= x.can; }).length, ktYeu = kts.filter(function (x) { return x.s != null && x.t != null && x.s < x.t; }).length;
           var ktTom = '<b>' + kts.length + ' kiến thức</b> · ' + ktDat + ' xong câu' + (ktYeu ? ' · <span style="color:#c5221f">' + ktYeu + ' giảm</span>' : '') + ' <span class="sub">(bấm để xem)</span>';
-          return '<tr><td>' + esc(h.hoten) + '</td><td>' + tt + '</td><td>' + (h.diem === '' || h.diem == null ? '' : String(h.diem).replace(',', '.')) + '</td><td>' + Math.min(h.xong, h.can) + '/' + h.can + '</td><td>' + h.thu + '</td><td>' + (h.ktl ? h.ktl.dung + '/' + h.ktl.tong : '') + '</td><td>' + ts + '</td><td class="nvKtO">' + (ktH ? '<details class="nvKtD"><summary>' + ktTom + '</summary>' + ktH + '</details>' : '') + '</td></tr>';
+          return '<tr><td>' + esc(h.hoten) + '</td><td>' + tt + '</td><td>' + (h.diem === '' || h.diem == null ? '' : String(h.diem).replace(',', '.')) + '</td><td>' + Math.min(h.xong, h.can) + '/' + h.can + '</td><td>' + h.thu + '</td><td>' + (h.ktl ? h.ktl.dung + '/' + h.ktl.tong : '') + '</td><td>' + ts + '</td><td class="nvCong">' + oCong(h) + '</td><td class="nvKtO">' + (ktH ? '<details class="nvKtD"><summary>' + ktTom + '</summary>' + ktH + '</details>' : '') + '</td></tr>';
         }).join('');
         var iN = NVNH.length; NVNH.push({ l: j.l, j: j, k: k, ten: j.ten || d.ten, han: j.han || d.nv, G: { chua: chua, dang: can.filter(function (h) { return h.thu > 0 && h.xong < h.can; }), ktl: can.filter(function (h) { return h.xong >= h.can && !h.ktl; }) } });
-        return '<div class="card"><b>Lớp ' + esc(j.lop || j.l.ten) + '</b><p class="sub" style="margin:4px 0 8px">' + can.length + ' em cần luyện · <b>' + xong.length + '</b> hoàn thành · ' + dang.length + ' đang làm · <b style="color:#c5221f">' + chua.length + ' chưa làm</b>' + (co.length - can.length ? ' · ' + (co.length - can.length) + ' em không sai câu nào' : '') + (tTruoc != null ? ' · TB đúng (các em đã KT lại): <b>' + tTruoc + '% → ' + tSau + '%</b>' : '') + '</p><div class="nvNhac" data-i="' + iN + '"></div>' +
-          (rows ? '<p style="margin:0 0 6px"><button type="button" class="btn2 nho" onclick="var ds=this.closest(\'.card\').querySelectorAll(\'.nvKtD\'),mo=![].some.call(ds,function(x){return x.open});ds.forEach(function(x){x.open=mo});this.textContent=mo?\'▴ Thu gọn tất cả kiến thức\':\'▾ Mở tất cả kiến thức\'">▾ Mở tất cả kiến thức</button></p><div class="bangCuon"><table class="bangLL"><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Điểm bài</th><th>Câu đã đúng</th><th>Lần thử</th><th>KT lại</th><th>Trước → sau</th><th>Từng kiến thức (bài KT → KT lại)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</div>';
+        return '<div class="card"><b>Lớp ' + esc(j.lop || j.l.ten) + '</b><p class="sub" style="margin:4px 0 8px">' + can.length + ' em cần luyện · <b>' + xong.length + '</b> hoàn thành · ' + dang.length + ' đang làm · <b style="color:#c5221f">' + chua.length + ' chưa làm</b>' + (co.length - can.length ? ' · ' + (co.length - can.length) + ' em không sai câu nào' : '') + (tTruoc != null ? ' · TB đúng (các em đã KT lại): <b>' + tTruoc + '% → ' + tSau + '%</b>' : '') + '</p><p class="sub" style="margin:-4px 0 8px">⭐ Điểm NV: ' + [1, 0.5, -0.5].map(function (v) { return '<b>' + soCong(v) + '</b>: ' + can.filter(function (h) { return h.cong === v; }).length + ' em'; }).join(' · ') + ' <button type="button" class="btn2 nho nvChepCong" data-i="' + iN + '">📋 Chép cột điểm NV</button></p><div class="nvNhac" data-i="' + iN + '"></div>' +
+          (rows ? '<p style="margin:0 0 6px"><button type="button" class="btn2 nho" onclick="var ds=this.closest(\'.card\').querySelectorAll(\'.nvKtD\'),mo=![].some.call(ds,function(x){return x.open});ds.forEach(function(x){x.open=mo});this.textContent=mo?\'▴ Thu gọn tất cả kiến thức\':\'▾ Mở tất cả kiến thức\'">▾ Mở tất cả kiến thức</button></p><div class="bangCuon"><table class="bangLL"><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Điểm bài</th><th>Câu đã đúng</th><th>Lần thử</th><th>KT lại</th><th>Trước → sau</th><th title="Đúng ≥ 90% số câu trước hạn +0.5 · 100% +1 · hết hạn chưa đạt 90% −0.5">± Điểm NV</th><th>Từng kiến thức (bài KT → KT lại)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</div>';
       }).join('') || '<p class="sub">Chưa lớp nào có bài.</p>';
       [].forEach.call(o.querySelectorAll('.nvNhac'), function (el) { veNhacNV(el, NVNH[+el.getAttribute('data-i')]); });
+      [].forEach.call(o.querySelectorAll('.nvChepCong'), function (b) {
+        b.onclick = function () {
+          var X = NVNH[+b.getAttribute('data-i')], t = 'SBD\tHọ tên\tĐiểm NV\t% đúng trước hạn\n' + X.j.hs.filter(function (h) { return !h.chua && h.can > 0; }).map(function (h) { return h.mahs + '\t' + h.hoten + '\t' + (h.cong == null ? '' : h.cong) + '\t' + (h.ptHan == null ? '' : h.ptHan); }).join('\n');
+          var xong = function () { b.textContent = '✓ Đã chép – dán vào Excel'; setTimeout(function () { b.textContent = '📋 Chép cột điểm NV'; }, 2500); };
+          if (navigator.clipboard) navigator.clipboard.writeText(t).then(xong, function () { prompt('Chép bảng này:', t); }); else prompt('Chép bảng này:', t);
+        };
+      });
     }).then(function () { bt.disabled = false; });
   }
   function alertLoi(el, m) {

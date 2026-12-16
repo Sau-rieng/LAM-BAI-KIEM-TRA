@@ -4617,7 +4617,7 @@ function nhacNVHangNgay() {
     try {
       MEMO = {};
       const k = key.slice(7), c = JSON.parse(all[key]), g = nvDangGiao()[k];
-      if (!g || (g.han && Date.now() > g.han + 864e5 - 1)) { P.deleteProperty(key); con--; return; }   // tat nhiem vu / het han -> thoi nhac
+      if (!g || (g.han && Date.now() > cuoiNgay(g.han))) { P.deleteProperty(key); con--; return; }   // tat nhiem vu / het han -> thoi nhac
       if (c.last && Date.now() - c.last < c.n * 864e5 - 3 * 3600e3) return;
       const r = nvChuaXong(k, c.nhom); if (!r.ds.length) return;
       const hanTxt = g.han ? Utilities.formatDate(new Date(g.han), tz, 'dd/MM') : '';
@@ -5294,6 +5294,8 @@ function hsLuyen(d) {
 //  Tab NV LUYEN: ThoiGian | MaHS | NhiemVu | Loai (LUYEN/KTL) | KienThuc | Nguon | Dung | ChiTiet
 // =====================================================================
 const TAB_NV = 'NV LUYEN', HEAD_NV = ['ThoiGian', 'MaHS', 'NhiemVu', 'Loai', 'KienThuc', 'Nguon', 'Dung', 'ChiTiet'], NV_KTL = 5, NV_LO = 5;
+const NV_DIEM = {du: 1, dat: 0.5, tre: -0.5};
+function cuoiNgay(t) { const d = new Date(t); d.setHours(23, 59, 59, 999); return d.getTime(); }
 function hanNV(v) { if (v instanceof Date) return v.getTime(); const s = String(v || '').trim(); if (!s) return 0; const x = Date.parse(s); return isNaN(x) ? 0 : x; }
 function soCanNV(md) { const m = khongDau(md); return /^BIET|NHAN BIET/.test(m) ? 3 : /^HIEU|THONG HIEU/.test(m) ? 2 : /^VAN DUNG/.test(m) ? 1 : 2; }
 // Cac nhiem vu dang giao (nhom theo ca thi): {k: {ten, han, madots:[], c}}
@@ -5333,7 +5335,7 @@ function docNVRows(ma) {   // {k: {dung: {kt: {nguon:1}}, thu: n, ktl: [...]}}
     if (String(r[3]) === 'LT') { if (r[6] === true) x.lt[String(r[4]).trim()] = 1; return; }
     if (String(r[3]) === 'KTL') { let ct = {}; try { ct = JSON.parse(r[7] || '{}'); } catch (e) {} x.ktl.push({luc: luc, dung: Number(r[6]) || 0, tong: ct.tong || NV_KTL, kt: ct.kt || {}}); return; }
     x.thu++;
-    if (r[6] === true) { const kt = String(r[4]).trim(); (x.dung[kt] = x.dung[kt] || {})[String(r[5]).trim()] = 1; }
+    if (r[6] === true) { const kt = String(r[4]).trim(), ng = String(r[5]).trim(), o2 = x.dung[kt] = x.dung[kt] || {}; o2[ng] = Math.min(o2[ng] || Infinity, luc || 1); }   // gia tri = luc lan dau dung (tinh dung han)
   });
   return o;
 }
@@ -5346,7 +5348,12 @@ function nvTomTat(c, r, g) {   // c = nvCanHS, r = docNVRows()[k]
     return {kt: t, md: c.md[t], can: n, xong: d, lt: (r.lt || {})[t] ? 1 : 0, t: pt(c.truoc[t]), s: l ? pt(l.kt[t]) : null};
   });
   let td = 0, tn = 0; Object.keys(c.can).forEach(function (t) { const o = c.truoc[t]; if (o) { td += o[0]; tn += o[1]; } });
-  return {k: g.k, ten: g.ten, han: g.han, can: can, xong: xong, thu: r.thu, kt: kt, truoc: tn ? Math.round(td / tn * 100) : null,
+  // Diem cong/tru nhiem vu: % cau luyen da dung TRUOC het ngay han. >=90%: +0.5 · 100%: +1 · het han ma chua dat 90%: -0.5 (lam bu sau han van tru)
+  const hc = g.han ? cuoiNgay(g.han) : 0;
+  let xongHan = 0; Object.keys(c.can).forEach(function (t) { const o = r.dung[t] || {}; xongHan += Math.min(c.can[t], Object.keys(o).filter(function (n) { return !hc || o[n] <= hc; }).length); });
+  const ptHan = can ? Math.floor(xongHan / can * 100) : null;
+  const cong = !can ? null : ptHan >= 100 ? NV_DIEM.du : ptHan >= 90 ? NV_DIEM.dat : hc && Date.now() > hc ? NV_DIEM.tre : null;
+  return {k: g.k, ten: g.ten, han: g.han, can: can, xong: xong, thu: r.thu, kt: kt, ptHan: ptHan, cong: cong, chot: !!(hc && Date.now() > hc), truoc: tn ? Math.round(td / tn * 100) : null,
     ktl: l ? {dung: l.dung, tong: l.tong, sau: Math.round(l.dung / l.tong * 100), luc: l.luc} : null, luc: r.luc || 0};
 }
 // GV duyet danh sach em phai lam (theo lop = theo so): Script Property 'nvchon|<ca>' = ["SBD", ...]; khong co = moi em co cau sai
@@ -5499,9 +5506,11 @@ function hsNvNop(d) {
     try {
       const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB_NV);
       if (!sh) { sh = ss.insertSheet(TAB_NV); sh.getRange(1, 1, 1, HEAD_NV.length).setValues([HEAD_NV]).setFontWeight('bold'); sh.setFrozenRows(1); }
-      sh.appendRow([new Date(), "'" + X.ma, X.g.k, 'LUYEN', q.kt, q.nguon, r.dung, String(r.chon || '').slice(0, 30)]);
+      // gio em lam that (hang doi gui ngam khi mat mang) – chi nhan trong 6 gio qua, de tinh dung han
+      const tH = Number(d.hgT), luc = tH > Date.now() - 6 * 3600e3 && tH <= Date.now() + 60e3 ? new Date(Math.min(tH, Date.now())) : new Date();
+      sh.appendRow([luc, "'" + X.ma, X.g.k, 'LUYEN', q.kt, q.nguon, r.dung, String(r.chon || '').slice(0, 30)]);
     } finally { lock.releaseLock(); }
-    if (r.dung) { (X.r.dung[q.kt] = X.r.dung[q.kt] || {})[q.nguon] = 1; } X.r.thu++;
+    if (r.dung) { const o2 = X.r.dung[q.kt] = X.r.dung[q.kt] || {}; if (!o2[q.nguon]) o2[q.nguon] = Date.now(); } X.r.thu++;
   }
   return {ok: true, dung: r.dung, dapan: q.da, gt: q.gt, nv: nvTomTat(X.c, X.r, X.g)};
 }
