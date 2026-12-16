@@ -2666,6 +2666,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         kq.innerHTML = '<div class="sub">Đang tải nội dung ' + g.length + ' mã đề…</div>';
         goiBatKy({ action: 'gv_degiay', ma: MA, ca: k }).then(function (j) {
           if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới rồi Triển khai → Phiên bản mới).' : j.msg);
+          // Phần IV tự luận: Sổ theo dõi bản cũ không gửi kèm tự luận khi in đề → lấy từ đề chuẩn (chung cho mọi mã)
+          if (loai !== 'de' || (j.ma || []).some(function (m) { return m.tl && m.tl.length; })) return j;
+          return goiBatKy({ action: 'gv_dechuan', ma: MA, ca: k }).then(function (c) { if (c && c.ok && c.tl && c.tl.length) j.ma.forEach(function (m) { m.tl = c.tl; }); return j; }, function () { return j; });
+        }).then(function (j) {
           if (j.tieude !== undefined) TIEU_DE[k] = j.tieude;
           var html = loai === 'de' ? htmlDeGiay(j, DAU_DE) : htmlDapAnGiay(j, DAU_DE);
           if (!w || w.closed) { w = window.open('', '_blank'); }
@@ -3861,7 +3865,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (phan.TN.length) h += '<div class="ph">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. <span>Thí sinh trả lời từ câu 1 đến câu ' + phan.TN.length + '. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</span></div>' + phan.TN.map(function (q, i) { return htmlCau(q, i + 1); }).join('');
       if (phan.DS.length) h += '<div class="ph">PHẦN II. Câu trắc nghiệm đúng sai. <span>Thí sinh trả lời từ câu 1 đến câu ' + phan.DS.length + '. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</span></div>' + phan.DS.map(function (q, i) { return htmlCau(q, i + 1); }).join('');
       if (phan.TLN.length) h += '<div class="ph">PHẦN III. Câu trắc nghiệm trả lời ngắn. <span>Thí sinh trả lời từ câu 1 đến câu ' + phan.TLN.length + '.</span></div>' + phan.TLN.map(function (q, i) { return htmlCau(q, i + 1); }).join('');
-      if (m.tl && m.tl.length) h += '<div class="ph">PHẦN IV. Tự luận.</div>' + m.tl.map(function (t, i) { return '<div class="cau"><b>Câu ' + (i + 1) + '</b> <i>(' + t.diem + ' điểm)</i>. ' + t.hoi + (t.hinh ? '<div class="hinh"><img src="' + esc(t.hinh) + '" alt=""></div>' : '') + '</div>'; }).join('');
+      if (m.tl && m.tl.length) h += '<div class="ph">PHẦN IV. Tự luận.</div>' + m.tl.map(function (t, i) { return '<div class="cau"><b>Câu ' + (i + 1) + '</b> <i>(' + t.diem + ' điểm)</i>. ' + String(t.hoi || '').replace(/\n/g, '<br>') + (t.hinh ? '<div class="hinh"><img src="' + esc(/^https?:/i.test(t.hinh) ? t.hinh : new URL(t.hinh, location.href).href) + '" alt=""></div>' : '') + '</div>'; }).join('');
       h += '<div class="het">------ HẾT ------</div></div></section>';
       trang += h;
     });

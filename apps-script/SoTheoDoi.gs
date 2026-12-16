@@ -2158,9 +2158,10 @@ function gvDeGiay(d) {
   const ds = docCauHinh().filter(function (c) { return c.giay && (c.ca || c.madot) === ca; })
     .sort(function (a, b) { return a.madot < b.madot ? -1 : 1; });
   if (!ds.length) return {ok: false, msg: 'Khong tim thay de giay ' + ca};
-  const kt = docKienThuc();
+  const kt = docKienThuc(), g = tlGoc(ca);
+  const tl = (g ? g.cau : []).map(function (t) { return {cau: t.cau, hoi: t.hoi, hinh: t.hinh, diem: Number(String(t.diem).replace(',', '.')) || 0}; });
   return {ok: true, ca: ca, tieude: docTieuDe()[ca] || '', ma: ds.map(function (c) {
-    return {madot: c.madot, ten: c.ten, phut: c.phut, thang: c.thang || 'K12', lop: c.lop,
+    return {madot: c.madot, ten: c.ten, phut: c.phut, thang: c.thang || 'K12', lop: c.lop, tl: tl,
       cau: docDe(c.madot).map(function (q) {
         const k = kt[c.madot + '|' + q.cau] || {};
         return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, da: q.da, w: q.w, hinh: q.hinh, goc: q.goc, kt: k.kt || '', md: k.md || ''};
