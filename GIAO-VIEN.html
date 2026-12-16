@@ -1578,7 +1578,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (v.readyState < 2 || !v.videoWidth) { tiep(); return; }
     if (VO.chup) { tiep(); return; }
     var xuLy = function (raw) {
-      var tp = VO.tuTrang && voDocTrang(raw);
+      var tp = voDocTrang(raw);
+      // QR của trang vở A4 (không phải nhãn vở): tự chuyển sang chế độ chụp trang (camera độ phân giải cao) rồi chụp & gắn ảnh
+      if (tp && !VO.tuTrang) { voBao('', '', '📄 Thấy trang vở – đang chuyển sang chế độ chụp trang, giữ yên tờ giấy…'); $('voTuTrang').click(); return true; }
       if (tp) { if (!VO.trangDa[tp.sbd + '|' + tp.trang]) voTuChup(tp); else voBao('trung', '', '📄 Trang ' + tp.trang + ' của em này đã chụp – lật trang khác (hoặc bấm ↻ Chụp lại)'); return true; }
       var s = voDocMa(raw); if (s) voGhi(s); return false;
     };
