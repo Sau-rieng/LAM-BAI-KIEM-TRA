@@ -1019,21 +1019,27 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function ngayNgan(t) { var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
   // Điểm cộng/trừ nhiệm vụ (GV quy định): đúng ≥ 90% số câu trước hết ngày hạn +0.5 · 100% +1 · hết hạn chưa đạt 90% −0.5
-  var LUAT_NV = '⭐ <b>Điểm cộng nhiệm vụ:</b> làm đúng <b>≥ 90%</b> số câu trước hạn được <b>+0.5 điểm</b>, đúng <b>100%</b> được <b>+1 điểm</b>. ⚠ Hết hạn mà chưa đạt 90%: <b>trừ 0.5 điểm</b> (làm bù sau hạn vẫn bị trừ).';
+  function luatNV(n) { var L = n.luat || {}; return { p1: L.p1 || 90, d1: L.d1 != null ? L.d1 : 0.5, p2: L.p2 || 100, d2: L.d2 != null ? L.d2 : 1, tre: L.tre != null ? L.tre : -0.5 }; }
+  function soD(v) { return String(v).replace('-', '−'); }
+  function LUAT_NV(n) {
+    var L = luatNV(n), p2 = L.p2 >= 100 ? '100%' : '≥ ' + L.p2 + '%';
+    return '⭐ <b>Điểm cộng nhiệm vụ:</b> làm đúng <b>≥ ' + L.p1 + '%</b> số câu trước hạn được <b>+' + L.d1 + ' điểm</b>' + (L.p2 > L.p1 || L.d2 !== L.d1 ? ', đúng <b>' + p2 + '</b> được <b>+' + L.d2 + ' điểm</b>' : '') + '.' +
+      (L.tre < 0 ? ' ⚠ Hết hạn mà chưa đạt ' + L.p1 + '%: <b>trừ ' + soD(-L.tre) + ' điểm</b> (làm bù sau hạn vẫn bị trừ).' : '');
+  }
   function diemNV(n) {
-    var can = n.can || 0; if (!can) return null;
+    var can = n.can || 0; if (!can) return null; var L = luatNV(n);
     var hc = 0; if (n.han) { var d = new Date(n.han); d.setHours(23, 59, 59, 999); hc = d.getTime(); }
     var het = hc && Date.now() > hc, p = het && n.ptHan != null ? n.ptHan : Math.floor(Math.min(n.xong, can) / can * 100);
-    var cong = het && n.cong !== undefined ? n.cong : p >= 100 ? 1 : p >= 90 ? 0.5 : het ? -0.5 : null;
-    var thieu90 = Math.max(0, Math.ceil(can * 0.9) - n.xong), thieu100 = Math.max(0, can - n.xong);
-    return { p: p, cong: cong, het: het, thieu90: thieu90, thieu100: thieu100 };
+    var cong = het && n.cong !== undefined ? n.cong : p >= L.p2 ? L.d2 : p >= L.p1 ? L.d1 : het ? (L.tre || null) : null;
+    var thieu90 = Math.max(0, Math.ceil(can * L.p1 / 100) - n.xong), thieu100 = Math.max(0, Math.ceil(can * L.p2 / 100) - n.xong);
+    return { p: p, cong: cong, het: het, thieu90: thieu90, thieu100: p >= L.p2 ? 0 : thieu100, L: L };
   }
   function chuDiemNV(n, dai) {
     var z = diemNV(n); if (!z) return '';
     var s0 = z.cong == null ? '' : z.cong > 0 ? '<b style="color:#1e8e3e">+' + z.cong + ' điểm</b>' : '<b style="color:#c5221f">' + String(z.cong).replace('-', '−') + ' điểm</b>';
-    if (!dai) return z.cong == null ? 'Đúng ' + z.p + '% · cần ≥ 90% để +0.5' : 'Đúng ' + z.p + '% → ' + s0;
+    if (!dai) return z.cong == null ? 'Đúng ' + z.p + '% · cần ≥ ' + z.L.p1 + '% để +' + z.L.d1 : 'Đúng ' + z.p + '% → ' + s0;
     if (z.het) return 'Đã hết hạn: em đạt <b>' + z.p + '%</b> trước hạn → ' + (s0 || '0 điểm') + '.';
-    return 'Hiện em đúng <b>' + z.p + '%</b>' + (z.cong == null ? ': làm đúng thêm <b>' + z.thieu90 + ' câu</b> để được +0.5, chưa xong trước hạn sẽ bị trừ 0.5.' : ' → đang được ' + s0 + (z.thieu100 ? '. Đúng thêm <b>' + z.thieu100 + ' câu</b> để được +1 điểm.' : '. Tuyệt vời!'));
+    return 'Hiện em đúng <b>' + z.p + '%</b>' + (z.cong == null ? ': làm đúng thêm <b>' + z.thieu90 + ' câu</b> để được +' + z.L.d1 + (z.L.tre < 0 ? ', chưa đạt trước hạn sẽ bị trừ ' + soD(-z.L.tre) + '.' : '.') : ' → đang được ' + s0 + (z.thieu100 && z.L.d2 > z.cong ? '. Đúng thêm <b>' + z.thieu100 + ' câu</b> để được +' + z.L.d2 + ' điểm.' : '. Tuyệt vời!'));
   }
   function theNV(x) {
     var n = x.n, xong = n.xong >= n.can, ktl = n.ktl, tre = !xong && n.han && Date.now() > n.han;
@@ -1057,7 +1063,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function veTTNV(x) {
     var n = x.n;
     $('nvTen').textContent = '🎯 ' + n.ten;
-    $('nvTT').innerHTML = '<div class="nvLuat">' + LUAT_NV + '<div class="nvLuatNay">' + chuDiemNV(n, true) + '</div></div><p class="sub" style="margin:0 0 6px">Lộ trình: <b>① Ôn lý thuyết</b> phần em còn yếu → <b>② Luyện câu tương tự</b> cho mỗi câu sai (Biết 3 · Hiểu 2 · Vận dụng 1) → <b>③ Kiểm tra lại 5 câu</b> (ở nhà hoặc trên iPad ở trường) để xem em tiến bộ chưa.' + (n.han ? ' Hạn: <b>' + ngayNgan(n.han) + '</b>.' : '') + '</p>' +
+    $('nvTT').innerHTML = '<div class="nvLuat">' + LUAT_NV(n) + '<div class="nvLuatNay">' + chuDiemNV(n, true) + '</div></div><p class="sub" style="margin:0 0 6px">Lộ trình: <b>① Ôn lý thuyết</b> phần em còn yếu → <b>② Luyện câu tương tự</b> cho mỗi câu sai (Biết 3 · Hiểu 2 · Vận dụng 1) → <b>③ Kiểm tra lại 5 câu</b> (ở nhà hoặc trên iPad ở trường) để xem em tiến bộ chưa.' + (n.han ? ' Hạn: <b>' + ngayNgan(n.han) + '</b>.' : '') + '</p>' +
       '<div class="nvThanh"><i style="width:' + (n.can ? Math.round(Math.min(n.xong, n.can) / n.can * 100) : 100) + '%"></i></div><p class="sub" style="margin:2px 0 8px">Đã đúng <b>' + Math.min(n.xong, n.can) + '/' + n.can + '</b> câu · ' +
       n.kt.map(function (k) { return (k.lt ? '📘✓ ' : '') + esc(k.kt) + ' ' + k.xong + '/' + k.can; }).join(' · ') + '</p>';
   }
