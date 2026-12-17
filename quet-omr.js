@@ -67,6 +67,14 @@
   function dienTich(q) { var s = 0; for (var i = 0; i < 4; i++) { var a = q[i], b = q[(i + 1) % 4]; s += a.x * b.y - b.x * a.y; } return s / 2; }
   // Sắp 4 điểm theo vòng (quanh tâm)
   function vong(q) { var cx = 0, cy = 0; q.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; }); return q.slice().sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); }); }
+  function hinhPhieu(q) {
+    var d = [0, 1, 2, 3].map(function (i) { var p1 = q[i], p2 = q[(i + 1) % 4]; return Math.hypot(p1.x - p2.x, p1.y - p2.y); });
+    if (Math.min(d[0], d[2]) < Math.max(d[0], d[2]) * 0.72 || Math.min(d[1], d[3]) < Math.max(d[1], d[3]) * 0.72) return false;
+    var c1 = Math.hypot(q[0].x - q[2].x, q[0].y - q[2].y), c2 = Math.hypot(q[1].x - q[3].x, q[1].y - q[3].y);
+    if (Math.min(c1, c2) < Math.max(c1, c2) * 0.8) return false;
+    var tl = ((d[0] + d[2]) / 2) / ((d[1] + d[3]) / 2); if (tl < 1) tl = 1 / tl;
+    return tl >= 1.2 && tl <= 1.8;
+  }
   function do4Goc(ds) {
     if (ds.length < 4) return null;
     var maxN = Math.max.apply(null, ds.map(function (b) { return b.n; }));
@@ -76,7 +84,9 @@
       var q = vong([to[a], to[b], to[c], to[d]]), s = Math.abs(dienTich(q));
       // 4 góc cùng cỡ
       var nn = q.map(function (p) { return p.n; }); if (Math.min.apply(null, nn) < Math.max.apply(null, nn) * 0.4) continue;
-      if (s > S) { S = s; tot = q; }
+      // phải ra hình chữ nhật A4 (cho phép nghiêng/phối cảnh): tránh lấy lẫn góc tờ bên dưới khi phiếu xếp chồng
+      if (s <= S || !hinhPhieu(q)) continue;
+      S = s; tot = q;
     }
     return tot ? { q: tot, to: to } : null;
   }
