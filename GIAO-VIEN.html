@@ -837,6 +837,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
 .tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;align-items:center}.nvNhacBar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}.nnKhung{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:#fafbff}.nnNhom{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.nnNhom label,.nnKhung .snMail{display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0;font-weight:400;width:auto;white-space:nowrap}.nnKhung input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}.nnNhom{flex-direction:column}.nnNd{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}.nnTu{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.nnTu select{font:inherit;padding:3px 6px}.snMail{display:inline-flex;align-items:center;gap:6px;margin:0 auto 0 0;font-size:14px;font-weight:500;cursor:pointer;width:auto;white-space:nowrap}.snMail input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
 .btnXanh{background:var(--xanhDam);color:#fff;min-width:110px}
+#xbToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;width:min(92vw,440px);box-sizing:border-box;background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.25)}#xbToast[hidden]{display:none}#xbToast small{opacity:.8}
 </style>
 </head>
 <body>
@@ -887,7 +888,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <div class="top"><button class="btn2" id="napLai">◀ Các đề</button></div>
   <div class="card">
     <h2>⬆ Xuất bản kho luyện (cho HS tải nhanh)</h2>
-    <p class="sub">Đưa <b>câu luyện bổ sung đã duyệt</b> và <b>các đề đã bật “Làm lại câu sai”</b> (kèm đáp án, lời giải) lên GitHub Pages để học sinh luyện / làm lại / xem lại không phải chờ sổ. Bản gốc lưu Drive: <i>BAI LAM HOC SINH/SAO LUU KHO LUYEN/&lt;ngày&gt;</i>. Không đưa điểm, thông tin học sinh, đề chưa làm hoặc chưa bật làm lại. Bấm lại mỗi khi nạp câu mới hoặc bật/tắt làm lại một đề.</p>
+    <p class="sub">Đưa <b>câu luyện bổ sung đã duyệt</b> và <b>các đề đã bật “Làm lại câu sai”</b> (kèm đáp án, lời giải) lên GitHub Pages để học sinh luyện / làm lại / xem lại không phải chờ sổ. Bản gốc lưu Drive: <i>BAI LAM HOC SINH/SAO LUU KHO LUYEN/&lt;ngày&gt;</i>. Không đưa điểm, thông tin học sinh, đề chưa làm hoặc chưa bật làm lại. <b>Tự động</b> đưa lên mỗi khi bật/tắt làm lại, xem lại một đề hoặc nạp câu luyện; nút này để đưa lên lại khi cần (vd sửa lời giải trong kho).</p>
     <div class="hangNut" style="justify-content:flex-start"><button class="btn" id="xbLuyen">⬆ Xuất bản kho luyện</button></div><div class="sub" id="xbMsg"></div>
   </div>
   <div class="card">
@@ -1116,6 +1117,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return Promise.race([fetch(url, { method: 'POST', body: JSON.stringify(du) }).then(function (r) { return r.json(); }), hetGio]);
   }
   // Dot/kho de dung chung: goi lan luot cac lop den khi co lop tra loi
+  // Tự xuất bản kho luyện lên GitHub (đề bật làm lại + câu luyện đã duyệt) sau khi đổi làm lại/xem lại/trạng thái hoặc nạp câu luyện
+  var XB = { hen: 0, dang: false, lai: false };
+  function baoXB(html, giu) {
+    var t = document.getElementById('xbToast');
+    if (!t) { t = document.createElement('div'); t.id = 'xbToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.innerHTML = html; t.hidden = false; clearTimeout(t._h); if (!giu) t._h = setTimeout(function () { t.hidden = true; }, 6000);
+  }
+  function tuXuatBan() {
+    clearTimeout(XB.hen);
+    XB.hen = setTimeout(function () {
+      if (XB.dang) { XB.lai = true; return; }
+      XB.dang = true; baoXB('⬆ Đang đưa kho luyện lên cho học sinh…', true);
+      goiBatKy({ action: 'gv_xb_luyen', ma: MA }).then(function (r) {
+        if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'sổ chưa dán SoTheoDoi.gs mới' : r.msg || 'lỗi');
+        baoXB('✓ Đã đưa lên cho HS: ' + r.soDe + ' đề bật làm lại · ' + r.soLuyen + ' câu luyện' + (r.bo && r.bo.length ? ' · gỡ ' + r.bo.length + ' đề' : '') + '<br><small>HS tải lại trang sau 1–2 phút là có bản mới.</small>');
+      }).catch(function (e) { baoXB('✗ Chưa đưa lên được: ' + esc(e.message) + '<br><small>Vào Nạp đề → ⬆ Xuất bản kho luyện để thử lại.</small>'); })
+        .then(function () { XB.dang = false; if (XB.lai) { XB.lai = false; tuXuatBan(); } });
+    }, 1500);
+  }
   function goiBatKy(du, i) {
     i = i || 0;
     if (i >= DS.length) return Promise.reject(new Error('Không kết nối được sổ theo dõi nào.'));
@@ -2257,6 +2277,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         goiBatKy({ action: 'gv_dat', ma: MA, madot: d.madot, truong: du.truong, giatri: du.giatri }).then(function (j) {
           if (!j.ok) { alertLoi(el, j.msg); return; }
           DOT = j.dot; if (j.solamlai) SO_LL = j.solamlai; if (j.nvdiem) NVD = j.nvdiem; if (j.bayGio) LECH = j.bayGio - Date.now(); sau();
+          if (du.truong === 'lamlai' || ((du.truong === 'xemlai' || du.truong === 'trangthai') && d.lamlai)) tuXuatBan();
         }).catch(function (e) { alertLoi(el, e.message); });
       };
     });
@@ -2796,7 +2817,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (moi && !confirm('Bật làm lại câu sai cho đề này?\nKhi xem lại bài, mỗi câu sai HS phải làm lại đúng: Biết ' + SO_LL.biet + ' lần · Hiểu ' + SO_LL.hieu + ' lần · mức khác ' + SO_LL.khac + ' lần, và chép vở đủ số lần.')) return;
         bt.disabled = true; bt.textContent = 'Đang lưu…';
         g.reduce(function (p, x) { return p.then(function () { return goiBatKy({ action: 'gv_dat', ma: MA, madot: x.madot, truong: 'lamlai', giatri: moi }).then(function (j) { if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới' : j.msg || 'lỗi'); }); }); }, Promise.resolve())
-          .then(function () { g.forEach(function (x) { x.lamlai = moi; }); veDot(); })
+          .then(function () { g.forEach(function (x) { x.lamlai = moi; }); veDot(); tuXuatBan(); })
           .catch(function (e) { bt.disabled = false; alert('Chưa lưu được: ' + e.message); veDot(); });
       };
       ganNVKhoi(el.querySelector('.nvKhoi'), d, veDot);
@@ -2805,7 +2826,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (moi && !confirm('Cho học sinh xem lại bài đề giấy này (ảnh phiếu đã chấm, đáp án, lời giải)?\nNên bật khi các lớp đã thi xong.')) return;
         bt.disabled = true; bt.textContent = 'Đang lưu…';
         g.reduce(function (p, x) { return p.then(function () { return goiBatKy({ action: 'gv_dat', ma: MA, madot: x.madot, truong: 'xemlai', giatri: moi }).then(function (j) { if (!j.ok) throw new Error(j.msg || 'lỗi'); }); }); }, Promise.resolve())
-          .then(function () { g.forEach(function (x) { x.xemlai = moi; }); veDot(); })
+          .then(function () { g.forEach(function (x) { x.xemlai = moi; }); veDot(); if (d.lamlai) tuXuatBan(); })
           .catch(function (e) { bt.disabled = false; alert('Chưa lưu được: ' + e.message); veDot(); });
       };
 
@@ -9190,7 +9211,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         var b = this; b.disabled = true; cq.querySelector('.lttTT').textContent = 'Đang nạp…';
         goiBatKy({ action: 'gv_nap_ltt', ma: MA, rows: NAP.ltt }).then(function (j) {
           if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') ? 'Sổ theo dõi chưa cập nhật bản mới (dán SoTheoDoi.gs mới).' : j.msg || 'lỗi');
-          cq.querySelector('.lttTT').textContent = '✓ Đã nạp: ' + j.moi + ' câu mới, ' + j.sua + ' câu cập nhật' + (j.bo ? ', bỏ ' + j.bo + ' câu sai định dạng' : ''); NAP.ltt = [];
+          cq.querySelector('.lttTT').textContent = '✓ Đã nạp: ' + j.moi + ' câu mới, ' + j.sua + ' câu cập nhật' + (j.bo ? ', bỏ ' + j.bo + ' câu sai định dạng' : ''); NAP.ltt = []; tuXuatBan();
         }).catch(function (e) { b.disabled = false; cq.querySelector('.lttTT').textContent = 'Chưa nạp được: ' + e.message; });
       };
     }
