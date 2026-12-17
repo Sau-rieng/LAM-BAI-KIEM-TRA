@@ -62,20 +62,25 @@
       ds.push({ x: sx / n, y: sy / n, n: n, bw: bw, bh: bh, dac: n / (bw * bh), canh: Math.sqrt(n) });
     }
     var nho = Math.min(w, h) * 0.006, lon = Math.min(w, h) * 0.08;
-    return ds.filter(function (b) { return b.canh >= nho && b.canh <= lon && b.dac > 0.8 && b.bw / b.bh > 0.55 && b.bw / b.bh < 1.8; });
+    return ds.filter(function (b) { return b.canh >= nho && b.canh <= lon && b.dac > 0.7 && b.bw / b.bh > 0.55 && b.bw / b.bh < 1.8; });
   }
   function dienTich(q) { var s = 0; for (var i = 0; i < 4; i++) { var a = q[i], b = q[(i + 1) % 4]; s += a.x * b.y - b.x * a.y; } return s / 2; }
   // Sắp 4 điểm theo vòng (quanh tâm)
   function vong(q) { var cx = 0, cy = 0; q.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; }); return q.slice().sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); }); }
-  function hinhPhieu(q) {
+  function hinhPhieu(q, rong) {   // rong: nới cho ảnh chụp nghiêng nhiều (đọc từ file)
     var d = [0, 1, 2, 3].map(function (i) { var p1 = q[i], p2 = q[(i + 1) % 4]; return Math.hypot(p1.x - p2.x, p1.y - p2.y); });
     if (Math.min(d[0], d[2]) < Math.max(d[0], d[2]) * 0.72 || Math.min(d[1], d[3]) < Math.max(d[1], d[3]) * 0.72) return false;
     var c1 = Math.hypot(q[0].x - q[2].x, q[0].y - q[2].y), c2 = Math.hypot(q[1].x - q[3].x, q[1].y - q[3].y);
     if (Math.min(c1, c2) < Math.max(c1, c2) * 0.8) return false;
+    // 4 góc gần vuông (cầm máy gần như song song mặt giấy): |cos| < 0.25 ≈ 75°–105°
+    for (var i = 0; i < 4; i++) {
+      var o = q[i], u = q[(i + 1) % 4], w = q[(i + 3) % 4], ax = u.x - o.x, ay = u.y - o.y, bx = w.x - o.x, by = w.y - o.y;
+      if (Math.abs(ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1) > (rong ? 0.42 : 0.25)) return false;
+    }
     var tl = ((d[0] + d[2]) / 2) / ((d[1] + d[3]) / 2); if (tl < 1) tl = 1 / tl;
-    return tl >= 1.2 && tl <= 1.8;
+    return rong ? tl >= 1.28 && tl <= 1.7 : tl >= 1.33 && tl <= 1.62;
   }
-  function do4Goc(ds) {
+  function do4Goc(ds, rong, chat) {
     if (ds.length < 4) return null;
     var maxN = Math.max.apply(null, ds.map(function (b) { return b.n; }));
     var to = ds.filter(function (b) { return b.n >= maxN * 0.35; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
@@ -85,9 +90,10 @@
       // 4 góc cùng cỡ
       var nn = q.map(function (p) { return p.n; }); if (Math.min.apply(null, nn) < Math.max.apply(null, nn) * 0.4) continue;
       // phải ra hình chữ nhật A4 (cho phép nghiêng/phối cảnh): tránh lấy lẫn góc tờ bên dưới khi phiếu xếp chồng
-      if (s <= S || !hinhPhieu(q)) continue;
+      if (s <= S || !hinhPhieu(q, rong)) continue;
       S = s; tot = q;
     }
+    if (!tot && !rong && !chat) return do4Goc(ds, true);   // camera trực tiếp dùng timGoc (chặt); đọc ảnh thì nới dần
     return tot ? { q: tot, to: to } : null;
   }
   // Ô vuông nhỏ đã in (tọa độ mm) – dùng chọn chiều phiếu và chỉnh phối cảnh
@@ -113,7 +119,7 @@
     var MOC_ = sau ? P.mocSau : MOC, PHU = sau ? [P.vachSau] : P.neoPhu;
     if (sau && !MOC_) return { ok: false, loi: 'Mẫu phiếu chưa có mặt sau' };
     // dùng lại kết quả tìm góc khi đọc cả mặt sau lẫn mặt trước trên cùng 1 ảnh
-    if (!a._I) { a._I = tichPhan(a); a._g4 = do4Goc(timKhoiDen(a, a._I)); }
+    if (!a._I) { a._I = tichPhan(a); a._g4 = do4Goc(timKhoiDen(a, a._I), false, !!a.chat); }
     var I = a._I, g4 = a._g4;
     if (!g4) return { ok: false, loi: 'Không thấy đủ 4 ô vuông đen ở góc phiếu. Chụp lại cho thấy trọn tờ phiếu.' };
     var q = g4.q, tot = null;
@@ -241,11 +247,11 @@
   }
   // Xem nhanh khung hình camera: có đủ 4 ô vuông góc chưa (để tự chụp)
   function timGoc(a) {
-    var I = tichPhan(a), g = do4Goc(timKhoiDen(a, I)); if (!g) return null; var q = g.q, S = Math.abs(dienTich(q));
+    var I = tichPhan(a), g = do4Goc(timKhoiDen(a, I), false, true); if (!g) return null; var q = g.q, S = Math.abs(dienTich(q));
     // 4 góc phiếu: cạnh dài / cạnh ngắn ≈ 188/275 → tỉ lệ 1.46 (cho phép nghiêng)
     var d = [0, 1, 2, 3].map(function (i) { var p1 = q[i], p2 = q[(i + 1) % 4]; return Math.hypot(p1.x - p2.x, p1.y - p2.y); });
     var tl = ((d[0] + d[2]) / 2) / ((d[1] + d[3]) / 2); if (tl < 1) tl = 1 / tl;
-    if (tl < 1.2 || tl > 1.8) return null;
+    if (tl < 1.33 || tl > 1.62) return null;
     return { q: q.map(function (p) { return [p.x, p.y]; }), tile: S / (a.w * a.h) };
   }
   window.OMR = { doc: function (a) { return doc(a, false); }, docSau: function (a) { return doc(a, true); }, tuCanvas: tuCanvas, timGoc: timGoc, ap: ap, homo: homo };

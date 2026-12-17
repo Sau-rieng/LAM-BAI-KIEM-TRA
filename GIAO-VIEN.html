@@ -3002,30 +3002,44 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     cv.width = Math.round(v.videoWidth * s); cv.height = Math.round(v.videoHeight * s); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
     var a = OMR.tuCanvas(cv, 640), g = OMR.timGoc(a), ve = $('qVe'), x = ve.getContext('2d');
     ve.width = cv.width; ve.height = cv.height; x.clearRect(0, 0, ve.width, ve.height);
-    var du = g && g.tile > 0.18, bay0 = Date.now();
-    // Chống chập chờn: lỡ mất 4 góc < 0.8 giây (tay rung, lóa) thì coi như vẫn thấy phiếu, không đếm lại từ đầu
-    if (du) CAM.thay = bay0;
-    else if (Q.trangThai !== 'doiTo' && CAM.q && CAM.thay && bay0 - CAM.thay < 800) { g = { q: CAM.q, tile: 1, giu: 1 }; du = true; }
-    if (du) { x.strokeStyle = '#1e8e3e'; x.lineWidth = 4; x.beginPath(); g.q.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); x.closePath(); x.stroke(); }
-    var bay = Date.now();
+    var du = g && g.tile > 0.18, bay = Date.now();
+    // Lịch sử các lần thấy 4 góc (chống nhảy/rung): khung xanh vẽ theo vị trí làm mượt, lỡ mất góc vài khung không sao
+    CAM.ls = (CAM.ls || []).filter(function (e) { return bay - e.t < QC.cho * 1000 + 600; });
+    CAM.ls.push({ t: bay, q: du ? g.q : null });
+    var hit = CAM.ls.filter(function (e) { return e.q; }), cuoi = hit.length ? hit[hit.length - 1] : null;
+    var gan = cuoi && bay - cuoi.t < 1200;
+    if (du) CAM.qs = CAM.qs ? CAM.qs.map(function (p, i) { return [p[0] * 0.5 + g.q[i][0] * 0.5, p[1] * 0.5 + g.q[i][1] * 0.5]; }) : g.q;
+    else if (!gan) CAM.qs = null;
+    if (CAM.qs && Q.trangThai !== 'doiTo') { x.strokeStyle = du ? '#1e8e3e' : 'rgba(30,142,62,.55)'; x.lineWidth = 4; x.beginPath(); CAM.qs.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); x.closePath(); x.stroke(); }
+    else if (du) { x.strokeStyle = '#1e8e3e'; x.lineWidth = 4; x.beginPath(); g.q.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); x.closePath(); x.stroke(); }
     if (Q.trangThai === 'doiTo') {   // vừa chụp xong: chờ đổi tờ – mất 4 góc một lúc HOẶC phần tô khác tờ vừa chụp (phiếu xếp chồng)
       var doi = false;
       if (!du) { if (!Q.mat) Q.mat = bay; if (bay - Q.mat > 600) doi = true; Q.khac = 0; }
       else { Q.mat = 0; var k = khacTo(v, g.q, cv.width / v.videoWidth); Q.khac = k >= 2 ? (Q.khac || 0) + 1 : 0; if (Q.khac >= 2) doi = true; }
-      if (doi) { Q.trangThai = 'tim'; Q.mat = 0; Q.khac = 0; CAM.batDau = 0; CAM.q = null; }
+      if (doi) { Q.trangThai = 'tim'; Q.mat = 0; Q.khac = 0; CAM.ls = []; CAM.qs = null; $('qTT').textContent = 'Đã thấy tờ mới…'; return; }
       else { $('qTT').textContent = 'Lật sang tờ phiếu tiếp theo…'; return; }
     }
-    if (!du) { CAM.batDau = 0; CAM.q = null; $('qTT').textContent = g ? 'Đưa máy gần hơn: phiếu cần chiếm gần hết khung hình' : 'Đưa camera vào tờ phiếu: cần thấy đủ 4 ô vuông đen ở 4 góc'; return; }
-    // Phiếu phải đứng yên: 4 góc lệch < 6% so với lúc bắt đầu đếm (neo), rồi đếm ngược QC.cho giây
-    var neo = CAM.neo && CAM.batDau ? CAM.neo : null;
-    var lech = neo ? Math.max.apply(null, g.q.map(function (p, i) { return Math.hypot(p[0] - neo[i][0], p[1] - neo[i][1]); })) / cv.width : 1;
-    CAM.q = g.q;
-    if (lech > 0.06 || !CAM.batDau) { CAM.batDau = bay; CAM.neo = g.q; }
-    var con = QC.cho - (bay - CAM.batDau) / 1000;
-    if (con > 0) { $('qTT').innerHTML = 'Giữ yên… tự chụp sau <b>' + Math.ceil(con) + '</b> giây'; return; }
-    CAM.batDau = 0; CAM.neo = null; CAM.thay = 0; CAM.q = null; Q.trangThai = 'doc'; $('qTT').textContent = 'Đang đọc phiếu…';
-    var full = document.createElement('canvas'); full.width = v.videoWidth; full.height = v.videoHeight; full.getContext('2d').drawImage(v, 0, 0);
-    setTimeout(function () { xuLyAnh(full); }, 30);
+    if (!gan) { CAM.ls = []; $('qTT').textContent = g ? 'Đưa máy gần hơn: phiếu cần chiếm gần hết khung hình' : 'Đưa camera vào tờ phiếu: cần thấy đủ 4 ô vuông đen ở 4 góc'; return; }
+    // Chỉ giữ chuỗi lần thấy gần vị trí mới nhất (lệch < 7% bề ngang); phiếu dời chỗ hẳn thì đếm lại
+    var lech = function (a, b) { return Math.max.apply(null, a.map(function (p, i) { return Math.hypot(p[0] - b[i][0], p[1] - b[i][1]); })) / cv.width; };
+    var dau = CAM.ls.length - 1;
+    while (dau > 0 && (!CAM.ls[dau - 1].q || lech(CAM.ls[dau - 1].q, cuoi.q) < 0.07)) dau--;
+    while (dau < CAM.ls.length && !CAM.ls[dau].q) dau++;
+    var chuoi = CAM.ls.slice(dau), soThay = chuoi.filter(function (e) { return e.q; }).length;
+    var du_t = chuoi.length ? bay - chuoi[0].t : 0, can = CAM.nhanh && bay - CAM.nhanh < 6000 ? 600 : QC.cho * 1000;   // vừa đọc hỏng: thử lại nhanh
+    // Đủ giờ + thấy góc ≥ 1/2 số khung + khung hiện tại thấy góc → chụp
+    if (du_t < can || soThay < chuoi.length * 0.5 || !du) { $('qTT').innerHTML = 'Giữ yên… tự chụp sau <b>' + Math.max(1, Math.ceil((can - du_t) / 1000)) + '</b> giây'; return; }
+    CAM.ls = []; CAM.qs = null; Q.trangThai = 'doc'; $('qTT').textContent = 'Đang chụp…';
+    // Chụp 3 khung cách nhau 150 ms, lấy khung nét nhất (tránh ảnh nhòe do rung tay)
+    var khung = [], chup = function () {
+      var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); khung.push(c);
+      if (khung.length < 3) { setTimeout(chup, 150); return; }
+      var tot = khung[0];
+      try { if (typeof voDoNet === 'function') { var bd = -1; khung.forEach(function (k2) { var n2 = voDoNet(k2); if (n2 > bd) { bd = n2; tot = k2; } }); } } catch (e) {}
+      $('qTT').textContent = 'Đang đọc phiếu…';
+      setTimeout(function () { xuLyAnh(tot); }, 20);
+    };
+    chup();
   }
   // ---- Mặt sau (tự luận): quét mặt trước xong → lật tờ → bấm 📷 → ảnh ghép vào bài em đó → AI chấm nháp (GV duyệt ở ✍ Chấm tự luận) ----
   function moMatSau(sbd) {
@@ -3121,10 +3135,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function xuLyAnh(canvas, tuFile) {
     var t0 = Date.now(), a = OMR.tuCanvas(canvas, 1800);
+    if (!tuFile) a.chat = true;   // ảnh từ camera: chỉ nhận 4 góc đúng hình phiếu A4 (không nới)
     // Mặt sau (phiếu tự luận có ô tô SBD): đọc SBD → ghép vào bài tự luận đúng em
     if (OMR.docSau && Q.cheDo !== 'cham') { var rs = OMR.docSau(a); if (rs.ok) { xuLySau(rs, a); return; } }
     var r = OMR.doc(a);
-    if (!r.ok) { Q.trangThai = 'tim'; $('qTT').textContent = r.loi; bip(false); if (tuFile) $('qXet').innerHTML = '<div class="card loi">Ảnh không đọc được: ' + esc(r.loi) + '</div>'; return; }
+    if (!r.ok) { Q.trangThai = 'tim'; $('qTT').textContent = r.loi + (tuFile ? '' : ' – đang thử lại…'); if (tuFile) bip(false); else CAM.nhanh = Date.now(); if (tuFile) $('qXet').innerHTML = '<div class="card loi">Ảnh không đọc được: ' + esc(r.loi) + '</div>'; return; }
     if (!tuFile) ghiVanTay(canvas, r, a.s);
     if (Q.cheDo === 'may') { luuMay(r, a); return; }
     var x = xetPhieu(r);
