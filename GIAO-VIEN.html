@@ -2396,8 +2396,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   var NHOM_NV = { chua: 'Chưa làm', dang: 'Đang làm chưa xong', ktl: 'Xong câu, chưa KT lại' };
   function ngayNgan(t) { if (!t) return ''; var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }
-  function tomNhac(nh) { return nh ? '🔁 Tự nhắc: mỗi ' + nh.n + ' ngày lúc ~18h' + (nh.mail ? ' · kèm Gmail' : '') + (nh.last ? ' · lần gần nhất ' + ngayNgan(nh.last) : '') : '🔁 Tự nhắc: đang tắt'; }
-  // Nhắc hàng loạt em chưa xong nhiệm vụ (tin trong app + Gmail) và tự nhắc mỗi N ngày đến hạn
+  function tomNhac(nh) { return nh ? '🔁 Tự nhắc: mỗi ' + nh.n + ' ngày lúc ~18h' + (nh.last ? ' · lần gần nhất ' + ngayNgan(nh.last) : '') : '🔁 Tự nhắc: đang tắt'; }
+  // Nhắc hàng loạt em chưa xong nhiệm vụ (tin trong app) và tự nhắc mỗi N ngày đến hạn
   function veNhacNV(el, X) {
     var nh = X.j.nhac, tong = X.G.chua.length + X.G.dang.length + X.G.ktl.length;
     el.innerHTML = '<div class="nvNhacBar"><button type="button" class="btn2 nho nnMo">✉ Nhắc các em chưa xong (' + tong + ')</button><span class="sub nnTom">' + tomNhac(nh) + '</span></div><div class="nnKhung" hidden></div>';
@@ -2407,9 +2407,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var macDinh = '🔔 Nhắc nhiệm vụ: em chưa hoàn thành nhiệm vụ luyện tập bài "' + X.ten + '"' + (X.han ? ' (hạn ' + ngayNgan(X.han) + ')' : '') + '. Em mở app → Nhiệm vụ luyện tập để làm cho xong nhé!';
       var chon = nh && nh.nhom ? nh.nhom : ['chua', 'dang', 'ktl'];
       kh.innerHTML = '<div class="sub"><b>Nhắc nhóm:</b></div><div class="nnNhom">' + Object.keys(NHOM_NV).map(function (g) { return '<label><input type="checkbox" value="' + g + '"' + (chon.indexOf(g) >= 0 ? ' checked' : '') + '> ' + NHOM_NV[g] + ' <b>(' + X.G[g].length + ')</b></label>'; }).join('') + '</div>' +
-        '<textarea class="nnNd" rows="4" maxlength="1000"></textarea><div class="tinNut"><label class="snMail"><input type="checkbox" class="nnMail"' + (!nh || nh.mail ? ' checked' : '') + '> 📧 Kèm Gmail</label><button type="button" class="btnXanh nnGui">Gửi</button></div>' +
+        '<textarea class="nnNd" rows="4" maxlength="1000"></textarea><div class="tinNut"><button type="button" class="btnXanh nnGui">Gửi</button></div>' +
         '<div class="nnTu"><b>🔁 Tự nhắc đến hạn:</b> <select class="nnN"><option value="0">Tắt</option>' + [1, 2, 3, 5, 7].map(function (n) { return '<option value="' + n + '"' + (nh && nh.n === n ? ' selected' : '') + '>Mỗi ' + n + ' ngày</option>'; }).join('') + '</select> <button type="button" class="btn2 nho nnLuu">Lưu tự nhắc</button>' +
-        '<div class="sub">Sổ tự gửi khoảng 18h cho các nhóm đã tích, dùng nội dung ở trên và ô Gmail. Em xong rồi thì thôi nhắc; quá hạn hoặc tắt nhiệm vụ thì tự dừng.</div></div><div class="sub nnMsg" style="font-weight:600;margin-top:6px"></div>';
+        '<div class="sub">Sổ tự gửi tin trong app khoảng 18h cho các nhóm đã tích, dùng nội dung ở trên. Em xong rồi thì thôi nhắc; quá hạn hoặc tắt nhiệm vụ thì tự dừng.</div></div><div class="sub nnMsg" style="font-weight:600;margin-top:6px"></div>';
       kh.hidden = false;
       var nd = kh.querySelector('.nnNd'); nd.value = nh && nh.nd ? nh.nd : macDinh;
       var nhom = function () { return [].filter.call(kh.querySelectorAll('.nnNhom input'), function (c) { return c.checked; }).map(function (c) { return c.value; }); };
@@ -2418,9 +2418,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       [].forEach.call(kh.querySelectorAll('.nnNhom input'), function (c) { c.onchange = dem; }); dem();
       var msg = kh.querySelector('.nnMsg');
       kh.querySelector('.nnGui').onclick = function () {
-        var ds = dsChon(), t = nd.value.trim(), b = this, mail = kh.querySelector('.nnMail').checked;
+        var ds = dsChon(), t = nd.value.trim(), b = this, mail = false;
         if (!ds.length || !t) { nd.focus(); return; }
-        if (!confirm('Gửi tin nhắc cho ' + ds.length + ' em lớp ' + X.l.ten + (mail ? ' (kèm Gmail)' : '') + '?')) return;
+        if (!confirm('Gửi tin nhắc cho ' + ds.length + ' em lớp ' + X.l.ten + '?')) return;
         b.disabled = true; b.textContent = 'Đang gửi…'; msg.textContent = '';
         goi(X.l.url, { action: 'gv_tin_nhieu', ma: MA, ds: ds, noidung: t, nhom: 'N' + Date.now().toString(36), mail: mail }).then(function (r) {
           if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
@@ -2432,7 +2432,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         var b = this, n = +kh.querySelector('.nnN').value, t = nd.value.trim();
         if (n && !nhom().length) { msg.textContent = 'Tích ít nhất 1 nhóm cần nhắc.'; return; }
         b.disabled = true; msg.textContent = 'Đang lưu…';
-        goi(X.l.url, { action: 'gv_nv_nhac', ma: MA, ca: X.k, n: n, mail: kh.querySelector('.nnMail').checked, nhom: nhom(), nd: t === macDinh ? '' : t }).then(function (r) {
+        goi(X.l.url, { action: 'gv_nv_nhac', ma: MA, ca: X.k, n: n, mail: false, nhom: nhom(), nd: t === macDinh ? '' : t }).then(function (r) {
           b.disabled = false;
           if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
           X.j.nhac = r.nhac; nh = r.nhac; el.querySelector('.nnTom').textContent = tomNhac(nh);
@@ -8677,7 +8677,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<select id="snNhanh"><option value="">⚡ Tích nhanh theo tình trạng…</option><option value="do">🔴 Báo động: TB &lt; 5 hoặc bài gần nhất ≤ 3.5</option><option value="docam">🔴🟠 Cần chú ý (đỏ + cam)</option><option value="chuanop">📝 Chưa nộp bài kiểm tra gần nhất</option><option value="kn">📒 KN / thiếu bài vở lần nộp gần nhất</option><option value="nv">🎯 Chưa xong nhiệm vụ luyện tập (còn hạn)</option></select></div>' +
       '<input type="search" id="snTim" placeholder="🔍 Tìm tên hoặc SBD…" style="margin:4px 0"><div class="snDs" id="snDs"><div class="sub">Chọn lớp ở trên.</div></div><div class="sub" id="snDem"></div>' +
       '<div class="sub"><b>3. Nội dung</b></div><textarea id="snNd" rows="4" maxlength="3000" placeholder="Nội dung tin nhắn…"></textarea>' +
-      '<div class="tinXem" id="snXem" hidden></div><div class="tinNut"><label class="snMail" title="Em nào đã có email trong sổ sẽ nhận thêm thư Gmail – điện thoại báo ngay khi có mạng"><input type="checkbox" id="snMail"> 📧 Kèm Gmail</label><button type="button" class="btn2" id="snAnh" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
+      '<div class="tinXem" id="snXem" hidden></div><div class="tinNut"><button type="button" class="btn2" id="snAnh" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btnXanh" id="snGui">Gửi</button></div><div class="sub" id="snMsg" style="margin-top:6px;font-weight:600"></div>';
     var dem = function () { var n = Object.keys(SN.chon).length; $('snDem').textContent = n ? 'Đã chọn ' + n + ' em' : 'Chưa chọn em nào'; $('snGui').textContent = n > 1 ? 'Gửi cho ' + n + ' em' : 'Gửi'; };
     var veDs = function () {
       var o = $('snDs'); if (!o) return;
@@ -8745,7 +8745,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (!nd && !snAnh) { $('snNd').focus(); return; }
       if (ks.length > 1 && !confirm('Gửi tin này cho ' + ks.length + ' em?')) return;
       b.disabled = true; b.textContent = 'Đang gửi…';
-      var mail = $('snMail').checked;
+      var mail = false;
       if (ks.length === 1 && !mail) {
         var p = ks[0].split('|'), l1 = lopTheoTen(p[0]);
         var du1 = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (snAnh) du1.anh = snAnh;

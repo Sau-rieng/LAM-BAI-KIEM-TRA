@@ -4563,7 +4563,7 @@ function gvTinNhieu(d) {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }
-  return {ok: true, so: ds.length, mail: d.mail ? guiMailTin(ds, ten, nd, !!anh) : null};
+  return {ok: true, so: ds.length, mail: null};   // GV chon: chi nhan trong app, khong gui Gmail (tranh day muc Da gui)
 }
 const LINK_HS = 'https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/XEM-LAI.html';
 // Bao tin qua Gmail cho em da co email trong so (Gmail tren may em tu hien thong bao khi co mang)
