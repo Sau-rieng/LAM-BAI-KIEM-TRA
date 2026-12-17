@@ -2788,13 +2788,16 @@ function viTriGhe(sd, mahs) {
   for (let d = 0; d < p[0]; d++) x += choDay(sd, d);
   return {x: x + p[2], h: p[1]};
 }
-// Chi so ma de theo ghe: 2 ma -> ban co; 3 ma -> lech 2; >=4 -> moi o 2x2 du 4 ma (canh, truoc, sau, cheo deu khac)
+// Chi so ma de theo ghe: 2 ma -> ban co; 3 ma -> lech 2; 4 hoac 8 ma -> moi o 2x2 du 4 ma (canh, truoc, sau, cheo deu khac);
+// 5-7 ma va tu 9 ma tro len (ngan hang nhieu ma, vd so cau gap 3 si so) -> (x + 3h) mod n: canh lech 1, truoc/sau lech 3,
+// cheo lech 2 hoac 4, nen voi n >= 5 khong em ke ben nao trung ma; cac em cung ma ngoi cach xa nhau
 function chiSoDe(v, n, mahs) {
   if (n <= 1) return 0;
   if (!v) { let s = 0; String(mahs).split('').forEach(function (ch) { s = (s * 31 + ch.charCodeAt(0)) % 9973; }); return s % n; }
   if (n === 2) return (v.x + v.h) % 2;
   if (n === 3) return (v.x + 2 * v.h) % 3;
-  return ((v.x % 2) + 2 * (v.h % 2) + 4 * ((Math.floor(v.x / 2) + Math.floor(v.h / 2)) % 2)) % n;
+  if (n === 4 || n === 8) return ((v.x % 2) + 2 * (v.h % 2) + 4 * ((Math.floor(v.x / 2) + Math.floor(v.h / 2)) % 2)) % n;
+  return (v.x + 3 * v.h) % n;
 }
 function thanhVienCa(c) {
   if (!c || !c.ca) return c ? [c] : [];
