@@ -1087,6 +1087,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="doc-excel.js"></script>
 <script src="phieu-omr.js"></script>
 <script src="quet-omr.js"></script>
+<script src="sua-bai.js"></script>
 <script src="danh-dau.js"></script>
 <script src="hinh/giao-dien/bieu-tuong.js"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('abTinIc');if(e&&window.BT)e.innerHTML=BT.chuong;});</script>
@@ -4780,7 +4781,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var h = '<div class="ctChamHop"><div class="ptNut" style="margin-top:4px"><label class="btn2 ctChup">📷 ' + (t && t.anh ? 'Chụp lại' : 'Chụp') + ' / chọn ảnh bài tự luận<input type="file" accept="image/*" hidden></label>' +
         (t && t.anh ? (t.duyet ? '<span class="sub">✓ Đã duyệt · sửa tích rồi bấm Duyệt để lưu lại</span>' : '<button class="btn2" id="ctAIEm">🤖 ' + (t.nhap ? 'AI chấm lại' : 'AI chấm nháp') + '</button>') : '<span class="sub">Chưa có ảnh mặt sau.</span>') + '</div>' +
         (laNhap ? '<div class="ptCanh">🤖 AI đã chấm nháp (đã tích sẵn). Thầy/cô so với ảnh, sửa nếu cần rồi bấm <b>✓ Duyệt</b>. Chưa duyệt thì chưa cộng điểm, học sinh chưa thấy.</div>' : '') +
-        '<img class="ctAnh" alt="Ảnh bài tự luận" hidden>';
+        '<img class="ctAnh" alt="Ảnh bài tự luận" hidden><div class="ctSuaO" hidden><button type="button" class="btn2" id="ctSua">✏ Sửa bài trên ảnh</button> <span class="sub ctSuaTT"></span></div>';
       CT.cau.forEach(function (q) {
         var x = nguon[q.cau] || {}, dat = x.dat || [], ly = x.lydo || [], dB = x.dB || null;
         h += '<div class="ctCau"><div class="ctCauDau"><b>Câu ' + esc(q.cau) + '</b> · <span class="ctDiemCau" data-c="' + esc(q.cau) + '"></span>/' + soMT(q.diem) + '</div>' + ((CT.rb[q.cau] || {}).buoc || []).map(function (b, i) {
@@ -4820,15 +4821,32 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         }).catch(function (e) { $('ctTT').textContent = 'Chưa lưu được ảnh: ' + loiSo(e); });
       };
       var im0 = box.querySelector('.ctAnh'); ganChuyen(box, ma);
+      // ✏ Sửa bài trên ảnh: lớp dấu riêng (bút, ✓/✗, ghi chú, dạ quang) + dấu AI khoanh lỗi (GV xóa nếu AI sai)
+      var suaTT = function () {
+        var o = box.querySelector('.ctSuaO'); if (!o) return; o.hidden = !(CT.anhCo && CT.anhMa === ma);
+        var n = (CT.dd || []).length, ai = (CT.dd || []).filter(function (x) { return x.k === 'ai'; }).length;
+        o.querySelector('.ctSuaTT').textContent = !n ? 'chưa có dấu sửa' : n + ' dấu' + (ai ? ' (🤖 ' + ai + ' dấu AI khoanh lỗi)' : '') + (CT.ddGV ? ' · HS đã thấy' : ' · chưa lưu – HS chưa thấy');
+      };
+      var napDD = function () {
+        if (CT.ddMa === ma) { suaTT(); return; }
+        goi(CT.lop.url, { action: 'gv_tl_dd', ma: MA, ca: ca, mahs: ma, lay: 1 }).then(function (r) { if (r.ok && CT.em === ma) { CT.dd = r.dd || []; CT.ddGV = r.ddGV; CT.ddMa = ma; suaTT(); } }).catch(function () {});
+      };
       if (t && t.anh) {
-        if (CT.anhCo && CT.anhMa === ma) { im0.src = CT.anhCo; im0.hidden = false; }
-        else goi(CT.lop.url, { action: 'gv_tl_layanh', ma: MA, ca: ca, mahs: ma }).then(function (r) { if (r.ok && CT.em === ma) { CT.anhCo = r.anh; CT.anhMa = ma; im0.src = r.anh; im0.hidden = false; } }).catch(function () {});
+        if (CT.anhCo && CT.anhMa === ma) { im0.src = CT.anhCo; im0.hidden = false; napDD(); }
+        else goi(CT.lop.url, { action: 'gv_tl_layanh', ma: MA, ca: ca, mahs: ma }).then(function (r) { if (r.ok && CT.em === ma) { CT.anhCo = r.anh; CT.anhMa = ma; im0.src = r.anh; im0.hidden = false; if (r.dd) { CT.dd = r.dd; CT.ddGV = r.ddGV; CT.ddMa = ma; } suaTT(); napDD(); } }).catch(function () {});
       }
+      if ($('ctSua')) $('ctSua').onclick = function () {
+        if (!window.SUABAI) { alert('Chưa tải được công cụ sửa bài – tải lại trang (Ctrl+F5).'); return; }
+        SUABAI.moSua({ anh: CT.anhCo, ds: CT.dd || [], tieuDe: 'Sửa bài',
+          luu: function (ds) { return goi(CT.lop.url, { action: 'gv_tl_dd', ma: MA, ca: ca, mahs: ma, ds: ds }).then(function (r) { if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg); CT.dd = ds; CT.ddGV = true; suaTT(); }); },
+          dong: function () { suaTT(); } });
+      };
       im0.onclick = function () { im0.classList.toggle('to'); };
       if ($('ctAIEm')) $('ctAIEm').onclick = function () {
         var b = this; b.disabled = true; b.textContent = '🤖 AI đang đọc bài… (20–60 giây)';
         goiLau(CT.lop.url, { action: 'gv_tl_ai', ma: MA, ca: ca, mahs: ma, lai: 1 }, 120000).then(function (r) {
-          if (!r.ok) throw r; j.tl[ma] = r.tl; veDs();
+          if (!r.ok) throw r; j.tl[ma] = r.tl; CT.ddMa = null; veDs();
+          if (r.soLoi) $('ctTT').textContent = '🤖 AI khoanh ' + r.soLoi + ' chỗ sai trên ảnh – bấm ✏ Sửa bài trên ảnh để xem, xóa dấu AI sai rồi 💾 Lưu.';
           if (r.tu0) $('ctTT').textContent = 'Bài không làm / sai hết → máy tự chấm 0 điểm (đã duyệt, 🔵 chưa xem).';
           if (!r.docDuoc) $('ctTT').textContent = '⚠ AI báo ảnh khó đọc – thầy/cô xem kỹ hoặc chụp lại.';
         }).catch(function (e) { b.disabled = false; b.textContent = '🤖 AI chấm nháp'; $('ctTT').textContent = 'AI chưa chấm được: ' + loiSo(e); });

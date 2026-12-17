@@ -70,7 +70,7 @@ function doPost(e) {
     // GV "Xem như HS" (trang GV mo Xem lai bang SBD em + ma quan ly): chi doc, khong ghi gi vao so cua em
     if (d.gvxem !== undefined && d.action) {
       if (d.action === 'daxem' || d.action === 'xemtn') return json({ok: true, gv: true});
-      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_anhvo', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
+      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_tl_dd', 'hs_anhvo', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
     }
     if (d.loai === 'hoatdong') return json(ghiHoatDong(d));
     if (d.loai === 'nhom') return json(ghiChoiNhom(d));
@@ -89,6 +89,7 @@ function doPost(e) {
       case 'hs_tt_lay': return json(hsTuongTuLay(d));
       case 'hs_tt_nop': return json(hsTuongTuNop(d));
       case 'hs_anhtl': return json(hsAnhTL(d));
+      case 'hs_tl_dd': return json(hsTLDD(d));
       case 'hs_anhvo': return json(hsAnhVo(d));
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
@@ -164,6 +165,7 @@ function doPost(e) {
       case 'gv_tl_luu':
       case 'gv_tl_anh':
       case 'gv_tl_layanh':
+      case 'gv_tl_dd':
       case 'gv_tl_chuyen':
       case 'gv_tl_xoa':
       case 'gv_tl_nen':
@@ -292,6 +294,7 @@ function doPost(e) {
         if (d.action === 'gv_tl_luu') return json(gvTLLuu(d));
         if (d.action === 'gv_tl_ai') return json(gvTLAI(d));
         if (d.action === 'gv_tl_layanh') return json(gvTLLayAnh(d));
+        if (d.action === 'gv_tl_dd') return json(gvTLDD(d));
         if (d.action === 'gv_tl_chuyen') return json(gvTLChuyen(d));
         if (d.action === 'gv_tl_xoa') return json(gvTLXoa(d));
         if (d.action === 'gv_tl_nen') return json(gvTLNen(d));
@@ -2002,7 +2005,63 @@ function gvTLAnh(d) {
 function gvTLLayAnh(d) {
   const x = docTLDiem(String(d.ca || '').trim(), true)[String(d.mahs || '').trim()];
   if (!x || !x.anh) return {ok: false, msg: 'Chua co anh'};
-  return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(x.anh).getBlob().getBytes())};
+  const dd = docDD(String(d.ca || '').trim(), String(d.mahs || '').trim());
+  return {ok: true, anh: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(x.anh).getBlob().getBytes()), dd: dd.ds, ddGV: dd.gv};
+}
+// ---------------------------------------------------------------------
+// Dau sua bai tren anh tu luan: lop rieng (anh goc giu nguyen). Toa do chuan hoa 0..1 theo anh.
+// k: but (net do) | da (da quang) | v (dung) | x (sai) | chu (ghi chu) | ai (AI khoanh loi: x,y,w,h,nd,cau)
+// gv = 1 khi GV da luu (HS moi thay); AI cham lai -> gv = 0 cho den khi GV xem & luu lai
+const TAB_DD = 'DANH DAU TL', HEAD_DD = ['Ca', 'MaHS', 'JSON', 'GV', 'ThoiGian'];
+function chuanDD(ds) {
+  const so = function (v) { const n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 10000) / 10000 : 0; };
+  const chu = function (t, n) { return String(t || '').replace(/[<>]/g, '').slice(0, n || 200); };
+  return (Array.isArray(ds) ? ds : []).slice(0, 400).map(function (o) {
+    o = o || {}; const k = String(o.k);
+    if (k === 'but' || k === 'da') { const p = (Array.isArray(o.p) ? o.p : []).slice(0, 600).map(function (q) { return [so(q[0]), so(q[1])]; }); return p.length > 1 ? {k: k, p: p} : null; }
+    if (k === 'v' || k === 'x') return {k: k, x: so(o.x), y: so(o.y)};
+    if (k === 'chu') return o.nd ? {k: k, x: so(o.x), y: so(o.y), nd: chu(o.nd)} : null;
+    if (k === 'ai') return {k: k, x: so(o.x), y: so(o.y), w: so(o.w), h: so(o.h), nd: chu(o.nd, 160), cau: chu(o.cau, 10)};
+    return null;
+  }).filter(function (o) { return o; });
+}
+function docDD(ca, ma) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_DD);
+  if (!sh || sh.getLastRow() < 2) return {ds: [], gv: false};
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() === ca && String(v[i][1]).trim() === ma) {
+    let ds = []; try { ds = JSON.parse(v[i][2] || '[]'); } catch (e) {}
+    return {ds: Array.isArray(ds) ? ds : [], gv: Number(v[i][3]) === 1};
+  }
+  return {ds: [], gv: false};
+}
+function ghiDD(ca, ma, ds, gv) {
+  const t = JSON.stringify(chuanDD(ds));
+  if (t.length > 48000) throw new Error('Quá nhiều nét vẽ – xóa bớt rồi lưu lại');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = layTab(TAB_DD, HEAD_DD);
+    const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues() : [];
+    let i = -1; for (let k = 0; k < v.length; k++) if (String(v[k][0]).trim() === ca && String(v[k][1]).trim() === ma) { i = k; break; }
+    const dong = [ca, ma, t, gv ? 1 : 0, new Date()];
+    if (i < 0) { const r0 = sh.getLastRow() + 1; sh.getRange(r0, 1, 1, 2).setNumberFormat('@'); sh.getRange(r0, 1, 1, 5).setValues([dong]); }
+    else sh.getRange(i + 2, 1, 1, 5).setValues([dong]);
+  } finally { lock.releaseLock(); }
+}
+function gvTLDD(d) {
+  const ca = String(d.ca || '').trim(), ma = String(d.mahs || '').trim();
+  if (!ca || !ma) return {ok: false, msg: 'Thieu ca/SBD'};
+  if (d.lay) { const x = docDD(ca, ma); return {ok: true, dd: x.ds, ddGV: x.gv}; }
+  try { ghiDD(ca, ma, d.ds, true); } catch (e) { return {ok: false, msg: e.message}; }
+  return {ok: true, so: chuanDD(d.ds).length};
+}
+// HS: dau sua bai tu luan cua minh (chi khi GV da luu va de da cho xem lai)
+function hsTLDD(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma), c = timDot(String(d.madot || '').trim());
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  if (!c || !c.xemlai) return {ok: false, msg: 'Bai nay chua mo xem lai'};
+  const x = docDD(c.ca || c.madot, ma);
+  return {ok: true, dd: x.gv ? x.ds : []};
 }
 // AI cham nhap tu luan 1 em theo rubric (doc anh bai viet tay) -> dong NHAP; GV duyet moi cong diem
 function gvTLAI(d) {
@@ -2020,7 +2079,8 @@ function gvTLAI(d) {
     'Với mỗi bước ghi lý do rất ngắn (≤ 15 từ, tiếng Việt, nói học sinh đã viết gì / thiếu gì). Mỗi câu thêm 1 nhận xét ngắn giúp học sinh sửa (≤ 30 từ). Số thập phân dùng dấu chấm.\n' +
     'Đề và hướng dẫn chấm: ' + JSON.stringify(cau.map(function (q) { return {cau: q.cau, diem: q.diem, de: String(q.hoi).replace(/<[^>]*>/g, ' ').slice(0, 1200), buoc: rb[q.cau].buoc.map(function (b, i) { return {so: i, nd: b.nd, diem: b.diem}; })}; })) +
     'Nếu phần tự luận để GIẤY TRẮNG hoàn toàn (không có chữ, số, công thức hay phương trình nào của học sinh) thì trả "bo_trong": true; có viết bất cứ gì thì "bo_trong": false.\n' +
-    '\nTrả về JSON: {"doc_duoc":true,"bo_trong":false,"cau":[{"cau":"1","dat":[0,2],"mot_phan":{"1":0.15},"lydo":["lý do bước 0","lý do bước 1",...],"nhanxet":"..."}]}';
+    'Đánh dấu CHỖ SAI trên ảnh để giáo viên sửa bài: tối đa 8 chỗ sai quan trọng nhất (sai công thức, sai phương trình, sai số liệu/tính toán, thiếu bước…). Mỗi chỗ: "box" = [ymin, xmin, ymax, xmax] theo thang 0–1000 của ảnh, khoanh sát đúng dòng/chữ sai; "nd" = ghi chú sửa ≤ 12 từ (nói đúng phải là gì). Không đánh dấu chỗ đúng. Không chắc vị trí thì bỏ qua.\n' +
+    '\nTrả về JSON: {"doc_duoc":true,"bo_trong":false,"cau":[{"cau":"1","dat":[0,2],"mot_phan":{"1":0.15},"lydo":["lý do bước 0","lý do bước 1",...],"nhanxet":"..."}],"loi":[{"cau":"1","box":[120,80,160,560],"nd":"..."}]}';
   const kq = goiAI(yc, {b64: b64, mime: 'image/jpeg'}, 0.1, {thuLai: true, he: 'Bạn là giáo viên Hóa học chấm bài cẩn thận, công bằng. Chỉ trả về JSON hợp lệ.'});
   if (!kq || !Array.isArray(kq.cau)) return {ok: false, msg: 'AI chua cham duoc, thu lai'};
   // Mặt sau để giấy trắng: tự duyệt 0 điểm (không cần GV duyệt); GV vẫn mở ra sửa được
@@ -2058,7 +2118,19 @@ function gvTLAI(d) {
     tlXoaDong(ca, ma, function (r) { return String(r[7]).trim() === 'NHAP'; });
     const r0 = sh.getLastRow() + 1; sh.getRange(r0, 1, dong.length, 4).setNumberFormat('@'); sh.getRange(r0, 1, dong.length, HEAD_TLD.length).setValues(dong);
   } finally { lock.releaseLock(); }
-  return {ok: true, mahs: ma, docDuoc: kq.doc_duoc !== false, tl: docTLDiem(ca, true)[ma] || null};
+  // Dấu AI khoanh lỗi: thay các dấu AI cũ, giữ nét của GV; chờ GV xem & lưu (gv = 0) rồi HS mới thấy
+  let soLoi = 0;
+  try {
+    const ai = (Array.isArray(kq.loi) ? kq.loi : []).slice(0, 8).map(function (l) {
+      const b = Array.isArray(l.box) ? l.box.map(Number) : []; if (b.length !== 4 || b.some(function (z) { return !isFinite(z); })) return null;
+      const y0 = Math.min(b[0], b[2]) / 1000, x0 = Math.min(b[1], b[3]) / 1000, y1 = Math.max(b[0], b[2]) / 1000, x1 = Math.max(b[1], b[3]) / 1000;
+      if (x1 - x0 < 0.005 || y1 - y0 < 0.005) return null;
+      return {k: 'ai', x: x0, y: y0, w: x1 - x0, h: y1 - y0, nd: String(l.nd || '').slice(0, 160), cau: String(l.cau || '').replace(/^IV\./, '').slice(0, 10)};
+    }).filter(function (z) { return z; });
+    soLoi = ai.length;
+    if (ai.length) { const cu = docDD(ca, ma).ds.filter(function (o) { return o.k !== 'ai'; }); ghiDD(ca, ma, cu.concat(ai), false); }
+  } catch (e) {}
+  return {ok: true, mahs: ma, docDuoc: kq.doc_duoc !== false, soLoi: soLoi, tl: docTLDiem(ca, true)[ma] || null};
 }
 // HS xem anh bai tu luan cua minh (khi de da cho xem lai)
 function hsAnhTL(d) {

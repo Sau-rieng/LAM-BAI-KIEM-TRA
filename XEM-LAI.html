@@ -422,6 +422,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="phieu-omr.js"></script>
 <script src="quet-omr.js"></script>
 <script src="danh-dau.js"></script>
+<script src="sua-bai.js"></script>
 <script src="hinh/giao-dien/bieu-tuong.js"></script>
 <script>
   // Trang GV bam "👁 Xem như HS" (chon 1 em): mo trang nay bang SBD em + ma quan ly GV (chi doc, so khong ghi gi)
@@ -725,6 +726,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         });
     });
   }
+  // Chỗ thầy/cô sửa trên ảnh tự luận (lớp dấu riêng, chỉ hiện khi GV đã lưu)
+  function dauSuaTL(b, img) {
+    if (!window.SUABAI || !img) return;
+    fetch(lopChon.url, { method: 'POST', body: JSON.stringify({ action: 'hs_tl_dd', mahs: duLieu.mahs, maxem: duLieu.maxem, madot: b.madot }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.dd && j.dd.length && img.isConnected && !img.closest('.sbLop')) SUABAI.lop(img, j.dd); }).catch(function () {});
+  }
   function nutXemRo(cha, kieu, b, xong) {
     var n = document.createElement('button'); n.type = 'button'; n.className = 'btn2 apRo'; n.textContent = '🔍 Xem rõ (ảnh gốc)';
     n.onclick = function () { n.disabled = true; n.textContent = 'Đang tải ảnh gốc…'; layAnhBai(kieu, b, true).then(function (v) { n.remove(); xong(v.anh); }).catch(function () { n.disabled = false; n.textContent = 'Chưa tải được – bấm thử lại'; }); };
@@ -746,6 +753,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           d2.innerHTML = '<div class="apTieu">📷 Mặt sau – bài tự luận của em</div><img class="apAnh" alt="Bài tự luận của em" src="' + v.anh + '">';
           var im = d2.querySelector('.apAnh'); im.onclick = function () { this.classList.toggle('to'); };
           if (v.nhe) nutXemRo(d2, 'tl', b, function (a) { im.src = a; });
+          dauSuaTL(b, im);
         }).catch(function () { d2.innerHTML = '<p class="sub">Chưa tải được ảnh mặt sau.</p>'; });
       }
     }
@@ -1256,7 +1264,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         nA.disabled = true; nA.textContent = 'Đang tải ảnh…';
         var bA = baiDangXem;
         layAnhBai('tl', bA)
-          .then(function (v) { imA.src = v.anh; imA.hidden = false; nA.textContent = '📷 Ẩn ảnh bài tự luận'; if (v.nhe && !imA.dataset.ro) { imA.dataset.ro = 1; var t = document.createElement('div'); imA.after(t); nutXemRo(t, 'tl', bA, function (a) { imA.src = a; t.remove(); }); } })
+          .then(function (v) { imA.src = v.anh; imA.hidden = false; nA.textContent = '📷 Ẩn ảnh bài tự luận'; dauSuaTL(bA, imA); if (v.nhe && !imA.dataset.ro) { imA.dataset.ro = 1; var t = document.createElement('div'); imA.after(t); nutXemRo(t, 'tl', bA, function (a) { imA.src = a; t.remove(); }); } })
           .catch(function () { nA.textContent = 'Chưa tải được ảnh'; }).then(function () { nA.disabled = false; });
       };
     }
