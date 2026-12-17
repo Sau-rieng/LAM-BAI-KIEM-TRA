@@ -1603,7 +1603,7 @@ function gvDot() {
     return {madot: String(r[0]).trim(), ten: String(r[1] || r[0]).trim(), phut: Number(r[2]) || 15,
       tt: tt, mo: tt === 'MO', xemlai: khongDau(r[4]) === 'CO', lop: String(r[5] || 'TAT CA').trim(),
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0, ca: String(r[7] || '').trim(),
-      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]) ? Utilities.formatDate(new Date(hanNV(r[11])), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '', nvd: docJSON(r[12])};
+      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]) ? Utilities.formatDate(new Date(hanNV(r[11])), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '', nvd: docObj(r[12])};
   }), doima: docDoiMa(), bayGio: Date.now(), solamlai: soLamLai(), nvdiem: nvDiemMacDinh()};
 }
 // Doi TrangThai (MO/DONG) hoac ChoXemLai (CO/KHONG) cua 1 dot trong KHO DE
@@ -4728,7 +4728,7 @@ function docCauHinhGoc() {
       batdauluc: r[6] instanceof Date ? r[6].getTime() : 0,
       ca: String(r[7] || '').trim(),
       // Cot I Kieu = GIAY: de in giay (khong lam tren iPad); cot J ThangDS: thang cau dung/sai rieng cua de
-      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]), nvd: docJSON(r[12])
+      giay: khongDau(r[8]) === 'GIAY', khao: khongDau(r[8]) === 'KHAOBAI', thang: docThang(r[9]), lamlai: khongDau(r[10]) === 'CO', nv: hanNV(r[11]), nvd: docObj(r[12])
     };
   });
 }
@@ -5307,12 +5307,12 @@ function chuanNVDiem(o) {
   if (r.p2 < r.p1) r.p2 = r.p1;
   return r;
 }
-function docJSON(t) { try { const o = JSON.parse(String(t || '')); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+function docObj(t) { try { const o = JSON.parse(String(t || '')); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
 function nvDiemMacDinh() {
   return nho('nvd', function () {
     let t = '';
     try { const sh = kho().getSheetByName('CAI DAT'); if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { if (String(r[0]).trim() === 'NVDiem') t = String(r[1]); }); } catch (e) {}
-    return chuanNVDiem(docJSON(t));
+    return chuanNVDiem(docObj(t));
   });
 }
 function gvNvDiem(d) {
