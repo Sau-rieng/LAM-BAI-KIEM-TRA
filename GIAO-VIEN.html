@@ -2445,7 +2445,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (!ds.length || !t) { nd.focus(); return; }
         if (!confirm('Gửi tin nhắc cho ' + ds.length + ' em lớp ' + X.l.ten + '?')) return;
         b.disabled = true; b.textContent = 'Đang gửi…'; msg.textContent = '';
-        goi(X.l.url, { action: 'gv_tin_nhieu', ma: MA, ds: ds, noidung: t, nhom: 'N' + Date.now().toString(36), mail: mail }).then(function (r) {
+        goi(X.l.url, { action: 'gv_tin_nhieu', ma: MA, ds: ds, noidung: t, nhom: 'R' + Date.now().toString(36), mail: mail }).then(function (r) {
           if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
           msg.innerHTML = '✓ Đã nhắn cho ' + r.so + ' em (trong app).' + (r.mail ? '<br>' + mailTom(r.mail) : '');
           b.textContent = '✓ Đã gửi'; try { taiTinTatCa(); } catch (e) {}

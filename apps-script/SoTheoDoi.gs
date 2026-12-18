@@ -4598,9 +4598,12 @@ function hsXemTin(d) {
   return {ok: true, tin: ds.map(tinGon)};
 }
 // GV: danh sach cuoc tro chuyen cua lop nay
+// Tin nhắc tự động / nhắc nhiệm vụ hàng loạt: chỉ hiện ở tài khoản HS, không làm đầy hộp tin của GV
+function laTinNhac(x) { return x.tu === 'GV' && x.madot === 'NHOM' && (/^[AR]/.test(x.cau) || /^🔔 Nhắc nhiệm vụ/.test(String(x.nd))); }
 function gvTin() {
   const m = {};
   docTin().forEach(function (x) {
+    if (laTinNhac(x)) return;
     const c = m[x.mahs] = m[x.mahs] || {mahs: x.mahs, ten: x.ten, chuaDoc: 0, so: 0, cuoi: null};
     c.so++; if (x.tu === 'HS' && !x.doc) c.chuaDoc++;
     if (x.tu === 'HS' && x.ten) c.ten = x.ten;
@@ -4611,7 +4614,7 @@ function gvTin() {
 }
 function gvTinHS(d) {
   const ma = String(d.mahs || '').trim(), hs = timHS(ma);
-  const ds = docTin().filter(function (x) { return x.mahs === ma; });
+  const ds = docTin().filter(function (x) { return x.mahs === ma && !laTinNhac(x); });
   if (d.danhdau !== false) danhDauDoc(ma, 'HS');
   return {ok: true, mahs: ma, ten: hs ? hs.ten : '', tin: ds.map(tinGon), cau: ngucanhCau(ma, ds)};
 }
@@ -4634,7 +4637,7 @@ function gvTinNhieu(d) {
   if (!ds.length) return {ok: false, msg: 'Không có học sinh nào thuộc lớp này'};
   // 1 ảnh luu 1 lan tren Drive, moi em tro toi cung file
   let anh = ''; try { anh = luuAnhTin(d, 'NHOM', nhom || 'GV'); } catch (e) { return {ok: false, msg: e.message}; }
-  const now = new Date(), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, ds.length > 1 ? 'NHOM' : '', ds.length > 1 ? nhom : '', '', Utilities.getUuid(), anh]; });
+  const now = new Date(), nhieu = ds.length > 1 || /^[AR]/.test(nhom), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, nhieu ? 'NHOM' : '', nhieu ? nhom : '', '', Utilities.getUuid(), anh]; });
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }
@@ -4702,7 +4705,7 @@ function nhacNVHangNgay() {
       const r = nvChuaXong(k, c.nhom); if (!r.ds.length) return;
       const hanTxt = g.han ? Utilities.formatDate(new Date(g.han), tz, 'dd/MM') : '';
       const nd = c.nd || ('🔔 Nhắc nhiệm vụ: em chưa hoàn thành nhiệm vụ luyện tập bài "' + g.ten + '"' + (hanTxt ? ' (hạn ' + hanTxt + ')' : '') + '. Em mở app → Nhiệm vụ luyện tập để làm cho xong nhé!');
-      gvTinNhieu({ds: r.ds, noidung: nd, nhom: 'A' + Date.now().toString(36), mail: c.mail});
+      gvTinNhieu({ds: r.ds, noidung: nd, nhom: 'A' + Date.now().toString(36), mail: false});
       c.last = Date.now(); P.setProperty(key, JSON.stringify(c));
     } catch (e) {}
   });
