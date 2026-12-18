@@ -3278,11 +3278,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function docTraLoi(x, r, de) {
     var p = phanDe(de);
     x.chon = {}; x.cauLoi = {}; x.canh = x.canh.filter(function (c) { return c.k === 'sbd' || c.k === 'trung' || c.k === 'made' || c.k === 'toSai'; }); x.ghi = [];
+    var moDs = [];   // ô tô mờ: không dừng quét nhưng ghi chú để GV xem lại sau (lọc ⚠ trong Kết quả)
+    var ghiMo = function (q, ten, chon) { moDs.push(ten + ' → ' + (chon && chon !== '-' ? 'máy nhận ' + chon : 'máy coi bỏ trống')); x.cauLoi[q.cau] = 1; };
     p.TN.forEach(function (q, i) {
       var c = r.p1[i]; x.chon[q.cau] = c.chon;
       if (c.chon.length > 1) { x.canh.push({ k: 'cau', cau: q.cau, t: 'Phần I câu ' + (i + 1) + ': tô ' + c.chon.length + ' ô (' + c.chon.split('').join(', ') + ')' }); x.cauLoi[q.cau] = 1; }
       else if (!c.chon && QC.trang) { x.canh.push({ k: 'trang', cau: q.cau, t: 'Phần I câu ' + (i + 1) + ': để trắng' }); x.cauLoi[q.cau] = 1; }
       if (c.mo && QC.mo) { x.canh.push({ k: 'mo', cau: q.cau, t: 'Phần I câu ' + (i + 1) + ': có ô tô mờ, xem lại' }); x.cauLoi[q.cau] = 1; }
+      else if (c.mo) ghiMo(q, 'Phần I câu ' + (i + 1), c.chon);
     });
     p.DS.forEach(function (q, i) {
       var c = r.p2[i], s = c.map(function (y) { return y.chon === 'D' || y.chon === 'S' ? y.chon : '-'; }).join('');
@@ -3292,6 +3295,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         if (y.chon === '*') { x.canh.push({ k: 'cau', cau: q.cau, t: ten + ': tô cả Đúng và Sai' }); x.cauLoi[q.cau] = 1; }
         else if (!y.chon && QC.trang) { x.canh.push({ k: 'trang', cau: q.cau, t: ten + ': để trắng' }); x.cauLoi[q.cau] = 1; }
         if (y.mo && QC.mo) { x.canh.push({ k: 'mo', cau: q.cau, t: ten + ': có ô tô mờ, xem lại' }); x.cauLoi[q.cau] = 1; }
+        else if (y.mo) ghiMo(q, ten, y.chon === 'D' ? 'Đúng' : y.chon === 'S' ? 'Sai' : '');
       });
     });
     p.TLN.forEach(function (q, i) {
@@ -3300,7 +3304,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (c.loi) x.ghi.push('Phần III câu ' + (i + 1) + ': ' + c.loi + ' → tính sai');
       else if (!c.chon && QC.trang) { x.canh.push({ k: 'trang', cau: q.cau, t: 'Phần III câu ' + (i + 1) + ': để trắng' }); x.cauLoi[q.cau] = 1; }
       if (c.mo && QC.mo) { x.canh.push({ k: 'mo', cau: q.cau, t: 'Phần III câu ' + (i + 1) + ': có ô tô mờ, xem lại' }); x.cauLoi[q.cau] = 1; }
+      else if (c.mo) ghiMo(q, 'Phần III câu ' + (i + 1), c.loi ? '' : c.chon);
     });
+    if (moDs.length) x.ghi.unshift('🟠 Ô tô mờ – xem lại: ' + moDs.join(', '));
     // tô ở câu ngoài số câu của đề
     var thua = r.p1.slice(p.TN.length).filter(function (c) { return c.chon; }).length + r.p2.slice(p.DS.length).filter(function (c) { return c.some(function (y) { return y.chon; }); }).length + r.p3.slice(p.TLN.length).filter(function (c) { return c.chon; }).length;
     if (thua) x.ghi.push(thua + ' câu tô ngoài số câu của đề (bỏ qua)');
@@ -3431,7 +3437,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function toSai(d) { var m = /🔴 Tô sai ([^;]*(?:; Mã đề[^;]*)?)/.exec(String((d && d.ghi) || '')); return m ? m[1] : ''; }
   function khongMa(d) { return d && /không có mã đề/.test(String(d.ghi || '')); }
   function laCanh(d) {
-    var g = String((d && d.ghi) || ''); if (/🔴 Tô sai/.test(g)) return true; if (!/^⚠/.test(g)) return false;
+    var g = String((d && d.ghi) || ''); if (/🔴 Tô sai/.test(g) || (/🟠 Ô tô mờ/.test(g) && !/GV đã xem|GV sửa tay/.test(g))) return true; if (!/^⚠/.test(g)) return false;
     return g.replace(/^⚠\s*/, '').split(/;\s*/).some(function (t) { return /tô \d+ ô|tô mờ|tô cả|không có|Khác lần|SBD|[Mm]ã đề/.test(t); });
   }
   // 🔁 Thống kê làm lại câu sai (trên máy): từng câu cả lớp + từng em, mỗi câu sai làm lại bao nhiêu lần
