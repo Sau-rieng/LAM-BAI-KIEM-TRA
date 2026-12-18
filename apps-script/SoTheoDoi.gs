@@ -29,7 +29,7 @@ const HEAD_CN = ['ThoiGian','MaTro','TenTro','Nhom','Diem','DungSai','ThoiGian_g
 const TAB_TN = 'XEM TAI NGUYEN';
 const HEAD_TN = ['ThoiGian','MaTN','MaHS','HoTen'];
 const TAB_TIN = 'TIN NHAN';
-const HEAD_TIN = ['ThoiGian','MaHS','HoTen','Tu','NoiDung','MaDot','Cau','DaDoc','MaTin','Anh'];
+const HEAD_TIN = ['ThoiGian','MaHS','HoTen','Tu','NoiDung','MaDot','Cau','DaDoc','MaTin','Anh','TraLoi'];
 const TAB_NH = 'NHOM';
 const HEAD_NH = ['Nhom','MaHS','HoTen','CapNhat'];
 // Luot choi tro khung (co chi tiet tung cau): ca nhan va nhom. ThanhVien = SBD cac em trong nhom luc choi.
@@ -4517,7 +4517,7 @@ function docTin() {
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_TIN.length).getValues().map(function (r, i) {
     return {dong: i + 2, t: r[0] instanceof Date ? r[0].getTime() : 0, mahs: String(r[1]).trim(), ten: String(r[2]).trim(), tu: String(r[3]).trim(),
-      nd: String(r[4]), madot: String(r[5]).trim(), cau: String(r[6]).trim(), doc: khongDau(r[7]) === 'CO', ma: String(r[8]), anh: String(r[9] || '').trim()};
+      nd: String(r[4]), madot: String(r[5]).trim(), cau: String(r[6]).trim(), doc: khongDau(r[7]) === 'CO', ma: String(r[8]), anh: String(r[9] || '').trim(), tl: String(r[10] || '').trim()};
   }).filter(function (x) { return x.mahs && (x.nd || x.anh); });
 }
 function demTinMoi(mahs, tu) {
@@ -4528,7 +4528,9 @@ function danhDauDoc(mahs, tu) {
   if (!sh) return;
   docTin().forEach(function (x) { if (x.mahs === mahs && x.tu === tu && !x.doc) sh.getRange(x.dong, 8).setValue('CO'); });
 }
-function tinGon(x) { const o = {t: x.t, tu: x.tu, nd: x.nd, madot: x.madot, cau: x.cau, doc: x.doc}; if (x.anh) { o.anh = 1; o.ma = x.ma; } return o; }
+function tinGon(x) { const o = {t: x.t, tu: x.tu, nd: x.nd, madot: x.madot, cau: x.cau, doc: x.doc, ma: x.ma}; if (x.anh) o.anh = 1; if (x.tl) o.tl = x.tl; return o; }
+// Tra loi (reply) 1 tin cu the: chi nhan ma tin cua chinh cuoc tro chuyen nay
+function maTraLoi(d, mahs) { const t = String(d.traloi || '').replace(/[^\w-]/g, '').slice(0, 40); return t && docTin().some(function (x) { return x.mahs === mahs && x.ma === t; }) ? t : ''; }
 // Anh kem tin nhan: chi nhan JPEG da nen o may (<= ~0.5 MB) -> luu Drive BAI LAM HOC SINH/<lop>/ANH TIN NHAN; tra ve fileId
 function luuAnhTin(d, ma, ten) {
   const u = String(d.anh || '');
@@ -4587,7 +4589,7 @@ function hsGuiTin(d) {
   const nd = String(d.noidung || '').trim().slice(0, 1500);
   if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
   let anh = ''; try { anh = luuAnhTin(d, hs.ma, hs.ten); } catch (e) { return {ok: false, msg: e.message}; }
-  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), hs.ma, hs.ten, 'HS', nd, String(d.madot || '').slice(0, 60), String(d.cau || '').slice(0, 20), '', Utilities.getUuid(), anh]);
+  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), hs.ma, hs.ten, 'HS', nd, String(d.madot || '').slice(0, 60), String(d.cau || '').slice(0, 20), '', Utilities.getUuid(), anh, maTraLoi(d, hs.ma)]);
   return hsXemTin(d);
 }
 function hsXemTin(d) {
@@ -4624,7 +4626,7 @@ function gvTinGui(d) {
   const nd = String(d.noidung || '').trim().slice(0, 3000);
   if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
   let anh = ''; try { anh = luuAnhTin(d, ma, hs.ten); } catch (e) { return {ok: false, msg: e.message}; }
-  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), ma, hs.ten, 'GV', nd, String(d.madot || ''), String(d.cau || ''), '', Utilities.getUuid(), anh]);
+  ghiDong(TAB_TIN, HEAD_TIN, [new Date(), ma, hs.ten, 'GV', nd, String(d.madot || ''), String(d.cau || ''), '', Utilities.getUuid(), anh, maTraLoi(d, ma)]);
   danhDauDoc(ma, 'HS');
   return gvTinHS({mahs: ma, danhdau: false});
 }
@@ -4637,7 +4639,7 @@ function gvTinNhieu(d) {
   if (!ds.length) return {ok: false, msg: 'Không có học sinh nào thuộc lớp này'};
   // 1 ảnh luu 1 lan tren Drive, moi em tro toi cung file
   let anh = ''; try { anh = luuAnhTin(d, 'NHOM', nhom || 'GV'); } catch (e) { return {ok: false, msg: e.message}; }
-  const now = new Date(), nhieu = ds.length > 1 || /^[AR]/.test(nhom), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, nhieu ? 'NHOM' : '', nhieu ? nhom : '', '', Utilities.getUuid(), anh]; });
+  const now = new Date(), nhieu = ds.length > 1 || /^[AR]/.test(nhom), rows = ds.map(function (ma) { return [now, ma, ten[ma], 'GV', nd, nhieu ? 'NHOM' : '', nhieu ? nhom : '', '', Utilities.getUuid(), anh, '']; });
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
   finally { lock.releaseLock(); }

@@ -290,6 +290,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <div class="tinDs" id="tinDs"></div>
     <div class="tinCau" id="tinCau" hidden><span id="tinCauChu"></span><button id="tinCauBo" aria-label="Bỏ câu đính kèm">✕</button></div>
     <div class="tinXem" id="tinXem" hidden></div>
+    <div id="tinTLThanh" hidden></div>
     <div class="tinGo"><button class="btn2" id="tinAnhBtn" title="Gửi kèm hình (tự nén ≤ 0.5 MB)" style="flex:none;padding:10px 12px">📷</button><textarea id="tinNd" rows="2" maxlength="1500" placeholder="Nhập thắc mắc của em…"></textarea><button class="btn" id="tinGui">Gửi</button></div>
     <div class="msg" id="tinMsg"></div>
   </div>
@@ -423,6 +424,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="quet-omr.js"></script>
 <script src="danh-dau.js"></script>
 <script src="sua-bai.js"></script>
+<script src="tra-loi-tin.js"></script>
 <script src="hinh/giao-dien/bieu-tuong.js"></script>
 <script>
   // Trang GV bam "👁 Xem như HS" (chon 1 em): mo trang nay bang SBD em + ma quan ly GV (chi doc, so khong ghi gi)
@@ -1934,17 +1936,20 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var tenBai = {}; (duLieu.bai || []).forEach(function (b) { tenBai[b.madot] = b.ten; });
     box.innerHTML = TIN.map(function (x) {
       var ly = x.madot === 'LUYEN' && x.cau, ve = x.madot === 'NHOM' ? '<span class="ve">📢 Thầy/cô gửi cả nhóm · em trả lời ở đây chỉ thầy/cô thấy</span>' : !ly && x.madot && x.cau ? '<span class="ve">về Câu ' + esc(String(x.cau).replace(/^I{1,3}\./, '')) + ' · ' + esc(tenBai[x.madot] || x.madot) + '</span>' : '';
-      return '<div class="bong ' + (x.tu === 'GV' ? 'gv' : 'hs') + '">' + ve + (x.anh ? '<div class="tinAnh" data-ma="' + esc(x.ma) + '">📷 Đang tải ảnh…</div>' : '') + esc(x.nd).replace(/\n/g, '<br>') + (ly ? '<div><button class="btn2 nho tinLy" data-kt="' + esc(x.cau) + '" style="margin-top:8px">🔁 Luyện ngay</button></div>' : '') + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + gioTin(x.t) + '</span></div>';
+      return '<div class="bong ' + (x.tu === 'GV' ? 'gv' : 'hs') + '"' + (x.ma ? ' data-tin="' + esc(x.ma) + '"' : '') + '>' + (window.TRALOI ? TRALOI.trich(x, TIN, 'Thầy/cô', 'Em') : '') + ve + (x.anh ? '<div class="tinAnh" data-ma="' + esc(x.ma) + '">📷 Đang tải ảnh…</div>' : '') + esc(x.nd).replace(/\n/g, '<br>') + (ly ? '<div><button class="btn2 nho tinLy" data-kt="' + esc(x.cau) + '" style="margin-top:8px">🔁 Luyện ngay</button></div>' : '') + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + gioTin(x.t) + '</span></div>';
     }).join('');
     [].forEach.call(box.querySelectorAll('.tinLy'), function (b) { b.onclick = function () { batDauLuyen('tat', b.getAttribute('data-kt').split(' ;; ')); }; });
     box.scrollTop = box.scrollHeight;
+    if (window.TRALOI) { TRALOI.gan(box, TIN, datTLTin); datTLTin(tinTL); }
     [].forEach.call(box.querySelectorAll('.tinAnh[data-ma]'), function (o) {
       var ma = o.getAttribute('data-ma'), ve = function (a) { o.innerHTML = '<img alt="Ảnh kèm tin nhắn" src="' + a + '">'; o.querySelector('img').onclick = function () { o.classList.toggle('to'); }; box.scrollTop = box.scrollHeight; };
       if (TIN_ANH[ma]) { ve(TIN_ANH[ma]); return; }
       goiTin({ action: 'tn_anh', matin: ma }).then(function (r) { if (!r.ok) throw new Error(r.msg); TIN_ANH[ma] = r.anh; ve(r.anh); }).catch(function () { o.textContent = '📷 Chưa tải được ảnh'; });
     });
   }
-  var TIN_ANH = {}, tinAnhGui = '';
+  var TIN_ANH = {}, tinAnhGui = '', tinTL = null;
+  // ↩ Trả lời đúng 1 tin của thầy/cô (nút ↩ / vuốt phải)
+  function datTLTin(x) { tinTL = x || null; if (window.TRALOI) TRALOI.thanh($('tinTLThanh'), tinTL, 'Thầy/cô', 'Em', function () { datTLTin(null); }); if (x) $('tinNd').focus(); }
   // Ảnh kèm tin nhắn: luôn vẽ lại qua canvas thành JPEG (bỏ mọi dữ liệu lạ trong file gốc) và nén ≤ 0.5 MB
   function nenAnhTin(f) {
     return new Promise(function (ok, no) {
@@ -1999,12 +2004,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   $('tinGui').onclick = function () {
     var nd = $('tinNd').value.trim(); if (!nd && !tinAnhGui) { $('tinNd').focus(); return; }
     var b = $('tinGui'); b.disabled = true; b.textContent = 'Đang gửi…'; $('tinMsg').className = 'msg'; $('tinMsg').textContent = '';
-    var du = { action: 'tn_gui', noidung: nd, madot: tinCau ? tinCau.madot : '', cau: tinCau ? tinCau.cau : '' }; if (tinAnhGui) du.anh = tinAnhGui;
+    var du = { action: 'tn_gui', noidung: nd, madot: tinCau ? tinCau.madot : '', cau: tinCau ? tinCau.cau : '' }; if (tinAnhGui) du.anh = tinAnhGui; if (tinTL) du.traloi = tinTL.ma;
     goiTin(du).then(function (j) {
       b.disabled = false; b.textContent = 'Gửi';
       if (!j.ok) throw new Error(j.msg);
       tinAnhGui = ''; xemAnhTin();
-      $('tinNd').value = ''; tinCau = null; $('tinCau').hidden = true; TIN = j.tin; veTin();
+      $('tinNd').value = ''; tinCau = null; $('tinCau').hidden = true; tinTL = null; TIN = j.tin; veTin();
       $('tinMsg').textContent = '✓ Đã gửi. Thầy/cô sẽ trả lời trong mục này.';
     }).catch(function () { b.disabled = false; b.textContent = 'Gửi'; $('tinMsg').className = 'msg err'; $('tinMsg').textContent = 'Chưa gửi được. Thử lại.'; });
   };

@@ -1089,6 +1089,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="phieu-omr.js"></script>
 <script src="quet-omr.js"></script>
 <script src="sua-bai.js"></script>
+<script src="tra-loi-tin.js"></script>
 <script src="danh-dau.js"></script>
 <script src="hinh/giao-dien/bieu-tuong.js"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('abTinIc');if(e&&window.BT)e.innerHTML=BT.chuong;});</script>
@@ -9010,14 +9011,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         ve = '<details class="ve"><summary>về Câu ' + esc(nhan(x.cau)) + ' · ' + esc(q ? q.ten : x.madot) + (q ? (q.dung ? ' · em làm đúng' : ' · em làm sai') : '') + '</summary>' +
           (q ? '<div class="veNd">' + esc(q.hoi) + (q.pa.length ? '<br>' + q.pa.map(esc).join('<br>') : '') + '<br><b>Đáp án: ' + esc(q.dapan) + '</b> · Em chọn: <b>' + esc(q.chon || 'bỏ trống') + '</b></div>' : '') + '</details>';
       }
-      h += '<div class="bong ' + (x.tu === 'GV' ? 'tuGV' : 'tuHS') + '">' + ve + (x.anh ? '<div class="tinAnh" data-ma="' + esc(x.ma) + '">📷 Đang tải ảnh…</div>' : '') + esc(x.nd) + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + ngayGio(new Date(x.t).toISOString()) + '</span></div>';
+      h += '<div class="bong ' + (x.tu === 'GV' ? 'tuGV' : 'tuHS') + '"' + (x.ma ? ' data-tin="' + esc(x.ma) + '"' : '') + '>' + (window.TRALOI ? TRALOI.trich(x, j.tin, 'Thầy/cô', j.ten) : '') + ve + (x.anh ? '<div class="tinAnh" data-ma="' + esc(x.ma) + '">📷 Đang tải ảnh…</div>' : '') + esc(x.nd) + '<span class="luc">' + (x.tu === 'GV' ? 'Thầy/cô · ' : '') + ngayGio(new Date(x.t).toISOString()) + '</span></div>';
     });
-    h += '</div><div class="tinGo2"><textarea id="tinTL" rows="3" maxlength="3000" placeholder="Trả lời em…"></textarea>' +
+    h += '</div><div class="tinGo2"><div id="tinTLThanh" hidden></div><textarea id="tinTL" rows="3" maxlength="3000" placeholder="Trả lời em…"></textarea>' +
       '<div class="tinXem" id="tinXemGV" hidden></div><div class="tinNut"><button class="btn2" id="tinAnhGV" title="Gửi kèm hình (tự nén ≤ 0.5 MB)">📷 Hình</button><button class="btn2" id="tinAI">✨ Gợi ý AI</button><button class="btnXanh" id="tinGuiGV">Gửi</button></div><div class="msg" id="tinMsgGV"></div></div>';
     var cu = $('tinTL') ? $('tinTL').value : '';
     box.innerHTML = h; $('tinTL').value = cu;
     var d2 = $('tinDs2'); d2.scrollTop = d2.scrollHeight;
     var l = lopTheoTen(p[0]), anhGui = '';
+    // ↩ Trả lời đúng 1 tin (nút ↩ / vuốt phải); chạm ô trích dẫn để nhảy về tin gốc
+    var datTL = function (x) { TINX.tl = x ? { k: k, x: x } : null; if (window.TRALOI) TRALOI.thanh($('tinTLThanh'), x, 'Thầy/cô', j.ten, function () { datTL(null); }); if (x) $('tinTL').focus(); };
+    if (window.TRALOI) { TRALOI.gan(d2, j.tin, datTL); datTL(TINX.tl && TINX.tl.k === k ? TINX.tl.x : null); }
     napAnhTin(d2, function (ma) { return goi(l.url, { action: 'gv_tin_anh', ma: MA, mahs: p[1], matin: ma }); });
     var xemAnh = function () { var o = $('tinXemGV'); o.hidden = !anhGui; o.innerHTML = anhGui ? '<img alt="Ảnh sẽ gửi" src="' + anhGui + '"><button type="button" title="Bỏ ảnh">✕</button>' : ''; if (anhGui) o.querySelector('button').onclick = function () { anhGui = ''; xemAnh(); }; };
     $('tinAnhGV').onclick = function () {
@@ -9037,11 +9041,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('tinGuiGV').onclick = function () {
       var nd = $('tinTL').value.trim(); if (!nd && !anhGui) { $('tinTL').focus(); return; }
       var b = this; b.disabled = true; b.textContent = 'Đang gửi…';
-      var du = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (anhGui) du.anh = anhGui;
+      var du = { action: 'gv_tin_gui', ma: MA, mahs: p[1], noidung: nd }; if (anhGui) du.anh = anhGui; if (TINX.tl && TINX.tl.k === k) du.traloi = TINX.tl.x.ma;
       goi(l.url, du).then(function (r) {
         if (!r.ok && /khong hop le|chua cap nhat/i.test(r.msg || '') && anhGui) r.msg = 'Sổ lớp chưa cập nhật bản mới để gửi ảnh (dán SoTheoDoi.gs mới).';
         if (!r.ok) throw new Error(r.msg);
-        $('tinTL').value = ''; TINX.ct = r; veCuoc(); taiTinTatCa();
+        $('tinTL').value = ''; TINX.tl = null; TINX.ct = r; veCuoc(); taiTinTatCa();
       }).catch(function (e) { b.disabled = false; b.textContent = 'Gửi'; $('tinMsgGV').textContent = 'Chưa gửi được: ' + e.message; });
     };
   }
