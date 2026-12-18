@@ -952,13 +952,24 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (HG.dang) return HG.p; var a = hgDoc(); if (!a.length) return Promise.resolve();
     HG.dang = true; clearTimeout(HG.hen);
     HG.p = new Promise(function (xong) {
+      var loiLuot = 0;
       var mot = function () {
         var a2 = hgDoc(); if (!a2.length) { HG.dang = false; return xong(); }
         var x = a2[0];
         fetch(x.u, { method: 'POST', body: JSON.stringify(Object.assign({ hgT: x.t }, x.b)) }).then(function (r) { return r.json(); }).then(function (j) {
           // sổ đã nhận (kể cả từ chối vì lý do nghiệp vụ như "đã nộp") → bỏ khỏi hàng; chỉ giữ lại khi lỗi mạng
+          if (j && !j.ok && /^hs_nv_/.test(x.b.action || '')) { try { localStorage.setItem('hg_loi_nv', String(j.msg || 'lỗi')); } catch (e) {} }
           var a3 = hgDoc(); a3.shift(); hgLuu(a3); mot();
-        }).catch(function () { HG.dang = false; HG.hen = setTimeout(hgChay, 15000); xong(); });
+        }).catch(function () {
+          // lỗi mạng: giữ lại thử sau. Sổ trả lỗi lạ (không phải JSON) nhiều lần: đẩy món đó xuống cuối, quá 5 lần thì bỏ – không để 1 món kẹt chặn cả hàng
+          if (navigator.onLine !== false) {
+            var a4 = hgDoc(), m = a4.shift();
+            if (m) { m.n = (m.n || 0) + 1; if (m.n < 5) a4.push(m); else if (/^hs_nv_/.test((m.b || {}).action || '')) { try { localStorage.setItem('hg_loi_nv', 'sổ không phản hồi'); } catch (e) {} } }
+            hgLuu(a4);
+            if (a4.length && a4[0] !== m && ++loiLuot < 3) { mot(); return; }   // còn món khác: gửi tiếp ngay (tối đa 3 lỗi mỗi lượt)
+          }
+          HG.dang = false; HG.hen = setTimeout(hgChay, 15000); xong();
+        });
       };
       mot();
     });
@@ -1075,10 +1086,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<div class="nvThanh"><i style="width:' + (n.can ? Math.round(Math.min(n.xong, n.can) / n.can * 100) : 100) + '%"></i></div><p class="sub" style="margin:2px 0 8px">Đã đúng <b>' + Math.min(n.xong, n.can) + '/' + n.can + '</b> câu · ' +
       n.kt.map(function (k) { return (k.lt ? '📘✓ ' : '') + esc(k.kt) + ' ' + k.xong + '/' + k.can; }).join(' · ') + '</p>';
   }
+  // Câu đã chấm trên máy nhưng sổ không nhận (lượt hết hạn…): báo em, số câu đúng đã lấy lại theo sổ
+  function baoLoiNV() {
+    var m = ''; try { m = localStorage.getItem('hg_loi_nv') || ''; localStorage.removeItem('hg_loi_nv'); } catch (e) {}
+    if (!m) return;
+    var b = document.createElement('div'); b.className = 'nvLuat'; b.style.borderColor = '#e57373'; b.style.background = '#fdecea';
+    b.innerHTML = '⚠ Một số câu em vừa làm <b>chưa ghi được vào sổ</b> (' + esc(m) + '). Số câu đúng ở trên đã cập nhật lại theo sổ – em làm tiếp các câu mới nhé.';
+    var tt = $('nvTT'); if (tt) tt.insertBefore(b, tt.firstChild);
+  }
   function moNV(x) { NV = x; man('scrNV'); veTTNV(x); buoc(x); }
   function buoc(x) {
     var n = x.n, o = $('nvLam');
-    if (n.xong < n.can) { o.innerHTML = '<p class="sub">Đang lấy câu…</p>'; hgXa().then(function () { return guiNV(x, { action: 'hs_nv_lay' }); }).then(function (j) { veTTNV(x); if (j.xong) return buoc(x); if (j.lt) return theLT(x, j.lt); if (j.het || !j.cau) { o.innerHTML = '<p class="nvKQ sai">' + esc(j.msg || 'Chưa có câu để luyện.') + '</p>'; return; } lamLo(x, j, 0); }).catch(function (e) { o.innerHTML = '<p class="nvKQ sai">Chưa lấy được câu: ' + esc(e.message) + '</p><button class="llNut" type="button">Thử lại</button>'; o.querySelector('button').onclick = function () { buoc(x); }; }); return; }
+    if (n.xong < n.can) { o.innerHTML = '<p class="sub">Đang lấy câu…</p>'; hgXa().then(function () { return guiNV(x, { action: 'hs_nv_lay' }); }).then(function (j) { veTTNV(x); baoLoiNV(); if (j.xong) return buoc(x); if (j.lt) return theLT(x, j.lt); if (j.het || !j.cau) { o.innerHTML = '<p class="nvKQ sai">' + esc(j.msg || 'Chưa có câu để luyện.') + '</p>'; return; } lamLo(x, j, 0); }).catch(function (e) { o.innerHTML = '<p class="nvKQ sai">Chưa lấy được câu: ' + esc(e.message) + '</p><button class="llNut" type="button">Thử lại</button>'; o.querySelector('button').onclick = function () { buoc(x); }; }); return; }
     var k = n.ktl;
     o.innerHTML = (k ? '<div class="nvSo"><div>Trong bài kiểm tra<b>' + (n.truoc == null ? '–' : n.truoc + '%') + '</b>đúng</div><div>Kiểm tra lại<b>' + k.sau + '%</b>' + k.dung + '/' + k.tong + ' câu</div></div><p class="nvKQ ' + (n.truoc == null || k.sau >= n.truoc ? 'dung' : 'sai') + '">' + (n.truoc != null && k.sau > n.truoc ? '🎉 Em đã tiến bộ ở phần kiến thức này!' : n.truoc != null && k.sau < n.truoc ? 'Em ôn thêm rồi làm lại nhé.' : 'Em đã hoàn thành nhiệm vụ.') + '</p>' : '<p class="nvKQ dung">✓ Em đã luyện xong. Làm bài kiểm tra lại 5 câu để thấy mình tiến bộ thế nào.</p>') +
       '<button class="llNut" type="button" id="nvKtlBtn">' + (k ? '🔁 Kiểm tra lại lần nữa' : '📝 Làm bài kiểm tra lại (5 câu)') + '</button>';

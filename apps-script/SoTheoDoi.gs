@@ -5543,9 +5543,18 @@ function nvTronPA(q) {   // tron phuong an TN, doi chu trong loi giai theo
   }
   return {nguon: q.nguon, loai: q.loai, hoi: q.hoi, pa: pa, da: da, hinh: q.hinh, gt: gt, kt: q.kt, md: q.md};
 }
+function layLuotNV(id) {
+  id = String(id || ''); let t = null;
+  try { t = CacheService.getScriptCache().get('nv_' + id); } catch (e) {}
+  if (!t) try { t = PropertiesService.getScriptProperties().getProperty('nvp_' + id); } catch (e) {}
+  try { return JSON.parse(t || 'null'); } catch (e) { return null; }
+}
 function nvGuiCau(ds, loai, X) {
   const id = Utilities.getUuid().slice(0, 12);
-  try { CacheService.getScriptCache().put('nv_' + id, JSON.stringify({ma: X.ma, k: X.g.k, loai: loai, xong: {}, cau: ds.map(function (q) { return {nguon: q.nguon, loai: q.loai, da: q.da, kt: q.kt, gt: q.gt}; })}), 21600); } catch (e) {}
+  // Luot luu trong cache CHI phan can de cham (khong luu loi giai/hinh: qua 100KB thi cache tu choi -> HS nop bi bao 'het han' -> cau dung khong vao so)
+  const goi = JSON.stringify({ma: X.ma, k: X.g.k, loai: loai, xong: {}, cau: ds.map(function (q) { return {nguon: q.nguon, loai: q.loai, da: q.da, kt: q.kt}; })});
+  let daLuu = false; try { CacheService.getScriptCache().put('nv_' + id, goi, 21600); daLuu = true; } catch (e) {}
+  if (!daLuu) try { PropertiesService.getScriptProperties().setProperty('nvp_' + id, goi); } catch (e) {}
   return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md, da: q.da, gt: q.gt || ''}; })};
 }
 function hsNvLay(d) {
@@ -5603,12 +5612,12 @@ function hsNvLt(d) {
 }
 function hsNvNop(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
-  const c = CacheService.getScriptCache(); let p = null; try { p = JSON.parse(c.get('nv_' + String(d.id || '')) || 'null'); } catch (e) {}
+  const c = CacheService.getScriptCache(); let p = layLuotNV(d.id);
   if (!p || p.ma !== X.ma || p.k !== X.g.k || p.loai !== 'LUYEN') return {ok: false, msg: 'Lượt luyện đã hết hạn, em bấm Làm tiếp để lấy câu mới.'};
   const i = Number(d.i), q = p.cau[i]; if (!q) return {ok: false, msg: 'Câu không hợp lệ'};
   if (p.xong[i]) return {ok: false, msg: 'Câu này em đã nộp'};
   const r = chamCau({loai: q.loai, da: q.da, w: 1}, String(d.chon == null ? '' : d.chon).slice(0, 30));
-  p.xong[i] = 1; try { c.put('nv_' + d.id, JSON.stringify(p), 21600); } catch (e) {}
+  p.xong[i] = 1; try { c.put('nv_' + d.id, JSON.stringify(p), 21600); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('nvp_' + d.id, JSON.stringify(p)); } catch (e2) {} }
   if (!XEM_GV && !X.hs.gv) {
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
@@ -5637,7 +5646,7 @@ function hsNvKtl(d) {
 }
 function hsNvKtlNop(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
-  const c = CacheService.getScriptCache(); let p = null; try { p = JSON.parse(c.get('nv_' + String(d.id || '')) || 'null'); } catch (e) {}
+  const c = CacheService.getScriptCache(); let p = layLuotNV(d.id);
   if (!p || p.ma !== X.ma || p.k !== X.g.k || p.loai !== 'KTL') return {ok: false, msg: 'Bài kiểm tra lại đã hết hạn, em làm lại nhé.'};
   const ch = Array.isArray(d.chon) ? d.chon : [], kt = {}, ct = [];
   let dung = 0;
@@ -5647,6 +5656,7 @@ function hsNvKtlNop(d) {
     ct.push({dung: r.dung, dapan: q.da, gt: q.gt});
   });
   try { c.remove('nv_' + d.id); } catch (e) {}
+  try { PropertiesService.getScriptProperties().deleteProperty('nvp_' + d.id); } catch (e) {}
   if (!XEM_GV && !X.hs.gv) {
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
