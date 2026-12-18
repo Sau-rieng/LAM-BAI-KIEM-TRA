@@ -203,8 +203,15 @@
       var T = Math.max(0.12, 0.5 * mx, 2.5 * nen + 0.04);
       nhom.forEach(function (x) { x.to = x.v >= T; x.nghi = (!x.to && x.v >= Math.max(0.08, T * 0.6)) || (x.to && x.v < T * 1.2 && x.v < 0.2); });
     }
+    // Tô nhạt (bút chì mờ): nhóm không có ô nào đủ đậm nhưng có ĐÚNG 1 ô nhạt nổi hẳn so với các ô còn lại → nhận ô đó, vẫn gắn cờ mờ để thầy xem lại
+    function nhanMo(nhom) {
+      if (nhom.some(function (x) { return x.to; })) return;
+      var s = nhom.slice().sort(function (a, b) { return b.v - a.v; }), x0 = s[0];
+      if (x0 && x0.nghi && x0.v >= 0.07 && (s.length < 2 || s[1].v <= x0.v * 0.45)) { x0.to = true; x0.nghi = true; }
+    }
     o.sbd.forEach(xet); o.made.forEach(xet); o.p1.forEach(xet);
-    o.p2.forEach(function (c) { var t = []; c.forEach(function (y) { t.push(y[0], y[1]); }); xet(t); });
+    o.sbd.forEach(nhanMo); o.made.forEach(nhanMo); o.p1.forEach(nhanMo);
+    o.p2.forEach(function (c) { var t = []; c.forEach(function (y) { t.push(y[0], y[1]); }); xet(t); c.forEach(function (y) { nhanMo([y[0], y[1]]); }); });
     o.p3.forEach(function (c) { c.so.forEach(function (col) { xet(col); }); xet([c.am, c.phay[0], c.phay[1]].concat(c.so[0], c.so[1], c.so[2])); });
     function cotSo(col) { var c = []; col.forEach(function (x, d) { if (x.to) c.push(d); }); return c; }
     var canh = [];
