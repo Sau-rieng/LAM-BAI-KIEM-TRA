@@ -215,6 +215,7 @@ function doPost(e) {
       case 'gv_tin_anh':
       case 'gv_tin_goiy':
       case 'gv_tin_nhieu':
+      case 'gv_tin_cau':
       case 'gv_tin_nhom':
       case 'gv_napde':
       case 'gv_tronde':
@@ -333,6 +334,7 @@ function doPost(e) {
         if (d.action === 'gv_tin_anh') return json(gvTinAnh(d));
         if (d.action === 'gv_tin_goiy') return json(gvTinGoiY(d));
         if (d.action === 'gv_tin_nhieu') return json(gvTinNhieu(d));
+        if (d.action === 'gv_tin_cau') return json(gvTinCau(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
         if (d.action === 'gv_tronde') return json(gvTronDe(d));
@@ -4750,6 +4752,41 @@ function ngucanhCau(ma, ds) {
     } catch (e) {}
   });
   return out;
+}
+// GV trả lời 1 lần cho mọi em hỏi cùng 1 câu (vd câu sai đáp án). Các mã đề trộn của cùng ca quy về câu gốc.
+//   pham: 'hoi' = các em đã nhắn hỏi câu này · 'lam' = mọi em đã làm đề này (ở lớp của sổ này). thu = chỉ đếm, chưa gửi.
+//   Mỗi em nhận tin riêng (đúng câu theo mã của em, trả lời vào tin em đã hỏi nếu có) → vào cuộc trò chuyện riêng như bình thường.
+function gvTinCau(d) {
+  const madot = String(d.madot || '').trim(), cau = String(d.cau || '').trim();
+  if (!madot || !cau) return {ok: false, msg: 'Thiếu câu'};
+  const c0 = timDot(madot), ca = c0 ? (c0.ca || c0.madot) : madot;
+  const mas = docCauHinh().filter(function (x) { return (x.ca || x.madot) === ca; }).map(function (x) { return x.madot; });
+  if (mas.indexOf(madot) < 0) mas.push(madot);
+  // câu gốc của câu đang hỏi → câu tương ứng ở từng mã
+  let goc = cau; try { const q0 = docDe(madot).filter(function (q) { return String(q.cau) === cau; })[0]; if (q0) goc = khoaGoc(q0); } catch (e) {}
+  const cauCua = {};
+  mas.forEach(function (m) { try { const q = docDe(m).filter(function (x) { return khoaGoc(x) === goc; })[0]; if (q) cauCua[m] = String(q.cau); } catch (e) {} });
+  if (!cauCua[madot]) cauCua[madot] = cau;
+  const ten = {}; dsLopTX().forEach(function (h) { ten[h.mahs] = h.hoten; });
+  const nhan = {};   // mahs -> {madot, cau, tl}
+  docTin().forEach(function (x) { if (x.tu === 'HS' && cauCua[x.madot] && cauCua[x.madot] === x.cau && ten[x.mahs]) nhan[x.mahs] = {madot: x.madot, cau: x.cau, tl: x.ma || ''}; });
+  if (d.pham === 'lam') {
+    const sh = SpreadsheetApp.getActive().getSheetByName(TAB_BL);
+    const v = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+    v.forEach(function (r) { const m = String(r[1]).trim(), ma = String(r[2]).trim(); if (cauCua[m] && ten[ma] && !nhan[ma]) nhan[ma] = {madot: m, cau: cauCua[m], tl: ''}; });
+  }
+  const ds = Object.keys(nhan);
+  if (d.thu) return {ok: true, so: ds.length, ten: ds.map(function (m) { return ten[m]; }).slice(0, 60)};
+  const nd = String(d.noidung || '').trim().slice(0, 3000);
+  if (!nd && !d.anh) return {ok: false, msg: 'Tin nhắn trống'};
+  if (!ds.length) return {ok: true, so: 0};
+  let anh = ''; try { anh = luuAnhTin(d, 'CAU', madot + '-' + cau); } catch (e) { return {ok: false, msg: e.message}; }
+  const now = new Date(), rows = ds.map(function (ma) { const o = nhan[ma]; return [now, ma, ten[ma], 'GV', nd, o.madot, o.cau, '', Utilities.getUuid(), anh, o.tl]; });
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
+  finally { lock.releaseLock(); }
+  ds.forEach(function (ma) { try { danhDauDoc(ma, 'HS'); } catch (e) {} });
+  return {ok: true, so: ds.length};
 }
 function gvTinGoiY(d) {
   if (typeof goiAI !== 'function') return {ok: false, msg: 'Sổ lớp này chưa dán bản SoTheoDoi.gs mới (có phần AI) nên chưa gợi ý được.'};
