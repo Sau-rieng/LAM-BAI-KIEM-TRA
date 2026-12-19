@@ -3744,9 +3744,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       else if (!z.anh && z.sau) them.innerHTML = '<span class="sub">Quét lại mặt trước của em bằng ⚡ Quét nhanh – máy tự ghép với mặt sau này.</span>';
       if (z.anh || z.sau) them.insertAdjacentHTML('afterbegin', '<button type="button" class="btn2 qXemAnh">👁 Xem ảnh</button>');
       if (coTL && z.anh && !z.sau && !p) them.insertAdjacentHTML('beforeend', '<button type="button" class="btn2 qChupSau">📷 Chụp mặt sau</button>');
-      if (z.loiGui || (z.anh && !/^\d{8}$/.test(z.sbd || '') && !p && dsSbd.length)) {
+      // ✎ Chọn lại em: SBD lỗi / không có trong lớp / trùng SBD với tờ khác (em tô nhầm SBD của bạn)
+      var canChon = z.anh && !p && dsSbd.length && canGui(z) && (!/^\d{8}$/.test(z.sbd || '') || !tenL[z.sbd] || (z.canh || []).some(function (t) { return /SBD/.test(t); }));
+      if (z.loiGui || canChon) {
         them.insertAdjacentHTML('beforeend', (z.loiGui ? '<div class="nhanCanh">⚠ Không gửi được: ' + esc(z.loiGui) + '</div>' : '') +
-          '<label class="qSuaSbd">✎ Sửa SBD <select><option value="">– chọn em –</option>' + dsSbd.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m + ' · ' + tenL[m]) + '</option>'; }).join('') + '</select></label>');
+          '<label class="qSuaSbd">✎ Chọn lại em <select><option value="">– chọn đúng em của tờ này –</option>' + dsSbd.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m + ' · ' + tenL[m]) + '</option>'; }).join('') + '</select></label>');
       }
       if (!them.innerHTML) return;
       row.appendChild(them);
@@ -3780,7 +3782,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var sel = them.querySelector('.qSuaSbd select'); if (sel) sel.onchange = function () {
         var m = sel.value; if (!m) return;
         if (!confirm('Gán tờ này cho ' + m + ' · ' + tenL[m] + '?')) { sel.value = ''; return; }
+        var cuSbd = z.sbd;
         z.sbd = m; delete z.loiGui; z.canh = (z.canh || []).filter(function (t) { return !/SBD/.test(t); });
+        // tờ còn lại từng trùng SBD cũ: hết trùng thì gỡ nhãn
+        var conTrung = ds.filter(function (y) { return y.id !== z.id && y.anh && y.sbd === cuSbd; });
+        if (conTrung.length === 1) { var y0 = conTrung[0]; y0.canh = (y0.canh || []).filter(function (t) { return !/^Trùng SBD/.test(t); }); KM.luu(y0).catch(function () {}); }
         var dau = ds.filter(function (y) { return y.id !== z.id && !y.anh && y.sau && y.sbd === m; })[0];   // có mặt sau riêng của em này → ghép vào
         var xong = function () { if (!z.gui || (z.sau && !z.guiSau)) { GN.an = false; guiNenThem(ca, lopTen, function () { if (document.body.contains(o)) lai(); }); } lai(); };
         if (dau && !z.sau) { z.sau = dau.sau; z.guiSau = dau.guiSau || 0; KM.luu(z).then(function () { return KM.xoa(dau.id); }).then(xong); }
