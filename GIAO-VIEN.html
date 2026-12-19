@@ -4721,6 +4721,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     nen.hidden = false; document.body.style.overflow = 'hidden';
     $('ptDong').onclick = function () { nen.hidden = true; document.body.style.overflow = ''; };
     [].forEach.call(nen.querySelectorAll('#ctLop button'), function (b) { b.onclick = function () { CT.lop = lops[+b.getAttribute('data-i')]; [].forEach.call(nen.querySelectorAll('#ctLop button'), function (x) { x.classList.toggle('on', x === b); }); CT.em = null; taiDs(); }; });
+    if (!lops.length) { $('ctRB').innerHTML = '<div class="xdBox xau">Đề này đang giao cho lớp <b>' + esc(d.lop || '(trống)') + '</b> – không có sổ lớp nào tên như vậy nên chưa tải được. Đóng khung này, bấm <b>🏫 Lớp làm bài</b> trên đề và chọn đúng lớp (vd 10E01), rồi mở lại ✍ Chấm tự luận.</div>'; return; }
     function loiSo(e) { return /hop le/i.test(e.message || e.msg || '') ? 'Sổ chưa cập nhật bản mới (dán SoTheoDoi.gs mới rồi Triển khai phiên bản mới).' : (e.message || e.msg); }
     function taiRB() {
       goi(CT.lop.url, { action: 'gv_rubric', ma: MA, ca: ca }).then(function (j) {
