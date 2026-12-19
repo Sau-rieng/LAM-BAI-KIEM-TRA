@@ -3744,6 +3744,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       else if (!z.anh && z.sau) them.innerHTML = '<span class="sub">Quét lại mặt trước của em bằng ⚡ Quét nhanh – máy tự ghép với mặt sau này.</span>';
       if (z.anh || z.sau) them.insertAdjacentHTML('afterbegin', '<button type="button" class="btn2 qXemAnh">👁 Xem ảnh</button>');
       if (coTL && z.anh && !z.sau && !p) them.insertAdjacentHTML('beforeend', '<button type="button" class="btn2 qChupSau">📷 Chụp mặt sau</button>');
+      if (coTL && z.anh && !z.sau && !p && !row.querySelector('.nhanSau')) row.insertAdjacentHTML('beforeend', '<div class="nhanCanh nhanSau">⚠ Chưa có mặt sau (tự luận) – lật tờ, bấm 📷 Chụp mặt sau</div>');
       // ✎ Chọn lại em: SBD lỗi / không có trong lớp / trùng SBD với tờ khác (em tô nhầm SBD của bạn)
       var canChon = z.anh && !p && dsSbd.length && canGui(z) && (!/^\d{8}$/.test(z.sbd || '') || !tenL[z.sbd] || (z.canh || []).some(function (t) { return /SBD/.test(t); }));
       if (z.loiGui || canChon) {
