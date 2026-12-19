@@ -3685,7 +3685,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function veDsMay(ds, ten, gon) {
     var cg = ds.filter(canGui), canh = cg.filter(function (o) { return o.canh && o.canh.length; });
     var dong = function (o) { return '<div data-id="' + esc(o.id) + '"><b>' + esc(String(o.sbd).replace(/_/g, '□').replace(/\*/g, '✱')) + '</b> ' + esc(ten[o.sbd] || '') + ' · mã ' + esc(String(o.made).replace(/_/g, '□').replace(/\*/g, '✱')) + ' · ' + gio(new Date(o.luc).toISOString()) + (o.sau ? ' · 📷 mặt sau' : '') + (!canGui(o) ? ' · <span style="color:var(--ok)">☁ đã gửi</span>' : o.gui ? ' · ☁ mặt trước đã gửi' : '') +
-      (o.canh && o.canh.length ? '<div class="nhanCanh">⚠ ' + o.canh.map(esc).join(' · ') + '</div>' : '') + (gon || !canGui(o) ? '' : ' <button class="lienKet qMayXoa1" type="button">xóa tờ này</button>') + '</div>'; };
+      (o.canh && o.canh.length ? '<div class="nhanCanh">⚠ ' + o.canh.map(esc).join(' · ') + '</div>' : '') + (gon ? '' : ' <button class="lienKet qMayXoa1" type="button">xóa tờ này</button>') + '</div>'; };
     var sx = ds.slice().sort(function (a, b) { return b.luc - a.luc; });
     return '<h2 style="margin:0 0 6px">' + cg.length + ' tờ trong máy chưa gửi' + (canh.length ? ' · <span style="color:var(--bad)">⚠ ' + canh.length + ' tờ có nhãn</span>' : '') + '</h2>' +
       (gon ? '<p class="sub">Gửi lên Drive và chấm: bấm ✕ Thoát → mục 📦 Bài quét trong máy.</p>' : '') +
@@ -3704,7 +3704,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         '<div class="hangNut">' + (cg.length ? '<button class="btn2 qMayGui">☁ Gửi ' + cg.length + ' tờ lên Drive</button>' : '') +
         '<button class="btn2 qMayCham">🗂 Chấm tất cả bài đã gửi</button>' + (dg.length ? '<button class="btn2 qMayXoa">🗑 Xóa ' + dg.length + ' tờ đã gửi khỏi máy</button>' : '') + '</div><div class="qMayKQ sub"></div>';
       var kq = o.querySelector('.qMayKQ');
-      [].forEach.call(o.querySelectorAll('.qMayXoa1'), function (b) { b.onclick = function () { var id = b.parentNode.getAttribute('data-id'); if (!confirm('Xóa tờ này khỏi máy? Tờ chưa gửi, xóa là mất.')) return; KM.xoa(id).then(function () { veMay(ca, lopTen, loiO); }); }; });
+      // Xóa tờ: chưa gửi → xóa khỏi máy; đã gửi → xóa khỏi máy + bỏ ảnh chờ chấm trên Drive (quét lại tờ đúng sau)
+      [].forEach.call(o.querySelectorAll('.qMayXoa1'), function (b) { b.onclick = function () {
+        var id = b.parentNode.getAttribute('data-id'), z = ds.filter(function (y) { return y.id === id; })[0]; if (!z) return;
+        if (!confirm(z.gui ? 'Xóa tờ này? Ảnh đã gửi lên Drive sẽ bị bỏ, không chấm. Bài đã chấm điểm (nếu có) giữ nguyên. Quét lại tờ này sau.' : 'Xóa tờ này khỏi máy? Tờ chưa gửi, xóa là mất.')) return;
+        var bo = z.gui && z.anhId ? goi(l.url, { action: 'gv_giay_boanh', ma: MA, id: z.anhId }).catch(function () {}) : Promise.resolve();
+        bo.then(function () { return KM.xoa(id); }).then(function () { veMay(ca, lopTen, loiO); });
+      }; });
       ganNutMay(o, ds, ca, lopTen, loiO, coTL, tenL, ghep);
       var g = o.querySelector('.qMayGui'); if (g) g.onclick = function () {
         GN.an = false; g.disabled = true; kq.textContent = 'Đang gửi… có thể chuyển sang mục khác, máy vẫn gửi tiếp.';
