@@ -96,7 +96,7 @@ function doPost(e) {
       case 'hs_luyen_nop': return json(hsLuyenNop(d));
       case 'hs_luyen_ghi': return json(hsLuyenGhi(d));
       case 'hs_nv_lay': return json(hsNvLay(d));
-      case 'hs_nv_nop': return json(hsNvNop(d));
+      case 'hs_nv_nop': try { return json(hsNvNop(d)); } catch (e) { nvGhiLoi(String(d.mahs || '').trim(), 'lỗi sổ: ' + (e.message || e)); throw e; }
       case 'hs_nv_ktl': return json(hsNvKtl(d));
       case 'hs_nv_ktl_nop': return json(hsNvKtlNop(d));
       case 'hs_nv_lt': return json(hsNvLt(d));
@@ -5653,7 +5653,7 @@ function nvGuiCau(ds, loai, X) {
   const goi = JSON.stringify({ma: X.ma, k: X.g.k, loai: loai, xong: {}, cau: ds.map(function (q) { return {nguon: q.nguon, loai: q.loai, da: q.da, kt: q.kt}; })});
   let daLuu = false; try { CacheService.getScriptCache().put('nv_' + id, goi, 21600); daLuu = true; } catch (e) {}
   if (!daLuu) try { PropertiesService.getScriptProperties().setProperty('nvp_' + id, goi); } catch (e) {}
-  return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md, da: q.da, gt: q.gt || ''}; })};
+  return {id: id, cau: ds.map(function (q, i) { return {i: i, loai: q.loai, hoi: q.hoi, pa: q.pa, hinh: q.hinh || '', kt: q.kt, md: q.md, da: q.da, gt: q.gt || '', ng: q.nguon}; })};
 }
 function hsNvLay(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
@@ -5709,13 +5709,15 @@ function hsNvLt(d) {
   return {ok: true, dung: dung, dapan: t.da, gt: t.gt, nv: nvTomTat(X.c, X.r, X.g)};
 }
 function hsNvNop(d) {
-  const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
+  const X = nvXacThuc(d); if (X.loi) { nvGhiLoi(String(d.mahs || "").trim(), X.loi); return {ok: false, msg: X.loi}; }
   const c = CacheService.getScriptCache(); let p = layLuotNV(d.id);
-  if (!p || p.ma !== X.ma || p.k !== X.g.k || p.loai !== 'LUYEN') return {ok: false, msg: 'Lượt luyện đã hết hạn, em bấm Làm tiếp để lấy câu mới.'};
-  const i = Number(d.i), q = p.cau[i]; if (!q) return {ok: false, msg: 'Câu không hợp lệ'};
-  if (p.xong[i]) return {ok: false, msg: 'Câu này em đã nộp'};
+  const i = Number(d.i); let q = p && p.ma === X.ma && p.k === X.g.k && p.loai === 'LUYEN' ? p.cau[i] : null;
+  // Bộ nhớ lượt bị xóa sớm (cache Google không bảo đảm) → dùng câu máy em gửi kèm, miễn kiến thức đúng là phần em phải luyện
+  if (!q && d.q && X.c.can[String(d.q.kt || '')] && d.q.ng && d.q.da != null) { q = {nguon: String(d.q.ng).slice(0, 200), loai: String(d.q.loai || 'TN'), da: String(d.q.da), kt: String(d.q.kt)}; p = null; }
+  if (!q) { nvGhiLoi(X.ma, 'lượt hết hạn'); return {ok: false, msg: 'Lượt luyện đã hết hạn, em bấm Làm tiếp để lấy câu mới.'}; }
+  if (p && p.xong[i]) return {ok: true, trung: true, dung: false, dapan: q.da, nv: nvTomTat(X.c, X.r, X.g)};
   const r = chamCau({loai: q.loai, da: q.da, w: 1}, String(d.chon == null ? '' : d.chon).slice(0, 30));
-  p.xong[i] = 1; try { c.put('nv_' + d.id, JSON.stringify(p), 21600); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('nvp_' + d.id, JSON.stringify(p)); } catch (e2) {} }
+  if (p) { p.xong[i] = 1; try { c.put('nv_' + d.id, JSON.stringify(p), 21600); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('nvp_' + d.id, JSON.stringify(p)); } catch (e2) {} } }
   if (!XEM_GV && !X.hs.gv) {
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
@@ -5726,9 +5728,13 @@ function hsNvNop(d) {
       sh.appendRow([luc, "'" + X.ma, X.g.k, 'LUYEN', q.kt, q.nguon, r.dung, String(r.chon || '').slice(0, 30)]);
     } finally { lock.releaseLock(); }
     if (r.dung) { const o2 = X.r.dung[q.kt] = X.r.dung[q.kt] || {}; if (!o2[q.nguon]) o2[q.nguon] = Date.now(); } X.r.thu++;
+    try { PropertiesService.getScriptProperties().deleteProperty('nvloi|' + X.ma); } catch (e) {}
   }
   return {ok: true, dung: r.dung, dapan: q.da, gt: q.gt, nv: nvTomTat(X.c, X.r, X.g)};
 }
+// Lỗi nộp câu luyện gần nhất của 1 em (GV xem ở Theo dõi nhiệm vụ để biết vì sao câu không vào sổ)
+function nvGhiLoi(ma, msg) { try { PropertiesService.getScriptProperties().setProperty('nvloi|' + ma, JSON.stringify({m: String(msg).slice(0, 120), t: Date.now()})); } catch (e) {} }
+function nvLayLoi(ma) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('nvloi|' + ma) || 'null'); } catch (e) { return null; } }
 function hsNvKtl(d) {
   const X = nvXacThuc(d); if (X.loi) return {ok: false, msg: X.loi};
   const T = nvTomTat(X.c, X.r, X.g);
@@ -5777,7 +5783,7 @@ function gvNvCT(d) {
     if (laGV(h.mahs)) return;
     const c = nvCanHS(h.mahs, g, kt, deMap);
     if (!c) { hs.push({mahs: h.mahs, hoten: h.hoten, chua: true}); return; }
-    const T = nvTomTat(c, (R[h.mahs] || {})[k], g); T.mahs = h.mahs; T.hoten = h.hoten; T.diem = c.diem; delete T.ten;
+    const T = nvTomTat(c, (R[h.mahs] || {})[k], g); T.mahs = h.mahs; T.hoten = h.hoten; T.diem = c.diem; delete T.ten; const lo = nvLayLoi(h.mahs); if (lo) T.loi = lo;
     T.ktAll = {}; Object.keys(c.truoc).forEach(function (t) { T.ktAll[t] = c.truoc[t]; });   // ti le dung tung kien thuc trong bai (de goi y em yeu)
     hs.push(T);
   });

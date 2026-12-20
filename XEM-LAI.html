@@ -538,7 +538,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           try { if (!window.__XEMHS && $('nhoDN').checked) localStorage.setItem('hs_dl', JSON.stringify({ sbd: s2, lop: lopChon.ten, mahs: du.mahs, t: Date.now(), j: j })); else localStorage.removeItem('hs_dl'); } catch (e) { try { localStorage.removeItem('hs_dl'); } catch (e2) {} }
           var nen = window.__nen; window.__nen = false; var tb = $('tbNen'); if (tb) tb.remove();
           var oHome = !$('scrHome').classList.contains('hidden');
-          duLieu = j; duLieu.mahs = du.mahs; duLieu.maxem = du.maxem; KT = null; if (!nen) KT_SEL = 'tat'; $('maxem').value = ''; $('msg').textContent = '';
+          duLieu = j; duLieu.mahs = du.mahs; duLieu.maxem = du.maxem; KT = null; if (!nen) KT_SEL = 'tat'; setTimeout(hgChay, 1500); $('maxem').value = ''; $('msg').textContent = '';
           LOP_CHINH = lopChon; TAT = [{ l: lopChon, j: j }]; ganLop(j, lopChon);
           if (!nen || oHome) veHome(); taiLopKhac(j.cacLop || []); moMucGV();
         })
@@ -963,11 +963,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var mot = function () {
         var a2 = hgDoc(); if (!a2.length) { HG.dang = false; return xong(); }
         var x = a2[0];
-        fetch(x.u, { method: 'POST', body: JSON.stringify(Object.assign({ hgT: x.t }, x.b)) }).then(function (r) { return r.json(); }).then(function (j) {
+        var ac = window.AbortController ? new AbortController() : null, hg = setTimeout(function () { if (ac) ac.abort(); }, 45000);   // mạng treo không để cả hàng kẹt mãi
+        fetch(x.u, { method: 'POST', body: JSON.stringify(Object.assign({ hgT: x.t }, x.b)), signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(hg); return r.json(); }).then(function (j) {
           // sổ đã nhận (kể cả từ chối vì lý do nghiệp vụ như "đã nộp") → bỏ khỏi hàng; chỉ giữ lại khi lỗi mạng
           if (j && !j.ok && /^hs_nv_/.test(x.b.action || '')) { try { localStorage.setItem('hg_loi_nv', String(j.msg || 'lỗi')); } catch (e) {} }
           var a3 = hgDoc(); a3.shift(); hgLuu(a3); mot();
         }).catch(function () {
+          clearTimeout(hg);
           // lỗi mạng: giữ lại thử sau. Sổ trả lỗi lạ (không phải JSON) nhiều lần: đẩy món đó xuống cuối, quá 5 lần thì bỏ – không để 1 món kẹt chặn cả hàng
           if (navigator.onLine !== false) {
             var a4 = hgDoc(), m = a4.shift();
@@ -1144,6 +1146,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return function (q) { return q.loai === 'DS' ? (st.ds.join('').length === 4 ? st.ds.join('') : '') : q.loai === 'TLN' ? (el.querySelector('.llO').value || '').trim().replace(',', '.') : st.tn; };
   }
   function daNV(q, da) { return q.loai === 'TN' ? da + '. ' + (q.pa[da] || '') : q.loai === 'DS' ? String(da).split('').map(function (v, y) { return 'abcd'[y] + ') ' + (v === 'D' ? 'Đúng' : 'Sai'); }).join(' · ') : da; }
+  // Dòng nhỏ dưới câu: đã ghi vào sổ chưa (để em và thầy/cô biết câu đúng có vào sổ không)
+  function ghiSo(el, loi) {
+    var o = el.querySelector('.nvSoGhi'); if (!o) { o = document.createElement('div'); o.className = 'nvSoGhi'; el.appendChild(o); }
+    o.style.cssText = 'font-size:13px;margin-top:6px;color:' + (loi ? '#c62828' : loi === null ? '#8a6d00' : '#2e7d32');
+    o.textContent = loi === null ? '⏳ Mạng chậm – câu này sẽ tự gửi vào sổ khi có mạng.' : loi ? '⚠ Sổ chưa nhận câu này: ' + loi + ' – em chụp màn hình gửi thầy/cô.' : '✓ Đã ghi vào sổ';
+  }
   function lamLo(x, j, i) {
     var o = $('nvLam'), q = j.cau[i];
     if (!q) return buoc(x);
@@ -1154,7 +1162,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       bt.disabled = true; bt.textContent = 'Đang chấm…';
       var p0 = q.da != null && q.da !== '' ? (function () {   // có đáp án: chấm ngay trên máy, gửi sổ ở phía sau
         var kq = chamLy(q, tl);
-        hgThem(x.l.url, { mahs: duLieu.mahs, maxem: duLieu.maxem, k: x.n.k, action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl });
+        // gửi thẳng sổ ngay (đợi tối đa 25 giây); mất mạng/treo mới xếp vào hàng gửi ngầm. Kèm câu để sổ chấm được cả khi lượt đã bị xóa
+        var body = { mahs: duLieu.mahs, maxem: duLieu.maxem, k: x.n.k, action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl, q: { kt: q.kt, ng: q.ng, loai: q.loai, da: q.da } };
+        var ac = window.AbortController ? new AbortController() : null, hg = setTimeout(function () { if (ac) ac.abort(); }, 25000);
+        hgXa(3000).then(function () { return fetch(x.l.url, { method: 'POST', body: JSON.stringify(Object.assign({ hgT: Date.now() }, body)), signal: ac ? ac.signal : undefined }); })
+          .then(function (r) { clearTimeout(hg); return r.json(); })
+          .then(function (r) { ghiSo(el, r && r.ok ? '' : (r && r.msg) || 'lỗi'); if (r && r.ok && r.nv) { x.n = Object.assign(x.n, r.nv); veTTNV(x); veNV(); }
+            else if (!(r && r.ok) && kq.dung) { x.n.xong = Math.max(0, (x.n.xong || 0) - 1); (x.n.kt || []).forEach(function (k) { if (k.kt === q.kt) k.xong = Math.max(0, (k.xong || 0) - 1); }); veTTNV(x); veNV(); } })
+          .catch(function () { clearTimeout(hg); hgThem(x.l.url, body); ghiSo(el, null); });
         if (kq.dung) { x.n.xong = (x.n.xong || 0) + 1; (x.n.kt || []).forEach(function (k) { if (k.kt === q.kt) k.xong = (k.xong || 0) + 1; }); }
         return Promise.resolve({ ok: true, dung: kq.dung, dapan: q.da, gt: q.gt });
       })() : guiNV(x, { action: 'hs_nv_nop', id: j.id, i: q.i, chon: tl });
