@@ -5506,8 +5506,24 @@ function nvCanHS(ma, g, kt, deMap) {
   let de = deMap && deMap[md0]; if (!de) { try { de = docDe(md0); } catch (e) { return null; } if (deMap) deMap[md0] = de; }
   const chon = tachChiTiet(bai.chitiet), kq = chamBai(de, function (q, i) { return chon[i]; });
   const can = {}, truoc = {}, md = {}, sai = {};
+  // Mã đề trộn chưa gắn kiến thức → mượn thẻ của cùng câu gốc ở mã khác trong ca (vd mã 202 mượn của 201)
+  let muon = null;
+  const ktCau = function (r) {
+    const x = kt[md0 + '|' + r.cau]; if (x && x.kt) return x;
+    if (!muon) {
+      const mk = 'goc|' + g.madots.join(','); muon = deMap && deMap[mk];
+      if (!muon) {
+        muon = {};
+        g.madots.forEach(function (m) { if (m === md0) return; let d2 = deMap && deMap[m]; if (!d2) { try { d2 = docDe(m); } catch (e) { d2 = []; } if (deMap) deMap[m] = d2; }
+          d2.forEach(function (q) { const y = kt[m + '|' + q.cau]; if (y && y.kt && !muon[khoaGoc(q)]) muon[khoaGoc(q)] = y; }); });
+        if (deMap) deMap[mk] = muon;
+      }
+    }
+    const q0 = de.filter(function (q) { return String(q.cau) === String(r.cau); })[0];
+    return q0 ? muon[khoaGoc(q0)] : null;
+  };
   kq.ct.forEach(function (r) {
-    const x = kt[md0 + '|' + r.cau]; if (!x || !x.kt) return;
+    const x = ktCau(r); if (!x || !x.kt) return;
     const v = r.loai === 'DS' ? r.soY / 4 : (r.dung ? 1 : 0), o = truoc[x.kt] = truoc[x.kt] || [0, 0];
     o[0] += v; o[1]++;
     if (v < 1) { can[x.kt] = (can[x.kt] || 0) + soCanNV(x.md); md[x.kt] = x.md || ''; (sai[x.kt] = sai[x.kt] || []).push(r.cau); }
