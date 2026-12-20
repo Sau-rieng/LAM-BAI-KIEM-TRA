@@ -1113,10 +1113,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   // Doi toi da 30 giay moi lop; qua thoi gian thi bao loi thay vi treo "Dang tai..."
   var TB = (function () { var t = ''; try { t = localStorage.getItem('gv_tb') || ''; if (!t) { t = 'm' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem('gv_tb', t); } } catch (e) { t = 'khong-luu'; } return t; })();
   var UA = (function () { var u = navigator.userAgent || '', m = /iPhone|iPad|Android[^;)]*|Windows NT [\d.]+|Mac OS X [\d_]+|CrOS/.exec(u), b = /Edg\/|Chrome\/|Firefox\/|Safari\//.exec(u); return (m ? m[0] : 'máy lạ') + (b ? ' · ' + b[0].replace('/', '') : ''); })();
-  function goi(url, du) {
+  function goi(url, du, ms) {
     if (du && du.ma !== undefined && !du.tb) { du.tb = TB; du.ua = UA; }
     if (du && du.ma !== undefined && !du.tt) { var lx = DS.filter(function (l) { return l.url === url; })[0]; if (lx && lx.tiento) du.tt = lx.tiento; du.tts = DS.map(function (l) { return l.tiento; }).filter(function (t) { return /^\d{6}$/.test(t); }).join(','); }   // sổ biết tiền tố SBD của lớp mình
-    var hetGio = new Promise(function (_, loi) { setTimeout(function () { loi(new Error('quá 60 giây không trả lời – bấm ↻ Làm mới')); }, 60000); });
+    var hetGio = new Promise(function (_, loi) { setTimeout(function () { loi(new Error(ms ? 'HET_GIO' : 'quá 60 giây không trả lời – bấm ↻ Làm mới')); }, ms || 60000); });
     return Promise.race([fetch(url, { method: 'POST', body: JSON.stringify(du) }).then(function (r) { return r.json(); }), hetGio]);
   }
   // Dot/kho de dung chung: goi lan luot cac lop den khi co lop tra loi
@@ -1139,13 +1139,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     XB.hen = setTimeout(function () {
       if (XB.dang) { XB.lai = true; return; }
       XB.dang = true; baoXB('⬆ Đang đưa kho luyện lên cho học sinh…', true);
-      goiBatKy({ action: 'gv_xb_luyen', ma: MA }).then(function (r) {
-        if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'sổ chưa dán SoTheoDoi.gs mới' : r.msg || 'lỗi');
-        baoXB('✓ Đã đưa lên cho HS: ' + r.soDe + ' đề bật làm lại · ' + r.soLuyen + ' câu luyện' + (r.bo && r.bo.length ? ' · gỡ ' + r.bo.length + ' đề' : '') + '<br><small>HS tải lại trang sau 1–2 phút là có bản mới.</small>');
+      xuatBanKho().then(function (r) {
+        baoXB(chuXB(r) + '<br><small>HS tải lại trang sau 1–2 phút là có bản mới.</small>');
       }).catch(function (e) { baoXB('✗ Chưa đưa lên được: ' + esc(e.message) + '<br><small>Vào Nạp đề → ⬆ Xuất bản kho luyện để thử lại.</small>'); })
         .then(function () { XB.dang = false; if (XB.lai) { XB.lai = false; tuXuatBan(); } });
     }, 1500);
   }
+  // Xuất bản kho luyện: kho dùng chung nên chỉ cần 1 sổ chạy; chờ tới 6 phút (Apps Script tối đa 6 phút), sổ lỗi "không hợp lệ" mới thử sổ kế
+  function xuatBanKho(i) {
+    i = i || 0;
+    if (i >= DS.length) return Promise.reject(new Error('Không sổ nào có SoTheoDoi.gs mới.'));
+    return goi(DS[i].url, { action: 'gv_xb_luyen', ma: MA }, 360000).then(function (r) {
+      if (!r.ok && /hop le/i.test(r.msg || '')) return xuatBanKho(i + 1);
+      if (!r.ok) throw new Error(r.msg || 'lỗi'); r.so = DS[i].ten; return r;
+    }, function (e) {
+      if (e.message === 'HET_GIO') return { ok: true, nen: true, so: DS[i].ten };
+      return xuatBanKho(i + 1);
+    });
+  }
+  function chuXB(r) { return r.nen ? '⏳ Sổ ' + esc(r.so) + ' vẫn đang đưa lên (kho nhiều đề nên lâu). Không cần bấm lại – khoảng 5 phút nữa HS tải lại trang là có bản mới.' : '✓ Đã đưa lên cho HS (qua sổ ' + esc(r.so) + '): ' + r.soDe + ' đề bật làm lại · ' + r.soLuyen + ' câu luyện' + (r.doi ? ' · cập nhật ' + r.doi + ' file' : ' · không có gì đổi') + (r.bo && r.bo.length ? ' · gỡ ' + r.bo.length + ' đề' : ''); }
   function goiBatKy(du, i) {
     i = i || 0;
     if (i >= DS.length) return Promise.reject(new Error('Không kết nối được sổ theo dõi nào.'));
@@ -9648,16 +9660,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   $('btnNap').onclick = moNap;
   $('xbLuyen').onclick = function () {
-    var b = this, o = $('xbMsg'), kq = [], i = 0; b.disabled = true;
-    var mot = function () {
-      if (i >= DS.length) { b.disabled = false; o.innerHTML = kq.join('<br>') + '<br><b>Xong.</b> Học sinh tải lại trang là dùng bản mới (GitHub Pages cập nhật sau khoảng 1–2 phút).'; return; }
-      var l = DS[i++]; o.innerHTML = kq.join('<br>') + (kq.length ? '<br>' : '') + 'Đang xuất bản từ sổ ' + esc(l.ten) + '…';
-      goi(l.url, { action: 'gv_xb_luyen', ma: MA }).then(function (r) {
-        if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'sổ chưa dán SoTheoDoi.gs mới' : r.msg || 'lỗi');
-        kq.push('✓ ' + esc(l.ten) + ': ' + r.soDe + ' đề bật làm lại · ' + r.soLuyen + ' câu luyện' + (r.doi ? ' · cập nhật ' + r.doi + ' file' : ' · không đổi') + (r.bo && r.bo.length ? ' · gỡ ' + r.bo.length + ' đề' : ''));
-      }).catch(function (e) { kq.push('✗ ' + esc(l.ten) + ': ' + esc(e.message)); }).then(mot);
-    };
-    mot();
+    var b = this, o = $('xbMsg'); b.disabled = true;
+    o.innerHTML = 'Đang xuất bản… (kho nhiều đề có thể mất 1–5 phút, cứ để trang mở)';
+    xuatBanKho().then(function (r) { o.innerHTML = chuXB(r) + (r.nen ? '' : '<br>Học sinh tải lại trang là dùng bản mới (GitHub Pages cập nhật sau khoảng 1–2 phút).'); })
+      .catch(function (e) { o.innerHTML = '✗ ' + esc(e.message); }).then(function () { b.disabled = false; });
   };
   $('napLai').onclick = function () { diDen('dot'); };
   // Gop nhieu file: tab trung ten (CAU HINH THEM, KIEN THUC THEM...) noi dong (bo dong tieu de cua file sau)
