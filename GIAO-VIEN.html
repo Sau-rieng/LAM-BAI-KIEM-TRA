@@ -4564,6 +4564,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         return Promise.all(o.lops.map(function (l) { return goi(l.url, { action: 'gv_chamlai', ma: MA, cu: j.cu }).then(function (x) { return l.ten + ': ' + (x.ok ? x.doi + ' bài đổi điểm' : 'lỗi ' + (x.msg || '')); }, function (e) { return l.ten + ': lỗi ' + e.message; }); }));
       }).then(function (ds) {
         HS_CACHE = {}; KT_LOP = {}; CAU_CACHE = {};
+        tuXuatBan();   // kho luyện trên GitHub (HS luyện tập) cũng phải mang đáp án mới
         PT.data = {}; $('ptNoi').innerHTML = '<p class="msg ok">✓ Đã sửa đáp án và chấm lại · ' + esc(ds.join(' · ')) + '</p><p class="sub">Đang phân tích lại…</p>';
         setTimeout(taiPT, 300);
       }).catch(function (e) { nut.disabled = false; nut.textContent = 'Lưu và chấm lại'; loi.textContent = 'Chưa sửa được: ' + e.message; });
