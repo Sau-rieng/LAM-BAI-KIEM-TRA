@@ -5186,7 +5186,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       { ten: 'xl/_rels/workbook.xml.rels', noi: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         sheets.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
         '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
-      { ten: 'xl/styles.xml', noi: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>' +
+      { ten: 'xl/styles.xml', noi: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0#"/></numFmts>' +
         '<fonts count="3"><font><sz val="11"/><name val="Times New Roman"/></font><font><b/><sz val="11"/><name val="Times New Roman"/></font><font><i/><sz val="11"/><name val="Times New Roman"/></font></fonts>' +
         '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
@@ -5279,40 +5279,44 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var j = V(), tatCa = cacBai(j), chon = CHON_BAI[j.lop] || {};
     var nhom = tatCa.filter(function (g) { return chon[g.k] !== false; });
     if (!nhom.length) { alert('Thầy/cô chưa tích bài nào.'); return; }
-    var coTB = nhom.length >= 2, laTatCa = nhom.length === tatCa.length;
+    var coTB = nhom.length >= 2, laTatCa = nhom.length === tatCa.length, DCX = j.dc && j.dc.hs ? j.dc.hs : null;
     var cuoi = {};
     j.bai.forEach(function (b) {
       var k = b.madot, key = b.mahs + '|' + k, c = cuoi[key];
       if (!c || b.lan > c.lan || (b.lan === c.lan && b.luc > c.luc)) cuoi[key] = b;
     });
     var daDung = {};
-    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], ['Ghi chú']);
+    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], DCX ? ['Điểm cao nhất', 'Điểm cộng tất cả', 'TB + Điểm cộng', 'Điểm cuối', 'Cộng: nộp vở', 'Cộng: lên bảng', 'Cộng: nhiệm vụ'] : [], ['Ghi chú']);
     var dong = [dau];
     j.hs.slice().sort(function (a, b) { return a.mahs < b.mahs ? -1 : 1; }).forEach(function (x) {
-      var r = [{ v: Number(String(x.mahs).slice(-2)), s: 3 }, String(x.mahs), x.hoten], chu = [], tong = 0, du = true;
+      var r = [{ v: Number(String(x.mahs).slice(-2)), s: 3 }, String(x.mahs), x.hoten], chu = [], tong = 0, du = true, soBai = 0;
       nhom.forEach(function (g, i) {
         var b = cuoi[x.mahs + '|' + g.k];
-        r.push(b ? { v: lam1(b.diem), s: b.nghieng ? 4 : 2 } : '');
-        if (b) tong += Number(String(b.diem).replace(',', '.')); else du = false;
+        r.push(b ? { v: lam2(Number(String(b.diem).replace(',', '.'))), s: b.nghieng ? 4 : 2 } : '');
+        if (b) { tong += Number(String(b.diem).replace(',', '.')); soBai++; } else du = false;
         var v = (j.vang || []).filter(function (q) { return q.mahs === x.mahs && g.ma.indexOf(q.madot) >= 0; })[0];
         var sb = g.nhan;
         if (!b) chu.push(sb + ': ' + (v ? ghiVangChu(v.ghichu) : 'chưa làm'));
         else if (v) chu.push(sb + ': thi bù');
         else if (b.lan > 1) chu.push(sb + ': làm lại lần ' + b.lan);
       });
-      if (coTB) { r.push(du ? { v: lam1(tong / nhom.length), s: 2 } : ''); if (!du) chu.unshift('Chưa đủ bài, chưa tính TB'); }
+      // TB như trên app: trung bình các bài em đã làm (bỏ bài chưa làm)
+      var tbx = soBai ? lam2(tong / soBai) : null;
+      if (coTB) r.push(tbx === null ? '' : { v: tbx, s: 2 });
+      if (DCX) { var c = DCX[x.mahs] || {}, cg = Number(c.cong) || 0, o = function (v) { return v === null || v === undefined || v === '' ? '' : { v: lam2(Number(v)), s: 2 }; };
+        r.push(o(c.cao), o(cg), tbx === null ? '' : o(tbx + cg), o(c.tong), o(c.vo || 0), o(c.len || 0), o(c.nv || 0)); }
       r.push(chu.join('; ')); dong.push(r);
     });
     var ct = [['Cột', 'Tên bài', 'Mã đề', 'Ngày thi', 'Số bài nộp', 'Điểm TB']];
     nhom.forEach(function (g, i) {
       var ds = j.hs.map(function (x) { return cuoi[x.mahs + '|' + g.k]; }).filter(Boolean);
-      var tb = ds.length ? lam1(ds.reduce(function (t, b) { return t + Number(b.diem); }, 0) / ds.length) : '';
+      var tb = ds.length ? lam2(ds.reduce(function (t, b) { return t + Number(String(b.diem).replace(',', '.')); }, 0) / ds.length) : '';
       ct.push([g.nhan, g.ten, g.ma.join(', '), ngayDu(g.luc), { v: ds.length, s: 3 }, tb === '' ? '' : { v: tb, s: 2 }]);
     });
-    ct.push([]); ct.push(['Ghi chú', 'Điểm làm tròn 1 chữ số thập phân, lấy lần làm sau cùng. Ô trống = vắng hoặc chưa làm (xem cột Ghi chú).' +
-      (coTB ? ' Điểm TB = trung bình cộng các bài đã chọn, chỉ tính khi em làm đủ các bài.' : '') + (nhom.some(function (g) { return g.ma.length > 1; }) ? ' Ca thi nhiều mã đề gộp 1 cột; điểm in nghiêng = em làm mã đề số lớn hơn.' : '') + ' Ngày tải ' + homNay() + '.']);
+    ct.push([]); ct.push(['Ghi chú', 'Điểm làm tròn 2 chữ số thập phân như trên app, lấy lần làm sau cùng. Ô trống = vắng hoặc chưa làm (xem cột Ghi chú).' +
+      (coTB ? ' Điểm TB = trung bình các bài em đã làm (bài chưa làm không tính), giống bảng trên app.' : '') + (DCX ? ' Điểm cao nhất = cao nhất các bài chọn ở Điểm TX → ⚙ Cách tính; Điểm cộng tất cả = nộp vở + lên bảng + nhiệm vụ luyện tập (±); TB + Điểm cộng = Điểm TB + điểm cộng; Điểm cuối = điểm cao nhất + điểm cộng.' : '') + (nhom.some(function (g) { return g.ma.length > 1; }) ? ' Ca thi nhiều mã đề gộp 1 cột; điểm in nghiêng = em làm mã đề số lớn hơn.' : '') + ' Ngày tải ' + homNay() + '.']);
     var tenF = laTatCa ? 'tat-ca' : nhom.length === 1 ? tenFile(nhom[0].k) : nhom.length + '-bai';
-    taiVe(taoXlsx([{ ten: 'Bang diem ' + j.lop, rong: [6, 14, 28].concat(nhom.map(function () { return 16; }), coTB ? [10] : [], [40]), dong: dong },
+    taiVe(taoXlsx([{ ten: 'Bang diem ' + j.lop, rong: [6, 14, 28].concat(nhom.map(function () { return 16; }), coTB ? [10] : [], DCX ? [12, 14, 14, 10, 10, 10, 10] : [], [40]), dong: dong },
                    { ten: 'Cac bai', rong: [8, 48, 34, 12, 8, 9], dong: ct }]),
           'BangDiem_' + tenFile(j.lop) + '_' + tenF + '_' + tenFile(homNay()) + '.xlsx');
   }
