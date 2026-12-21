@@ -218,6 +218,7 @@ function doPost(e) {
       case 'gv_tin_cau':
       case 'gv_bao_diem':
       case 'gv_sua_diem':
+      case 'gv_vnedu':
       case 'gv_tin_nhom':
       case 'gv_napde':
       case 'gv_tronde':
@@ -339,6 +340,7 @@ function doPost(e) {
         if (d.action === 'gv_tin_cau') return json(gvTinCau(d));
         if (d.action === 'gv_bao_diem') return json(gvBaoDiem(d));
         if (d.action === 'gv_sua_diem') return json(gvSuaDiem(d));
+        if (d.action === 'gv_vnedu') return json(gvVnEdu(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
         if (d.action === 'gv_tronde') return json(gvTronDe(d));
@@ -6181,6 +6183,20 @@ function timBaiDaNop(madot, ma) {
     }
   }
   return null;
+}
+// 📒 Sổ điểm vnEdu của lớp (file GV nạp + cột TX GV điền): lưu nguyên khối JSON trong tab riêng, chỉ GV đọc/ghi
+const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];
+function gvVnEdu(d) {
+  const sh = layTab(TAB_VN, HEAD_VN);
+  if (d.luu === undefined) {
+    if (sh.getLastRow() < 2) return {ok: true, so: null};
+    let so = null; try { so = JSON.parse(String(sh.getRange(2, 2).getValue() || 'null')); } catch (e) {}
+    return {ok: true, so: so};
+  }
+  const t = JSON.stringify(d.luu || null);
+  if (t.length > 45000) return {ok: false, msg: 'Sổ quá lớn để lưu'};
+  sh.getRange(2, 1, 1, 2).setValues([[new Date(), t]]);
+  return {ok: true};
 }
 // ✎ GV chỉnh điểm 1 em trong 1 đợt (sai sót): sửa dòng bài làm sau cùng, ghi lại điểm gốc + lý do vào Ghi chú
 function gvSuaDiem(d) {
