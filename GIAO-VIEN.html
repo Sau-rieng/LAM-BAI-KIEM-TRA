@@ -1554,7 +1554,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var coVo = T.cot.some(function (c) { return /#v$/.test(c.id); });
     var b = '<h2>Bảng điểm TX · ' + esc(l.ten) + ' · ' + T.cot.length + ' cột</h2><p class="sub">Bấm tiêu đề cột để sửa, xem ảnh hoặc xóa cột.' + (coVo ? ' Cột 📗 nộp vở: X = đúng hạn (+1), <span style="background:#ffe066;padding:0 4px">X</span> = trễ (+0.5), <span style="background:#fbd5d5;padding:0 4px">KN</span> = không nộp (−1); Điểm vở không tính vào TB TX.' : '') + '</p><div class="cuon"><table class="bang txBang"><thead><tr><th>#</th><th class="tn">Họ và tên</th>' +
       T.cot.map(function (c) { return '<th' + (laCong(T, c.id) ? ' class="thCong"' : '') + '><button class="txCotN" data-id="' + esc(c.id) + '" title="' + esc(c.ghichu || '') + '">' + (laCong(T, c.id) ? '➕ ' : '') + esc(txNgay(c.id)) + (c.ghichu ? '<small>' + esc(c.ghichu) + '</small>' : '') + '</button></th>'; }).join('') + (coVo ? '<th title="Đúng hạn +1 · Trễ +0.5 · Không nộp −1">Điểm vở</th>' : '') + '<th>TB TX</th>' +
-      (DC ? '<th class="dcC" title="Điểm cao nhất trong các bài kiểm tra đã chọn">Cao nhất</th><th class="dcC" title="Nộp vở (theo lần) + cột ➕ Lên bảng">Điểm cộng</th><th class="dcC dcT">Điểm cuối</th>' : '') + '</tr></thead><tbody>';
+      (DC ? '<th class="dcC" title="Điểm cao nhất trong các bài kiểm tra đã chọn">Cao nhất</th><th class="dcC" title="Nộp vở (theo lần) + cột ➕ Lên bảng">Điểm cộng</th><th class="dcC dcT">Cao nhất + Điểm cộng</th>' : '') + '</tr></thead><tbody>';
     j.hs.forEach(function (x, i) {
       var dm = T.diem[x.mahs] || {}, ds = T.cot.filter(function (c) { return !laCong(T, c.id); }).map(function (c) { return dm[c.id]; }).filter(function (v) { return v !== undefined && v !== null; });
       var tb = ds.length ? Math.round(ds.reduce(function (a, v) { return a + v; }, 0) / ds.length * 100) / 100 : null;
@@ -5342,7 +5342,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (!c || b.lan > c.lan || (b.lan === c.lan && b.luc > c.luc)) cuoi[key] = b;
     });
     var daDung = {};
-    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], DCX ? ['TB TX', 'Điểm cao nhất', 'Điểm cộng tất cả', 'TB + Điểm cộng', 'Điểm cuối', 'Cộng: nộp vở', 'Cộng: lên bảng', 'Cộng: nhiệm vụ', 'Cộng: TB TX'] : [], ['Ghi chú']);
+    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], DCX ? ['TB TX', 'Điểm cao nhất', 'Điểm cộng tất cả', 'TB + Điểm cộng', 'Cao nhất + Điểm cộng', 'Cộng: nộp vở', 'Cộng: lên bảng', 'Cộng: nhiệm vụ', 'Cộng: TB TX'] : [], ['Ghi chú']);
     var dong = [dau];
     j.hs.slice().sort(function (a, b) { return a.mahs < b.mahs ? -1 : 1; }).forEach(function (x) {
       var r = [{ v: Number(String(x.mahs).slice(-2)), s: 3 }, String(x.mahs), x.hoten], chu = [], tong = 0, du = true, soBai = 0;
@@ -6855,7 +6855,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var tongTB = 0, soTB = 0, duoi5 = 0, DCL = j.dc && j.dc.hs ? j.dc : null;
     var h = '<table><thead><tr><th class="tn">Học sinh</th>';
     j.dot.forEach(function (d) { h += '<th title="' + esc(d.ten) + '"' + (d.tro ? ' class="troO"' : '') + '>' + esc(d.nhan) + (d.loai ? '<small class="thLoai">' + esc(d.loai) + '</small>' : '') + '</th>'; });
-    h += (DCL ? '<th title="Trung bình các cột Điểm TX em có điểm (trừ cột lên bảng). Quy ra điểm cộng: ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5">TB TX</th>' : '') + '<th>TB</th>' + (DCL ? '<th title="Điểm cao nhất trong các bài đã chọn (Điểm TX → ⚙ Cách tính)">Điểm cao nhất</th><th title="Nộp vở + lên bảng + nhiệm vụ luyện tập (±). Bấm số để xem từng khoản">Điểm cộng tất cả</th><th title="TB các đợt + điểm cộng tất cả">TB + Điểm cộng</th><th title="Điểm cuối = cao nhất + điểm cộng tất cả. Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
+    h += (DCL ? '<th title="Trung bình các cột Điểm TX em có điểm (trừ cột lên bảng). Quy ra điểm cộng: ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5">TB TX</th>' : '') + '<th>TB</th>' + (DCL ? '<th title="Điểm cao nhất trong các bài đã chọn (Điểm TX → ⚙ Cách tính)">Điểm cao nhất</th><th title="Nộp vở + lên bảng + nhiệm vụ luyện tập (±). Bấm số để xem từng khoản">Điểm cộng tất cả</th><th title="TB các đợt + điểm cộng tất cả">TB + Điểm cộng</th><th title="Điểm cuối = cao nhất + điểm cộng tất cả. Cài ở Điểm TX → ⚙ Cách tính">Cao nhất + Điểm cộng</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
     var canhBao = 0;
     j.hs.forEach(function (x) {
       var t = 0, n = 0;
