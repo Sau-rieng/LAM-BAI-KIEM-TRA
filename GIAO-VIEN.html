@@ -835,7 +835,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .veNd{margin-top:6px;padding:8px 10px;background:#f4f8fd;border-radius:8px;color:var(--ink)}
 .tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0;width:max-content;max-width:100%}.tinXem:not([hidden]){display:table}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;min-width:0;font-size:14px;line-height:26px;text-align:center;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
-.vnNap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.vnBangSo td.vnO{cursor:pointer;text-align:center;min-width:46px}.vnBangSo td.vnO:hover{outline:2px solid var(--pri);outline-offset:-2px}.vnBangSo td.vnO.trong{background:#fafafa}
+.hsCN{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff8e1;color:#7a5a00;font-size:14px}.hsCN.ok{background:#e8f5e9;color:#1b5e20}.hsCN.loi{background:#fde7e7;color:#b3261e}.vnNap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.vnBangSo td.vnO{cursor:pointer;text-align:center;min-width:46px}.vnBangSo td.vnO:hover{outline:2px solid var(--pri);outline-offset:-2px}.vnBangSo td.vnO.trong{background:#fafafa}
 .vnBangSo tr.vnVang td{background:#fff6d6}.vnCotB{border:1px solid #c9d8f5;background:#f2f6ff;border-radius:8px;padding:3px 8px;font:inherit;font-weight:700;cursor:pointer}.vnGhep{border:0;background:none;font:inherit;color:var(--pri);cursor:pointer;text-align:left;padding:2px}
 .vnTK{border-collapse:collapse;margin:6px 0}.vnTK th,.vnTK td{border:1px solid #dde3ee;padding:6px 10px;text-align:center}.vnTK tr.vnDuoi td,.vnTK td.vnDuoiO{background:#fde7e7;color:#b3261e;font-weight:700}.vnTK td:first-child{white-space:nowrap}.vnTK tr.vnKhoi td{background:#f2f6ff;font-weight:700}.vnTK tr.vnCT td{color:#555;font-size:13px}
 .vnModal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9500;padding:14px}.vnModalH{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:14px 16px}.vnModalH h3{margin:0 0 8px}.vnModalN{overflow:auto;flex:1}.vnModalB{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -955,6 +955,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <div class="loc" id="locLop" style="margin-top:12px"></div>
     <div class="loc" id="cheDo"><button data-c="hs" class="on">👤 Học sinh</button><button data-c="nhom">👥 Nhóm (trò chơi nhóm)</button><button data-c="kt">🧭 Kiến thức</button><button data-c="luyen">🔁 Luyện tập</button><button data-c="ks">📋 Khảo sát</button><button data-c="sodo">🪑 Sơ đồ lớp</button><button data-c="mail">📧 Email HS</button><button data-c="vnedu">📒 Sổ vnEdu</button></div>
   </div>
+  <div id="hsCN" class="hsCN" hidden></div>
   <div id="hoSo"></div>
 </section>
 
@@ -6317,18 +6318,49 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }
     });
   }
+  // Bản hồ sơ đã lưu trên máy GV (IndexedDB): mở là hiện ngay, sổ tính bản mới ở nền rồi tự thay
+  var HS_DB = null;
+  function hsDb() {
+    if (HS_DB) return HS_DB;
+    HS_DB = new Promise(function (ok) {
+      try { var r = indexedDB.open('gv_hoso', 1); r.onupgradeneeded = function () { r.result.createObjectStore('lop'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); }
+    });
+    return HS_DB;
+  }
+  function hsDbLay(k) { return hsDb().then(function (db) { return db ? new Promise(function (ok) { try { var q = db.transaction('lop').objectStore('lop').get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; } catch (e) { ok(null); } }) : null; }); }
+  function hsDbGhi(k, v) { hsDb().then(function (db) { if (db) try { db.transaction('lop', 'readwrite').objectStore('lop').put(v, k); } catch (e) {} }); }
+  function hsCN(t, loai) { var o = $('hsCN'); if (!o) return; o.hidden = !t; o.className = 'hsCN' + (loai ? ' ' + loai : ''); o.textContent = t || ''; }
+  function gioPhut(t) { var d = new Date(t); return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + d.getDate() + '/' + (d.getMonth() + 1); }
   function taiHoSo(moi) {
-    var l = HS_LOP, box = $('hoSo');
-    if (!moi && HS_CACHE[l.ten]) { HS_DL = HS_CACHE[l.ten]; veHoSo(); return; }
-    box.innerHTML = '<div class="card sub">Đang tải hồ sơ lớp ' + esc(l.ten) + '...</div>';
-    goi(l.url, { action: 'gv_hoso', ma: MA }).then(function (j) {
+    var l = HS_LOP, box = $('hoSo'), khoa = MA.length + '|' + l.ten;
+    if (!moi && HS_CACHE[l.ten]) { HS_DL = HS_CACHE[l.ten]; hsCN(''); veHoSo(); return; }
+    var coBan = false;
+    if (HS_CACHE[l.ten]) { coBan = true; HS_DL = HS_CACHE[l.ten]; veHoSo(); hsCN('⏳ Đang cập nhật điểm mới nhất từ sổ…'); }
+    else {
+      box.innerHTML = '<div class="card sub">Đang tải hồ sơ lớp ' + esc(l.ten) + '...</div>';
+      hsDbLay(khoa).then(function (b) {
+        if (!b || !b.j || HS_LOP !== l || HS_CACHE[l.ten]) return;
+        coBan = true; HS_DL = b.j; veHoSo(); hsCN('📦 Bản đã lưu lúc ' + gioPhut(b.t) + ' · ⏳ đang cập nhật điểm mới nhất từ sổ…');
+      });
+    }
+    goi(l.url, { action: 'gv_hoso', ma: MA }, 240000).then(function (j) {
       if (HS_LOP !== l) return;
+      if (!j.ok && coBan) { hsCN('⚠ Chưa cập nhật được (' + (j.msg || 'lỗi') + ') – đang xem bản đã lưu.', 'loi'); return; }
       if (!j.ok) {
         box.innerHTML = '<div class="card"><div class="loi">' + (/hop le/i.test(j.msg || '') ? 'Sổ theo dõi lớp ' + esc(l.ten) + ' chưa có mã Khối 5: dán SoTheoDoi.gs mới rồi Triển khai → Quản lý → ✎ → Phiên bản mới.' : esc(j.msg || 'Lỗi')) + '</div></div>';
         return;
       }
-      HS_CACHE[l.ten] = HS_DL = j; NH_SUA = null; NH_THEM = []; veHoSo();
-    }).catch(function (e) { if (HS_LOP === l) box.innerHTML = '<div class="card"><div class="loi">Không kết nối được lớp ' + esc(l.ten) + ' (' + esc(e.message) + ').</div></div>'; });
+      HS_CACHE[l.ten] = j; hsDbGhi(khoa, { t: Date.now(), j: j });
+      // đang mở hộp thoại / đang sửa điểm thì chưa vẽ lại, để GV làm xong
+      var dangLam = document.querySelector('.vnModal') || document.querySelector('.bang.dangSua');
+      if (coBan && dangLam) { HS_DL = j; hsCN('✓ Đã có điểm mới nhất từ sổ – bấm ↻ Làm mới hoặc chọn lại lớp để xem.', 'ok'); return; }
+      HS_DL = j; NH_SUA = null; NH_THEM = []; veHoSo(); hsCN(coBan ? '✓ Đã cập nhật điểm mới nhất lúc ' + gioPhut(Date.now()) : '', 'ok');
+      if (coBan) setTimeout(function () { if ($('hsCN').classList.contains('ok')) hsCN(''); }, 6000);
+    }).catch(function (e) {
+      if (HS_LOP !== l) return;
+      if (coBan) { hsCN('⚠ Sổ chưa trả lời (' + (e.message === 'HET_GIO' ? 'quá 4 phút' : e.message) + ') – đang xem bản đã lưu, bấm ↻ Làm mới để thử lại.', 'loi'); return; }
+      box.innerHTML = '<div class="card"><div class="loi">Không kết nối được lớp ' + esc(l.ten) + ' (' + esc(e.message === 'HET_GIO' ? 'quá 4 phút không trả lời' : e.message) + ' – bấm ↻ Làm mới).</div></div>';
+    });
   }
   // Điện thoại: ẩn họ, giữ 2 chữ cuối (tên) để cột tên hẹp vẫn nhận ra em; máy tính hiện đủ
   function tenGon(t) { var w = String(t || '').trim().split(/\s+/); return w.length > 2 ? '<span class="hoDem">' + esc(w.slice(0, -2).join(' ')) + ' </span>' + esc(w.slice(-2).join(' ')) : esc(t); }
