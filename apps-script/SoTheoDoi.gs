@@ -255,7 +255,7 @@ function doPost(e) {
         if (d.action === 'gv_solamlai') return json(gvSoLamLai(d));
         if (d.action === 'gv_nvdiem') return json(gvNvDiem(d));
         if (d.action === 'gv_lamlai_lop') return json(gvLamLaiLop(d));
-        if (d.action === 'gv_hoso') return json(hoSoLop());
+        if (d.action === 'gv_hoso') { MEMO = {}; return json(hoSoLop()); }
         if (d.action === 'gv_anbai') return json(gvAnBai(d));
         if (d.action === 'gv_baomat') return json(gvBaoMat(d));
         if (d.action === 'gv_baomat_xem') return json(gvBaoMatXem(d));
@@ -3352,10 +3352,11 @@ function dcBaiLop() {
 // Điểm cộng/trừ nhiệm vụ của cả lớp: {mahs: tổng cong của các nhiệm vụ đã có điểm (đạt mức hoặc đã chốt hạn)}
 function nvCongLop() {
   const G = nvDangGiao(), ks = Object.keys(G), out = {}; if (!ks.length) return out;
-  const kt = docKienThuc(), R = docNVRows();
+  if (!MEMO) MEMO = {};   // đọc bài làm / đề 1 lần cho cả lớp (không đọc lại theo từng em)
+  const kt = docKienThuc(), R = docNVRows(), deMap = {};
   dsLopTX().forEach(function (h) {
     let t = 0, co = false; const Rm = R[h.mahs] || {};
-    ks.forEach(function (k) { try { if (!nvDuocGiao(k, h.mahs)) return; const c = nvCanHS(h.mahs, G[k], kt); if (!c || !Object.keys(c.can).length) return; const T2 = nvTomTat(c, Rm[k], G[k]); if (T2.cong != null) { t += T2.cong; co = true; } } catch (e) {} });
+    ks.forEach(function (k) { try { if (!nvDuocGiao(k, h.mahs)) return; const c = nvCanHS(h.mahs, G[k], kt, deMap); if (!c || !Object.keys(c.can).length) return; const T2 = nvTomTat(c, Rm[k], G[k]); if (T2.cong != null) { t += T2.cong; co = true; } } catch (e) {} });
     if (co) out[h.mahs] = Math.round(t * 100) / 100;
   });
   return out;
