@@ -6189,14 +6189,19 @@ function timBaiDaNop(madot, ma) {
 const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];
 function gvVnEdu(d) {
   const sh = layTab(TAB_VN, HEAD_VN);
+  // JSON chia nhiều ô (mỗi ô tối đa 45 000 ký tự) ở dòng 2, cột B trở đi
   if (d.luu === undefined) {
     if (sh.getLastRow() < 2) return {ok: true, so: null};
-    let so = null; try { so = JSON.parse(String(sh.getRange(2, 2).getValue() || 'null')); } catch (e) {}
+    const n = Math.max(1, sh.getLastColumn() - 1), v = sh.getRange(2, 2, 1, n).getValues()[0];
+    let so = null; try { so = JSON.parse(v.map(String).join('') || 'null'); } catch (e) {}
     return {ok: true, so: so};
   }
-  const t = JSON.stringify(d.luu || null);
-  if (t.length > 45000) return {ok: false, msg: 'Sổ quá lớn để lưu'};
-  sh.getRange(2, 1, 1, 2).setValues([[new Date(), t]]);
+  const t = JSON.stringify(d.luu || null), m = [];
+  for (let i = 0; i < t.length; i += 45000) m.push(t.slice(i, i + 45000));
+  if (m.length > 40) return {ok: false, msg: 'Sổ quá lớn để lưu'};
+  const cu = Math.max(0, sh.getLastColumn() - 1);
+  if (cu > m.length) sh.getRange(2, 2 + m.length, 1, cu - m.length).clearContent();
+  sh.getRange(2, 1, 1, m.length + 1).setValues([[new Date()].concat(m)]);
   return {ok: true};
 }
 // ✎ GV chỉnh điểm 1 em trong 1 đợt (sai sót): sửa dòng bài làm sau cùng, ghi lại điểm gốc + lý do vào Ghi chú
