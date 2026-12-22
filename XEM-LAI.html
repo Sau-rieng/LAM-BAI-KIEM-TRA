@@ -1485,7 +1485,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return ds.filter(function (x) { return x.dc && x.dc.tong !== null && x.dc.tong !== undefined; }).map(function (x) {
       var d = x.dc;
       return '<div class="dcHS"><div class="dcSo">' + so(d.tong) + '</div><div><b>🏁 Điểm cuối' + (x.lop ? ' · lớp ' + x.lop : '') + '</b><div class="sub">= Điểm cao nhất <b>' + so(d.cao) + '</b>' + (d.caoTen ? ' (' + String(d.caoTen).replace(/</g, '&lt;') + ')' : '') +
-        ' ' + (d.cong < 0 ? '−' : '+') + ' Điểm cộng <b>' + so(Math.abs(d.cong)) + '</b> (nộp vở ' + so(d.vo) + ', lên bảng ' + so(d.len) + (d.nv ? ', nhiệm vụ ' + so(d.nv) : '') + ')</div></div></div>';
+        ' ' + (d.cong < 0 ? '−' : '+') + ' Điểm cộng <b>' + so(Math.abs(d.cong)) + '</b> (nộp vở ' + so(d.vo) + ', lên bảng ' + so(d.len) + (d.nv ? ', nhiệm vụ ' + so(d.nv) : '') + (d.txc ? ', TB TX ' + so(d.txc) : '') + ')</div></div></div>';
     }).join('');
   }
   // Nộp vở (riêng, không tính vào điểm TX): từng loại vở, từng lần nộp
@@ -1736,7 +1736,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var cg = Number(D.cong) || 0, sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + so(Math.abs(v)); };
       h += '<div class="bdTong"><div><b>' + so(D.cao) + '</b><span>Điểm cao nhất</span></div><div><b>' + sg(cg) + '</b><span>Điểm cộng tất cả</span></div>' +
         '<div><b>' + (tb === null ? '–' : so(tb + cg)) + '</b><span>TB + Điểm cộng</span></div><div class="bdCuoi"><b>' + so(D.tong) + '</b><span>Điểm cuối</span></div></div>' +
-        '<p class="sub" style="margin:4px 0 0">Điểm cộng = nộp vở ' + sg(D.vo || 0) + ' · lên bảng ' + sg(D.len || 0) + ' · nhiệm vụ luyện tập ' + sg(D.nv || 0) + '. Điểm cuối = điểm cao nhất + điểm cộng.</p>';
+        '<p class="sub" style="margin:4px 0 0">Điểm cộng = nộp vở ' + sg(D.vo || 0) + ' · lên bảng ' + sg(D.len || 0) + ' · nhiệm vụ luyện tập ' + sg(D.nv || 0) + ' · TB TX ' + (D.tbtx === null || D.tbtx === undefined ? '–' : so(D.tbtx)) + ' → ' + sg(D.txc || 0) + '. Điểm cuối = điểm cao nhất + điểm cộng.</p>' +
+        '<p class="sub" style="margin:2px 0 0">Điểm TX quy ra điểm cộng: TB TX ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5.</p>';
     }
     h += '<h2 style="margin-top:14px">📝 Bài kiểm tra</h2>' + (kt.length ? '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th></tr></thead><tbody>' + kt.slice().reverse().map(function (x) {
       return '<tr><td>' + ng(x.luc) + '</td><td>' + e(x.ten) + nhanLop(x) + (x.giay ? ' <small>(giấy)</small>' : '') + (x.xem ? ' <button class="btn2 nho bdXem" data-md="' + e(x.madot) + '" data-l="' + e(x._l ? x._l.ten : '') + '">Xem lại ▸</button>' : ' <small>· thầy/cô chưa mở xem lại</small>') + '</td><td><b>' + so(x.diem) + '</b>' + (laMoi(x) ? ' <span class="bdMoi">MỚI</span>' : '') + (x.chinh ? '<div class="bdChinh">✎ ' + e(x.chinh) + '</div>' : '') + '</td></tr>';

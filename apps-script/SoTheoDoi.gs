@@ -3374,9 +3374,12 @@ function diemCuoiLop(nvMap) {
       let cao = null, caoBai = '';
       chon.forEach(function (k) { const x = dm[k]; if (x && (cao === null || x.d > cao)) { cao = x.d; caoBai = k; } });
       let vo = 0; const np = T.nop[ma] || {}; Object.keys(np).forEach(function (id) { vo += cfg.vo[np[id]] || 0; });
-      let len = 0; const td = T.diem[ma] || {}; Object.keys(td).forEach(function (id) { if (cong[id]) len += td[id]; });
-      const r2 = function (x) { return Math.round(x * 100) / 100; }, nv = r2(nvMap[ma] || 0), cg = r2(vo + len + nv);
-      hs[ma] = {cao: cao, caoBai: caoBai, vo: r2(vo), len: r2(len), nv: nv, cong: cg, tong: cao === null ? null : r2(cao + cg)};
+      let len = 0, txT = 0, txN = 0; const td = T.diem[ma] || {}; Object.keys(td).forEach(function (id) { if (cong[id]) len += td[id]; else { txT += td[id]; txN++; } });
+      const r2 = function (x) { return Math.round(x * 100) / 100; }, nv = r2(nvMap[ma] || 0);
+      // TB TX (các cột điểm em có, trừ cột lên bảng) → điểm cộng: ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5
+      const tbtx = txN ? r2(txT / txN) : null, txc = tbtx === null ? 0 : tbtx >= 9.5 ? 3 : tbtx >= 9 ? 2 : tbtx >= 8 ? 1.5 : tbtx >= 7 ? 1 : tbtx >= 6 ? 0.5 : 0;
+      const cg = r2(vo + len + nv + txc);
+      hs[ma] = {cao: cao, caoBai: caoBai, vo: r2(vo), len: r2(len), nv: nv, tbtx: tbtx, soTX: txN, txc: txc, cong: cg, tong: cao === null ? null : r2(cao + cg)};
     });
     return {bai: B.bai, chon: chon, macDinh: !cfg.bai, vo: cfg.vo, hs: hs};
   } catch (e) { return {loi: String(e.message || e)}; }

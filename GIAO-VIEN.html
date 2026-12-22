@@ -1322,7 +1322,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<h3>➕ Lên bảng (' + lb.length + ' lần)</h3>' + (lb.length ? lb.map(function (c) { return '<div class="dcDong"><span>' + esc(txNgay(c.id)) + (c.ghichu ? ' · ' + esc(c.ghichu) : '') + '</span><b>' + cs(dm[c.id]) + '</b></div>'; }).join('') : '<p class="sub">Chưa có cột Lên bảng nào.</p>') +
       '<div class="dcDong dcTong"><span>Cộng từ lên bảng</span><b>' + cs(d.len) + '</b></div>' +
       '<h3>🎯 Nhiệm vụ luyện tập</h3><div class="dcDong dcTong"><span>Cộng/trừ nhiệm vụ (đã đạt mức hoặc đã chốt hạn)</span><b>' + cs(d.nv || 0) + '</b></div>' +
-      '<div class="dcDong dcTong dcLon"><span>Điểm cộng tất cả = vở + lên bảng + nhiệm vụ</span><b>' + cs(d.cong) + '</b></div>' +
+      '<h3>📒 Điểm thường xuyên</h3><div class="dcDong"><span>TB TX (' + (d.soTX || 0) + ' cột, trừ cột lên bảng)</span><b>' + (d.tbtx === null || d.tbtx === undefined ? '–' : diem(d.tbtx)) + '</b></div><div class="dcDong dcTong"><span>Cộng từ TB TX (≥9.5: +3 · ≥9: +2 · ≥8: +1.5 · ≥7: +1 · ≥6: +0.5)</span><b>' + cs(d.txc || 0) + '</b></div>' +
+      '<div class="dcDong dcTong dcLon"><span>Điểm cộng tất cả = vở + lên bảng + nhiệm vụ + TB TX</span><b>' + cs(d.cong) + '</b></div>' +
       '<div class="dcDong dcTong dcLon"><span>Điểm cuối = ' + (d.cao === null ? '–' : diem(d.cao)) + ' ' + (d.cong < 0 ? '−' : '+') + ' ' + diem(Math.abs(d.cong)) + '</span><b>' + (d.tong === null ? '–' : diem(d.tong)) + '</b></div>' +
       '<p class="sub">Hệ số nộp vở mỗi lần: ' + ['V', 'T', 'D', 'R', 'K'].map(function (k) { return TENVO[k] + ' ' + cs((DC.vo || {})[k] || 0); }).join(' · ') + ' (sửa ở Điểm TX → ⚙ Cách tính).</p>';
     var nen = document.createElement('div'); nen.className = 'dcNen'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true');
@@ -5341,7 +5342,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (!c || b.lan > c.lan || (b.lan === c.lan && b.luc > c.luc)) cuoi[key] = b;
     });
     var daDung = {};
-    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], DCX ? ['Điểm cao nhất', 'Điểm cộng tất cả', 'TB + Điểm cộng', 'Điểm cuối', 'Cộng: nộp vở', 'Cộng: lên bảng', 'Cộng: nhiệm vụ'] : [], ['Ghi chú']);
+    var dau = ['STT', 'Mã HS (SBD)', 'Họ và tên'].concat(nhom.map(function (g) { return g.nhan; }), coTB ? ['Điểm TB'] : [], DCX ? ['TB TX', 'Điểm cao nhất', 'Điểm cộng tất cả', 'TB + Điểm cộng', 'Điểm cuối', 'Cộng: nộp vở', 'Cộng: lên bảng', 'Cộng: nhiệm vụ', 'Cộng: TB TX'] : [], ['Ghi chú']);
     var dong = [dau];
     j.hs.slice().sort(function (a, b) { return a.mahs < b.mahs ? -1 : 1; }).forEach(function (x) {
       var r = [{ v: Number(String(x.mahs).slice(-2)), s: 3 }, String(x.mahs), x.hoten], chu = [], tong = 0, du = true, soBai = 0;
@@ -5359,7 +5360,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var tbx = soBai ? lam2(tong / soBai) : null;
       if (coTB) r.push(tbx === null ? '' : { v: tbx, s: 2 });
       if (DCX) { var c = DCX[x.mahs] || {}, cg = Number(c.cong) || 0, o = function (v) { return v === null || v === undefined || v === '' ? '' : { v: lam2(Number(v)), s: 2 }; };
-        r.push(o(c.cao), o(cg), tbx === null ? '' : o(tbx + cg), o(c.tong), o(c.vo || 0), o(c.len || 0), o(c.nv || 0)); }
+        r.push(o(c.tbtx), o(c.cao), o(cg), tbx === null ? '' : o(tbx + cg), o(c.tong), o(c.vo || 0), o(c.len || 0), o(c.nv || 0), o(c.txc || 0)); }
       r.push(chu.join('; ')); dong.push(r);
     });
     var ct = [['Cột', 'Tên bài', 'Mã đề', 'Ngày thi', 'Số bài nộp', 'Điểm TB']];
@@ -5369,9 +5370,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       ct.push([g.nhan, g.ten, g.ma.join(', '), ngayDu(g.luc), { v: ds.length, s: 3 }, tb === '' ? '' : { v: tb, s: 2 }]);
     });
     ct.push([]); ct.push(['Ghi chú', 'Điểm làm tròn 2 chữ số thập phân như trên app, lấy lần làm sau cùng. Ô trống = vắng hoặc chưa làm (xem cột Ghi chú).' +
-      (coTB ? ' Điểm TB = trung bình các bài em đã làm (bài chưa làm không tính), giống bảng trên app.' : '') + (DCX ? ' Điểm cao nhất = cao nhất các bài chọn ở Điểm TX → ⚙ Cách tính; Điểm cộng tất cả = nộp vở + lên bảng + nhiệm vụ luyện tập (±); TB + Điểm cộng = Điểm TB + điểm cộng; Điểm cuối = điểm cao nhất + điểm cộng.' : '') + (nhom.some(function (g) { return g.ma.length > 1; }) ? ' Ca thi nhiều mã đề gộp 1 cột; điểm in nghiêng = em làm mã đề số lớn hơn.' : '') + ' Ngày tải ' + homNay() + '.']);
+      (coTB ? ' Điểm TB = trung bình các bài em đã làm (bài chưa làm không tính), giống bảng trên app.' : '') + (DCX ? ' Điểm cao nhất = cao nhất các bài chọn ở Điểm TX → ⚙ Cách tính; Điểm cộng tất cả = nộp vở + lên bảng + nhiệm vụ luyện tập (±) + cộng từ TB TX (≥9.5 +3, ≥9 +2, ≥8 +1.5, ≥7 +1, ≥6 +0.5); TB + Điểm cộng = Điểm TB + điểm cộng; Điểm cuối = điểm cao nhất + điểm cộng.' : '') + (nhom.some(function (g) { return g.ma.length > 1; }) ? ' Ca thi nhiều mã đề gộp 1 cột; điểm in nghiêng = em làm mã đề số lớn hơn.' : '') + ' Ngày tải ' + homNay() + '.']);
     var tenF = laTatCa ? 'tat-ca' : nhom.length === 1 ? tenFile(nhom[0].k) : nhom.length + '-bai';
-    taiVe(taoXlsx([{ ten: 'Bang diem ' + j.lop, rong: [6, 14, 28].concat(nhom.map(function () { return 16; }), coTB ? [10] : [], DCX ? [12, 14, 14, 10, 10, 10, 10] : [], [40]), dong: dong },
+    taiVe(taoXlsx([{ ten: 'Bang diem ' + j.lop, rong: [6, 14, 28].concat(nhom.map(function () { return 16; }), coTB ? [10] : [], DCX ? [9, 12, 14, 14, 10, 10, 10, 10, 10] : [], [40]), dong: dong },
                    { ten: 'Cac bai', rong: [8, 48, 34, 12, 8, 9], dong: ct }]),
           'BangDiem_' + tenFile(j.lop) + '_' + tenF + '_' + tenFile(homNay()) + '.xlsx');
   }
@@ -6854,7 +6855,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var tongTB = 0, soTB = 0, duoi5 = 0, DCL = j.dc && j.dc.hs ? j.dc : null;
     var h = '<table><thead><tr><th class="tn">Học sinh</th>';
     j.dot.forEach(function (d) { h += '<th title="' + esc(d.ten) + '"' + (d.tro ? ' class="troO"' : '') + '>' + esc(d.nhan) + (d.loai ? '<small class="thLoai">' + esc(d.loai) + '</small>' : '') + '</th>'; });
-    h += '<th>TB</th>' + (DCL ? '<th title="Điểm cao nhất trong các bài đã chọn (Điểm TX → ⚙ Cách tính)">Điểm cao nhất</th><th title="Nộp vở + lên bảng + nhiệm vụ luyện tập (±). Bấm số để xem từng khoản">Điểm cộng tất cả</th><th title="TB các đợt + điểm cộng tất cả">TB + Điểm cộng</th><th title="Điểm cuối = cao nhất + điểm cộng tất cả. Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
+    h += (DCL ? '<th title="Trung bình các cột Điểm TX em có điểm (trừ cột lên bảng). Quy ra điểm cộng: ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5">TB TX</th>' : '') + '<th>TB</th>' + (DCL ? '<th title="Điểm cao nhất trong các bài đã chọn (Điểm TX → ⚙ Cách tính)">Điểm cao nhất</th><th title="Nộp vở + lên bảng + nhiệm vụ luyện tập (±). Bấm số để xem từng khoản">Điểm cộng tất cả</th><th title="TB các đợt + điểm cộng tất cả">TB + Điểm cộng</th><th title="Điểm cuối = cao nhất + điểm cộng tất cả. Cài ở Điểm TX → ⚙ Cách tính">Điểm cuối</th>' : '') + '<th title="Số lượt chơi trò chơi luyện tập (cả trò cũ)">🎮</th></tr></thead><tbody>';
     var canhBao = 0;
     j.hs.forEach(function (x) {
       var t = 0, n = 0;
@@ -6875,7 +6876,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var nc = (j.choi || []).filter(function (c) { return c.mahs === x.mahs; }).length;
       var dcx = DCL && DCL.hs[x.mahs];
       var tbc = tb !== null && dcx ? lam2(tb + (dcx.cong || 0)) : tb;
-      h += '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td>' + (DCL ? '<td>' + (dcx && dcx.cao !== null ? diem(dcx.cao) : '–') + '</td><td class="dcCong"><button type="button" class="dcXem" data-ma="' + esc(x.mahs) + '" title="Xem điểm cộng từ đâu">' + (dcx && dcx.cong ? (dcx.cong > 0 ? '+' : '') + diem(dcx.cong) : '0') + '</button></td>' +
+      h += (DCL ? '<td title="' + (dcx && dcx.txc ? 'Cộng ' + dcx.txc + ' điểm' : '') + '">' + (dcx && dcx.tbtx !== null && dcx.tbtx !== undefined ? diem(dcx.tbtx) + (dcx.txc ? '<span class="lan2">+' + dcx.txc + '</span>' : '') : '–') + '</td>' : '') + '<td class="tb">' + (tb === null ? '–' : diem(tb)) + '</td>' + (DCL ? '<td>' + (dcx && dcx.cao !== null ? diem(dcx.cao) : '–') + '</td><td class="dcCong"><button type="button" class="dcXem" data-ma="' + esc(x.mahs) + '" title="Xem điểm cộng từ đâu">' + (dcx && dcx.cong ? (dcx.cong > 0 ? '+' : '') + diem(dcx.cong) : '0') + '</button></td>' +
         '<td class="tb">' + (tbc === null ? '–' : diem(tbc)) + '</td><td class="tb"><button type="button" class="dcXem dcCuoi" data-ma="' + esc(x.mahs) + '" title="Xem cách ra điểm cuối">' + (dcx && dcx.tong !== null ? diem(dcx.tong) : '–') + '</button></td>' : '') + '<td>' + (nc || '–') + '</td></tr>';
     });
     h += '<tr class="tblop"><td class="tn">TB lớp</td>';
@@ -6884,7 +6885,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       j.hs.forEach(function (x) { var b = m[x.mahs + '|' + d.madot]; if (b) { t += b.diem; n++; } });
       h += '<td>' + (n ? diem(lam2(t / n)) : '–') + '</td>';
     });
-    h += '<td></td>' + (DCL ? '<td></td><td></td><td></td><td></td>' : '') + '<td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
+    h += '<td></td>' + (DCL ? '<td></td><td></td><td></td><td></td><td></td>' : '') + '<td>' + ((j.choi || []).length || '') + '</td></tr></tbody></table>';
     var ct = j.dot.map(function (d) { return '<b>' + esc(d.nhan) + '</b>: ' + esc(d.ten); }).join('<br>') + (coNghieng(j) ? '<br>' + CHU_NGHIENG : '');
     card.innerHTML = '<h2>Lớp ' + esc(j.lop) + '</h2>' +
       '<div class="tk tk3"><div><b>' + j.hs.length + '</b><span>Học sinh</span></div><div><b>' + j.dot.length + '</b><span>' + (j.dot.some(function (d) { return d.tro; }) ? 'Bài KT + buổi trò chơi' : 'Bài kiểm tra') + '</span></div>' +
