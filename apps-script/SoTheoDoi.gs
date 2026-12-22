@@ -70,7 +70,7 @@ function doPost(e) {
     // GV "Xem như HS" (trang GV mo Xem lai bang SBD em + ma quan ly): chi doc, khong ghi gi vao so cua em
     if (d.gvxem !== undefined && d.action) {
       if (d.action === 'daxem' || d.action === 'xemtn') return json({ok: true, gv: true});
-      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_tl_dd', 'hs_anhvo', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
+      if (['xemlai', 'hs_bai', 'hs_anhphieu', 'hs_anhtl', 'hs_tl_dd', 'hs_kb_anh', 'hs_anhvo', 'hs_kienthuc', 'hs_lamlai', 'tn_lay'].indexOf(d.action) < 0) return json({ok: false, msg: 'Chế độ giáo viên xem như học sinh chỉ để xem, không ghi.'});
     }
     if (d.loai === 'hoatdong') return json(ghiHoatDong(d));
     if (d.loai === 'nhom') return json(ghiChoiNhom(d));
@@ -90,6 +90,7 @@ function doPost(e) {
       case 'hs_tt_nop': return json(hsTuongTuNop(d));
       case 'hs_anhtl': return json(hsAnhTL(d));
       case 'hs_tl_dd': return json(hsTLDD(d));
+      case 'hs_kb_anh': return json(hsKBAnh(d));
       case 'hs_anhvo': return json(hsAnhVo(d));
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
@@ -219,6 +220,7 @@ function doPost(e) {
       case 'gv_bao_diem':
       case 'gv_sua_diem':
       case 'gv_vnedu':
+      case 'gv_kb':
       case 'gv_tin_nhom':
       case 'gv_napde':
       case 'gv_tronde':
@@ -341,6 +343,7 @@ function doPost(e) {
         if (d.action === 'gv_bao_diem') return json(gvBaoDiem(d));
         if (d.action === 'gv_sua_diem') return json(gvSuaDiem(d));
         if (d.action === 'gv_vnedu') return json(gvVnEdu(d));
+        if (d.action === 'gv_kb') return json(gvKB(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
         if (d.action === 'gv_tronde') return json(gvTronDe(d));
@@ -665,7 +668,7 @@ function xemLaiTiep(ma, hs, ketqua) {
   } catch (e) {}
   let nv = []; try { nv = nvCuaHS(ma); } catch (e) {}
   let dc = null; try { const nvM = {}; nvM[ma] = (nv || []).reduce(function (a, x) { return a + (x.cong != null ? x.cong : 0); }, 0); const L = diemCuoiLop(nvM); if (L.hs && L.hs[ma]) { dc = L.hs[ma]; const tb = {}; L.bai.forEach(function (b) { tb[b.k] = b.ten; }); dc.caoTen = tb[dc.caoBai] || ''; } } catch (e) {}
-  return {ok: true, mahs: ma, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  return {ok: true, mahs: ma, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), kb: (function () { try { return kbChoHS(ma); } catch (e) { return []; } })(), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -4623,7 +4626,7 @@ function hsXemTin(d) {
 }
 // GV: danh sach cuoc tro chuyen cua lop nay
 // Tin nhắc tự động / nhắc nhiệm vụ hàng loạt: chỉ hiện ở tài khoản HS, không làm đầy hộp tin của GV
-function laTinNhac(x) { return x.tu === 'GV' && x.madot === 'NHOM' && (/^[ARD]/.test(x.cau) || /^🔔 Nhắc nhiệm vụ/.test(String(x.nd))); }
+function laTinNhac(x) { return x.tu === 'GV' && x.madot === 'NHOM' && (/^[ARDK]/.test(x.cau) || /^🔔 Nhắc nhiệm vụ/.test(String(x.nd))); }
 function gvTin() {
   const m = {};
   docTin().forEach(function (x) {
@@ -6184,6 +6187,146 @@ function timBaiDaNop(madot, ma) {
     }
   }
   return null;
+}
+// ============ 📝 KHẢO BÀI ĐIỀN KHUYẾT ============
+// Kho chung (KHO DE) tab 'KHAO BAI': mỗi bài 1 dòng; NoiDung = {ten, doan: [chuỗi | {o: số thứ tự chỗ trống}], da: [đáp án], src}
+// Sổ lớp tab 'KHAO BAI KQ': ảnh tờ giấy + kết quả chấm từng em
+const TAB_KB = 'KHAO BAI', HEAD_KB = ['Id', 'Ten', 'NoiDung', 'Lop', 'Gui', 'Tao', 'An'];
+const TAB_KBK = 'KHAO BAI KQ', HEAD_KBK = ['Id', 'MaHS', 'AnhId', 'Luc', 'Diem', 'CT', 'TrangThai', 'GhiChu'];
+function kbTab() {
+  const k = kho(); let sh = k.getSheetByName(TAB_KB);
+  if (!sh) { sh = k.insertSheet(TAB_KB); sh.getRange(1, 1, 1, HEAD_KB.length).setValues([HEAD_KB]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function kbDocKho() {
+  return nho('kb', function () {
+    const sh = kbTab(); if (sh.getLastRow() < 2) return [];
+    return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_KB.length).getValues().map(function (r, i) {
+      let nd = {}, gui = {}; try { nd = JSON.parse(String(r[2] || '{}')); } catch (e) {} try { gui = JSON.parse(String(r[4] || '{}')); } catch (e) {}
+      return {dong: i + 2, id: String(r[0]).trim(), ten: String(r[1] || ''), nd: nd, lop: String(r[3] || '').split(',').map(function (x) { return x.trim(); }).filter(String), gui: gui, tao: r[5] instanceof Date ? r[5].toISOString() : String(r[5] || ''), an: !!r[6]};
+    }).filter(function (x) { return x.id && !x.an; });
+  });
+}
+function kbDocKQ(id) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_KBK), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_KBK.length).getValues().forEach(function (r, i) {
+    const k = String(r[0]).trim(); if (id && k !== id) return;
+    let ct = null; try { ct = JSON.parse(String(r[5] || 'null')); } catch (e) {}
+    (out[k] = out[k] || {})[String(r[1]).trim().replace(/^'/, '')] = {dong: i + 2, anh: String(r[2] || ''), luc: r[3] instanceof Date ? r[3].toISOString() : String(r[3] || ''), diem: r[4] === '' ? null : Number(r[4]), ct: ct, tt: String(r[6] || ''), ghi: String(r[7] || '')};
+  });
+  return out;
+}
+function kbGhiKQ(id, ma, o) {
+  const sh = layTab(TAB_KBK, HEAD_KBK), cu = (kbDocKQ(id)[id] || {})[ma];
+  const r = [id, "'" + ma, o.anh !== undefined ? o.anh : (cu ? cu.anh : ''), o.luc || (cu ? new Date(cu.luc) : new Date()), o.diem === undefined ? (cu ? (cu.diem === null ? '' : cu.diem) : '') : (o.diem === null ? '' : o.diem),
+    o.ct === undefined ? (cu && cu.ct ? JSON.stringify(cu.ct) : '') : JSON.stringify(o.ct), o.tt !== undefined ? o.tt : (cu ? cu.tt : ''), o.ghi !== undefined ? o.ghi : (cu ? cu.ghi : '')];
+  if (cu) sh.getRange(cu.dong, 1, 1, r.length).setValues([r]); else sh.appendRow(r);
+}
+function kbDiem(ct, n) { if (!n) return null; const d = ct.filter(function (x) { return x.dung; }).length; return Math.round(d / n * 100) / 10; }
+function gvKB(d) {
+  const op = String(d.op || 'ds'), lop = lopNay();
+  if (op === 'ds') {
+    const ds = kbDocKho(), kq = kbDocKQ('');
+    return {ok: true, lop: lop, hs: dsLopTX(), ds: ds.map(function (x) {
+      const k = kq[x.id] || {}, mas = Object.keys(k);
+      return {id: x.id, ten: x.ten, nd: x.nd, lop: x.lop, gui: x.gui, tao: x.tao, soAnh: mas.filter(function (m) { return k[m].anh; }).length, soXong: mas.filter(function (m) { return k[m].tt === 'xong'; }).length, txId: PropertiesService.getScriptProperties().getProperty('kbtx|' + x.id) || ''};
+    })};
+  }
+  if (op === 'luu') {
+    const nd = d.nd || {}; if (!nd.da || !nd.da.length) return {ok: false, msg: 'Chưa có chỗ trống nào ([đáp án] trong ngoặc vuông)'};
+    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000)});
+    if (t.length > 45000) return {ok: false, msg: 'Bài quá dài'};
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const sh = kbTab(), x = d.id ? kbDocKho().filter(function (y) { return y.id === d.id; })[0] : null;
+      const lops = (d.lop || []).join(',');
+      if (x) sh.getRange(x.dong, 2, 1, 3).setValues([[nd.ten || '', t, lops]]);
+      else { const id = 'KB' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMddHHmmss'); sh.appendRow([id, nd.ten || '', t, lops, '{}', new Date(), '']); return {ok: true, id: id}; }
+      return {ok: true, id: d.id};
+    } finally { lock.releaseLock(); }
+  }
+  const x = kbDocKho().filter(function (y) { return y.id === String(d.id || ''); })[0];
+  if (!x) return {ok: false, msg: 'Không thấy bài khảo này'};
+  if (op === 'xoa') { kbTab().getRange(x.dong, 7).setValue(new Date()); return {ok: true}; }
+  if (op === 'gui') {   // gửi cho lớp của sổ này: HS thấy trong tài khoản + tin nhắn báo (mỗi lớp 1 lần)
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { const gui = x.gui || {}; const lan2 = !!gui[lop]; gui[lop] = new Date().toISOString(); kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui));
+      if (lan2) return {ok: true, so: 0, lai: true};
+    } finally { lock.releaseLock(); }
+    const now = new Date(), nhom = 'K' + Date.now().toString(36), rows = dsLopTX().map(function (h) { return [now, h.mahs, h.hoten, 'GV', '📝 Khảo bài: "' + x.ten + '". Em mở mục 📝 Khảo bài trong tài khoản để xem đoạn cần học, chuẩn bị làm trên giấy ở lớp.', 'NHOM', nhom, '', Utilities.getUuid(), '', '']; });
+    if (rows.length) { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
+    return {ok: true, so: rows.length};
+  }
+  if (op === 'thugui') { const gui = x.gui || {}; delete gui[lop]; kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui)); return {ok: true}; }
+  if (op === 'kq') return {ok: true, hs: dsLopTX(), kq: kbDocKQ(x.id)[x.id] || {}};
+  const ma = String(d.mahs || '').trim();
+  if (op === 'anh') {   // GV quét tờ giấy (QR) → lưu ảnh vào Drive, mỗi em 1 ảnh mới nhất
+    if (!timHS(ma)) return {ok: false, msg: 'SBD ' + ma + ' không thuộc lớp ' + lop};
+    if (!/^data:image\/jpeg;base64,/.test(String(d.anh || ''))) return {ok: false, msg: 'Ảnh không hợp lệ'};
+    const tm = layThuMuc(layThuMuc(layThuMuc(layThuMuc(DriveApp.getRootFolder(), THU_MUC_GOC), lop), 'KHAO BAI'), x.id + ' ' + String(x.ten).slice(0, 40));
+    const f = tm.createFile(Utilities.newBlob(Utilities.base64Decode(String(d.anh).split(',')[1]), 'image/jpeg', 'KHAO BAI - ' + ma + ' - ' + (timHS(ma).ten || '') + '.jpg'));
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { kbGhiKQ(x.id, ma, {anh: f.getId(), luc: new Date(), tt: 'cho', ct: null, diem: null}); } finally { lock.releaseLock(); }
+    return {ok: true};
+  }
+  const k = (kbDocKQ(x.id)[x.id] || {})[ma];
+  if (op === 'xemanh') { if (!k || !k.anh) return {ok: false, msg: 'Chưa có ảnh'}; return anhTraVe(k.anh, d); }
+  if (op === 'ai') {   // AI đọc chữ viết từng chỗ trống, so đáp án → nháp để GV duyệt
+    if (!k || !k.anh) return {ok: false, msg: 'Chưa có ảnh tờ khảo bài của em này'};
+    const da = x.nd.da || [], doan = x.nd.doan || [];
+    const ngu = da.map(function (a, i) {   // ngữ cảnh: vài chữ trước chỗ trống
+      let truoc = ''; for (let j = 0; j < doan.length; j++) { if (doan[j] && doan[j].o === i + 1) break; if (typeof doan[j] === 'string') truoc += doan[j]; }
+      return {so: i + 1, truoc: truoc.slice(-40), dapan: a};
+    });
+    const b64 = Utilities.base64Encode(DriveApp.getFileById(k.anh).getBlob().getBytes());
+    const yc = 'Ảnh là tờ khảo bài điền khuyết môn Hóa học của học sinh; các chỗ trống được đánh số (1), (2), ... và học sinh viết tay vào chỗ trống. ' +
+      'Danh sách chỗ trống (số thứ tự, vài chữ đứng trước, đáp án đúng): ' + JSON.stringify(ngu) + '. ' +
+      'Với MỖI chỗ trống: đọc chính xác chữ học sinh viết (để "" nếu bỏ trống hoặc không đọc được), rồi xét đúng/sai so với đáp án: chấp nhận viết hoa/thường, thiếu dấu thanh nhẹ, từ đồng nghĩa hay công thức hóa học tương đương; sai nếu khác nghĩa hoặc sai chất. ' +
+      'Trả về JSON: {"o":[{"so":1,"doc":"chữ học sinh viết","dung":true}], "doc_duoc": true}';
+    const kq = goiAI(yc, {b64: b64, mime: 'image/jpeg'}, 0.1, {thuLai: true, he: 'Bạn là giáo viên Hóa học chấm bài điền khuyết cẩn thận, công bằng. Chỉ trả về JSON hợp lệ.'});
+    if (!kq || !Array.isArray(kq.o)) return {ok: false, msg: 'AI chưa đọc được, thử lại'};
+    const ct = da.map(function (a, i) { const z = kq.o.filter(function (y) { return Number(y.so) === i + 1; })[0] || {}; return {doc: String(z.doc || '').slice(0, 80), dung: z.dung === true}; });
+    const dm = kbDiem(ct, da.length);
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { kbGhiKQ(x.id, ma, {ct: ct, diem: dm, tt: 'ai'}); } finally { lock.releaseLock(); }
+    return {ok: true, ct: ct, diem: dm, docDuoc: kq.doc_duoc !== false};
+  }
+  if (op === 'cham') {   // GV duyệt / chấm tay: ct [{doc, dung}] hoặc chỉ điểm
+    const ct = Array.isArray(d.ct) ? d.ct.map(function (z) { return {doc: String(z.doc || '').slice(0, 80), dung: !!z.dung}; }) : null;
+    let dm = d.diem === '' || d.diem === null || d.diem === undefined ? (ct ? kbDiem(ct, (x.nd.da || []).length) : null) : Math.round(Number(String(d.diem).replace(',', '.')) * 100) / 100;
+    if (dm !== null && (!isFinite(dm) || dm < 0 || dm > 10)) return {ok: false, msg: 'Điểm từ 0 đến 10'};
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { kbGhiKQ(x.id, ma, {ct: ct || (k ? k.ct : null), diem: dm, tt: 'xong', anh: k ? k.anh : ''}); } finally { lock.releaseLock(); }
+    return {ok: true, diem: dm};
+  }
+  if (op === 'tx') {   // ghi điểm các em đã chấm xong thành 1 cột Điểm TX (bấm lại = cập nhật đúng cột đó)
+    const kq = kbDocKQ(x.id)[x.id] || {}, diem = {};
+    Object.keys(kq).forEach(function (m) { if (kq[m].tt === 'xong' && kq[m].diem !== null) diem[m] = kq[m].diem; });
+    if (!Object.keys(diem).length) return {ok: false, msg: 'Chưa có em nào chấm xong'};
+    const P = PropertiesService.getScriptProperties(), cu = P.getProperty('kbtx|' + x.id) || '';
+    const ngay = /^\d{4}-\d{2}-\d{2}$/.test(String(d.ngay || '')) ? d.ngay : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    const r = gvTxLuu({ngay: cu ? cu.split('#')[0] : ngay, id: cu, ghichu: ('Khảo bài: ' + x.ten).slice(0, 80), diem: diem});
+    if (r.ok) P.setProperty('kbtx|' + x.id, r.id);
+    return {ok: !!r.ok, so: Object.keys(diem).length, id: r.id, msg: r.msg};
+  }
+  return {ok: false, msg: 'Thao tác không hợp lệ'};
+}
+// HS: các bài khảo đã gửi cho lớp (đoạn có chỗ trống, chưa có đáp án) + kết quả khi GV chấm xong
+function kbChoHS(ma) {
+  const lop = lopNay(), kq = kbDocKQ('');
+  return kbDocKho().filter(function (x) { return x.gui && x.gui[lop]; }).map(function (x) {
+    const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong';
+    return {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: (x.nd.da || []).length,
+      kq: xong ? {diem: k.diem, anh: !!k.anh, ct: (x.nd.da || []).map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: a, doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
+  });
+}
+function hsKBAnh(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const k = (kbDocKQ(String(d.id || ''))[String(d.id || '')] || {})[ma];
+  if (!k || !k.anh || k.tt !== 'xong') return {ok: false, msg: 'Chưa có ảnh'};
+  return anhTraVe(k.anh, d);
 }
 // 📒 Sổ điểm vnEdu của lớp (file GV nạp + cột TX GV điền): lưu nguyên khối JSON trong tab riêng, chỉ GV đọc/ghi
 const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];

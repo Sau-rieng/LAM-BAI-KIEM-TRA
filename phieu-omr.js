@@ -32,6 +32,11 @@
       so: cols.map(function (cx) { var a = []; for (var dd = 0; dd < 10; dd++) a.push([cx, 231.5 + dd * 4.4]); return a; }) });
   }
   P.o = o;
+  // Phiếu riêng từng em (mẫu QR): QR thay khối ô tô SBD (mặt trước) / ô tô 2 số cuối SBD (mặt sau). Vị trí các phần tô khác giữ nguyên.
+  // QR mặt trước: "KPHH-PT <SBD>", mặt sau: "KPHH-PS <SBD>". Ô (mm): x, y, cạnh
+  P.qrTruoc = { x: 141, y: 21.5, c: 29 };
+  P.qrSau = { x: 176.5, y: 13.2, c: 17 };
+  function eX(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   P.ve = function (opt) {
     opt = opt || {};
     var s = [], r = P.r;
@@ -54,15 +59,27 @@
     ['1. Hội đồng thi: ......................................', '2. Điểm thi: .............................................', '3. Phòng thi số: .......................................',
      '4. Họ và tên thí sinh: ..............................', '5. Ngày sinh: ......./......./............. (Nam/Nữ)', '6. Chữ ký của thí sinh: ...........................'].forEach(function (t, i) { T(67, 45.5 + i * 7.6, t, { c: 3 }); });
     // ---- SBD + mã đề ----
-    T(P.sbd.x0 + 3.5 * P.sbd.dx, 18, '7. Số báo danh', { c: 3.3, n: 'middle' });
+    if (opt.qr) {   // phiếu riêng: QR + họ tên, lớp, SBD in sẵn (em không tô SBD)
+      var Q = P.qrTruoc, x1q = P.sbd.x0 - P.sbd.dx / 2 - 0.8;
+      T(P.sbd.x0 + 3.5 * P.sbd.dx, 18, '7. Học sinh (mã QR)', { c: 3.3, n: 'middle' });
+      R(x1q, 20.5, 8 * P.sbd.dx + 1.6, 65.5, { sw: 0.3 });
+      s.push('<image x="' + Q.x + '" y="' + Q.y + '" width="' + Q.c + '" height="' + Q.c + '" href="' + opt.qr + '" style="image-rendering:pixelated"/>');
+      T(P.sbd.x0 + 3.5 * P.sbd.dx, Q.y + Q.c + 5, 'SBD ' + eX(opt.sbd || ''), { c: 4.2, b: 1, n: 'middle' });
+      var ten = String(opt.ten || ''), w2 = ten.split(' '), d1 = '', d2 = '';
+      w2.forEach(function (w) { if ((d1 + ' ' + w).trim().length <= 20 && !d2) d1 = (d1 + ' ' + w).trim(); else d2 = (d2 + ' ' + w).trim(); });
+      T(P.sbd.x0 + 3.5 * P.sbd.dx, Q.y + Q.c + 10.5, eX(d1), { c: 3.4, b: 1, n: 'middle' });
+      if (d2) T(P.sbd.x0 + 3.5 * P.sbd.dx, Q.y + Q.c + 15, eX(d2), { c: 3.4, b: 1, n: 'middle' });
+      T(P.sbd.x0 + 3.5 * P.sbd.dx, Q.y + Q.c + (d2 ? 20 : 16), 'Lớp ' + eX(opt.lop || ''), { c: 3.3, n: 'middle' });
+      T(P.sbd.x0 + 3.5 * P.sbd.dx, 84, 'Phiếu riêng – không đổi cho bạn', { c: 2.3, i: 1, n: 'middle' });
+    } else T(P.sbd.x0 + 3.5 * P.sbd.dx, 18, '7. Số báo danh', { c: 3.3, n: 'middle' });
     T(P.made.x0 + 1.5 * P.made.dx, 18, '8. Mã đề thi', { c: 3.3, n: 'middle' });
-    [[P.sbd, o.sbd], [P.made, o.made]].forEach(function (g) {
+    (opt.qr ? [[P.made, o.made]] : [[P.sbd, o.sbd], [P.made, o.made]]).forEach(function (g) {
       var a = g[0], x1 = a.x0 - a.dx / 2, w = a.cot * a.dx;
       for (var c3 = 0; c3 < a.cot; c3++) R(x1 + c3 * a.dx, 20.5, a.dx, 6, { sw: 0.25 });
       R(x1 - 0.8, SO_Y0 - 3.4, w + 1.6, 9 * SO_DY + 6.8, { sw: 0.3 });
       g[1].forEach(function (col) { col.forEach(O); });
     });
-    for (var d2 = 0; d2 < 10; d2++) { T(P.sbd.x0 - P.sbd.dx / 2 - 3.2, SO_Y0 + d2 * SO_DY + 1.1, String(d2), { c: 3.1, b: 1, n: 'middle' }); T(P.made.x0 + 3.5 * P.made.dx + 3.6, SO_Y0 + d2 * SO_DY + 1.1, String(d2), { c: 3.1, b: 1, n: 'middle' }); }
+    for (var d2 = 0; d2 < 10; d2++) { if (!opt.qr) T(P.sbd.x0 - P.sbd.dx / 2 - 3.2, SO_Y0 + d2 * SO_DY + 1.1, String(d2), { c: 3.1, b: 1, n: 'middle' }); T(P.made.x0 + 3.5 * P.made.dx + 3.6, SO_Y0 + d2 * SO_DY + 1.1, String(d2), { c: 3.1, b: 1, n: 'middle' }); }
     V([176.6, 58], 2.6); V([176.6, 84], 2.6);
     // ---- Nền xám vùng trả lời ----
     R(14.5, 93, 181, 186, { f: '#ececec', k: 'none', sw: 0 });
@@ -94,7 +111,7 @@
       var c5 = o.p3[q2]; O(c5.am); c5.phay.forEach(O); c5.so.forEach(function (col) { col.forEach(O); });
       V([x + 14.75, 279.5], 2.6);
     });
-    T(105, 293, 'Phiếu trả lời đề giấy · Khám phá Hóa học · mẫu ' + P.phienBan + ' · Tô kín ô bằng bút chì đen hoặc bút bi đen', { c: 2.4, i: 1, n: 'middle' });
+    T(105, 293, 'Phiếu trả lời đề giấy · Khám phá Hóa học · mẫu ' + P.phienBan + (opt.qr ? ' QR' : '') + ' · Tô kín ô bằng bút chì đen hoặc bút bi đen' + (opt.qr ? ' · chỉ tô MÃ ĐỀ, không viết lên mã QR' : ''), { c: 2.4, i: 1, n: 'middle' });
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" font-family="Times New Roman, Times, serif">' + s.join('') + '</svg>';
   };
   // =====================================================================
@@ -114,6 +131,17 @@
     P.neo.forEach(function (p) { V(p); });
     s.push('<rect x="' + (P.vachSau[0] - 4) + '" y="' + (P.vachSau[1] - 1.5) + '" width="8" height="3" fill="#000"/>');
     P.mocSau.forEach(function (p) { V(p, 2.6); });
+    if (opt.qr) {   // phiếu riêng: QR thay ô tô 2 số cuối SBD
+      var Q = P.qrSau;
+      T(16, 22, 'Họ và tên: ' + eX(opt.ten || ''), { c: 3.6, b: 1 });
+      T(16, 28.5, 'Lớp: ' + eX(opt.lop || '') + '   ·   SBD ' + eX(opt.sbd || '') + '   ·   PHẦN IV – TỰ LUẬN', { c: 3.4 });
+      s.push('<image x="' + Q.x + '" y="' + Q.y + '" width="' + Q.c + '" height="' + Q.c + '" href="' + opt.qr + '" style="image-rendering:pixelated"/>');
+      s.push('<rect x="15" y="33" width="180" height="246" fill="none" stroke="#000" stroke-width="0.3"/>');
+      L(105, 33, 105, 279, 0.4);
+      for (var yq = 41; yq < 279; yq += 8) { L(17, yq, 103, yq, 0.15, '0.6 1.2'); L(107, yq, 193, yq, 0.15, '0.6 1.2'); }
+      T(105, 293, 'Mặt sau – tự luận · Khám phá Hóa học · phiếu riêng có mã QR · không viết đè lên mã QR và ô vuông đen', { c: 2.4, i: 1, n: 'middle' });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" font-family="Times New Roman, Times, serif">' + s.join('') + '</svg>';
+    }
     // hàng đầu: họ tên, lớp + tô 2 số cuối SBD
     T(16, 22, 'Họ và tên: ' + '.'.repeat(52), { c: 3.4 });
     T(16, 28.5, 'Lớp: ' + '.'.repeat(18) + '   PHẦN IV – TỰ LUẬN', { c: 3.4 });
