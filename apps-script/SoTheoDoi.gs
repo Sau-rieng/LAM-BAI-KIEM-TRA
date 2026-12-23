@@ -6238,7 +6238,7 @@ function gvKB(d) {
   }
   if (op === 'luu') {
     const nd = d.nd || {}; if (!nd.da || !nd.da.length) return {ok: false, msg: 'Chưa có chỗ trống nào ([đáp án] trong ngoặc vuông)'};
-    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000)});
+    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000), ipad: String(nd.ipad || '').trim().slice(0, 40)});
     if (t.length > 45000) return {ok: false, msg: 'Bài quá dài'};
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
@@ -6320,7 +6320,8 @@ function kbChoHS(ma) {
   const lop = lopNay(), kq = kbDocKQ('');
   return kbDocKho().filter(function (x) { return x.gui && x.gui[lop]; }).map(function (x) {
     const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong';
-    return {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: (x.nd.da || []).length,
+    return {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: (x.nd.da || []).length, ipad: x.nd.ipad || '',
+      dai: (x.nd.da || []).map(function (a) { return Math.max.apply(null, String(a).split('|').map(function (t) { return t.trim().length; })); }),   // độ dài chỗ trống để HS tự in tờ đúng khổ (không lộ đáp án)
       kq: xong ? {diem: k.diem, anh: !!k.anh, ct: (x.nd.da || []).map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: a, doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
   });
 }

@@ -5521,12 +5521,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     o.innerHTML = '<div class="card"><button class="btn2 nho" id="kbVe">◀ Danh sách</button><h2>' + (x ? '✎ Sửa khảo bài' : '➕ Khảo bài mới') + '</h2>' +
       '<p class="sub">Dán nguyên văn bài kênh TAI LIEU KHAO BAI gửi. Dòng đầu <b># Tên bài</b>, mỗi chỗ trống là <b>[đáp án]</b>; nhiều cách viết đúng thì ngăn bằng <b>|</b>, vd [H2O | nước]. Hoặc chọn file .txt.</p>' +
       '<label class="btn2 nho">📂 Chọn file .txt<input type="file" id="kbTep" accept=".txt,text/plain" hidden></label>' +
-      '<textarea id="kbSrc" rows="12" style="width:100%;margin-top:8px;font:inherit" placeholder="# Bài 7 – Xu hướng biến đổi tính chất&#10;Trong một chu kì, theo chiều tăng của điện tích hạt nhân, bán kính nguyên tử [giảm dần] …">' + esc(x ? x.nd.src || '' : '') + '</textarea>' +
+      '<textarea id="kbSrc" rows="12" style="width:100%;margin-top:8px;font:inherit" placeholder="# Bài 7 – Xu hướng biến đổi tính chất&#10;@ipad: H10-B07-701&#10;Trong một chu kì, theo chiều tăng của điện tích hạt nhân, bán kính nguyên tử [giảm dần] …">' + esc(x ? x.nd.src || '' : '') + '</textarea>' +
       '<div class="sub" style="margin:8px 0 4px"><b>Giao cho lớp:</b></div><div class="kbLops">' + DS.map(function (l) { return '<label class="kbChk"><input type="checkbox" value="' + esc(l.ten) + '"' + (lops.indexOf(l.ten) >= 0 ? ' checked' : '') + '> ' + esc(l.ten) + '</label>'; }).join('') + '</div>' +
       '<h3>Xem trước</h3><div id="kbXem" class="kbXem"></div><div class="kbHang" style="margin-top:10px"><button class="btn" id="kbLuu">💾 Lưu khảo bài</button><span class="sub" id="kbTT"></span></div></div>';
     var xem = function () {
       var p = KB.phanTich($('kbSrc').value);
-      $('kbXem').innerHTML = $('kbSrc').value.trim() ? '<b>' + esc(p.ten) + '</b> · ' + p.da.length + ' chỗ trống' + (p.loi.length ? '<div class="loi">' + p.loi.map(esc).join('<br>') + '</div>' : '') +
+      $('kbXem').innerHTML = $('kbSrc').value.trim() ? '<b>' + esc(p.ten) + '</b> · ' + p.da.length + ' chỗ trống' + (p.ipad ? ' · 📱 bản iPad: <b>' + esc(p.ipad) + '</b>' : ' · <span class="sub">chưa ghi mã bản iPad (dòng @ipad: …)</span>') + (p.loi.length ? '<div class="loi">' + p.loi.map(esc).join('<br>') + '</div>' : '') +
         '<div class="kbCot2"><div><div class="sub">Tờ học sinh</div>' + KB.ve(p.doan) + '</div><div><div class="sub">Đáp án</div>' + KB.ve(p.doan, { da: p.da }) + '</div></div>' : '<span class="sub">Dán bài vào ô trên.</span>';
       return p;
     };
@@ -5538,7 +5538,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (p.loi.length && !confirm('Bài còn lỗi:\n' + p.loi.join('\n') + '\nVẫn lưu?')) return;
       var lop = [].map.call(document.querySelectorAll('.kbLops input:checked'), function (c) { return c.value; });
       b.disabled = true; $('kbTT').textContent = 'Đang lưu…';
-      goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x ? x.id : '', nd: { ten: p.ten, doan: p.doan, da: p.da, src: p.src }, lop: lop }).then(function (r) {
+      goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x ? x.id : '', nd: { ten: p.ten, doan: p.doan, da: p.da, src: p.src, ipad: p.ipad }, lop: lop }).then(function (r) {
         if (!r.ok) throw new Error(r.msg); KBX.mo = r.id; KBX.lop = lop[0] || null; taiKB();
       }).catch(function (e) { b.disabled = false; $('kbTT').textContent = '✗ ' + e.message; });
     };
@@ -5550,7 +5550,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (!KBX.lop || lops.indexOf(KBX.lop) < 0) KBX.lop = lops[0];
     var l = lopTheoTen(KBX.lop);
     var h = '<div class="card"><div class="kbHang"><button class="btn2 nho" id="kbVe">◀ Danh sách</button><span style="flex:1"></span><button class="btn2 nho" id="kbSua">✎ Sửa nội dung</button><button class="btn2 nho" id="kbXoa">🗑 Xóa</button></div>' +
-      '<h2>📝 ' + esc(x.ten) + '</h2><details><summary class="sub">Xem đoạn khảo bài + đáp án (' + x.nd.da.length + ' chỗ trống)</summary>' + KB.ve(x.nd.doan, { da: x.nd.da }) + '</details>' +
+      '<h2>📝 ' + esc(x.ten) + '</h2>' + (x.nd.ipad ? '<p class="sub">📱 Bản làm trên iPad: <b>' + esc(x.nd.ipad) + '</b> – nạp ở 📥 Nạp đề mới, bật ⚡ Khảo bài trên thẻ đề rồi mở phòng chờ trên lớp như các bài iPad khác. Học sinh luôn in được tờ giấy này trong tài khoản.</p>' : '<p class="sub">Học sinh in được tờ giấy (có QR của em) trong tài khoản sau khi thầy/cô gửi. Chưa có bản iPad đi kèm.</p>') + '<details><summary class="sub">Xem đoạn khảo bài + đáp án (' + x.nd.da.length + ' chỗ trống)</summary>' + KB.ve(x.nd.doan, { da: x.nd.da }) + '</details>' +
       '<div class="kbTabs">' + lops.map(function (t) { return '<button class="' + (t === KBX.lop ? 'on' : '') + '" data-l="' + esc(t) + '">' + esc(t) + (x.gui && x.gui[t] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
       '<div id="kbLopBox"><p class="sub">Đang tải lớp ' + esc(KBX.lop) + '…</p></div></div>';
     o.innerHTML = h;

@@ -13,7 +13,7 @@
     var dong = src.split('\n'), ten = '', i = 0, loi = [];
     while (i < dong.length && !dong[i].trim()) i++;
     if (i < dong.length && /^\s*#/.test(dong[i])) { ten = dong[i].replace(/^\s*#+\s*/, '').trim(); i++; }
-    var than = dong.slice(i).join('\n').replace(/^\n+|\n+$/g, ''), doan = [], da = [], re = /\[([^\[\]\n]*)\]/g, m, cuoi = 0;
+    var than = dong.slice(i).filter(function (d) { return !/^\s*@ipad\s*:/i.test(d); }).join('\n').replace(/^\n+|\n+$/g, ''), doan = [], da = [], re = /\[([^\[\]\n]*)\]/g, m, cuoi = 0;
     while ((m = re.exec(than))) {
       if (m.index > cuoi) doan.push(than.slice(cuoi, m.index));
       var a = m[1].trim();
@@ -23,7 +23,7 @@
     if (cuoi < than.length) doan.push(than.slice(cuoi));
     if (/\[|\]/.test(doan.filter(function (x) { return typeof x === 'string'; }).join(''))) loi.push('Có dấu [ hoặc ] lẻ (thiếu cặp) – kiểm tra lại.');
     if (!da.length) loi.push('Chưa có chỗ trống nào: đặt đáp án trong ngoặc vuông, vd "Nước có công thức [H2O]".');
-    return { ten: ten || 'Khảo bài', doan: doan, da: da, src: src, loi: loi };
+    return { ten: ten || 'Khảo bài', doan: doan, da: da, src: src, loi: loi, ipad: KB.maIpad(src) };
   };
   // Hóa học: số sau chữ cái thành chỉ số dưới (H2O → H₂O) khi hiển thị
   function hoa(t) { return e(t).replace(/([A-Za-z\)\]])(\d+)/g, function (_, a, b) { return a + '<sub>' + b + '</sub>'; }); }
@@ -55,6 +55,8 @@
     '.kbTrang:last-child{page-break-after:auto;break-after:auto}.kbDau{display:flex;gap:5mm;align-items:center;border-bottom:.6mm solid #000;padding-bottom:3mm}.kbQR{width:26mm;height:26mm;image-rendering:pixelated;flex:none}' +
     '.kbTT{flex:1;font-size:12pt;line-height:1.5}.kbTenBai{font-size:14pt;font-weight:700}.kbHD{font-style:italic;font-size:11pt;margin:3mm 0}.kbDoan{font-size:13pt;line-height:2.6;text-align:justify}' +
     '.kbO{display:inline-block;border-bottom:.3mm dotted #000;min-width:30mm;padding:0 1mm;margin:0 1mm;line-height:1.3}.kbO b{font-size:9pt;font-weight:700}.kbChan{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#444}';
+  // Bản iPad đi kèm (mã đợt khảo bài 7xx): dòng "@ipad: H10-B07-701" trong văn bản nạp
+  KB.maIpad = function (src) { var m = /^\s*@ipad\s*:\s*([A-Za-z0-9-]+)\s*$/im.exec(String(src || '')); return m ? m[1].toUpperCase() : ''; };
   // Mã QR của tờ khảo bài: KB<id>-<SBD>
   KB.ma = function (id, sbd) { return String(id) + '-' + sbd; };
   KB.docMa = function (t) { var m = /^(KB\d{12})-(\d{8})$/.exec(String(t || '').trim()); return m ? { id: m[1], sbd: m[2] } : null; };
