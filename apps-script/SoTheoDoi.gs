@@ -6387,7 +6387,7 @@ function hsKBAnh(d) {
 // 📒 Sổ điểm vnEdu của lớp (file GV nạp + cột TX GV điền): lưu nguyên khối JSON trong tab riêng, chỉ GV đọc/ghi
 const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];
 function gvVnEdu(d) {
-  const sh = layTab(TAB_VN, HEAD_VN);
+  const sh = layTab(d.bang === 'mt' ? 'MUC TIEU DIEM' : TAB_VN, HEAD_VN);   // bang 'mt': bảng mục tiêu điểm (chỉ GV), cùng cách lưu
   // JSON chia nhiều ô (mỗi ô tối đa 45 000 ký tự) ở dòng 2, cột B trở đi
   if (d.luu === undefined) {
     if (sh.getLastRow() < 2) return {ok: true, so: null};

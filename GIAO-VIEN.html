@@ -843,6 +843,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .vnTK{border-collapse:collapse;margin:6px 0}.vnTK th,.vnTK td{border:1px solid #dde3ee;padding:6px 10px;text-align:center}.vnTK tr.vnDuoi td,.vnTK td.vnDuoiO{background:#fde7e7;color:#b3261e;font-weight:700}.vnTK td:first-child{white-space:nowrap}.vnTK tr.vnKhoi td{background:#f2f6ff;font-weight:700}.vnTK tr.vnCT td{color:#555;font-size:13px}
 .vnModal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9500;padding:14px}.vnModalH{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:14px 16px}.vnModalH h3{margin:0 0 8px}.vnModalN{overflow:auto;flex:1}.vnModalB{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 .vnNhom{border:1px solid #e3e8f2;border-radius:10px;padding:6px 10px;margin:6px 0}.vnNg{display:block;padding:4px 0;cursor:pointer}.vnLui{padding-left:24px}.vnNut{margin:8px 0}
+.mtCai{border:1px solid #e3e8f2;border-radius:12px;padding:8px 12px;margin:8px 0}.mtO{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.mtO label,.mtCot{display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:500}.mtO input{width:72px;font-size:15px;padding:4px 6px;border-radius:8px}.mtO input[type=checkbox]{width:20px;height:20px}.mtMon{width:70px!important}
+.mtCard label.kbChk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.mtCard label.kbChk input{width:20px;height:20px}.mtCard .kbHang button{width:auto;margin:0}
+.mtTKs{display:flex;gap:16px;flex-wrap:wrap}.mtTK{flex:1;min-width:300px}.mtBang td,.mtBang th{padding:5px 6px;text-align:center;white-space:nowrap}.mtBang td.mtTen{text-align:left}.mtTang{background:#ffd9a8;font-weight:800;text-decoration:underline}.mtThat{background:#f4f8ff}.mtI{width:54px;font-size:14px;padding:3px;border:1px solid #ccd;border-radius:6px;text-align:center}.mtI.sai{background:#fde7e7}.mtBang tr.mtG1 td:first-child{box-shadow:inset 4px 0 0 #1b5e20}
 .kbHang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kbHang button,.kbNut button,.kbNut label.btn2,#kbBox label.btn2,#biBox .btn{width:auto;margin:0;padding:8px 12px;font-size:14px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;font-weight:600}.kbNut label.btn2,#kbBox label.btn2{background:#fff;cursor:pointer}.kbNut .btn,.kbHang .btn,#biBox .btn{background:var(--pri);color:#fff;border:2px solid var(--pri)}
 #kbBox label.kbChk,#biBox label.kbChk,#biBox label.biL{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}#kbBox input[type=checkbox],#biBox input[type=checkbox],.kbCM input[type=checkbox]{width:20px;height:20px;padding:0}#biBox input[type=number],#biBox select{width:70px;font-size:15px;padding:4px 6px;border-radius:8px}#biBox select{width:auto;max-width:100%}
@@ -967,7 +970,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <h1>Hồ sơ học sinh</h1>
     <p class="sub">Bảng điểm từng lớp. Bấm vào tên để xem tiến bộ của em đó, bấm vào điểm để mở bài làm (PDF).</p>
     <div class="loc" id="locLop" style="margin-top:12px"></div>
-    <div class="loc" id="cheDo"><button data-c="hs" class="on">👤 Học sinh</button><button data-c="nhom">👥 Nhóm (trò chơi nhóm)</button><button data-c="kt">🧭 Kiến thức</button><button data-c="luyen">🔁 Luyện tập</button><button data-c="ks">📋 Khảo sát</button><button data-c="sodo">🪑 Sơ đồ lớp</button><button data-c="mail">📧 Email HS</button><button data-c="vnedu">📒 Sổ vnEdu</button></div>
+    <div class="loc" id="cheDo"><button data-c="hs" class="on">👤 Học sinh</button><button data-c="nhom">👥 Nhóm (trò chơi nhóm)</button><button data-c="kt">🧭 Kiến thức</button><button data-c="luyen">🔁 Luyện tập</button><button data-c="ks">📋 Khảo sát</button><button data-c="sodo">🪑 Sơ đồ lớp</button><button data-c="mail">📧 Email HS</button><button data-c="vnedu">📒 Sổ vnEdu</button><button data-c="mt">🎯 Mục tiêu điểm</button></div>
   </div>
   <div id="hsCN" class="hsCN" hidden></div>
   <div id="hoSo"></div>
@@ -1106,6 +1109,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="cau-hinh-lop.js"></script>
 <script src="khao-sat.js"></script>
 <script src="khao-bai.js"></script>
+<script src="muc-tieu.js"></script>
 <script src="doc-excel.js"></script>
 <script src="phieu-omr.js"></script>
 <script src="quet-omr.js"></script>
@@ -5794,6 +5798,203 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }).catch(function (e) { $('biTT').textContent = '✗ ' + e.message; });
   }
 
+  // ---------- 🎯 MỤC TIÊU ĐIỂM (chỉ GV): HK1 / HK2 / Cả năm, từ Sổ vnEdu; không ghi đè điểm thật, không xuất ra file vnEdu ----------
+  var MTS = {}, MT_HK = 'hk1', MT_LOC = false;
+  var MT_MAC = { '12G01': { n: 4, imp: [2, 3], ct: [11.3, 48.76, 90.92, 99.47] }, '12G02': { n: 4, imp: [2, 3], ct: [11.3, 48.76, 90.92, 99.47] } };
+  function mtCai(so, l, hk) {
+    so[hk] = so[hk] || {}; var c = so[hk].cai;
+    if (!c) {
+      var mac = hk === 'hk1' ? MT_MAC[l.ten] || {} : {}, k9 = /^9/.test(l.ten);
+      c = so[hk].cai = { n: mac.n || (k9 ? 4 : null), imp: mac.imp || [], ct: mac.ct || [null, null, null, null], vuot: 2, thi: [70, 60, 35], mon: k9 && hk === 'hk1' ? ['Hóa', 'Hóa', 'Sinh', 'Lý'] : [] };
+    }
+    return c;
+  }
+  function mtDu(c) { return c.n > 0 && c.imp.length > 0 && c.ct.every(function (v) { return v !== null && v !== '' && isFinite(v); }); }
+  function mtLuu(l, so) {
+    var b = $('mtLuu'); if (b) { b.disabled = true; b.textContent = '⏳ Đang lưu…'; }
+    var ban = JSON.parse(JSON.stringify(so)); ban.luu = new Date().toISOString();
+    return goi(l.url, { action: 'gv_vnedu', bang: 'mt', ma: MA, luu: ban }).then(function (r) {
+      if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg); so._ban = false;
+      if (b) { b.textContent = '✓ Đã lưu'; } if ($('mtTT')) $('mtTT').textContent = '✓ Đã lưu vào sổ Google lớp ' + l.ten;
+    }).catch(function (e) { if (b) { b.disabled = false; b.textContent = '💾 Lưu lại'; } if ($('mtTT')) $('mtTT').textContent = '✗ ' + e.message; });
+  }
+  function mtBan(so) { so._ban = true; var b = $('mtLuu'); if (b) { b.disabled = false; b.textContent = '💾 Lưu vào sổ Google'; b.classList.add('vnBan'); } }
+  // điểm học kỳ: lấy (một lần) từ Sổ vnEdu → so[hk].hs = [{stt, ten, tx:[×10], gk, ck}]
+  function mtLayVn(so, hk, vn) {
+    var iTX = [], iGK = -1, iCK = -1;
+    vn.cot.forEach(function (c, i) { if (/^TX/.test(c)) iTX.push(i); else if (/^GK/.test(c)) iGK = i; else if (/^CK/.test(c)) iCK = i; });
+    var x10 = function (v) { return v === null || v === undefined || v === '' ? null : Math.round(Number(v) * 10); };
+    so[hk].hs = vn.hs.map(function (h) { return { stt: h.stt, ten: h.ten, tx: iTX.map(function (i) { return x10(h.d[i]); }), gk: iGK >= 0 ? x10(h.d[iGK]) : null, ck: iCK >= 0 ? x10(h.d[iCK]) : null }; });
+    so[hk].tu = (vn.tenFile || '') + ' · ' + ngayDu(vn.nap); so[hk].soTX = iTX.length;
+  }
+  function veMT() {
+    var box = $('hoSo'), l = HS_LOP;
+    box.innerHTML = '<div class="card"><h2>🎯 Mục tiêu điểm · lớp ' + esc(l.ten) + '</h2><p class="sub">Đang tải…</p></div>';
+    var layVn = VNS[l.ten] !== undefined ? Promise.resolve(VNS[l.ten]) : goi(l.url, { action: 'gv_vnedu', ma: MA }).then(function (r) { if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ lớp ' + l.ten + ' chưa dán SoTheoDoi.gs mới.' : r.msg); return (VNS[l.ten] = r.so || null); });
+    var layMt = MTS[l.ten] !== undefined ? Promise.resolve(MTS[l.ten]) : goi(l.url, { action: 'gv_vnedu', bang: 'mt', ma: MA }).then(function (r) { if (!r.ok) throw new Error(r.msg); return (MTS[l.ten] = r.so || {}); });
+    Promise.all([layVn, layMt]).then(function (a) { if (HS_LOP === l && HS_CHE === 'mt') veMTLop(l, a[0], a[1]); })
+      .catch(function (e) { box.innerHTML = '<div class="card"><h2>🎯 Mục tiêu điểm · lớp ' + esc(l.ten) + '</h2><p class="loi">' + esc(e.message) + '</p></div>'; });
+  }
+  function veMTLop(l, vn, so) {
+    var box = $('hoSo'), card = document.createElement('div'); card.className = 'card mtCard';
+    var h = '<h2>🎯 Mục tiêu điểm · lớp ' + esc(l.ten) + '</h2><p class="sub">Bảng mục tiêu, <b>không phải điểm chính thức</b>: không ghi đè điểm thật, không đưa vào file nhập vnEdu. Chỉ giáo viên thấy.</p>' +
+      '<div class="kbTabs mtTabs">' + [['hk1', 'Học kỳ I'], ['hk2', 'Học kỳ II'], ['nam', 'Cả năm']].map(function (t) { return '<button data-hk="' + t[0] + '" class="' + (MT_HK === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="vnNap"><button class="btn nho" id="mtLuu"' + (so._ban ? '' : ' disabled') + '>' + (so._ban ? '💾 Lưu vào sổ Google' : '✓ Đã lưu') + '</button><span class="sub" id="mtTT"></span></div><div id="mtNoi"></div>';
+    card.innerHTML = h; box.innerHTML = ''; box.appendChild(card);
+    [].forEach.call(card.querySelectorAll('.mtTabs button'), function (b) { b.onclick = function () { MT_HK = b.getAttribute('data-hk'); veMTLop(l, vn, so); }; });
+    $('mtLuu').onclick = function () { mtLuu(l, so); };
+    if (MT_HK === 'nam') return veMTNam(l, vn, so);
+    veMTHK(l, vn, so, MT_HK);
+  }
+  function mtSo(v) { return v === null || v === undefined ? '' : (v / 10).toFixed(1).replace(/\.0$/, '.0'); }
+  function veMTHK(l, vn, so, hk) {
+    var o = $('mtNoi'), c = mtCai(so, l, hk), d = so[hk];
+    if (!d.hs) {
+      if (!vn) { o.innerHTML = '<p class="loi">Lớp chưa nạp file vnEdu. Vào tab 📒 Sổ vnEdu nạp file sổ điểm ' + (hk === 'hk2' ? 'HỌC KỲ II' : 'học kỳ I') + ' trước.</p>'; return; }
+      if (hk === 'hk2' && !d.layHK2) {   // HK II: chỉ lấy khi GV xác nhận Sổ vnEdu đã là file học kỳ II
+        o.innerHTML = '<p class="sub">Sổ vnEdu của lớp hiện là: <b>' + esc(vn.tenFile || '') + '</b> (nạp ' + esc(ngayDu(vn.nap)) + '). Khi đã nạp <b>file sổ điểm HỌC KỲ II</b> ở tab 📒 Sổ vnEdu, bấm nút dưới để lập mục tiêu HK II. Có thể sang tab <b>Cả năm</b> nhập chỉ tiêu cả năm trước.</p><button class="btn2 nho" id="mtLayHK2">📥 Lấy điểm HK II từ Sổ vnEdu</button>';
+        $('mtLayHK2').onclick = function () { d.layHK2 = true; mtLayVn(so, hk, vn); mtBan(so); veMTLop(l, vn, so); };
+        return;
+      }
+      mtLayVn(so, hk, vn); mtBan(so);
+    }
+    if (!c.n) c.n = d.soTX || 4;
+    var n = c.n, hs = d.hs.map(function (h) { var t = h.tx.slice(0, n); while (t.length < n) t.push(null); return { stt: h.stt, ten: h.ten, tx: t, gk: h.gk, ck: h.ck }; });
+    var that = d.that = d.that || {};   // điểm thật GV nhập thêm: {stt: {tx: {cột: ×10}, ck: ×10}}
+    // chế độ cả năm cho HK2: có ĐTB HK1 thật của mọi em + chỉ tiêu cả năm
+    var hk1 = hk === 'hk2' ? mtDtbThatHK(so, 'hk1') : null, ctNam = (so.nam && so.nam.ct) || [null, null, null, null];
+    var cheNam = hk === 'hk2' && hk1 && ctNam.every(function (v) { return v !== null && v !== '' && isFinite(v); }) && hs.every(function (h) { return hk1[h.stt] !== undefined && hk1[h.stt] !== null; });
+    var cfg = { n: n, imp: c.imp, ct: cheNam ? ctNam : c.ct, vuot: c.vuot, thi: c.thi };
+    var mon = function (j) { return c.mon && c.mon[j] ? c.mon[j] : ''; };
+    var h = '<details class="mtCai"' + (mtDu(c) ? '' : ' open') + '><summary><b>⚙ Cài đặt ' + (hk === 'hk1' ? 'học kỳ I' : 'học kỳ II') + ' – lớp ' + esc(l.ten) + '</b>' + (mtDu(c) ? '' : ' <span class="loi">(chưa đủ – chưa tính)</span>') + '</summary>' +
+      '<div class="mtO"><label>Số cột TX (n, kể cả cột trống) <input type="number" min="1" max="8" id="mtN" value="' + (n || '') + '"></label></div>' +
+      '<div class="mtO"><b>Cột TX</b> (tên môn · được cải thiện):' + Array.apply(null, Array(n)).map(function (_, j) { return '<label class="mtCot">TX' + (j + 1) + ' <input class="mtMon" data-j="' + j + '" value="' + esc(mon(j)) + '" placeholder="môn"> <input type="checkbox" class="mtImp" data-j="' + j + '"' + (c.imp.indexOf(j) >= 0 ? ' checked' : '') + '> cải thiện</label>'; }).join('') + '</div>' +
+      '<div class="mtO"><b>Chỉ tiêu ' + (hk === 'hk1' ? 'HK I' : 'HK II') + ' (%)</b>' + MT.TEN.map(function (t, i) { return '<label>' + t + ' <input class="mtCt" data-i="' + i + '" inputmode="decimal" value="' + (c.ct[i] === null || c.ct[i] === undefined ? '' : c.ct[i]) + '"></label>'; }).join('') +
+      '<label>Vượt chỉ tiêu +<input id="mtVuot" inputmode="decimal" value="' + c.vuot + '">%</label></div>' +
+      '<div class="mtO"><b>Điểm thi giả định</b>' + ['Nhóm 2', 'Nhóm 3', 'Nhóm 4'].map(function (t, i) { return '<label>' + t + ' <input class="mtThi" data-i="' + i + '" inputmode="decimal" value="' + (c.thi[i] / 10).toFixed(1) + '"></label>'; }).join('') + '<span class="sub">Nhóm 1 (≥ 9.0): app tự tính điểm thi tối thiểu.</span></div>' +
+      (hk === 'hk2' ? '<div class="mtO"><span class="sub">' + (cheNam ? '✓ Đang tính HK II để đạt <b>chỉ tiêu cả năm</b> (ĐTB năm = (HK I + 2×HK II)/3, dùng ĐTB HK I thật). Sửa chỉ tiêu cả năm ở tab Cả năm.' : 'Chưa đủ ĐTB HK I thật của mọi em hoặc chưa nhập chỉ tiêu cả năm → đang tính theo chỉ tiêu HK II.') + '</span></div>' : '') +
+      '<button class="btn2 nho" id="mtApDung">Áp dụng cài đặt</button></details>';
+    h += '<p class="sub">Điểm lấy từ 📒 Sổ vnEdu: ' + esc(d.tu || '') + ' · ' + hs.length + ' học sinh. <button class="btn2 nho" id="mtLayLai">📥 Lấy lại điểm từ Sổ vnEdu</button></p>';
+    if (!mtDu(c) && !(cheNam && n && c.imp.length)) { o.innerHTML = h + '<p class="loi">Nhập đủ cài đặt (số cột TX, cột được cải thiện, chỉ tiêu 4 mức) rồi bấm Áp dụng.</p>'; ganMT(l, vn, so, hk); return; }
+    var r = MT.tinh(hs, cfg, cheNam ? { ngHS: function (x, m) { return MT.ngHK2(hk1[x.stt], m); } } : null);
+    // điểm thật: TX cải thiện (thật hoặc đã có trong sổ) + CK thật → ĐTB thật khi đủ
+    var dtbThat = {};
+    hs.forEach(function (x) {
+      var t = x.tx.slice(), tt = that[x.stt] || {}, du = true;
+      c.imp.forEach(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]; t[j] = v; if (v === null || v === undefined) du = false; });
+      var ck = tt.ck !== undefined ? tt.ck : x.ck; if (ck === null || ck === undefined) du = false;
+      dtbThat[x.stt] = du ? MT.dtb(t, x.gk, ck, n) : null;
+    });
+    var tkMT = MT.thongKe(hs.map(function (x) { return r.kq[x.stt] ? r.kq[x.stt].dtb : null; }), hs.length, cfg.ct);
+    var tkTh = MT.thongKe(hs.map(function (x) { return cheNam ? (dtbThat[x.stt] === null ? null : MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : dtbThat[x.stt]; }), hs.length, cfg.ct);
+    var bangTK = function (tk, tieu) { return '<div class="mtTK"><b>' + tieu + '</b><table class="vnTK"><tr><th>Mức</th><th>Số HS</th><th>Tỉ lệ</th><th>Chỉ tiêu</th><th>Chênh</th><th>Kết quả</th></tr>' + tk.map(function (t) { var dat = t.chenh !== null && t.chenh >= 0; return '<tr class="' + (dat ? '' : 'vnDuoi') + '"><td>' + t.ten + '</td><td>' + t.so + '</td><td>' + t.pt.toFixed(2) + '%</td><td>' + (t.ct === null ? '' : Number(t.ct).toFixed(2) + '%') + '</td><td>' + (t.chenh === null ? '' : (t.chenh > 0 ? '+' : '') + t.chenh.toFixed(2) + '%') + '</td><td>' + (dat ? '✓ Đạt' : '✗ Chưa đạt') + '</td></tr>'; }).join('') + '</table></div>'; };
+    var g1 = hs.filter(function (x) { return r.kq[x.stt] && r.kq[x.stt].g === 1; }).length, canT = hs.filter(function (x) { var k = r.kq[x.stt]; return k && k.g > 1 && k.tang.some(Boolean); }).length;
+    h += (r.loi.length ? '<div class="loi">⚠ ' + r.loi.map(esc).join('<br>⚠ ') + '</div>' : '') +
+      '<p class="sub">Số HS cần đạt (cộng dồn' + (cheNam ? ', theo chỉ tiêu cả năm' : '') + '): ' + MT.TEN.map(function (t, i) { return t + ': <b>' + r.can[i] + '</b>'; }).join(' · ') + '. Nhóm 1: <b>' + g1 + '</b> em – TX cải thiện = 10, thi ≥ <b>' + (r.thi1 === null ? '–' : mtSo(r.thi1)) + '</b>. Nhóm 2–4: <b>' + canT + '</b> em cần tăng TX.</p>' +
+      '<div class="mtTKs">' + bangTK(tkMT, '🎯 Mục tiêu' + (cheNam ? ' (ĐTB cả năm)' : '')) + bangTK(tkTh, '📌 Điểm thật' + (cheNam ? ' (ĐTB cả năm)' : '') + ' – em chưa đủ điểm tính chưa đạt') + '</div>' +
+      '<div class="kbHang" style="margin:8px 0"><label class="kbChk"><input type="checkbox" id="mtLoc"' + (MT_LOC ? ' checked' : '') + '> Chỉ em cần cải thiện</label><button class="btn2 nho" id="mtXuat">⬇ Tải Excel</button><button class="btn2 nho" id="mtIn">🖨 In</button></div>';
+    var cot = Array.apply(null, Array(n)).map(function (_, j) { return j; });
+    h += '<div class="bang" id="mtBangBox"><table class="mtBang"><thead><tr><th>STT</th><th>Họ và tên</th>' + cot.map(function (j) { return '<th>TX' + (j + 1) + (mon(j) ? '<small class="thLoai">' + esc(mon(j)) + '</small>' : '') + (c.imp.indexOf(j) >= 0 ? '<small class="thLoai">★ cải thiện</small>' : '') + '</th>'; }).join('') +
+      '<th>GK</th>' + (hk === 'hk2' ? '<th>ĐTB HK I</th>' : '') + '<th>ĐTB hiện tại</th><th>Nhóm</th><th>Thi giả định</th>' + c.imp.map(function (j) { return '<th>TX' + (j + 1) + ' mục tiêu</th>'; }).join('') + '<th>ĐTB mục tiêu' + (cheNam ? ' (HK II → năm)' : '') + '</th>' +
+      c.imp.map(function (j) { return '<th class="mtThat">TX' + (j + 1) + ' thật</th>'; }).join('') + '<th class="mtThat">CK thật</th><th class="mtThat">ĐTB thật</th></tr></thead><tbody>';
+    hs.forEach(function (x) {
+      var k = r.kq[x.stt] || {}, tt = that[x.stt] || {}, canTang = k.g > 1 && k.tang && k.tang.some(Boolean);
+      if (MT_LOC && !(canTang || k.g === 1)) return;
+      h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { return '<td>' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td>' + mtSo(x.gk) + '</td>' +
+        (hk === 'hk2' ? '<td>' + (hk1 && hk1[x.stt] !== null && hk1[x.stt] !== undefined ? mtSo(hk1[x.stt]) : '') + '</td>' : '') +
+        '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + mtSo(k.thi) + '</td>' +
+        c.imp.map(function (j, q) { var v = k.tgt ? k.tgt[j] : null, tang = k.tang && k.tang[q], trong = x.tx[j] === null || x.tx[j] === undefined; return '<td class="' + (tang ? 'mtTang' : '') + '" title="' + (trong ? 'Cột còn trống: mức tối thiểu cần đạt' : '') + '">' + (v === null || v === undefined ? '' : (trong ? '≥ ' : '') + mtSo(v)) + '</td>'; }).join('') +
+        '<td><b>' + mtSo(k.dtb) + (cheNam && k.dtb !== undefined ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], k.dtb)) : '') + '</b>' + (k.ok === false ? ' ⚠' : '') + '</td>' +
+        c.imp.map(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]; return '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="' + j + '" inputmode="decimal" value="' + (v === null || v === undefined ? '' : mtSo(v)) + '"></td>'; }).join('') +
+        '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="ck" inputmode="decimal" value="' + (tt.ck !== undefined ? mtSo(tt.ck) : mtSo(x.ck)) + '"></td><td class="mtThat"><b>' + (dtbThat[x.stt] === null ? '' : mtSo(dtbThat[x.stt]) + (cheNam ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : '')) + '</b></td></tr>';
+    });
+    h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có.</p>';
+    o.innerHTML = h; ganMT(l, vn, so, hk, { hs: hs, r: r, c: c, n: n, dtbThat: dtbThat, hk1: hk1, cheNam: cheNam, tkMT: tkMT, tkTh: tkTh });
+  }
+  // ĐTB học kỳ thật (×10) từng em: đủ TX cải thiện + CK (thật hoặc trong sổ); null nếu chưa đủ
+  function mtDtbThatHK(so, hk) {
+    var d = so[hk]; if (!d || !d.hs || !d.cai || !d.cai.n) return null;
+    var c = d.cai, n = c.n, that = d.that || {}, out = {};
+    d.hs.forEach(function (x) {
+      var t = x.tx.slice(0, n); while (t.length < n) t.push(null);
+      var tt = that[x.stt] || {}, du = true; c.imp.forEach(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : t[j]; t[j] = v; if (v === null || v === undefined) du = false; });
+      var ck = tt.ck !== undefined ? tt.ck : x.ck; if (ck === null || ck === undefined) du = false;
+      out[x.stt] = du ? MT.dtb(t, x.gk, ck, n) : null;
+    });
+    return out;
+  }
+  function ganMT(l, vn, so, hk, X) {
+    var c = mtCai(so, l, hk), lai = function () { veMTLop(l, vn, so); };
+    var ad = $('mtApDung'); if (ad) ad.onclick = function () {
+      var nv = Math.round(Number($('mtN').value) || 0); if (nv < 1 || nv > 8) { alert('Số cột TX từ 1 đến 8.'); return; }
+      var so10 = function (v) { v = String(v).trim().replace(',', '.'); return v === '' ? null : Number(v); };
+      c.n = nv;
+      c.mon = [].map.call(document.querySelectorAll('.mtMon'), function (i) { return i.value.trim(); });
+      c.imp = [].filter.call(document.querySelectorAll('.mtImp'), function (i) { return i.checked; }).map(function (i) { return +i.getAttribute('data-j'); }).filter(function (j) { return j < nv; });
+      c.ct = [].map.call(document.querySelectorAll('.mtCt'), function (i) { return so10(i.value); });
+      c.vuot = so10($('mtVuot').value) || 0;
+      c.thi = [].map.call(document.querySelectorAll('.mtThi'), function (i) { var v = so10(i.value); return v === null ? 0 : Math.round(v * 10); });
+      if (c.ct.some(function (v) { return v !== null && (!isFinite(v) || v < 0 || v > 100); })) { alert('Chỉ tiêu là phần trăm từ 0 đến 100 (dấu chấm, vd 48.76).'); return; }
+      mtBan(so); lai();
+    };
+    var ll = $('mtLayLai'); if (ll) ll.onclick = function () {
+      if (!vn) { alert('Lớp chưa nạp file vnEdu (tab 📒 Sổ vnEdu).'); return; }
+      if (!confirm('Lấy lại điểm TX, GK, CK từ Sổ vnEdu hiện tại (' + (vn.tenFile || '') + ') cho ' + (hk === 'hk1' ? 'HỌC KỲ I' : 'HỌC KỲ II') + '? Điểm thật đã nhập ở tab này vẫn giữ.')) return;
+      mtLayVn(so, hk, vn); mtBan(so); lai();
+    };
+    if (!X) return;
+    var lc = $('mtLoc'); if (lc) lc.onchange = function () { MT_LOC = lc.checked; lai(); };
+    [].forEach.call(document.querySelectorAll('.mtI'), function (inp) {
+      inp.onchange = function () {
+        var v = inp.value.trim().replace(',', '.'), s = inp.getAttribute('data-s'), j = inp.getAttribute('data-j');
+        if (v !== '' && (!/^\d+(\.\d+)?$/.test(v) || Number(v) > 10)) { inp.classList.add('sai'); return; }
+        var d = so[hk], tt = d.that[s] = d.that[s] || {}, x10 = v === '' ? null : Math.round(Number(v) * 10);
+        if (j === 'ck') tt.ck = x10; else { tt.tx = tt.tx || {}; tt.tx[j] = x10; }
+        mtBan(so); lai();
+      };
+    });
+    $('mtXuat').onclick = function () { mtXuat(l, hk, X); };
+    $('mtIn').onclick = function () {
+      var w = window.open('', '_blank'); if (!w) { alert('Cho phép cửa sổ bật lên rồi bấm lại.'); return; }
+      w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>MUC-TIEU-' + esc(l.ten) + '</title><style>body{font:11pt Arial;margin:10mm}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 4px;text-align:center;font-size:9.5pt}td.mtTen{text-align:left}.mtTang{background:#ffd9a8;font-weight:800;text-decoration:underline}.vnDuoi td{font-weight:700}.thLoai{display:block;font-size:8pt;font-weight:400}input{border:0;width:40px;text-align:center;font:inherit}.mtTKs{display:flex;gap:10mm}@page{size:A4 landscape;margin:8mm}</style></head><body><h2>Mục tiêu điểm · lớp ' + esc(l.ten) + ' · ' + (hk === 'hk1' ? 'Học kỳ I' : 'Học kỳ II') + '</h2>' +
+        document.querySelector('.mtTKs').outerHTML + '<br>' + $('mtBangBox').innerHTML + '<p>Bảng mục tiêu, không phải điểm chính thức. In ngày ' + homNay() + '.</p></body></html>');
+      w.document.close(); setTimeout(function () { w.print(); }, 400);
+    };
+  }
+  function mtXuat(l, hk, X) {
+    var c = X.c, n = X.n, so2 = function (v) { return v === null || v === undefined ? '' : { v: v / 10, s: 2 }; };
+    var dau = ['STT', 'Họ và tên'].concat(Array.apply(null, Array(n)).map(function (_, j) { return 'TX' + (j + 1) + (c.mon && c.mon[j] ? ' (' + c.mon[j] + ')' : ''); }), ['GK'], hk === 'hk2' ? ['ĐTB HK I'] : [], ['ĐTB hiện tại', 'Nhóm', 'Thi giả định'], c.imp.map(function (j) { return 'TX' + (j + 1) + ' mục tiêu'; }), ['ĐTB mục tiêu', 'Cần tăng TX'], c.imp.map(function (j) { return 'TX' + (j + 1) + ' thật'; }), ['CK thật', 'ĐTB thật']);
+    var dong = [dau];
+    X.hs.forEach(function (x) {
+      var k = X.r.kq[x.stt] || {}, tt = (MTS[l.ten][hk].that || {})[x.stt] || {};
+      dong.push([{ v: x.stt, s: 3 }, x.ten].concat(x.tx.map(so2), [so2(x.gk)], hk === 'hk2' ? [so2(X.hk1 ? X.hk1[x.stt] : null)] : [], [so2(MT.dtb(x.tx, x.gk, x.ck, n)), k.g && k.g <= 4 ? { v: k.g, s: 3 } : '', so2(k.thi)],
+        c.imp.map(function (j) { return so2(k.tgt ? k.tgt[j] : null); }), [so2(k.dtb), k.g > 1 && k.tang && k.tang.some(Boolean) ? 'Có' : ''],
+        c.imp.map(function (j) { return so2(tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]); }), [so2(tt.ck !== undefined ? tt.ck : x.ck), so2(X.dtbThat[x.stt])]));
+    });
+    var tk = [['Mức', 'Mục tiêu: số HS', 'Mục tiêu: tỉ lệ (%)', 'Điểm thật: số HS', 'Điểm thật: tỉ lệ (%)', 'Chỉ tiêu (%)']];
+    X.tkMT.forEach(function (t, i) { tk.push([t.ten, { v: t.so, s: 3 }, { v: t.pt, s: 2 }, { v: X.tkTh[i].so, s: 3 }, { v: X.tkTh[i].pt, s: 2 }, t.ct === null ? '' : { v: Number(t.ct), s: 2 }]); });
+    tk.push([], ['Ghi chú', 'Bảng mục tiêu – không phải điểm chính thức, không dùng nhập vnEdu.']);
+    taiVe(taoXlsx([{ ten: 'Muc tieu ' + l.ten, rong: [6, 28].concat(dau.slice(2).map(function () { return 11; })), dong: dong }, { ten: 'Thong ke', rong: [10, 16, 18, 16, 18, 14], dong: tk }]),
+      'MucTieu_' + tenFile(l.ten) + '_' + hk.toUpperCase() + '_' + tenFile(homNay()) + '.xlsx');
+  }
+  function veMTNam(l, vn, so) {
+    var o = $('mtNoi'); so.nam = so.nam || {}; var ct = so.nam.ct = so.nam.ct || [null, null, null, null];
+    var hk1 = mtDtbThatHK(so, 'hk1'), hk2 = mtDtbThatHK(so, 'hk2'), d1 = so.hk1 && so.hk1.hs;
+    var h = '<div class="mtO"><b>Chỉ tiêu cả năm (%)</b>' + MT.TEN.map(function (t, i) { return '<label>' + t + ' <input class="mtCtN" data-i="' + i + '" inputmode="decimal" value="' + (ct[i] === null ? '' : ct[i]) + '"></label>'; }).join('') + '<button class="btn2 nho" id="mtCtNLuu">Áp dụng</button></div>' +
+      '<p class="sub">ĐTB cả năm = (ĐTB HK I + 2 × ĐTB HK II) / 3, làm tròn 1 chữ số. Khi có đủ ĐTB HK I thật của mọi em và chỉ tiêu cả năm, tab Học kỳ II tự tính mục tiêu HK II để đạt chỉ tiêu cả năm.</p>';
+    if (!d1) { o.innerHTML = h + '<p class="sub">Chưa có dữ liệu học kỳ I – mở tab Học kỳ I trước.</p>'; ganNam(); return; }
+    var N = d1.length, nam = {}, thieu = 0;
+    d1.forEach(function (x) { var a = hk1 ? hk1[x.stt] : null, b = hk2 ? hk2[x.stt] : null; nam[x.stt] = a !== null && a !== undefined && b !== null && b !== undefined ? MT.dtbNam(a, b) : null; if (a === null || a === undefined) thieu++; });
+    var tk = MT.thongKe(d1.map(function (x) { return nam[x.stt]; }), N, ct);
+    h += (thieu ? '<p class="loi">' + thieu + ' em chưa đủ ĐTB HK I thật (thiếu TX cải thiện hoặc CK) – nhập ở tab Học kỳ I.</p>' : '') +
+      '<div class="mtTK"><b>📌 Cả năm (điểm thật)</b><table class="vnTK"><tr><th>Mức</th><th>Số HS</th><th>Tỉ lệ</th><th>Chỉ tiêu</th><th>Chênh</th></tr>' + tk.map(function (t) { var dat = t.chenh !== null && t.chenh >= 0; return '<tr class="' + (dat ? '' : 'vnDuoi') + '"><td>' + t.ten + '</td><td>' + t.so + '</td><td>' + t.pt.toFixed(2) + '%</td><td>' + (t.ct === null ? '' : Number(t.ct).toFixed(2) + '%') + '</td><td>' + (t.chenh === null ? '' : (t.chenh > 0 ? '+' : '') + t.chenh.toFixed(2) + '%') + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="bang"><table class="mtBang"><thead><tr><th>STT</th><th>Họ và tên</th><th>ĐTB HK I</th><th>ĐTB HK II</th><th>ĐTB cả năm</th>' + MT.TEN.map(function (t, i) { return '<th>HK II cần để năm ' + t + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      d1.map(function (x) { var a = hk1 ? hk1[x.stt] : null, b = hk2 ? hk2[x.stt] : null; return '<tr><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td><td>' + mtSo(a) + '</td><td>' + mtSo(b) + '</td><td><b>' + mtSo(nam[x.stt]) + '</b></td>' +
+        MT.NG.map(function (_, m) { if (a === null || a === undefined) return '<td></td>'; var ng = MT.ngHK2(a, m), v = (ng + 5) / 10; return '<td>' + (v > 100 ? '✗' : v <= 0 ? '✓' : mtSo(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    o.innerHTML = h; ganNam();
+    function ganNam() { $('mtCtNLuu').onclick = function () { so.nam.ct = [].map.call(document.querySelectorAll('.mtCtN'), function (i) { var v = i.value.trim().replace(',', '.'); return v === '' ? null : Number(v); }); mtBan(so); veMTLop(l, vn, so); }; }
+  }
+
   // ---------- 📒 Sổ điểm vnEdu (mỗi lớp 1 tab): nạp file vnEdu, điền cột TX từ điểm trên app, sửa tay, ĐTB + thống kê so chỉ tiêu HK1 ----------
   // Chỉ tiêu HK1 năm học 2026-2027 (file CHI_TIEU_BO_MON_26-27), % theo khối: [≥9, ≥8, ≥6.5, ≥5, <3.5]
   var CHI_TIEU = { 9: { mon: 'KHTN', v: [19.34, 49.97, 92.52, 100, 0] }, 10: { mon: 'Hóa', v: [18.59, 50.15, 87.84, 99.14, 0] }, 11: { mon: 'Hóa', v: [13.01, 43.84, 80.9, 98.3, 0] }, 12: { mon: 'Hóa', v: [11.3, 48.76, 90.92, 99.47, 0] } };
@@ -6639,7 +6840,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (b.getAttribute('data-c') === 'sodo') { moSoDo(HS_LOP ? HS_LOP.ten : null, null, 'hoso'); return; }
       HS_CHE = b.getAttribute('data-c'); [].forEach.call($('cheDo').children, function (x) { x.classList.toggle('on', x === b); }); if (HS_DL) veHoSo(); };
   });
-  function veHoSo() { if (HS_CHE === 'nhom') veNhom(); else if (HS_CHE === 'kt') veKTLop(); else if (HS_CHE === 'luyen') veLuyenLop(); else if (HS_CHE === 'ks') veKS(); else if (HS_CHE === 'mail') veEmail(); else if (HS_CHE === 'vnedu') veVnEdu(); else veBangDiem(); }
+  function veHoSo() { if (HS_CHE === 'nhom') veNhom(); else if (HS_CHE === 'kt') veKTLop(); else if (HS_CHE === 'luyen') veLuyenLop(); else if (HS_CHE === 'ks') veKS(); else if (HS_CHE === 'mail') veEmail(); else if (HS_CHE === 'vnedu') veVnEdu(); else if (HS_CHE === 'mt') veMT(); else veBangDiem(); }
   // ---------- Email HS: nạp file Excel (Họ và tên | Email), ghép theo họ tên vào cột EMAIL của DANHSACH – để em tự lấy lại mật khẩu ----------
   function veEmail() {
     var l = HS_LOP; if (!l) return;
