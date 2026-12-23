@@ -262,7 +262,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <div id="tbMoi" hidden style="background:#fff4d6;border:2px solid #f0c36d;border-radius:14px;padding:10px 14px;margin:4px 0 12px;font-weight:600;line-height:1.5"></div>
     <div id="nvBox" hidden></div>
     <div class="thuMuc">
-      <button id="moKB" class="ksBtn" hidden><b id="kbTenN">📝 Khảo bài</b><span id="kbChuN"></span></button>
+      <button id="moKB" class="ksBtn" hidden style="position:relative"><i class="dem" id="moi_moKB" hidden></i><b id="kbTenN">📝 Khảo bài</b><span id="kbChuN"></span></button>
       <button id="moKS" class="ksBtn" hidden><b id="ksTen">📋 Khảo sát</b><span id="ksChu"></span></button>
       <button id="moBai"><span class="ic" aria-hidden="true" data-bt="xem"></span><i class="dem" id="moi_moBai" hidden></i><b>Xem lại bài</b><span id="soBai"></span></button>
       <button id="moTN" class="tnBtn"><span class="ic" aria-hidden="true" data-bt="tn"></span><i class="dem" id="moi_moTN" hidden></i><b>Tài nguyên</b><span id="soTN"></span></button>
@@ -1421,7 +1421,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       moBD: (duLieu.bangdiem || []).map(function (b) { return l(b) + '|' + b.madot + '|' + b.diem; }),
       moTX: (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; }).map(function (c) { return l(c) + '|' + c.ngay + '|' + c.ghichu + '|' + c.diem; })
         .concat((duLieu.vo || []).map(function (c) { return l(c) + '|v|' + c.ngay + '|' + c.tab + '|' + c.tt; })),
-      moTN: dsTN().map(function (t) { return t.ma; })
+      moTN: dsTN().map(function (t) { return t.ma; }),
+      moKB: (duLieu.kb || []).map(function (x) { return l(x) + '|' + x.id + '|' + (x.kq && !x.kq.cho ? 'd' + x.kq.diem : 'g'); })   // bài khảo mới gửi + có điểm khảo bài
     };
   }
   function moiKey() { return 'hs_xem_' + duLieu.mahs; }
@@ -1436,7 +1437,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (window.__XEMHS) return;
     var k = khoaMoi(), d = docDaXem();
     if (!d) { try { localStorage.setItem(moiKey(), JSON.stringify(k)); } catch (e) {} d = k; }   // lần đầu trên máy này: không báo dồn
-    var ten = { moBai: 'bài mở xem lại', moBD: 'điểm kiểm tra mới', moTX: 'điểm TX / nộp vở mới', moTN: 'tài nguyên mới' }, ds = [];
+    var ten = { moBai: 'bài mở xem lại', moBD: 'điểm kiểm tra mới', moTX: 'điểm TX / nộp vở mới', moTN: 'tài nguyên mới', moKB: 'khảo bài mới (đoạn cần học / có điểm)' }, ds = [];
     Object.keys(k).forEach(function (m) {
       var cu = {}; (d[m] || []).forEach(function (x) { cu[x] = 1; });
       var n = k[m].filter(function (x) { return !cu[x]; }).length, el = $('moi_' + m);
@@ -1623,7 +1624,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('kbChuN').textContent = (moi ? moi + ' bài cần học trước' : '') + (moi && xong ? ' · ' : '') + (xong ? xong + ' bài đã có điểm' : '') || 'Xem đoạn khảo bài';
   }
   $('moKB').onclick = function () {
-    man('scrKB');
+    man('scrKB'); daXemMuc('moKB');
     var e = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
     var ds = (duLieu.kb || []).slice().sort(function (a, b) { return String(a.gui) < String(b.gui) ? 1 : -1; });
     $('kbNoi').innerHTML = ds.map(function (x, i) {

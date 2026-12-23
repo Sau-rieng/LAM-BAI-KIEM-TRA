@@ -5522,8 +5522,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<p class="sub">Dán nguyên văn bài kênh TAI LIEU KHAO BAI gửi. Dòng đầu <b># Tên bài</b>, mỗi chỗ trống là <b>[đáp án]</b>; nhiều cách viết đúng thì ngăn bằng <b>|</b>, vd [H2O | nước]. Hoặc chọn file .txt.</p>' +
       '<label class="btn2 nho">📂 Chọn file .txt<input type="file" id="kbTep" accept=".txt,text/plain" hidden></label>' +
       '<textarea id="kbSrc" rows="12" style="width:100%;margin-top:8px;font:inherit" placeholder="# Bài 7 – Xu hướng biến đổi tính chất&#10;@ipad: H10-B07-701&#10;Trong một chu kì, theo chiều tăng của điện tích hạt nhân, bán kính nguyên tử [giảm dần] …">' + esc(x ? x.nd.src || '' : '') + '</textarea>' +
-      '<div class="sub" style="margin:8px 0 4px"><b>Giao cho lớp:</b></div><div class="kbLops">' + DS.map(function (l) { return '<label class="kbChk"><input type="checkbox" value="' + esc(l.ten) + '"' + (lops.indexOf(l.ten) >= 0 ? ' checked' : '') + '> ' + esc(l.ten) + '</label>'; }).join('') + '</div>' +
-      '<h3>Xem trước</h3><div id="kbXem" class="kbXem"></div><div class="kbHang" style="margin-top:10px"><button class="btn" id="kbLuu">💾 Lưu khảo bài</button><span class="sub" id="kbTT"></span></div></div>';
+      '<div class="sub" style="margin:8px 0 4px"><b>Giao cho lớp</b> (bấm Lưu là tự gửi cho học sinh các lớp này, kèm tin nhắn báo):</div><div class="kbLops">' + DS.map(function (l) { return '<label class="kbChk"><input type="checkbox" value="' + esc(l.ten) + '"' + (lops.indexOf(l.ten) >= 0 ? ' checked' : '') + '> ' + esc(l.ten) + '</label>'; }).join('') + '</div>' +
+      '<h3>Xem trước</h3><div id="kbXem" class="kbXem"></div><div class="kbHang" style="margin-top:10px"><button class="btn" id="kbLuu">💾 Lưu và gửi cho học sinh</button><span class="sub" id="kbTT"></span></div></div>';
     var xem = function () {
       var p = KB.phanTich($('kbSrc').value);
       $('kbXem').innerHTML = $('kbSrc').value.trim() ? '<b>' + esc(p.ten) + '</b> · ' + p.da.length + ' chỗ trống' + (p.ipad ? ' · 📱 bản iPad: <b>' + esc(p.ipad) + '</b>' : ' · <span class="sub">chưa ghi mã bản iPad (dòng @ipad: …)</span>') + (p.loi.length ? '<div class="loi">' + p.loi.map(esc).join('<br>') + '</div>' : '') +
@@ -5539,7 +5539,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var lop = [].map.call(document.querySelectorAll('.kbLops input:checked'), function (c) { return c.value; });
       b.disabled = true; $('kbTT').textContent = 'Đang lưu…';
       goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x ? x.id : '', nd: { ten: p.ten, doan: p.doan, da: p.da, src: p.src, ipad: p.ipad }, lop: lop }).then(function (r) {
-        if (!r.ok) throw new Error(r.msg); KBX.mo = r.id; KBX.lop = lop[0] || null; taiKB();
+        if (!r.ok) throw new Error(r.msg); KBX.mo = r.id; KBX.lop = lop[0] || null;
+        // nạp xong: tự gửi cho các lớp đã chọn (chưa gửi) → HS thấy ngay trong tài khoản + tin nhắn 🔔
+        var daGui = x && x.gui ? x.gui : {}, can = lop.filter(function (t) { return !daGui[t] && lopTheoTen(t); }), so = 0, loi = [];
+        if (!can.length) return taiKB();
+        $('kbTT').textContent = '✓ Đã lưu · đang gửi cho HS ' + can.join(', ') + '…';
+        return Promise.all(can.map(function (t) { return goi(lopTheoTen(t).url, { action: 'gv_kb', ma: MA, op: 'gui', id: r.id }).then(function (g) { if (g.ok) so += g.so || 0; else loi.push(t); }).catch(function () { loi.push(t); }); }))
+          .then(function () { baoXB('📤 Đã gửi khảo bài cho ' + so + ' học sinh (' + can.filter(function (t) { return loi.indexOf(t) < 0; }).join(', ') + ') kèm tin nhắn báo' + (loi.length ? ' · chưa gửi được: ' + loi.join(', ') + ' (sổ chưa dán bản mới?)' : '')); taiKB(); });
       }).catch(function (e) { b.disabled = false; $('kbTT').textContent = '✗ ' + e.message; });
     };
   }
