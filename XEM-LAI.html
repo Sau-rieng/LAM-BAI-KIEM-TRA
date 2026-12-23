@@ -168,7 +168,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .xtTai .vong{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--pri);animation:quay 1s linear infinite}
 @keyframes quay{to{transform:rotate(360deg)}}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:50;background-repeat:repeat;opacity:.09;display:none}
-#voIn{display:none}@media print{body.inVo>*:not(#voIn){display:none!important}body.inVo{background:#fff!important}body.inVo #voIn{display:block!important}}
+#voIn .ptT{width:210mm;height:296mm;overflow:hidden;break-after:page;page-break-after:always}#voIn .ptT:last-child{break-after:auto;page-break-after:auto}#voIn .ptT svg{display:block;width:210mm;height:297mm}#voIn{display:none}@media print{body.inVo>*:not(#voIn){display:none!important}body.inVo{background:#fff!important}body.inVo #voIn{display:block!important}}
 @page vt{size:A4;margin:0}@media print{body.inVo:before,body.inVo:after{display:none!important;content:none!important}}#voIn .vt{page:vt;box-sizing:border-box;width:210mm;height:296mm;padding:14mm 12mm 9mm 35mm;break-after:page;page-break-after:always;font-family:Arial,sans-serif;color:#000;display:flex;flex-direction:column;overflow:hidden;position:relative}#voIn .vt.chan{padding:14mm 35mm 9mm 12mm}#voIn .vtGay{position:absolute;top:20mm;bottom:20mm;border-left:.2mm dashed #999}#voIn .vt:last-child{break-after:auto;page-break-after:auto}#voIn .vtDau{display:flex;gap:4mm;align-items:stretch;border-bottom:.6mm solid #000;padding-bottom:3.5mm}#voIn .vt:not(.chan) .vtDau{flex-direction:row-reverse}#voIn .vtDau img{width:22mm;height:22mm;flex:none;image-rendering:pixelated}#voIn .vtTT{flex:1;display:flex;flex-direction:column;justify-content:space-between;font-size:10.5pt}#voIn .vtTen{font-size:13pt;font-weight:700}#voIn .vtO{display:flex;gap:4mm}#voIn .vtO span{flex:none}#voIn .vtO i{flex:1;border-bottom:.3mm dotted #000;font-style:normal}#voIn .vtSo{flex:none;width:16mm;border:.5mm solid #000;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8pt}#voIn .vtSo b{font-size:18pt;line-height:1}#voIn .vtDong{flex:1;display:flex;flex-direction:column;justify-content:flex-start}#voIn .vtDong div{height:8mm;border-bottom:.25mm solid #888;flex:none}#voIn .vtM{position:absolute;width:0;height:0;border:3mm solid #000}#voIn .vtChan{font-size:7pt;text-align:center;color:#333;padding-top:1.5mm}
 @media print{body:not(.inNhan):not(.inVo)>*{display:none!important}body:not(.inNhan):not(.inVo):after{content:"Trang này không được in.";display:block;font:20px sans-serif;padding:40px}body.inNhan>*:not(#nhanIn){display:none!important}body.inNhan #nhanIn{display:flex!important;flex-wrap:wrap;gap:4mm}#nhanIn img{width:6.5cm;border:1px dashed #999}}
 #nhanIn{display:none}.nhanXem{text-align:center;margin:12px 0}.nhanXem canvas{max-width:100%;border:1px dashed #9aa6b8;border-radius:8px;background:#fff}.nhanNut{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.nhanSo{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;width:70px}
@@ -358,8 +358,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <p class="sub">In nhãn này (cỡ nhãn vở), dán lên bìa vở. Khi nộp vở, thầy/cô quét mã QR là ghi nhận em đã nộp vào điểm TX. Mỗi em một mã riêng — không dán nhãn của bạn khác.</p>
     <p class="sub">Khi in: dùng đúng file PNG tải về, <b>không kéo méo</b>, không chụp màn hình hay gửi qua Zalo/Messenger rồi mới in (ảnh bị nén làm mã QR hỏng).</p>
     <div class="nhanXem"><canvas id="nhanCv" width="900" height="360"></canvas></div>
-    <div class="nhanNut"><a class="btn" id="nhanTai" download="nhan-vo.png" style="width:auto;display:inline-flex;align-items:center;text-decoration:none;padding:10px 16px">⬇ Tải nhãn (PNG)</a><label class="sub" style="display:flex;align-items:center;gap:6px">Số nhãn in <input type="number" id="nhanSo" class="nhanSo" min="1" max="12" value="1"></label><button class="btn2" id="nhanInN">🖨 In nhãn</button></div>
+    <div class="nhanNut"><a class="btn" id="nhanTai" download="nhan-vo.png" style="width:auto;display:inline-flex;align-items:center;text-decoration:none;padding:10px 16px">⬇ Tải nhãn (PNG)</a><label class="sub" style="display:flex;align-items:center;gap:6px">Loại nhãn <select id="nhanLoai" class="nhanSo" style="width:auto"><option value="VO">Vở bài tập</option><option value="VL">Vở làm lại bài</option></select></label><label class="sub" style="display:flex;align-items:center;gap:6px">Số nhãn in <input type="number" id="nhanSo" class="nhanSo" min="1" max="12" value="1"></label><button class="btn2" id="nhanInN">🖨 In nhãn</button></div>
     <p class="sub" id="nhanTT"></p>
+  </div>
+  <div class="card">
+    <h1>📋 Phiếu trả lời trắc nghiệm (2 mặt)</h1>
+    <p class="sub">Phiếu riêng của em: <b>mặt trước</b> tô trắc nghiệm, <b>mặt sau</b> làm tự luận. Họ tên, lớp, SBD đã có trong <b>mã QR</b> – em <b>chỉ tô mã đề</b>, không tô SBD. Không viết, không tô lên mã QR và các ô vuông đen.</p>
+    <div class="nhanNut"><label class="sub" style="display:flex;align-items:center;gap:6px">Số tờ <input type="number" id="ptSo" class="nhanSo" min="1" max="10" value="1"></label><button class="btn2" id="ptIn">🖨 In phiếu</button></div>
+    <p class="sub">Khi in: khổ <b>A4</b>, <b>in 2 mặt – lật theo cạnh dài</b>, tỷ lệ <b>100%</b>, lề <b>Không có / None</b>, tắt <b>Đầu trang và chân trang</b>. Mỗi tờ dùng cho 1 bài kiểm tra.</p>
+    <p class="sub" id="ptTT"></p>
   </div>
   <div class="card">
     <h1>📒 Vở A4 có mã QR</h1>
@@ -1530,13 +1537,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var cv = $('nhanCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (!window.QRCode) { $('nhanTT').textContent = 'Đang tải bộ tạo mã QR…'; setTimeout(function () { if (!$('scrNhan').classList.contains('hidden')) veNhan(); }, 500); return; }
     $('nhanTT').textContent = '';
-    var tam = document.createElement('div'); new window.QRCode(tam, { text: 'VO' + duLieu.mahs, width: 294, height: 294, correctLevel: window.QRCode.CorrectLevel.Q });   // mã ngắn → ô to, sửa lỗi mức Q: in mờ, nhòe vẫn quét được
+    var loai = ($('nhanLoai') || {}).value === 'VL' ? 'VL' : 'VO';
+    var tam = document.createElement('div'); new window.QRCode(tam, { text: loai + duLieu.mahs, width: 294, height: 294, correctLevel: window.QRCode.CorrectLevel.Q });   // mã ngắn → ô to, sửa lỗi mức Q: in mờ, nhòe vẫn quét được
     var q = tam.querySelector('canvas');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#172033'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
     g.drawImage(q, 30, 30, 300, 300);
     var x = 360, mw = W - x - 30;
-    g.fillStyle = '#b8235a'; g.font = '700 30px "Be Vietnam Pro",Arial,sans-serif'; g.fillText('KHÁM PHÁ HÓA HỌC · VỞ', x, 72);
+    g.fillStyle = '#b8235a'; var tde = loai === 'VL' ? 'VỞ LÀM LẠI BÀI · KHÁM PHÁ HÓA HỌC' : 'VỞ BÀI TẬP · KHÁM PHÁ HÓA HỌC', cd = 30;
+    do { g.font = '700 ' + cd + 'px "Be Vietnam Pro",Arial,sans-serif'; cd--; } while (g.measureText(tde).width > mw && cd > 18);
+    g.fillText(tde, x, 72);
     g.fillStyle = '#172033'; var co = 54, ten = duLieu.hoten || '';
     do { g.font = '800 ' + co + 'px "Be Vietnam Pro",Arial,sans-serif'; co -= 2; } while (g.measureText(ten).width > mw && co > 30);
     if (g.measureText(ten).width > mw) {   // tên dài: xuống 2 dòng
@@ -1545,10 +1555,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     } else g.fillText(ten, x, 175);
     g.font = '600 36px "Be Vietnam Pro",Arial,sans-serif'; g.fillStyle = '#334';
     g.fillText('Lớp ' + (lopChon ? lopChon.ten : ''), x, 262); g.fillText('SBD ' + duLieu.mahs, x, 312);
-    var url = cv.toDataURL('image/png'); $('nhanTai').href = url; $('nhanTai').download = 'nhan-vo-' + duLieu.mahs + '.png';
+    var url = cv.toDataURL('image/png'); $('nhanTai').href = url; $('nhanTai').download = (loai === 'VL' ? 'nhan-vo-lam-lai-' : 'nhan-vo-') + duLieu.mahs + '.png';
     return url;
   }
   $('moNhan').onclick = function () { man('scrNhan'); veNhan(); };
+  $('nhanLoai').onchange = function () { veNhan(); };
+  // Phiếu trả lời 2 mặt riêng của em (QR PT/PS + SBD): in cùng cơ chế với vở (#voIn)
+  $('ptIn').onclick = function () {
+    if (!window.QRCode) { $('ptTT').textContent = 'Đang tải bộ tạo mã QR… bấm lại sau giây lát.'; return; }
+    if (!window.PHIEU || !PHIEU.qrTruoc) { $('ptTT').textContent = 'Trang chưa cập nhật – tải lại trang (Ctrl+F5) rồi thử lại.'; return; }
+    var n = Math.max(1, Math.min(10, Math.round(Number($('ptSo').value) || 1)));
+    var qr = function (t) { var tam = document.createElement('div'); new window.QRCode(tam, { text: t, width: 252, height: 252, correctLevel: window.QRCode.CorrectLevel.M }); var c = tam.querySelector('canvas'); return c ? c.toDataURL('image/png') : ''; };
+    var o1 = { qr: qr('PT' + duLieu.mahs), ten: duLieu.hoten, lop: lopChon ? lopChon.ten : '', sbd: duLieu.mahs }, o2 = { qr: qr('PS' + duLieu.mahs), ten: duLieu.hoten, lop: o1.lop, sbd: duLieu.mahs };
+    var mt = PHIEU.ve(o1), ms = PHIEU.veSau(o2), h = '';
+    for (var i = 0; i < n; i++) h += '<section class="ptT">' + mt + '</section><section class="ptT">' + ms + '</section>';
+    $('voIn').innerHTML = h; $('ptTT').textContent = 'Đang mở hộp thoại in ' + n + ' tờ (' + 2 * n + ' trang)…';
+    var pg = document.createElement('style'); pg.textContent = '@page{size:A4;margin:0}'; document.head.appendChild(pg);
+    document.body.classList.add('inVo');
+    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); }, 1500); }, 300);
+  };
   // Quên mật khẩu: mã 6 số gửi về email → đặt mật khẩu mới
   function qmMa() { var s2 = $('sbd').value.trim(); if (!lopChon) return { loi: 'Em chọn lớp trước.' }; if (!/^\d{2}$/.test(s2) && !/^\d{8}$/.test(s2)) return { loi: 'Gõ 2 số cuối SBD (hoặc đủ 8 số) ở ô Số báo danh.' }; return { ma: s2.length === 8 ? s2 : lopChon.tiento + s2 }; }
   $('quenMK').onclick = function () { $('qmBox').hidden = !$('qmBox').hidden; $('qmMsg').textContent = ''; };
