@@ -5871,12 +5871,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var so = { lop: l.ten, khoi: khoi, tenFile: tep.name, nap: new Date().toISOString(), cot: f.cot.map(function (k) { return k.nhan.replace(/\s/g, ''); }), nguon: {},
         hs: g.kq.map(function (k) { return { stt: k.v.stt, ten: k.v.ten, ma: k.x ? k.x.mahs : '', trung: !!k.trung, d: k.v.cu.map(function (v) { var n = soO(v); return n === null || isNaN(n) ? null : n; }) }; }) };
       so.hs.forEach(function (x) { x.g = x.d.slice(); });
-      // nạp lại file mới: giữ ô thầy/cô đã điền mà file vnEdu còn trống, giữ ghép tay
+      // nạp lại file mới: bỏ hẳn sổ cũ (điểm, ô đã sửa, lịch sử sửa); chỉ giữ ghép tay em – app (theo họ tên) để khỏi chọn lại
       if (cu) {
         var theo = {}; cu.hs.forEach(function (x) { theo[chuanTen(x.ten)] = x; });
-        so.hs.forEach(function (x) { var o = theo[chuanTen(x.ten)]; if (!o) return; if (o.ma && !x.ma) x.ma = o.ma;
-          so.cot.forEach(function (c, i) { var ci = cu.cot.indexOf(c); if (x.d[i] === null && ci >= 0 && o.d[ci] !== null && o.d[ci] !== undefined) x.d[i] = o.d[ci]; }); });
-        so.nguon = cu.nguon || {}; so.ls = cu.ls || {};
+        so.hs.forEach(function (x) { var o = theo[chuanTen(x.ten)]; if (o && o.ma && !x.ma) x.ma = o.ma; });
       }
       return so;
     });
@@ -5917,7 +5915,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function ganVn(card, l, j, so, m) {
     card.querySelector('#vnFileMoi').onchange = function () {
       var tep = this.files[0]; if (!tep) return;
-      if (so && !confirm('Nạp file mới sẽ lấy điểm theo file vnEdu; những ô thầy/cô đã điền mà file còn trống được giữ lại. Tiếp tục?')) return;
+      if (so && !confirm('Nạp file mới sẽ BỎ sổ cũ của lớp này: toàn bộ điểm, ô đã sửa và lịch sử sửa thay bằng điểm trong file mới. Tiếp tục?')) return;
       $('vnTT').textContent = 'Đang đọc file…';
       napVn(tep, l, j, so).then(function (moi) { if (!moi) return; VNS[l.ten] = moi; veVnBang($('hoSo'), l, j, moi); banVn(l, moi); $('vnTT').textContent = '● Đã đọc file – bấm 💾 Lưu để ghi vào sổ Google'; })
         .catch(function (e) { $('vnTT').textContent = '✗ Không đọc được file: ' + e.message; });
