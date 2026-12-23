@@ -1,27 +1,79 @@
-/* KHẢO BÀI ĐIỀN KHUYẾT – dùng chung cho GIAO-VIEN.html (nạp, in, chấm) và XEM-LAI.html (HS xem).
-   Quy ước văn bản (kênh TAI LIEU KHAO BAI soạn):
+/* KHẢO BÀI ĐIỀN KHUYẾT – dùng chung cho GIAO-VIEN.html (nạp, in, chấm) và XEM-LAI.html (HS học trước, làm trên iPad, xem kết quả).
+   Quy ước văn bản (kênh TAI LIEU KHAO BAI soạn, xem tai-lieu-kenh/K-Khao-bai-dien-khuyet.md):
      # Tên bài khảo                      ← dòng đầu bắt đầu bằng #
-     Đoạn văn … [đáp án] … [đáp án 1 | cách viết khác] …
-   Mỗi [ … ] là 1 chỗ trống, đánh số (1), (2)… theo thứ tự. Dấu | ngăn các cách viết được chấp nhận.
-   Dòng trống = xuống đoạn mới. Dòng bắt đầu bằng "- " = gạch đầu dòng. */
+     ## A. Tên mục                       ← tiêu đề mục (in đậm)
+     Đoạn văn … [đáp án] … [đáp án 1 | cách viết khác] …      ← chỗ trống VIẾT (giấy; trên iPad là ô gõ chữ)
+     … [đáp án đúng ~ lựa chọn sai 1 ~ lựa chọn sai 2] …       ← chỗ trống CHỌN: iPad nhấp vào hiện danh sách
+     a) Phát biểu … [ĐS: Đ]   /   [ĐS: S]                       ← ô ĐÚNG/SAI: iPad tích V (đúng) hoặc X (sai)
+     Các phát biểu đúng là [#134]                              ← ô NHẬP SỐ (số hoặc dãy số thứ tự)
+     | Cột 1 | Cột 2 |                                          ← dòng bắt đầu bằng | là hàng của bảng (hàng đầu = tiêu đề)
+   Mỗi [ … ] là 1 chỗ trống, đánh số (1), (2)… theo thứ tự. Dòng trống = xuống đoạn mới. Dòng bắt đầu bằng "- " = gạch đầu dòng. */
 (function () {
   var KB = {};
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- Loại chỗ trống ----------
+  // → {k: 'viet' | 'chon' | 'ds' | 'so', dung: [các cách đúng], ch: [lựa chọn, đúng đứng đầu] (chỉ 'chon'), loi}
+  KB.loai = function (a) {
+    a = String(a == null ? '' : a).trim();
+    var m = /^(?:ĐS|ĐS|DS|Đ\/S|D\/S)\s*:\s*(.*)$/i.exec(a);
+    if (m) {
+      var v = m[1].trim().toUpperCase(), g = /^(Đ|D|V|ĐÚNG|ĐÚNG|DUNG|TRUE)$/.test(v) ? 'D' : /^(S|X|SAI|FALSE)$/.test(v) ? 'S' : '';
+      return { k: 'ds', dung: [g], loi: g ? '' : 'ô Đúng/Sai phải ghi [ĐS: Đ] hoặc [ĐS: S]' };
+    }
+    if (/^#/.test(a)) {
+      var s = a.slice(1).split('|').map(function (x) { return x.trim(); }).filter(String);
+      return { k: 'so', dung: s, loi: s.length && s.every(function (x) { return /^-?[\d.,\s]+$/.test(x); }) ? '' : 'ô nhập số chỉ gồm chữ số, vd [#134] hoặc [#2.5]' };
+    }
+    if (a.indexOf('~') >= 0) {
+      var c = a.split('~').map(function (x) { return x.trim(); }).filter(String), trung = c.filter(function (x, i) { return c.indexOf(x) !== i; });
+      return { k: 'chon', dung: c.slice(0, 1), ch: c, loi: c.length < 2 ? 'chỗ chọn cần ít nhất 2 lựa chọn ngăn bằng ~' : trung.length ? 'lựa chọn bị trùng: ' + trung[0] : '' };
+    }
+    return { k: 'viet', dung: a.split('|').map(function (x) { return x.trim(); }).filter(String), loi: '' };
+  };
+  // Có chỗ trống làm được trên iPad (chọn / Đúng-Sai / số) → bài iPad
+  KB.laIPad = function (da) { return (da || []).some(function (a) { return KB.loai(a).k !== 'viet'; }); };
+  // Lựa chọn hiện cho HS: xếp theo ABC (không lộ đáp án đứng đầu)
+  KB.luaChon = function (a) { var o = KB.loai(a); return o.k === 'chon' ? o.ch.slice().sort(function (x, y) { return x.localeCompare(y, 'vi'); }) : null; };
+  // Đáp án để hiện / in
+  KB.dapAn = function (a) {
+    var o = KB.loai(a);
+    if (o.k === 'ds') return o.dung[0] === 'D' ? 'V (Đúng)' : 'X (Sai)';
+    if (o.k === 'chon') return o.dung[0];
+    return o.dung.join(' / ');
+  };
+  // Câu trả lời của HS để hiện (Đúng/Sai lưu D/S → V/X)
+  KB.hienTL = function (a, tl) { var o = KB.loai(a); if (o.k === 'ds') return tl === 'D' ? 'V' : tl === 'S' ? 'X' : String(tl || ''); return String(tl || ''); };
+  function chuan(t) { return String(t == null ? '' : t).normalize('NFC').toLowerCase().replace(/[₀-₉]/g, function (c) { return String(c.charCodeAt(0) - 8320); }).replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim(); }
+  function so(t) { var x = String(t).replace(/\s/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : NaN; }
+  // Chấm 1 chỗ trống (máy). Giống hệt kbChamO trong SoTheoDoi.gs
+  KB.cham = function (a, tl) {
+    var o = KB.loai(a); tl = String(tl == null ? '' : tl).trim(); if (!tl) return false;
+    if (o.k === 'ds') return tl.toUpperCase() === o.dung[0];
+    if (o.k === 'chon') return chuan(tl) === chuan(o.dung[0]);
+    if (o.k === 'so') return o.dung.some(function (d) {
+      if (/^\d+$/.test(d.replace(/[\s,]/g, '')) && d.indexOf('.') < 0) return tl.replace(/[^\d]/g, '') === d.replace(/[^\d]/g, '');   // dãy số thứ tự: bỏ dấu cách, dấu phẩy
+      return so(tl) === so(d);
+    });
+    return o.dung.some(function (d) { return chuan(tl) === chuan(d); });
+  };
+
   // → {ten, doan: [chuỗi | {o: n}], da: ['đáp án', …], src, loi: []}
   KB.phanTich = function (src) {
     src = String(src || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
     var dong = src.split('\n'), ten = '', i = 0, loi = [];
     while (i < dong.length && !dong[i].trim()) i++;
-    if (i < dong.length && /^\s*#/.test(dong[i])) { ten = dong[i].replace(/^\s*#+\s*/, '').trim(); i++; }
+    if (i < dong.length && /^\s*#(?!#)/.test(dong[i])) { ten = dong[i].replace(/^\s*#+\s*/, '').trim(); i++; }
     var than = dong.slice(i).filter(function (d) { return !/^\s*@ipad\s*:/i.test(d); }).join('\n').replace(/^\n+|\n+$/g, ''), doan = [], da = [], re = /\[([^\[\]\n]*)\]/g, m, cuoi = 0;
     while ((m = re.exec(than))) {
       if (m.index > cuoi) doan.push(than.slice(cuoi, m.index));
-      var a = m[1].trim();
-      if (!a) loi.push('Chỗ trống thứ ' + (da.length + 1) + ' chưa có đáp án trong [ ].');
-      da.push(a); doan.push({ o: da.length }); cuoi = re.lastIndex;
+      var a = m[1].trim(), n = da.length + 1;
+      if (!a) loi.push('Chỗ trống thứ ' + n + ' chưa có đáp án trong [ ].');
+      else { var l = KB.loai(a); if (l.loi) loi.push('Chỗ trống thứ ' + n + ' [' + a + ']: ' + l.loi + '.'); }
+      da.push(a); doan.push({ o: n }); cuoi = re.lastIndex;
     }
     if (cuoi < than.length) doan.push(than.slice(cuoi));
-    if (/\[|\]/.test(doan.filter(function (x) { return typeof x === 'string'; }).join(''))) loi.push('Có dấu [ hoặc ] lẻ (thiếu cặp) – kiểm tra lại.');
+    if (/\[|\]/.test(doan.filter(function (x) { return typeof x === 'string'; }).join(''))) loi.push('Có dấu [ hoặc ] lẻ (thiếu cặp) – kiểm tra lại. Công thức có ngoặc vuông thì viết bằng ngoặc tròn, vd H2N-(CH2)4-.');
     if (!da.length) loi.push('Chưa có chỗ trống nào: đặt đáp án trong ngoặc vuông, vd "Nước có công thức [H2O]".');
     return { ten: ten || 'Khảo bài', doan: doan, da: da, src: src, loi: loi, ipad: KB.maIpad(src) };
   };
@@ -29,36 +81,113 @@
   function hoa(t) { return e(t).replace(/([A-Za-z\)\]])(\d+)/g, function (_, a, b) { return a + '<sub>' + b + '</sub>'; }); }
   KB.hoa = hoa;
   // Độ dài chỗ trống (mm) theo đáp án dài nhất
-  function dai(a) { var n = Math.max.apply(null, String(a || '').split('|').map(function (x) { return x.trim().length; })); return Math.max(26, Math.min(80, 8 + n * 2.6)); }
-  // HTML đoạn có chỗ trống. opt: {da: mảng đáp án (hiện đáp án), kq: [{doc, dung}] (tô đúng/sai), in: true (khổ in, mm)}
+  function dai(a) { var o = KB.loai(a), ds = o.k === 'chon' ? o.ch : o.dung; var n = Math.max.apply(null, ds.concat(['']).map(function (x) { return String(x).length; })); return o.k === 'ds' ? 12 : Math.max(o.k === 'so' ? 18 : 26, Math.min(80, 8 + n * 2.6)); }
+
+  // 1 chỗ trống → HTML. opt: {da: mảng đáp án (hiện đáp án), kq: [{doc, dung}] (tô đúng/sai), in: true (khổ in, mm), lam: {tl: [], ch: [], k: []} (HS làm trên iPad)}
+  function o1(n, opt) {
+    var a = opt.da ? opt.da[n - 1] : (opt.daIn ? opt.daIn[n - 1] : ''), z = opt.kq ? opt.kq[n - 1] : null;
+    if (z) {
+      var doc = opt.da ? KB.hienTL(a, z.doc) : z.doc;
+      return '<span class="kbO ' + (z.dung ? 'kbDung' : 'kbSai') + '"><b>(' + n + ')</b> ' + (doc ? hoa(doc) : '<i>bỏ trống</i>') + (z.dung ? ' ✓' : ' ✗' + (opt.da && a ? ' <span class="kbDa">' + hoa(KB.dapAn(a)) + '</span>' : '')) + '</span>';
+    }
+    if (opt.da) return '<span class="kbO kbHien"><b>(' + n + ')</b> ' + hoa(KB.dapAn(a)) + '</span>';
+    if (opt.lam) {
+      var L = opt.lam, k = (L.k || [])[n - 1] || 'viet', v = (L.tl || [])[n - 1] || '';
+      if (k === 'ds') return '<span class="kbO kbDS" data-o="' + n + '"><b>(' + n + ')</b><button type="button" class="kbV' + (v === 'D' ? ' on' : '') + '" data-o="' + n + '" data-v="D" aria-label="Chỗ ' + n + ': Đúng">V</button><button type="button" class="kbX' + (v === 'S' ? ' on' : '') + '" data-o="' + n + '" data-v="S" aria-label="Chỗ ' + n + ': Sai">X</button></span>';
+      if (k === 'chon') return '<button type="button" class="kbO kbChon' + (v ? ' co' : '') + '" data-o="' + n + '"><b>(' + n + ')</b> ' + (v ? hoa(v) : '<span class="kbCho">chọn</span>') + ' ▾</button>';
+      return '<span class="kbO kbNhap"><b>(' + n + ')</b> <input data-o="' + n + '" value="' + e(v) + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (k === 'so' ? ' inputmode="decimal" size="6" placeholder="số"' : ' size="10"') + ' aria-label="Chỗ trống ' + n + '"></span>';
+    }
+    if (opt.in && a) {
+      var o = KB.loai(a);
+      if (o.k === 'ds') return '<span class="kbO kbODS"><b>(' + n + ')</b> Đ ☐ S ☐</span>';
+      if (o.k === 'chon') return '<span class="kbO" style="min-width:' + dai(a) + 'mm"><b>(' + n + ')</b></span><span class="kbLC">(' + KB.luaChon(a).map(hoa).join(' / ') + ')</span>';
+    }
+    return '<span class="kbO kbTrong"' + (opt.in ? ' style="min-width:' + dai(opt.daIn ? opt.daIn[n - 1] : '') + 'mm"' : '') + '><b>(' + n + ')</b></span>';
+  }
+  // HTML cả bài: dựng lại từng dòng (tiêu đề ##, gạch đầu dòng, bảng |…|), chỗ trống thay vào sau
   KB.ve = function (doan, opt) {
     opt = opt || {};
-    var h = (doan || []).map(function (x) {
-      if (typeof x === 'string') return x.split('\n').map(function (d, k) { return (k ? (d.trim() ? '<br>' : '<br>') : '') + (/^\s*-\s/.test(d) && k ? '• ' + hoa(d.replace(/^\s*-\s/, '')) : hoa(d)); }).join('');
-      var n = x.o, a = opt.da ? opt.da[n - 1] : '', z = opt.kq ? opt.kq[n - 1] : null;
-      if (z) return '<span class="kbO ' + (z.dung ? 'kbDung' : 'kbSai') + '"><b>(' + n + ')</b> ' + (z.doc ? hoa(z.doc) : '<i>bỏ trống</i>') + (z.dung ? ' ✓' : ' ✗ <span class="kbDa">' + hoa(String(a).split('|')[0].trim()) + '</span>') + '</span>';
-      if (opt.da) return '<span class="kbO kbHien"><b>(' + n + ')</b> ' + hoa(String(a).split('|').map(function (t) { return t.trim(); }).join(' / ')) + '</span>';
-      return '<span class="kbO kbTrong"' + (opt.in ? ' style="min-width:' + dai(opt.daIn ? opt.daIn[n - 1] : '') + 'mm"' : '') + '><b>(' + n + ')</b></span>';
-    }).join('');
+    var t = (doan || []).map(function (x) { return typeof x === 'string' ? x.replace(/[\u0001\u0002]/g, '') : '\u0001' + x.o + '\u0002'; }).join('');
+    var dong = t.split('\n'), h = '', bang = null;
+    var mo = function (s) { return hoa(s).replace(/\u0001(\d+)\u0002/g, function (_, n) { return o1(+n, opt); }); };
+    var dongBang = function () { if (!bang) return; h += '<table class="kbBang2">' + bang.map(function (r, i) { return '<tr>' + r.map(function (c) { return (i ? '<td>' : '<th>') + mo(c.trim()) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table>'; bang = null; };
+    dong.forEach(function (d, k) {
+      if (/^\s*\|/.test(d)) {
+        var c = d.trim().replace(/^\||\|$/g, '').split('|');
+        if (c.every(function (x) { return /^\s*:?-{2,}:?\s*$/.test(x); })) {   // |---|---|: hàng ngay trên là tiêu đề → bắt đầu bảng mới nếu đang dở bảng khác
+          if (bang && bang.length > 1) { var dau = bang.pop(); dongBang(); bang = [dau]; }
+          return;
+        }
+        (bang = bang || []).push(c); return;
+      }
+      dongBang();
+      if (/^\s*##/.test(d)) { h += '<div class="kbMucT">' + mo(d.replace(/^\s*#+\s*/, '')) + '</div>'; return; }
+      if (!d.trim()) { h += '<div class="kbCach"></div>'; return; }
+      h += '<div class="kbD1">' + (/^\s*-\s/.test(d) ? '• ' + mo(d.replace(/^\s*-\s/, '')) : mo(d)) + '</div>';
+    });
+    dongBang();
     return '<div class="kbDoan">' + h + '</div>';
   };
-  KB.css = '.kbDoan{line-height:2.1;white-space:normal}.kbO{display:inline-block;border-bottom:1.5px solid #333;padding:0 4px;margin:0 2px;min-width:70px;line-height:1.4}.kbO b{font-size:.8em;color:#555;font-weight:700}' +
-    '.kbHien{background:#e8f5e9;border-color:#2e7d32}.kbDung{background:#e8f5e9;border-color:#2e7d32}.kbSai{background:#fde7e7;border-color:#c62828}.kbDa{color:#1b5e20;font-weight:700;margin-left:4px}';
+  KB.css = '.kbDoan{line-height:2.1;white-space:normal}.kbD1{margin:2px 0}.kbCach{height:8px}.kbMucT{font-weight:800;margin:10px 0 2px}.kbO{display:inline-block;border-bottom:1.5px solid #333;padding:0 4px;margin:0 2px;min-width:70px;line-height:1.4}.kbO b{font-size:.8em;color:#555;font-weight:700}' +
+    '.kbHien{background:#e8f5e9;border-color:#2e7d32}.kbDung{background:#e8f5e9;border-color:#2e7d32}.kbSai{background:#fde7e7;border-color:#c62828}.kbDa{color:#1b5e20;font-weight:700;margin-left:4px}' +
+    '.kbBang2{border-collapse:collapse;margin:6px 0;max-width:100%}.kbBang2 td,.kbBang2 th{border:1px solid #9aa6b8;padding:2px 8px;vertical-align:middle}.kbBang2 th{background:#f1f4f9}.kbLC{font-size:.85em;color:#444;font-style:italic;margin-right:4px}' +
+    // iPad: nút chọn, ô V/X, ô nhập
+    '.kbChon{font:inherit;background:#eef4ff;border:0;border-bottom:2px solid #2f6fdf;border-radius:6px 6px 0 0;color:#0b3a8a;cursor:pointer;min-height:36px;min-width:90px;text-align:left}.kbChon.co{background:#e3f2e6;border-color:#2e7d32;color:#123d1a;font-weight:600}.kbCho{color:#7a8aa5;font-style:italic}' +
+    '.kbDS{border:0;min-width:0;white-space:nowrap}.kbDS button{font:700 18px Arial,sans-serif;width:42px;height:36px;margin-left:4px;border:2px solid #9aa6b8;border-radius:8px;background:#fff;color:#556;cursor:pointer}.kbDS .kbV.on{background:#2e7d32;border-color:#2e7d32;color:#fff}.kbDS .kbX.on{background:#c62828;border-color:#c62828;color:#fff}' +
+    '.kbNhap{border-bottom:0;white-space:nowrap}.kbNhap input{font:inherit;border:0;border-bottom:2px solid #2f6fdf;background:#eef4ff;border-radius:6px 6px 0 0;padding:2px 6px;min-height:32px}' +
+    '.kbMenu{position:absolute;z-index:9999;background:#fff;border:1px solid #c5cfdf;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;max-width:min(92vw,420px)}.kbMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:10px 12px;border:0;border-radius:8px;background:none;cursor:pointer;line-height:1.35}.kbMenu button:hover,.kbMenu button.on{background:#eef4ff}.kbMenu button.on{font-weight:700}.kbMenu .xoa{color:#a33;font-size:14px}';
   // Trang in A4 riêng từng em (QR "KB<id>-<SBD>" để GV chụp là tự gắn vào đúng em)
   KB.trangIn = function (kb, hs, lop, qrSrc) {
     return '<section class="kbTrang"><div class="kbDau"><img class="kbQR" alt="QR" src="' + qrSrc + '"><div class="kbTT"><div class="kbTenBai">📝 KHẢO BÀI: ' + e(kb.ten) + '</div>' +
       '<div><b>' + e(hs.hoten) + '</b> · Lớp ' + e(lop) + ' · SBD ' + e(hs.mahs) + '</div><div class="kbDiem">Ngày: ........................ &nbsp; Điểm: ........</div></div></div>' +
-      '<p class="kbHD">Điền vào chỗ trống. Viết rõ ràng, bút mực xanh/đen, không viết lên mã QR.</p>' +
+      '<p class="kbHD">Điền vào chỗ trống (chỗ có lựa chọn trong ngoặc thì chép đúng lựa chọn; ô Đ ☐ S ☐ thì đánh dấu). Viết rõ ràng, bút mực xanh/đen, không viết lên mã QR.</p>' +
       KB.ve(kb.doan, { in: true, daIn: kb.da }) + '<div class="kbChan">Khám phá Hóa học · khảo bài điền khuyết · phiếu riêng của em, không đổi cho bạn</div></section>';
   };
   KB.cssIn = '@page{size:A4;margin:0}body{margin:0;font-family:"Times New Roman",Times,serif;color:#000}.kbTrang{box-sizing:border-box;width:210mm;min-height:296mm;padding:12mm 14mm 10mm;page-break-after:always;break-after:page;position:relative}' +
     '.kbTrang:last-child{page-break-after:auto;break-after:auto}.kbDau{display:flex;gap:5mm;align-items:center;border-bottom:.6mm solid #000;padding-bottom:3mm}.kbQR{width:26mm;height:26mm;image-rendering:pixelated;flex:none}' +
-    '.kbTT{flex:1;font-size:12pt;line-height:1.5}.kbTenBai{font-size:14pt;font-weight:700}.kbHD{font-style:italic;font-size:11pt;margin:3mm 0}.kbDoan{font-size:13pt;line-height:2.6;text-align:justify}' +
-    '.kbO{display:inline-block;border-bottom:.3mm dotted #000;min-width:30mm;padding:0 1mm;margin:0 1mm;line-height:1.3}.kbO b{font-size:9pt;font-weight:700}.kbChan{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#444}';
+    '.kbTT{flex:1;font-size:12pt;line-height:1.5}.kbTenBai{font-size:14pt;font-weight:700}.kbHD{font-style:italic;font-size:11pt;margin:3mm 0}.kbDoan{font-size:13pt;line-height:2.6;text-align:justify}.kbD1{margin:0}.kbCach{height:2mm}.kbMucT{font-weight:700;margin:2mm 0 0}' +
+    '.kbO{display:inline-block;border-bottom:.3mm dotted #000;min-width:30mm;padding:0 1mm;margin:0 1mm;line-height:1.3}.kbO b{font-size:9pt;font-weight:700}.kbODS{border:0;min-width:0}.kbLC{font-size:10.5pt;font-style:italic}' +
+    '.kbBang2{border-collapse:collapse;margin:1mm 0;line-height:1.6}.kbBang2 td,.kbBang2 th{border:.3mm solid #000;padding:0 2mm}.kbChan{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#444}';
+
+  // ---------- HS làm trên iPad: gắn sự kiện vào khung đã vẽ bằng KB.ve(doan, {lam}) ----------
+  // L = {tl: [], ch: [[…]], k: ['chon'|'ds'|'so'|'viet']}, doiCB(n, giá trị) gọi mỗi lần em chọn/nhập
+  KB.ganLam = function (khung, L, doiCB) {
+    var dongMenu = function () { var m = document.querySelector('.kbMenu'); if (m) m.remove(); document.removeEventListener('pointerdown', ngoai, true); };
+    var ngoai = function (ev) { var m = document.querySelector('.kbMenu'); if (m && !m.contains(ev.target)) dongMenu(); };
+    var dat = function (n, v) { L.tl[n - 1] = v; if (doiCB) doiCB(n, v); };
+    [].forEach.call(khung.querySelectorAll('.kbChon'), function (b) {
+      b.onclick = function () {
+        dongMenu();
+        var n = +b.getAttribute('data-o'), ds = L.ch[n - 1] || [], cur = L.tl[n - 1] || '', m = document.createElement('div');
+        m.className = 'kbMenu'; m.setAttribute('role', 'listbox');
+        m.innerHTML = ds.map(function (c, i) { return '<button type="button" role="option" data-i="' + i + '" class="' + (c === cur ? 'on' : '') + '">' + hoa(c) + '</button>'; }).join('') + (cur ? '<button type="button" class="xoa" data-i="-1">✕ Bỏ chọn</button>' : '');
+        document.body.appendChild(m);
+        var r = b.getBoundingClientRect(), w = m.offsetWidth, x = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 8));
+        var y = r.bottom + window.scrollY + 4; if (r.bottom + m.offsetHeight + 8 > window.innerHeight && r.top > m.offsetHeight + 8) y = r.top + window.scrollY - m.offsetHeight - 4;
+        m.style.left = x + 'px'; m.style.top = y + 'px';
+        [].forEach.call(m.querySelectorAll('button'), function (o) {
+          o.onclick = function () {
+            var i = +o.getAttribute('data-i'), v = i < 0 ? '' : ds[i]; dat(n, v); dongMenu();
+            b.classList.toggle('co', !!v); b.innerHTML = '<b>(' + n + ')</b> ' + (v ? hoa(v) : '<span class="kbCho">chọn</span>') + ' ▾';
+          };
+        });
+        setTimeout(function () { document.addEventListener('pointerdown', ngoai, true); }, 0);
+      };
+    });
+    [].forEach.call(khung.querySelectorAll('.kbDS button'), function (b) {
+      b.onclick = function () {
+        var n = +b.getAttribute('data-o'), v = b.getAttribute('data-v'), moi = L.tl[n - 1] === v ? '' : v; dat(n, moi);
+        [].forEach.call(b.parentNode.querySelectorAll('button'), function (z) { z.classList.toggle('on', z.getAttribute('data-v') === moi); });
+      };
+    });
+    [].forEach.call(khung.querySelectorAll('.kbNhap input'), function (o) { o.oninput = function () { dat(+o.getAttribute('data-o'), o.value.replace(/\|/g, '').trim()); }; });
+    return dongMenu;
+  };
   // Bản iPad đi kèm (mã đợt khảo bài 7xx): dòng "@ipad: H10-B07-701" trong văn bản nạp
   KB.maIpad = function (src) { var m = /^\s*@ipad\s*:\s*([A-Za-z0-9-]+)\s*$/im.exec(String(src || '')); return m ? m[1].toUpperCase() : ''; };
   // Mã QR của tờ khảo bài: KB<id>-<SBD>
   KB.ma = function (id, sbd) { return String(id) + '-' + sbd; };
   KB.docMa = function (t) { var m = /^(KB\d{12})-(\d{8})$/.exec(String(t || '').trim()); return m ? { id: m[1], sbd: m[2] } : null; };
-  window.KB = KB;
+  if (typeof window !== 'undefined') window.KB = KB;
+  if (typeof module !== 'undefined') module.exports = KB;
 })();

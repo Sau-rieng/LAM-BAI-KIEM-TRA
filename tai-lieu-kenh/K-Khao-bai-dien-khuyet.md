@@ -39,6 +39,27 @@ Nước có công thức [H2O | nước].
   - Không dùng chỉ số Unicode, không chèn hình.
 - **Không dùng** dấu `[` `]` cho việc gì khác ngoài chỗ trống.
 
+## Làm thẳng trên iPad ngay trên đoạn (cách giáo viên chọn 23/12/2026 – khuyên dùng)
+
+Đây là cách iPad chính: học sinh làm ngay trên đoạn điền khuyết, **không cần soạn Khối B**. Khối B (đề iPad riêng, mã 7xx) chỉ soạn khi giáo viên yêu cầu.
+
+Bài có ít nhất một chỗ trống dạng dưới đây là **bài iPad**. Thầy/cô bấm **▶ Mở cho lớp … làm**, học sinh vào 📝 Khảo bài trong tài khoản để làm, nộp xong máy chấm ngay. Bài iPad vẫn in giấy được như cũ.
+
+| Dạng | Viết trong bài | Trên iPad |
+| --- | --- | --- |
+| Chỗ chọn | `[đáp án đúng ~ sai 1 ~ sai 2]` | Nhấp vào chỗ trống, hiện danh sách lựa chọn (xếp theo ABC) để chọn |
+| Đúng/Sai | `[ĐS: Đ]` hoặc `[ĐS: S]` đặt cuối phát biểu | Hai nút **V** (đúng) và **X** (sai) |
+| Ô số | `[#134]`, `[#2]`, `[#1.5]` | Ô gõ số |
+
+- **Chỗ chọn**: đáp án đúng viết **đầu tiên**, các lựa chọn sai sau, ngăn bằng `~`. Nên có 3 lựa chọn (tối đa 4). Lựa chọn sai là lỗi hay nhầm thật, cùng loại với đáp án.
+- **Ô số** dạng dãy thứ tự (vd "các phát biểu đúng là", "thứ tự tăng dần là"): chỉ ghi chữ số liền nhau, `[#134]`. Học sinh gõ "1 3 4" hay "1,3,4" đều được. Đề ghi rõ cách ghi, vd "(ghi số thứ tự tăng dần, vd 13)". Số thập phân dùng dấu chấm.
+- **Tiêu đề mục**: dòng bắt đầu bằng `## `, vd `## A. KHÁI NIỆM`.
+- **Bảng**: mỗi hàng là một dòng bắt đầu và kết thúc bằng `|`, hàng đầu là tiêu đề, hàng thứ hai là `|---|---|`. Ô trong bảng đặt chỗ trống như bình thường.
+- **Nối cột**: liệt kê các ý a, b, c, d trên một dòng, rồi mỗi ý cột trái là một chỗ chọn `[d ~ a ~ b ~ c]`.
+- Công thức có ngoặc vuông thì viết bằng ngoặc tròn: `H2N-(CH2)4-CH(NH2)-COOH`.
+- Bài iPad có thể dài hơn 1 mặt A4 (30–50 chỗ trống), làm khoảng 10–15 phút.
+- Đáp án chỉ hiện cho học sinh sau khi thầy/cô bấm **👁 Cho HS xem đáp án** (sau khi cả lớp nộp).
+
 ## Nội dung
 
 - Lấy từ **SGK Kết nối tri thức**, đúng trang giáo viên chỉ định: định nghĩa, khái niệm, quy luật, tính chất, công thức.

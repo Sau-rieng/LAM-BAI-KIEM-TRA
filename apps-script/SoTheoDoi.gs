@@ -91,6 +91,7 @@ function doPost(e) {
       case 'hs_anhtl': return json(hsAnhTL(d));
       case 'hs_tl_dd': return json(hsTLDD(d));
       case 'hs_kb_anh': return json(hsKBAnh(d));
+      case 'hs_kb_nop': return json(hsKBNop(d));
       case 'hs_anhvo': return json(hsAnhVo(d));
       case 'hs_kienthuc': return json(hsKienThuc(d));
       case 'hs_luyen': return json(hsLuyen(d));
@@ -6226,6 +6227,31 @@ function kbGhiKQ(id, ma, o) {
     o.ct === undefined ? (cu && cu.ct ? JSON.stringify(cu.ct) : '') : JSON.stringify(o.ct), o.tt !== undefined ? o.tt : (cu ? cu.tt : ''), o.ghi !== undefined ? o.ghi : (cu ? cu.ghi : '')];
   if (cu) sh.getRange(cu.dong, 1, 1, r.length).setValues([r]); else sh.appendRow(r);
 }
+// Loại chỗ trống (giống KB.loai trong khao-bai.js): [viết | cách khác]  [đúng ~ sai1 ~ sai2] (chọn)  [ĐS: Đ] / [ĐS: S]  [#134] (số)
+function kbLoaiO(a) {
+  a = String(a == null ? '' : a).trim();
+  const m = /^(?:ĐS|DS|Đ\/S|D\/S)\s*:\s*(.*)$/i.exec(a);
+  if (m) { const v = m[1].trim().toUpperCase(); return {k: 'ds', dung: [/^(Đ|D|V|ĐÚNG|DUNG|TRUE)$/.test(v) ? 'D' : /^(S|X|SAI|FALSE)$/.test(v) ? 'S' : '']}; }
+  if (/^#/.test(a)) return {k: 'so', dung: a.slice(1).split('|').map(function (x) { return x.trim(); }).filter(String)};
+  if (a.indexOf('~') >= 0) { const c = a.split('~').map(function (x) { return x.trim(); }).filter(String); return {k: 'chon', dung: c.slice(0, 1), ch: c}; }
+  return {k: 'viet', dung: a.split('|').map(function (x) { return x.trim(); }).filter(String)};
+}
+function kbDapAn(a) { const o = kbLoaiO(a); return o.k === 'ds' ? (o.dung[0] === 'D' ? 'Đúng' : 'Sai') : o.k === 'chon' ? o.dung[0] : o.dung.join(' / '); }
+function kbLaIPad(da) { return (da || []).some(function (a) { return kbLoaiO(a).k !== 'viet'; }); }
+function kbChuan(t) { return String(t == null ? '' : t).normalize('NFC').toLowerCase().replace(/[₀-₉]/g, function (c) { return String(c.charCodeAt(0) - 8320); }).replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim(); }
+function kbSo(t) { const x = String(t).replace(/\s/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : NaN; }
+function kbChamO(a, tl) {   // giống KB.cham trong khao-bai.js
+  const o = kbLoaiO(a); tl = String(tl == null ? '' : tl).trim(); if (!tl) return false;
+  if (o.k === 'ds') return tl.toUpperCase() === o.dung[0];
+  if (o.k === 'chon') return kbChuan(tl) === kbChuan(o.dung[0]);
+  if (o.k === 'so') return o.dung.some(function (d) {
+    if (/^\d+$/.test(d.replace(/[\s,]/g, '')) && d.indexOf('.') < 0) return tl.replace(/[^\d]/g, '') === d.replace(/[^\d]/g, '');
+    return kbSo(tl) === kbSo(d);
+  });
+  return o.dung.some(function (d) { return kbChuan(tl) === kbChuan(d); });
+}
+function kbCo(id, ten) { return PropertiesService.getScriptProperties().getProperty('kb' + ten + '|' + id) === '1'; }   // cờ theo sổ (= theo lớp): 'mo' mở làm iPad, 'da' cho HS xem đáp án
+function kbDatCo(id, ten, bat) { const P = PropertiesService.getScriptProperties(); if (bat) P.setProperty('kb' + ten + '|' + id, '1'); else P.deleteProperty('kb' + ten + '|' + id); }
 function kbDiem(ct, n) { if (!n) return null; const d = ct.filter(function (x) { return x.dung; }).length; return Math.round(d / n * 100) / 10; }
 function gvKB(d) {
   const op = String(d.op || 'ds'), lop = lopNay();
@@ -6257,12 +6283,16 @@ function gvKB(d) {
     try { const gui = x.gui || {}; const lan2 = !!gui[lop]; gui[lop] = new Date().toISOString(); kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui));
       if (lan2) return {ok: true, so: 0, lai: true};
     } finally { lock.releaseLock(); }
-    const now = new Date(), nhom = 'K' + Date.now().toString(36), rows = dsLopTX().map(function (h) { return [now, h.mahs, h.hoten, 'GV', '📝 Khảo bài: "' + x.ten + '". Em mở mục 📝 Khảo bài trong tài khoản để xem đoạn cần học, chuẩn bị làm trên giấy ở lớp.', 'NHOM', nhom, '', Utilities.getUuid(), '', '']; });
+    const now = new Date(), nhom = 'K' + Date.now().toString(36), rows = dsLopTX().map(function (h) { return [now, h.mahs, h.hoten, 'GV', '📝 Khảo bài: "' + x.ten + '". Em mở mục 📝 Khảo bài trong tài khoản để xem đoạn cần học, chuẩn bị làm ' + (kbLaIPad(x.nd.da) ? 'trên iPad' : 'trên giấy') + ' ở lớp.', 'NHOM', nhom, '', Utilities.getUuid(), '', '']; });
     if (rows.length) { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
     return {ok: true, so: rows.length};
   }
   if (op === 'thugui') { const gui = x.gui || {}; delete gui[lop]; kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui)); return {ok: true}; }
-  if (op === 'kq') return {ok: true, hs: dsLopTX(), kq: kbDocKQ(x.id)[x.id] || {}};
+  if (op === 'kq') return {ok: true, hs: dsLopTX(), kq: kbDocKQ(x.id)[x.id] || {}, mo: kbCo(x.id, 'mo'), daMo: kbCo(x.id, 'da')};
+  if (op === 'mo' || op === 'da') {   // mở/đóng làm bài trên iPad; cho/không cho HS xem đáp án (riêng lớp của sổ này)
+    if (op === 'mo' && d.bat) { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const gui = x.gui || {}; if (!gui[lop]) { gui[lop] = new Date().toISOString(); kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui)); } } finally { lock.releaseLock(); } }
+    kbDatCo(x.id, op, !!d.bat); return {ok: true, bat: !!d.bat};
+  }
   const ma = String(d.mahs || '').trim();
   if (op === 'anh') {   // GV quét tờ giấy (QR) → lưu ảnh vào Drive, mỗi em 1 ảnh mới nhất
     if (!timHS(ma)) return {ok: false, msg: 'SBD ' + ma + ' không thuộc lớp ' + lop};
@@ -6280,7 +6310,7 @@ function gvKB(d) {
     const da = x.nd.da || [], doan = x.nd.doan || [];
     const ngu = da.map(function (a, i) {   // ngữ cảnh: vài chữ trước chỗ trống
       let truoc = ''; for (let j = 0; j < doan.length; j++) { if (doan[j] && doan[j].o === i + 1) break; if (typeof doan[j] === 'string') truoc += doan[j]; }
-      return {so: i + 1, truoc: truoc.slice(-40), dapan: a};
+      return {so: i + 1, truoc: truoc.slice(-40), dapan: kbDapAn(a)};
     });
     const b64 = Utilities.base64Encode(DriveApp.getFileById(k.anh).getBlob().getBytes());
     const yc = 'Ảnh là tờ khảo bài điền khuyết môn Hóa học của học sinh; các chỗ trống được đánh số (1), (2), ... và học sinh viết tay vào chỗ trống. ' +
@@ -6319,11 +6349,33 @@ function gvKB(d) {
 function kbChoHS(ma) {
   const lop = lopNay(), kq = kbDocKQ('');
   return kbDocKho().filter(function (x) { return x.gui && x.gui[lop]; }).map(function (x) {
-    const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong';
-    return {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: (x.nd.da || []).length, ipad: x.nd.ipad || '',
-      dai: (x.nd.da || []).map(function (a) { return Math.max.apply(null, String(a).split('|').map(function (t) { return t.trim().length; })); }),   // độ dài chỗ trống để HS tự in tờ đúng khổ (không lộ đáp án)
-      kq: xong ? {diem: k.diem, anh: !!k.anh, ct: (x.nd.da || []).map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: a, doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
+    const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong', da = x.nd.da || [], ip = kbLaIPad(da), mo = ip && kbCo(x.id, 'mo');
+    const hienDA = !ip || kbCo(x.id, 'da');   // bài iPad: chỉ hiện đáp án khi thầy/cô cho xem (tránh lộ cho bạn chưa làm)
+    const o = {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: da.length, ipad: x.nd.ipad || '', lamIP: ip, mo: mo && !xong,
+      kq: xong ? {diem: k.diem, anh: !!k.anh, ip: k.ghi === 'iPad', ct: da.map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: hienDA ? a : '', doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
+    o.dai = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'ds' ? 1 : Math.max.apply(null, (l.k === 'chon' ? l.ch : l.dung).concat(['']).map(function (t) { return String(t).length; })); });   // độ dài chỗ trống để HS tự in tờ (không lộ đáp án)
+    if (ip) o.k = da.map(function (a) { return kbLoaiO(a).k; });
+    if (o.mo) { o.ch = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'chon' ? l.ch.slice().sort(function (p, q) { return p.localeCompare(q, 'vi'); }) : null; }); }
+    return o;
   });
+}
+// HS nộp bài khảo làm trên iPad → máy chấm ngay → ghi KHAO BAI KQ (đã chấm, GhiChu 'iPad'); mỗi em nộp 1 lần
+function hsKBNop(d) {
+  const ma = String(d.mahs || '').trim(), hs = timHS(ma);
+  if (!dungMaXem(hs, d)) return {ok: false, msg: BM_MSG || 'SBD hoac ma xem bai chua dung'};
+  const id = String(d.id || ''), x = kbDocKho().filter(function (y) { return y.id === id; })[0];
+  if (!x || !x.gui || !x.gui[lopNay()]) return {ok: false, msg: 'Không thấy bài khảo này'};
+  if (!kbLaIPad(x.nd.da) || !kbCo(x.id, 'mo')) return {ok: false, msg: 'Thầy/cô chưa mở bài này để làm trên iPad (hoặc đã đóng).'};
+  const da = x.nd.da || [], tl = Array.isArray(d.tl) ? d.tl : [];
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const cu = (kbDocKQ(x.id)[x.id] || {})[ma];
+    if (cu && cu.tt === 'xong') return {ok: false, msg: 'Em đã nộp bài này rồi.', daNop: true};
+    const ct = da.map(function (a, i) { const v = String(tl[i] == null ? '' : tl[i]).slice(0, 80).trim(); return {doc: v, dung: kbChamO(a, v)}; });
+    const dm = kbDiem(ct, da.length);
+    kbGhiKQ(x.id, ma, {ct: ct, diem: dm, tt: 'xong', ghi: 'iPad', luc: new Date(), anh: cu ? cu.anh : ''});
+    return {ok: true, diem: dm, dung: ct.filter(function (z) { return z.dung; }).length, so: da.length, ct: ct};
+  } finally { lock.releaseLock(); }
 }
 function hsKBAnh(d) {
   const ma = String(d.mahs || '').trim(), hs = timHS(ma);

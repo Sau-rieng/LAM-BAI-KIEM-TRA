@@ -325,7 +325,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <div class="card">
     <button class="btn2 nho" id="kbVe">◀ Tài khoản</button>
     <h1 style="margin-top:10px">📝 Khảo bài điền khuyết</h1>
-    <p class="sub">Thầy/cô gửi đoạn cần học. Em đọc kĩ, học thuộc các chỗ trống – ở lớp em sẽ điền trên tờ giấy riêng có mã QR. Chấm xong em xem được điểm, chỗ đúng/sai và đáp án tại đây.</p>
+    <p class="sub">Thầy/cô gửi đoạn cần học. Em đọc kĩ, học thuộc các chỗ trống – ở lớp em sẽ làm trên tờ giấy riêng có mã QR, hoặc làm ngay tại đây khi thầy/cô mở bài trên iPad. Chấm xong em xem được điểm và chỗ đúng/sai tại đây.</p>
     <div id="kbNoi"></div>
   </div>
 </section>
@@ -1615,13 +1615,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   };
   // ---------- Khảo sát (GV mở đợt, có giờ mở/đóng; phiếu ẩn danh) ----------
   // ---------- 📝 Khảo bài: đoạn để học trước (chưa có đáp án) + kết quả khi thầy/cô chấm xong ----------
-  (function () { var st = document.createElement('style'); st.textContent = window.KB ? KB.css + '.kbMuc{border:1px solid #e3e8f2;border-radius:14px;padding:12px 14px;margin:10px 0}.kbMuc h2{margin:0 0 4px;font-size:18px}.kbInNut{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.kbInNut .btn2{width:auto;margin:0}.kbMucD{font-size:28px;font-weight:800;color:#0b3a8a}.kbBangHS{border-collapse:collapse;width:100%;margin-top:8px}.kbBangHS td,.kbBangHS th{border:1px solid #e3e8f2;padding:5px 7px;text-align:left}.kbBangHS tr.d td{background:#f1faf2}.kbBangHS tr.s td{background:#fff5f5}.kbAnhHS img{width:100%;border-radius:8px;border:1px solid #ddd;margin-top:8px}' : ''; document.head.appendChild(st); })();
+  (function () { var st = document.createElement('style'); st.textContent = window.KB ? KB.css + '.kbMuc{border:1px solid #e3e8f2;border-radius:14px;padding:12px 14px;margin:10px 0}.kbMuc h2{margin:0 0 4px;font-size:18px}.kbInNut{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.kbInNut .btn2{width:auto;margin:0}.kbMucD{font-size:28px;font-weight:800;color:#0b3a8a}.kbBangHS{border-collapse:collapse;width:100%;margin-top:8px}.kbBangHS td,.kbBangHS th{border:1px solid #e3e8f2;padding:5px 7px;text-align:left}.kbBangHS tr.d td{background:#f1faf2}.kbBangHS tr.s td{background:#fff5f5}.kbAnhHS img{width:100%;border-radius:8px;border:1px solid #ddd;margin-top:8px}.kbLamND{font-size:18px;margin-top:10px}.kbNopH{position:sticky;bottom:0;background:#fff;display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3e8f2}.kbNopH .btn{width:auto;margin:0;flex:1}.kbNopH .sub{margin:0}' : ''; document.head.appendChild(st); })();
   function veKBNut() {
     var ds = duLieu.kb || [], b = $('moKB'); if (!b) return;
     if (!ds.length || !window.KB) { b.hidden = true; return; }
-    var moi = ds.filter(function (x) { return !x.kq; }).length, xong = ds.filter(function (x) { return x.kq && !x.kq.cho; }).length;
+    var lam = ds.filter(function (x) { return x.mo; }).length, moi = ds.filter(function (x) { return !x.kq && !x.mo; }).length, xong = ds.filter(function (x) { return x.kq && !x.kq.cho; }).length;
     b.hidden = false; $('kbTenN').textContent = '📝 Khảo bài (' + ds.length + ')';
-    $('kbChuN').textContent = (moi ? moi + ' bài cần học trước' : '') + (moi && xong ? ' · ' : '') + (xong ? xong + ' bài đã có điểm' : '') || 'Xem đoạn khảo bài';
+    $('kbChuN').textContent = [lam ? '✍️ ' + lam + ' bài đang mở – làm ngay' : '', moi ? moi + ' bài cần học trước' : '', xong ? xong + ' bài đã có điểm' : ''].filter(String).join(' · ') || 'Xem đoạn khảo bài';
+    b.classList.toggle('da', !lam);
   }
   $('moKB').onclick = function () {
     man('scrKB'); daXemMuc('moKB');
@@ -1630,11 +1631,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('kbNoi').innerHTML = ds.map(function (x, i) {
       var k = x.kq, h = '<div class="kbMuc"><h2>' + e(x.ten) + '</h2><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống</div>';
       if (k && !k.cho) {
-        var d = (k.ct || []).filter(function (z) { return z.dung; }).length;
-        h += '<div class="kbMucD">' + e(String(k.diem).replace(',', '.')) + ' điểm</div><div class="sub">Đúng ' + d + '/' + (k.ct || []).length + ' chỗ trống</div>' + KB.ve(x.doan, { kq: k.ct, da: k.ct.map(function (z) { return z.da; }) }) +
-          '<table class="kbBangHS"><thead><tr><th>#</th><th>Em viết</th><th>Đáp án</th></tr></thead><tbody>' + (k.ct || []).map(function (z, j) { return '<tr class="' + (z.dung ? 'd' : 's') + '"><td>' + (j + 1) + '</td><td>' + (z.doc ? KB.hoa(z.doc) : '<i>bỏ trống</i>') + (z.dung ? ' ✓' : ' ✗') + '</td><td>' + KB.hoa(String(z.da).split('|').map(function (t) { return t.trim(); }).join(' / ')) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        var d = (k.ct || []).filter(function (z) { return z.dung; }).length, coDA = (k.ct || []).some(function (z) { return z.da; });
+        var hien = function (z, j) { return z.da ? KB.hienTL(z.da, z.doc) : x.k && x.k[j] === 'ds' ? (z.doc === 'D' ? 'V' : z.doc === 'S' ? 'X' : z.doc) : z.doc; };
+        h += '<div class="kbMucD">' + e(String(k.diem).replace(',', '.')) + ' điểm</div><div class="sub">Đúng ' + d + '/' + (k.ct || []).length + ' chỗ trống' + (k.ip ? ' · làm trên iPad' : '') + '</div>' +
+          (coDA ? KB.ve(x.doan, { kq: k.ct, da: k.ct.map(function (z) { return z.da; }) }) : KB.ve(x.doan, { kq: k.ct.map(function (z, j) { return { doc: hien(z, j), dung: z.dung }; }) }) + '<p class="sub">Thầy/cô sẽ cho xem đáp án sau khi cả lớp làm xong.</p>') +
+          '<table class="kbBangHS"><thead><tr><th>#</th><th>Em ' + (k.ip ? 'chọn' : 'viết') + '</th>' + (coDA ? '<th>Đáp án</th>' : '') + '</tr></thead><tbody>' + (k.ct || []).map(function (z, j) { var t = hien(z, j); return '<tr class="' + (z.dung ? 'd' : 's') + '"><td>' + (j + 1) + '</td><td>' + (t ? KB.hoa(t) : '<i>bỏ trống</i>') + (z.dung ? ' ✓' : ' ✗') + '</td>' + (coDA ? '<td>' + KB.hoa(KB.dapAn(z.da)) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table>' +
           (k.anh ? '<button class="btn2 nho kbXemAnh" data-i="' + i + '">📄 Xem tờ giấy của em</button><div class="kbAnhHS" id="kbAnh' + i + '"></div>' : '');
-      } else h += (k && k.cho ? '<p class="sub" style="color:#8a6d00">⏳ Thầy/cô đã nhận tờ của em, đang chấm.</p>' : '<p class="sub">Đọc và học thuộc các chỗ trống:</p>') + KB.ve(x.doan) +
+      } else if (x.mo) h += '<p class="sub" style="color:#0b3a8a"><b>✍️ Thầy/cô đã mở bài. Em làm ngay trên máy:</b> nhấp vào chỗ trống để chọn đáp án, ô Đúng/Sai tích <b>V</b> (đúng) hoặc <b>X</b> (sai), ô số thì gõ số. Mỗi em chỉ nộp 1 lần.</p><button class="btn kbLam" data-i="' + i + '">✍️ Làm bài</button><div class="kbLamBox" id="kbLam' + i + '"></div>';
+      else h += (k && k.cho ? '<p class="sub" style="color:#8a6d00">⏳ Thầy/cô đã nhận tờ của em, đang chấm.</p>' : '<p class="sub">Đọc và học thuộc các chỗ trống' + (x.lamIP ? ' (ở lớp em sẽ làm trên iPad: chọn đáp án, tích V/X, gõ số)' : '') + ':</p>') + KB.ve(x.doan) +
         (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em</button><span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
       return h + '</div>';
     }).join('') || '<p class="sub">Chưa có bài khảo nào.</p>';
@@ -1649,6 +1653,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       document.body.classList.add('inVo');
       setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); }, 1500); }, 300);
     }; });
+    [].forEach.call($('kbNoi').querySelectorAll('.kbLam'), function (b) { b.onclick = function () { lamKB(ds[+b.getAttribute('data-i')], $('kbLam' + b.getAttribute('data-i')), b); }; });
     [].forEach.call($('kbNoi').querySelectorAll('.kbXemAnh'), function (b) { b.onclick = function () {
       var x = ds[+b.getAttribute('data-i')], o = $('kbAnh' + b.getAttribute('data-i')), l = x._l || lopChon; b.disabled = true; o.innerHTML = '<p class="sub">Đang tải ảnh…</p>';
       fetch(l.url, { method: 'POST', body: JSON.stringify({ action: 'hs_kb_anh', mahs: duLieu.mahs, maxem: duLieu.maxem, id: x.id }) }).then(function (r) { return r.json(); })
@@ -1656,7 +1661,30 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         .catch(function () { o.innerHTML = '<p class="loi">Mất mạng, thử lại.</p>'; b.disabled = false; });
     }; });
   };
-  $('kbVe').onclick = function () { man('scrHome'); };
+  // ✍️ Làm bài khảo trên iPad: chọn từ danh sách / V-X / gõ số → nộp → máy chấm
+  function lamKB(x, o, nut) {
+    var khoa = 'kbtl|' + duLieu.mahs + '|' + x.id, L = { tl: [], ch: x.ch || [], k: x.k || [] };
+    try { L.tl = JSON.parse(localStorage.getItem(khoa) || '[]') || []; } catch (er) { L.tl = []; }
+    for (var j = 0; j < x.so; j++) if (L.tl[j] == null) L.tl[j] = '';
+    nut.hidden = true;
+    var dem = function () { var n = L.tl.filter(function (v) { return String(v).trim(); }).length; $('kbDem' + x.id).textContent = 'Đã làm ' + n + '/' + x.so + ' chỗ'; };
+    o.innerHTML = '<div class="kbLamND">' + KB.ve(x.doan, { lam: L }) + '</div><div class="kbNopH"><span class="sub" id="kbDem' + x.id + '"></span><button class="btn kbNop">📤 Nộp bài</button></div><p class="loi kbLoi"></p>';
+    KB.ganLam(o, L, function () { try { localStorage.setItem(khoa, JSON.stringify(L.tl)); } catch (er) {} dem(); });
+    dem();
+    o.querySelector('.kbNop').onclick = function () {
+      var b = this, thieu = L.tl.filter(function (v) { return !String(v).trim(); }).length, l = x._l || lopChon;
+      if (!confirm((thieu ? 'Em còn ' + thieu + ' chỗ chưa làm. ' : '') + 'Nộp bài? Nộp rồi không sửa được.')) return;
+      b.disabled = true; b.textContent = 'Đang nộp…'; o.querySelector('.kbLoi').textContent = '';
+      fetch(l.url, { method: 'POST', body: JSON.stringify({ action: 'hs_kb_nop', mahs: duLieu.mahs, maxem: duLieu.maxem, id: x.id, tl: L.tl }) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok && !j.daNop) { b.disabled = false; b.textContent = '📤 Nộp bài'; o.querySelector('.kbLoi').textContent = /khong hop le/i.test(j.msg || '') ? 'Sổ lớp chưa cập nhật bản mới – báo thầy/cô.' : (j.msg || 'Chưa nộp được, thử lại.'); return; }
+        try { localStorage.removeItem(khoa); } catch (er) {}
+        x.mo = false;
+        if (j.ok) x.kq = { diem: j.diem, ip: true, ct: (j.ct || []).map(function (z) { return { da: '', doc: z.doc, dung: z.dung }; }) };
+        veKBNut(); $('moKB').onclick();
+      }).catch(function () { b.disabled = false; b.textContent = '📤 Nộp bài'; o.querySelector('.kbLoi').textContent = 'Mất mạng, bài vẫn lưu trên máy – thử nộp lại.'; });
+    };
+  }
+  $('kbVe').onclick = function () { var m = document.querySelector('.kbMenu'); if (m) m.remove(); man('scrHome'); };
   var KS = null;
   function ngGio(iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function veKSNut() {
