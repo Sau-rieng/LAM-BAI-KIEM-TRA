@@ -5390,8 +5390,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var dong1 = o[h] || [], dong2 = o[h + 1] || [], cot = [];
     var cTen2 = dong1[cTen + 1] === undefined || dong1[cTen + 1] === null ? cTen + 1 : -1;
     for (var c = cTen + 1; c < Math.max(dong1.length, dong2.length); c++) {
-      var nhan = String(dong2[c] || '').trim();
-      if (/^(TX|GK|CK)\s*\d*$/i.test(nhan) || /^(TX|GK|CK)\d*$/i.test(nhan.replace(/\s/g, ''))) cot.push({ c: c, nhan: nhan.toUpperCase() });
+      // nhãn cột ở dòng dưới (TX1…, GK1, CK1) hoặc dòng trên khi ô gộp 2 dòng (mẫu tách môn: "ĐĐGgk", "ĐĐGck")
+      var nhan = String(dong2[c] || '').trim() || String(dong1[c] || '').trim(), gon = chuanTen(nhan).replace(/\s/g, '').toUpperCase().replace(/^(ĐĐG|DDG)/, '');
+      if (/^GI[ỮU]AK[ÌI]/.test(gon)) gon = 'GK'; else if (/^CU[ỐO]IK[ÌI]/.test(gon)) gon = 'CK';
+      if (/^(TX|GK|CK)\d*$/.test(gon)) cot.push({ c: c, nhan: /^TX/.test(gon) ? gon : gon.replace(/\d*$/, '') + (gon.replace(/^\D+/, '') || '1') });
     }
     if (!cot.length) throw new Error('Không thấy các cột TX1, TX2…, GK, CK trong file.');
     var cStt = 0, hs = [];
