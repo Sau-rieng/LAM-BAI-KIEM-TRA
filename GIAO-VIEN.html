@@ -846,6 +846,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .vnNhom{border:1px solid #e3e8f2;border-radius:10px;padding:6px 10px;margin:6px 0}.vnNg{display:block;padding:4px 0;cursor:pointer}.vnLui{padding-left:24px}.vnNut{margin:8px 0}
 .mtCai{border:1px solid #e3e8f2;border-radius:12px;padding:8px 12px;margin:8px 0}.mtO{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.mtO label,.mtCot{display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:500}.mtO input{width:72px;font-size:15px;padding:4px 6px;border-radius:8px}.mtO input[type=checkbox]{width:20px;height:20px}.mtMon{width:70px!important}
 .mtCard label.kbChk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.mtCard label.kbChk input{width:20px;height:20px}.mtCard .kbHang button{width:auto;margin:0}
+.mtThiHS{width:64px;margin:0;padding:3px 6px;text-align:center;font-size:15px}.mtThiHS.daSua{border-color:#7a4dd8;background:#f3edff;font-weight:700}
 .mtTKs{display:flex;gap:16px;flex-wrap:wrap}.mtTK{flex:1;min-width:300px}.mtBang td,.mtBang th{padding:5px 6px;text-align:center;white-space:nowrap}.mtBang td.mtTen{text-align:left}.mtTang{background:#ffd9a8;font-weight:800;text-decoration:underline}.mtThat{background:#f4f8ff}.mtI{width:54px;font-size:14px;padding:3px;border:1px solid #ccd;border-radius:6px;text-align:center}.mtI.sai{background:#fde7e7}.mtBang tr.mtG1 td:first-child{box-shadow:inset 4px 0 0 #1b5e20}
 .tmX{color:#1b8a2e;font-weight:700}.tmD{color:#c0392b;font-weight:700}.tmV{color:#b38f00;font-weight:700}.tmDo{color:#c0392b}.tmXanh{color:#1b8a2e}
 .tmNut{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border:2px dashed #c7d3ea;border-radius:12px;background:#fff;cursor:pointer;font-size:16px}.tmNut .sub{font-size:14px}
@@ -5963,7 +5964,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<button class="btn2 nho" id="mtApDung">Áp dụng cài đặt</button></details>';
     h += '<p class="sub">Điểm lấy từ 📒 Sổ vnEdu: ' + esc(d.tu || '') + ' · ' + hs.length + ' học sinh. <button class="btn2 nho" id="mtLayLai">📥 Lấy lại điểm từ Sổ vnEdu</button></p>';
     if (!mtDu(c) && !(cheNam && n && c.imp.length)) { o.innerHTML = h + '<p class="loi">Nhập đủ cài đặt (số cột TX, cột được cải thiện, chỉ tiêu 4 mức) rồi bấm Áp dụng.</p>'; ganMT(l, vn, so, hk); return; }
-    var r = MT.tinh(hs, cfg, cheNam ? { ngHS: function (x, m) { return MT.ngHK2(hk1[x.stt], m); } } : null);
+    var optNg = cheNam ? { ngHS: function (x, m) { return MT.ngHK2(hk1[x.stt], m); } } : null;
+    var r = MT.tinh(hs, cfg, optNg);
+    // GV sửa điểm thi giả định từng em → tính lại TX cải thiện của em đó cho vừa mức cần đạt
+    var thiSua = d.thiSua = d.thiSua || {};
+    hs.forEach(function (x) { var v = thiSua[x.stt], k = r.kq[x.stt]; if (v === undefined || !k || (x.ck !== null && x.ck !== undefined)) return; r.kq[x.stt] = MT.mot(x, cfg, k.g, v, optNg); });
     // điểm thật: TX cải thiện (thật hoặc đã có trong sổ) + CK thật → ĐTB thật khi đủ
     var dtbThat = {};
     hs.forEach(function (x) {
@@ -5989,12 +5994,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (MT_LOC && !(canTang || k.g === 1)) return;
       h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { var q = c.imp.indexOf(j), tg = q >= 0 && k.tang && k.tang[q]; return '<td' + (tg ? ' class="mtTang mtGoc" title="Cột cần tăng"' : '') + '>' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td>' + mtSo(x.gk) + '</td>' +
         (hk === 'hk2' ? '<td>' + (hk1 && hk1[x.stt] !== null && hk1[x.stt] !== undefined ? mtSo(hk1[x.stt]) : '') + '</td>' : '') +
-        '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + mtSo(k.thi) + '</td>' +
+        '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + (x.ck !== null && x.ck !== undefined ? mtSo(k.thi) + ' <small class="sub">(thật)</small>' : '<input class="mtThiHS' + (k.sua ? ' daSua' : '') + '" data-s="' + x.stt + '" inputmode="decimal" title="Sửa điểm thi giả định của em này – TX cải thiện tự tính lại. Xóa trống để về mặc định." value="' + mtSo(k.thi) + '">') + '</td>' +
         c.imp.map(function (j, q) { var v = k.tgt ? k.tgt[j] : null, tang = k.tang && k.tang[q], trong = x.tx[j] === null || x.tx[j] === undefined; return '<td class="' + (tang ? 'mtTang' : '') + '" title="' + (trong ? 'Cột còn trống: mức tối thiểu cần đạt' : '') + '">' + (v === null || v === undefined ? '' : (trong ? '≥ ' : '') + mtSo(v)) + '</td>'; }).join('') +
-        '<td><b>' + mtSo(k.dtb) + (cheNam && k.dtb !== undefined ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], k.dtb)) : '') + '</b>' + (k.ok === false ? ' ⚠' : '') + '</td>' +
+        '<td><b>' + mtSo(k.dtb) + (cheNam && k.dtb !== undefined ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], k.dtb)) : '') + '</b>' + (k.ok === false ? ' <span title="Không đạt mức của nhóm dù TX cải thiện = 10 với điểm thi này">⚠</span>' : '') + '</td>' +
         '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="ck" inputmode="decimal" value="' + (tt.ck !== undefined ? mtSo(tt.ck) : mtSo(x.ck)) + '"></td><td class="mtThat"><b>' + (dtbThat[x.stt] === null ? '' : mtSo(dtbThat[x.stt]) + (cheNam ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : '')) + '</b></td></tr>';
     });
-    h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có. Cột TX ban đầu tô cam = cột cần thay đổi. Điểm TX thật lấy từ 📒 Sổ vnEdu (nạp lại file mới để cập nhật).</p>';
+    h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có. Cột TX ban đầu tô cam = cột cần thay đổi. Ô <b>Thi giả định</b> sửa được từng em (ô tím = đã sửa): TX cải thiện của em đó tự tính lại cho vừa mức cần đạt của nhóm; xóa trống để về mặc định. Điểm TX thật lấy từ 📒 Sổ vnEdu (nạp lại file mới để cập nhật).</p>';
     o.innerHTML = h; ganMT(l, vn, so, hk, { hs: hs, r: r, c: c, n: n, dtbThat: dtbThat, hk1: hk1, cheNam: cheNam, tkMT: tkMT, tkTh: tkTh });
   }
   // ĐTB học kỳ thật (×10) từng em: đủ TX cải thiện + CK (thật hoặc trong sổ); null nếu chưa đủ
@@ -6030,6 +6035,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     };
     if (!X) return;
     var lc = $('mtLoc'); if (lc) lc.onchange = function () { MT_LOC = lc.checked; lai(); };
+    [].forEach.call(document.querySelectorAll('.mtThiHS'), function (inp) {
+      inp.onchange = function () {
+        var d0 = so[hk], st = inp.getAttribute('data-s'), v = inp.value.trim().replace(',', '.');
+        d0.thiSua = d0.thiSua || {};
+        if (v === '') delete d0.thiSua[st];
+        else { var x = Math.round(Number(v) * 10); if (!(x >= 0 && x <= 100)) { alert('Điểm thi từ 0 đến 10.'); inp.value = ''; return; } d0.thiSua[st] = x; }
+        mtBan(so); lai();
+      };
+    });
     [].forEach.call(document.querySelectorAll('.mtI'), function (inp) {
       inp.onchange = function () {
         var v = inp.value.trim().replace(',', '.'), s = inp.getAttribute('data-s'), j = inp.getAttribute('data-j');
@@ -6043,7 +6057,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('mtIn').onclick = function () {
       var w = window.open('', '_blank'); if (!w) { alert('Cho phép cửa sổ bật lên rồi bấm lại.'); return; }
       w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>MUC-TIEU-' + esc(l.ten) + '</title><style>body{font:11pt Arial;margin:10mm}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 4px;text-align:center;font-size:9.5pt}td.mtTen{text-align:left}.mtTang{background:#ffd9a8;font-weight:800;text-decoration:underline}.vnDuoi td{font-weight:700}.thLoai{display:block;font-size:8pt;font-weight:400}input{border:0;width:40px;text-align:center;font:inherit}.mtTKs{display:flex;gap:10mm}@page{size:A4 landscape;margin:8mm}</style></head><body><h2>Mục tiêu điểm · lớp ' + esc(l.ten) + ' · ' + (hk === 'hk1' ? 'Học kỳ I' : 'Học kỳ II') + '</h2>' +
-        document.querySelector('.mtTKs').outerHTML + '<br>' + $('mtBangBox').innerHTML + '<p>Bảng mục tiêu, không phải điểm chính thức. In ngày ' + homNay() + '.</p></body></html>');
+        document.querySelector('.mtTKs').outerHTML + '<br>' + $('mtBangBox').innerHTML.replace(/<input[^>]*value="([^"]*)"[^>]*>/g, '$1') + '<p>Bảng mục tiêu, không phải điểm chính thức. In ngày ' + homNay() + '.</p></body></html>');
       w.document.close(); setTimeout(function () { w.print(); }, 400);
     };
   }

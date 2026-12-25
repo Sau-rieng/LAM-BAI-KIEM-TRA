@@ -94,5 +94,19 @@
     return h2 * 10 - 5;   // ngưỡng trước làm tròn của HK2
   };
   MT.dtbNam = function (hk1, hk2) { return Math.floor((2 * (hk1 + 2 * hk2) + 3) / 6); };
+  // GV sửa điểm thi giả định của 1 em: giữ nhóm (mức cần đạt), tính lại TX cải thiện tối thiểu để vẫn đạt mức đó
+  // g: nhóm 1–4 (mức ≥9 / ≥8 / ≥6.5 / ≥5), 5 = ngoài chỉ tiêu; thi ×10
+  MT.mot = function (h, cfg, g, thi, opt) {
+    var n = cfg.n, imp = cfg.imp, t = h.tx.slice(), moc = {}, ok = true;
+    imp.forEach(function (j) { moc[j] = t[j] === null || t[j] === undefined ? mocTrong(h, imp, n) : t[j]; t[j] = moc[j]; });
+    if (g >= 1 && g <= 4) {
+      var NGm = opt && opt.ngHS ? opt.ngHS(h, g - 1) : NG[g - 1];
+      while (!MT.dat(t, h.gk, thi, n, NGm)) {
+        var c = imp.filter(function (j) { return t[j] < 100; }); if (!c.length) { ok = false; break; }
+        c.sort(function (a, b) { return t[a] - t[b] || a - b; }); t[c[0]]++;
+      }
+    }
+    return { g: g, thi: thi, tgt: t, tang: imp.map(function (j) { return t[j] > moc[j]; }), dtb: MT.dtb(t, h.gk, thi, n), ok: ok, sua: true };
+  };
   if (typeof module !== 'undefined') module.exports = MT; else window.MT = MT;
 })();
