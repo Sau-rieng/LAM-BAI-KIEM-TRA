@@ -10797,7 +10797,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var h = '<div class="card tmFile"><div class="kbHang"><h2 style="margin:0;flex:1">📄 ' + esc(tmPhong(f)) + ' <small class="sub">' + esc(f.ten) + '</small></h2>' +
       (f.xong ? '<button class="btn nho" data-tmx="' + fi + '">⬇ Xuất Excel</button>' : '') + '<button class="btn2 nho" data-tmbo="' + fi + '">✕ Bỏ</button></div>';
     if (!f.xong) h += '<p class="sub">Đang đọc trang ' + f.trang.length + '/' + (f.so || '?') + '…</p>';
-    else h += '<p class="sub">' + f.trang.length + ' học sinh · ' + (can ? '<b class="tmDo">⚠ ' + can + ' trang cần thầy/cô xem</b>' : '<b class="tmXanh">✓ mọi trang khớp TNMaker</b>') + (f.thang ? ' · <b class="tmDo">' + esc(f.thang) + '</b>' : '') + ' · Bấm một dòng để xem ảnh và sửa.</p>';
+    else h += '<p class="sub">' + f.trang.length + ' học sinh · ' + (can ? '<b class="tmDo">⚠ ' + can + ' trang cần thầy/cô xem</b>' : '<b class="tmXanh">✓ mọi trang khớp TNMaker</b>') + (f.thang ? ' · <b class="tmDo">' + esc(f.thang) + '</b>' : '') + (f.trang.some(function (t) { return t.sbdTB; }) ? ' · TNMaker đọc thiếu SBD ở ' + f.trang.filter(function (t) { return t.sbdTB; }).length + ' trang, app đã đọc lại từ ô tô' : '') + ' · Bấm một dòng để xem ảnh và sửa.</p>';
     if (f.loi) h += '<p class="loi">' + esc(f.loi) + '</p>';
     h += '<div class="tmCuon"><table class="bang tmBang"><thead><tr><th>STT</th><th>SBD</th><th>Họ tên</th><th>Mã</th>' + pms.map(function (k) { return '<th>' + TM.TEN_PM[k] + ' TN</th>'; }).join('') + '<th>Tổng TN</th><th>TNMaker</th>' +
       pms.map(function (k) { return '<th class="tmTLh">TL ' + TM.TEN_PM[k] + '</th>'; }).join('') + pms.map(function (k) { return '<th>' + TM.TEN_PM[k].toUpperCase() + '</th>'; }).join('') + '<th>Cờ</th></tr></thead><tbody>';
@@ -10881,12 +10881,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
                 return page.render({ canvasContext: cx, viewport: vp }).promise.then(function () {
                   var id = cx.getImageData(0, 0, cv.width, cv.height), img = { w: cv.width, h: cv.height, data: id.data };
                   var t = { so: p, chu: chu, doc: null, sua: {}, tl: {}, nk: [] }, g = TM.xam(img), ca = TM.canAnh(img, g);
-                  if (ca.ok) t.doc = TM.docVong(img, ca.H, ca.s, g); else t.loiAnh = ca.msg;
+                  if (ca.ok) { t.doc = TM.docVong(img, ca.H, ca.s, g); t.sbdO = t.doc.sbd; } else t.loiAnh = ca.msg;
                   // ảnh nhỏ để GV xem lại (phần phiếu, bỏ dòng chữ phía trên)
                   var y0 = Math.round(cv.height * 0.235), nho = document.createElement('canvas'); nho.width = 640; nho.height = Math.round((cv.height - y0) * 640 / cv.width);
                   nho.getContext('2d').drawImage(cv, 0, y0, cv.width, cv.height - y0, 0, 0, nho.width, nho.height); t.anh = nho.toDataURL('image/jpeg', 0.72);
                   page.cleanup();
-                  tmDoc(f, t); f.trang.push(t); tmTinh(t, f);
+                  tmDoc(f, t); tmSbdO(t, null); f.trang.push(t); tmTinh(t, f);
                   if (p % 3 === 0 || p === pdf.numPages) veTM();
                 });
               });
@@ -10896,6 +10896,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
             f.trang.forEach(function (t) { tmTinh(t, f); });   // tính lại khi đủ trang (trùng SBD)
             var lech = f.trang.filter(function (t) { return t.kq && !Object.keys(t.sua || {}).length && t.kq.ghi.some(function (g) { return g.tong; }); }).length;
             if (f.trang.length > 2 && lech === f.trang.length) f.thang = 'Mọi trang lệch Tổng TNMaker: có thể thang Đ/S trong TNMaker khác 0,2/0,4/0,7/1 – kiểm tra cài đặt TNMaker';
+            f.trang.forEach(function (t) { tmSbdO(t, f); });
             TMX.file.forEach(function (x) { if (x !== f && x.xong) x.trang.forEach(function (t) { tmTinh(t, x); }); });
             f.xong = true; pdf.destroy(); veTM();
           });
@@ -10903,6 +10904,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
       lam(0);
     }).catch(function (e) { alert(e.message); });
+  }
+  // TNMaker có khi đọc thiếu SBD ("00169-"): lấy SBD app đọc từ ô tô; cột không rõ thì đoán theo số chung của cả phòng (gắn cờ)
+  function tmSbdO(t, f) {
+    if (t.sbdSua || /^\d{8}$/.test(t.chu.sbd) || !t.sbdO) return;
+    var o = t.sbdO;
+    if (/\?/.test(o) && f) {
+      o = o.split('').map(function (c, i) {
+        if (c !== '?') return c;
+        var dem = {}, n = 0; f.trang.forEach(function (y) { var k = (y.sbdO || '')[i]; if (k && k !== '?') { dem[k] = (dem[k] || 0) + 1; n++; } });
+        var tot = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a]; })[0];
+        return tot && dem[tot] >= 0.8 * n && n >= 5 ? tot.toUpperCase() + '*' : '?';
+      }).join('');
+      if (/\?/.test(o)) return;
+    }
+    if (!/^(\d\*?){8}$/.test(o)) return;
+    var doan = /\*/.test(o); o = o.replace(/\*/g, '');
+    t.sbdGoc = t.chu.sbd; t.chu.sbd = o; t.chu.loi = (t.chu.loi || []).filter(function (x) { return !/SBD/.test(x); });
+    t.sbdTB = 'SBD đọc từ ô tô (TNMaker đọc "' + (t.sbdGoc || '') + '")' + (doan ? ' – có cột mờ, đoán theo cả phòng, GV kiểm tra' : '');
+    if (doan) t.chu.loi.push(t.sbdTB);
   }
   function tmPhong(f) { var m = /TN\s*0*(\d{2,4})/i.exec(f.ten); return m ? 'Phòng ' + m[1] : f.ten.replace(/^Bai[ _]cham[ _]/i, '').slice(0, 28); }
   function xuatTM(files) {

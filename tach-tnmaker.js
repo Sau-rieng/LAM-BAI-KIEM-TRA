@@ -19,7 +19,11 @@
   var P2Y = [191.1, 195.3, 199.4, 203.6];
   var P3X = [[32.4, 38.0, 43.6, 49.2], [58.3, 63.8, 69.4, 75.1], [84.2, 89.8, 95.4, 101.0], [110.2, 116.0, 121.5, 127.2], [136.3, 141.9, 147.5, 153.1], [162.3, 167.8, 173.3, 179.1]];
   var P3Y = [237.2, 241.3, 245.8, 250.2, 254.4, 258.6, 262.9, 267.2, 271.5, 275.9];
+  var SBD_X = [139.3, 143.1, 146.9, 150.7, 154.5, 158.2, 161.9, 165.7], MA_X = [175.1, 178.9, 182.7, 186.4];
+  var SO_Y = [54.8, 60.2, 65.6, 70.9, 76.3, 81.9, 87.4, 92.8, 98.2, 103.6];
   var MAU = {
+    sbd: SBD_X.map(function (x) { return SO_Y.map(function (y) { return [x, y]; }); }),
+    made: MA_X.map(function (x) { return SO_Y.map(function (y) { return [x, y]; }); }),
     neo: NEO_LON.map(function (p) { return { x: p[0], y: p[1], c: 5 }; }).concat(NEO_NHO.map(function (p) { return { x: p[0], y: p[1], c: 2.5 }; })),
     // p1[q-1] = 4 ô A B C D (q = 1..40)
     p1: (function () { var o = []; for (var k = 0; k < 4; k++) for (var r = 0; r < 10; r++) o.push(P1X[k].map(function (x) { return [x, P1Y[r]]; })); return o; })(),
@@ -204,6 +208,16 @@
     for (var k2 = 1; k2 <= 3; k2++) { var co = 0; for (var q2 = 0; q2 < 8; q2++) if (sec[q2][k2] >= 1) co++; if (co >= 6 && co > tot) { tot = co; v = k2; } }
     return { v: v, to: tong ? toi / tong : 0 };
   }
+  function sangLoi(img, g, H, x, y) {
+    var p = apH(H, x, y), px = apH(H, x + 1, y), py = apH(H, x, y + 1), W = img.w, t = 0, n = 0;
+    var rx = Math.abs(px[0] - p[0]) * 0.9, ry = Math.abs(py[1] - p[1]) * 0.9;
+    for (var yy = Math.round(p[1] - ry); yy <= p[1] + ry; yy++) for (var xx = Math.round(p[0] - rx); xx <= p[0] + rx; xx++) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= img.h) continue;
+      var ex = (xx - p[0]) / rx, ey = (yy - p[1]) / ry; if (ex * ex + ey * ey > 1) continue;
+      t += g[yy * W + xx]; n++;
+    }
+    return n ? t / n : 255;
+  }
   // Tinh chỉnh từng khối: dời (mm) sao cho viền các ô tròn in sẵn (bán kính 1,6 mm) trùng tâm nhất
   function doiKhoi(img, g, H, pts) {
     var W = img.w, best = [0, 0], bv = -1e9, N = 16, cs = [], sn = [];
@@ -235,6 +249,17 @@
       kh.forEach(function (o) { kq.p1.push(o.map(f(d))); });
     }
     MAU.p2.forEach(function (c) { var d = doiKhoi(img, g, H, phang(phang(c))); kq.doi.push(d); kq.p2.push(c.map(function (y) { return y.map(f(d)); })); });
+    // SBD, mã đề: đọc chữ số từ ô tô đậm (TNMaker có khi đọc thiếu, vd "00169-")
+    var docSo = function (cot) {
+      var d = doiKhoi(img, g, H, phang(cot));
+      return cot.map(function (c) {
+        // độ sáng trung bình lõi ô (r < 0,9 mm): ô tô đậm tối hơn hẳn các ô còn lại trong cột
+        var v = c.map(function (pt) { return sangLoi(img, g, H, pt[0] + d[0], pt[1] + d[1]); });
+        var xep = v.slice().sort(function (x, y) { return x - y; }), giua = xep[5], i1 = v.indexOf(xep[0]);
+        return giua - xep[0] > 30 && xep[1] - xep[0] > 0.45 * (giua - xep[0]) ? String(i1) : '?';
+      }).join('');
+    };
+    kq.sbd = docSo(MAU.sbd); kq.made = docSo(MAU.made);
     MAU.p3.forEach(function (c) {
       var d = doiKhoi(img, g, H, phang(c.so)), ff = f(d); kq.doi.push(d);
       kq.p3.push({ am: ff(c.am), phay: c.phay.map(ff), so: c.so.map(function (cot) { return cot.map(ff); }) });
