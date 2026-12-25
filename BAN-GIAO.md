@@ -32,6 +32,7 @@ Commit kết thúc bằng 2 dòng ghi công (Co-Authored-By / Claude-Session) th
   - Tài nguyên: lượt xem từng mô phỏng theo lớp, ai đã xem; tab khối ngang.
   - Tin nhắn: mỗi học sinh một cuộc trò chuyện, xem nội dung câu em hỏi, ✨ Gợi ý AI rồi giáo viên sửa và gửi.
   - Cài đặt: đổi MaGV, MaMoKhoa, MaLamLai, MaQuanLy, MaTroChoi, MaMoKhoaTroChoi (bản DEMO chỉ xem).
+  - Kiểm tra → 🧮 Tách điểm Lý/Hóa/Sinh (scrTM, `tach-tnmaker.js`): đọc PDF "Bai cham_TN…" TNMaker đã chấm, chia điểm TN theo phân môn (cột PhanMon kho / ChuDe), sửa từng câu, Excel. Xem `tai-lieu-kenh/K-Cham-KHTN-phan-mon.md`. pdf.js tải từ cdnjs khi dùng.
 - `LAM-BAI.html`: học sinh làm bài (chọn lớp + 2 số cuối SBD + mã giáo viên; QR riêng của đề tự điền).
 - `XEM-LAI.html`: **Tài khoản học sinh** (SBD + mã xem bài) với 3 ô: Xem lại bài (mỗi câu có nút 💡 Giải thích nếu có lời giải và 💬 Hỏi thầy/cô câu này) · Tài nguyên (mô phỏng tải tạm vào khung, không lưu) · Hỏi thầy/cô (số đỏ khi có trả lời).
 - `index.html`, `DUNG-THU.html` (trang cho Ban giám khảo, lớp DEMO), `GIAM-KHAO.html` (hướng dẫn Ban giám khảo: giao diện giống trang Dùng thử, 9 bước gồm Tài nguyên 3D và Hỏi thầy/cô; bản in A4 đen trắng 2 trang).

@@ -2324,7 +2324,7 @@ function gvDeGiay(d) {
     return {madot: c.madot, ten: c.ten, phut: c.phut, thang: c.thang || 'K12', lop: c.lop, tl: tl,
       cau: docDe(c.madot).map(function (q) {
         const k = kt[c.madot + '|' + q.cau] || {};
-        return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, da: q.da, w: q.w, hinh: q.hinh, goc: q.goc, kt: k.kt || '', md: k.md || ''};
+        return {cau: q.cau, loai: q.loai, hoi: q.hoi, pa: q.pa, da: q.da, w: q.w, hinh: q.hinh, goc: q.goc, kt: k.kt || '', md: k.md || '', pm: k.pm || ''};
       })};
   })};
 }
@@ -2746,7 +2746,7 @@ function gvNapDe(d) {
         viec.push({madot: madot, suaND: true, ten: madot, cau: cau.map(function (r) { const o = []; for (let j = 0; j < 11; j++) o.push(r[j] === undefined || r[j] === null ? '' : String(r[j])); return o; }),
           coGoc: cuV.length && tab.getLastColumn() >= 11 || cau.some(function (r) { return String(r[10] || '').trim(); }),
           kt: (Array.isArray(x.kt) ? x.kt : []).filter(function (r) { return Array.isArray(r) && String(r[0] || '').trim() !== ''; })
-            .map(function (r) { return [madot, String(r[0]).trim(), String(r[1] || '').trim(), String(r[2] || '').trim(), String(r[3] || '').trim(), String(r[4] || '').trim()]; }),
+            .map(function (r) { return [madot, String(r[0]).trim(), String(r[1] || '').trim(), String(r[2] || '').trim(), String(r[3] || '').trim(), String(r[4] || '').trim(), chuanPM(r[5])]; }),
           gt: gt, tl: tl, rb: [], tab: tab, dong: null});
         continue;
       }
@@ -2763,13 +2763,14 @@ function gvNapDe(d) {
         lop: String(x.lop || '').trim() ? chuanDsLop(x.lop) : lopMacDinh(Number(khoi)),
         cau: cau.map(function (r) { const o = []; for (let j = 0; j < 11; j++) o.push(r[j] === undefined || r[j] === null ? '' : String(r[j])); return o; }),
         kt: (Array.isArray(x.kt) ? x.kt : []).filter(function (r) { return Array.isArray(r) && String(r[0] || '').trim() !== ''; })
-          .map(function (r) { return [madot, String(r[0]).trim(), String(r[1] || '').trim(), String(r[2] || '').trim(), String(r[3] || '').trim(), String(r[4] || '').trim()]; }),
+          .map(function (r) { return [madot, String(r[0]).trim(), String(r[1] || '').trim(), String(r[2] || '').trim(), String(r[3] || '').trim(), String(r[4] || '').trim(), chuanPM(r[5])]; }),
         gt: gt, tl: tl, rb: rb, tab: tab, dong: dong});
     }
     // 2) Ghi
     let kt = ss.getSheetByName('KIEN THUC');
     if (!kt) { kt = ss.insertSheet('KIEN THUC'); kt.getRange(1, 1, 1, 4).setValues([['MaDot', 'Cau', 'KienThuc', 'MucDo']]).setFontWeight('bold'); }
     if (!String(kt.getRange(1, 5).getValue()).trim()) kt.getRange(1, 5, 1, 2).setValues([['ChuDe', 'NoiDung']]).setFontWeight('bold');
+    if (!String(kt.getRange(1, 7).getValue()).trim()) kt.getRange(1, 7).setValue('PhanMon').setFontWeight('bold');
     viec.forEach(function (v) {
       if (v.chiGT) return;
       const sh = v.tab || ss.insertSheet(v.madot);
@@ -2796,11 +2797,11 @@ function gvNapDe(d) {
     });
     // KIEN THUC: bo dong cu cua cac dot vua nap (tru dot chi them loi giai), them dong moi
     const cacMa = viec.filter(function (v) { return !v.chiGT && !(v.suaND && !v.kt.length); }).map(function (v) { return v.madot; });
-    const ktV = kt.getLastRow() > 1 ? kt.getRange(2, 1, kt.getLastRow() - 1, 6).getValues() : [];
+    const ktV = kt.getLastRow() > 1 ? kt.getRange(2, 1, kt.getLastRow() - 1, 7).getValues() : [];
     const giu = ktV.filter(function (r) { return String(r[0]).trim() !== '' && cacMa.indexOf(String(r[0]).trim()) < 0; });
     const moi = giu.concat.apply(giu, viec.map(function (v) { return v.kt; }));
-    if (ktV.length) kt.getRange(2, 1, ktV.length, 6).clearContent();
-    if (moi.length) kt.getRange(2, 1, moi.length, 6).setNumberFormat('@').setValues(moi);
+    if (ktV.length) kt.getRange(2, 1, ktV.length, 7).clearContent();
+    if (moi.length) kt.getRange(2, 1, moi.length, 7).setNumberFormat('@').setValues(moi);
     // GIAI THICH: thay dong cua moi dot vua nap
     let gtSh = ss.getSheetByName('GIAI THICH');
     if (!gtSh) { gtSh = ss.insertSheet('GIAI THICH'); gtSh.getRange(1, 1, 1, 3).setValues([['MaDot', 'Cau', 'GiaiThich']]).setFontWeight('bold'); gtSh.setFrozenRows(1); }
@@ -3788,13 +3789,22 @@ function docGiaiThich() {
 // Danh gia kien thuc: tab KIEN THUC trong kho de (MaDot | Cau | KienThuc | MucDo)
 // gvKienThuc: ket qua tung em tung cau (0..1; cau dung/sai chia theo so y dung/4) cua 1 dot hoac tat ca dot lop da lam
 // ---------------------------------------------------------------------
+// Phân môn đề KHTN tích hợp: cột PhanMon (LY/HOA/SINH) hoặc suy từ ChuDe "Vật lí – …", "Hóa học – …", "Sinh học – …"
+function chuanPM(x) {
+  const t = khongDau(String(x == null ? '' : x)).replace(/\s+/g, ' ').trim();
+  if (/^(LY|HOA|SINH)$/.test(t)) return t;
+  if (/^VAT L[IY]\b|^LY\b/.test(t)) return 'LY';
+  if (/^HOA\b/.test(t)) return 'HOA';
+  if (/^SINH\b/.test(t)) return 'SINH';
+  return '';
+}
 function docKienThuc() { return nho('kt', function () { return HS_DOC ? cacheLon('kt2', 300, docKienThucGoc) : docKienThucGoc(); }); }
 function docKienThucGoc() {
   const sh = kho().getSheetByName('KIEN THUC'), m = {};
   if (!sh || sh.getLastRow() < 2) return m;
-  sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(4, Math.min(6, sh.getLastColumn()))).getValues().forEach(function (r) {
+  sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(4, Math.min(7, sh.getLastColumn()))).getValues().forEach(function (r) {
     if (String(r[0]).trim() === '') return;
-    m[String(r[0]).trim() + '|' + String(r[1]).trim()] = {kt: String(r[2] || '').trim(), md: String(r[3] || '').trim(), cd: String(r[4] || '').trim(), nd: String(r[5] || '').trim()};
+    m[String(r[0]).trim() + '|' + String(r[1]).trim()] = {kt: String(r[2] || '').trim(), md: String(r[3] || '').trim(), cd: String(r[4] || '').trim(), nd: String(r[5] || '').trim(), pm: chuanPM(r[6]) || chuanPM(r[4])};
   });
   return m;
 }

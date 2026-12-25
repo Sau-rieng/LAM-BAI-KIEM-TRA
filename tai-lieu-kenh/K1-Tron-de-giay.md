@@ -71,6 +71,8 @@ Tab `RUBRIC THEM` (`MaDot | Cau | Buoc | NoiDung | Diem`, xem `K1-Ra-de.md`): h�
 
 Tab `KIEN THUC THEM` (`MaDot | Cau | KienThuc | MucDo | ChuDe | NoiDung`) và `GIAI THICH THEM` (`MaDot | Cau | GiaiThich`): **mỗi mã đề đủ mọi câu**, `Cau` theo số câu của mã đó. Lời giải Phần I viết theo **chữ cái của mã đó** (đã đổi sau khi trộn).
 
+Đề **KHTN tích hợp** (KHTN 6–9): thêm cột **`PhanMon`** (cột M, sau `Nhom`) ở tab mỗi mã đề, giá trị `LY`, `HOA`, `SINH`; cùng câu gốc thì cùng phân môn ở mọi mã (trang nạp kiểm). Kho thiếu cột này thì app suy từ `ChuDe` của `KIEN THUC THEM` (bắt đầu bằng `Vật lí –`, `Hóa học –`, `Sinh học –`). Dùng cho 🧮 Tách điểm Lý/Hóa/Sinh, xem `K-Cham-KHTN-phan-mon.md`.
+
 ## 5. Trang nạp tự kiểm (lỗi thì không cho nạp)
 
 - Mã đề phải là 2xx; mỗi phần không vượt 40 · 8 · 6 câu; thứ tự phần I → II → III.
