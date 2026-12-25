@@ -6365,7 +6365,7 @@ function kbChoHS(ma) {
       kq: xong ? {diem: k.diem, anh: !!k.anh, ip: k.ghi === 'iPad', ct: da.map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: hienDA ? a : '', doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
     o.dai = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'ds' ? 1 : Math.max.apply(null, (l.k === 'chon' ? l.ch : l.dung).concat(['']).map(function (t) { return String(t).length; })); });   // độ dài chỗ trống để HS tự in tờ (không lộ đáp án)
     if (ip) o.k = da.map(function (a) { return kbLoaiO(a).k; });
-    if (o.mo) { o.ch = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'chon' ? l.ch.slice().sort(function (p, q) { return p.localeCompare(q, 'vi'); }) : null; }); }
+    if (ip) { o.ch = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'chon' ? l.ch.slice().sort(function (p, q) { return p.localeCompare(q, 'vi'); }) : null; }); }   // lựa chọn xếp ABC (không lộ đáp án): HS làm iPad + tự in tờ khảo bài
     return o;
   });
 }

@@ -93,3 +93,4 @@ Soạn đúng **`K-Khao-bai-5-phut.md`** (kèm `Mau-dinh-dang-de.md`, `Danh-muc-
 - Trên giấy: chỗ chọn hiện thành `(n)[lựa chọn ; lựa chọn ; …]` để khoanh, ô Đúng/Sai là ô ☐ ghi V/X, ô số là chỗ chấm.
 - Muốn vừa 1 mặt: khoảng 45–50 chỗ trống, mỗi chỗ chọn 4–5 lựa chọn ngắn. Nếu dài quá, cửa sổ in báo ⚠ tên bài bị cắt.
 - Mỗi bài 1 file .txt (dòng đầu `# Hóa 12 – Bài 15: …`); ion viết bằng chỉ số trên Unicode (Cu²⁺), không viết Cu2+ (app sẽ hạ số 2 xuống).
+- Học sinh tự in: tài khoản HS → **🖨 In tư liệu** (thay ô Nhãn vở cũ) có 4 tab: Nhãn vở · Phiếu làm bài kiểm tra · Tập làm bài · Phiếu khảo bài. Tab Phiếu khảo bài liệt kê từng bài (in 1 bài/mặt hoặc chọn 2 bài in 1 tờ 2 mặt); bài mới gửi hiện số đỏ trên ô và trên tab. Cần dán SoTheoDoi.gs mới (25/12/2026) để tờ HS tự in có đủ các lựa chọn.

@@ -171,7 +171,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 #voIn .ptT{width:210mm;height:296mm;overflow:hidden;break-after:page;page-break-after:always}#voIn .ptT:last-child{break-after:auto;page-break-after:auto}#voIn .ptT svg{display:block;width:210mm;height:297mm}#voIn{display:none}@media print{body.inVo>*:not(#voIn){display:none!important}body.inVo{background:#fff!important}body.inVo #voIn{display:block!important}}
 @page vt{size:A4;margin:0}@media print{body.inVo:before,body.inVo:after{display:none!important;content:none!important}}#voIn .vt{page:vt;box-sizing:border-box;width:210mm;height:296mm;padding:14mm 12mm 9mm 35mm;break-after:page;page-break-after:always;font-family:Arial,sans-serif;color:#000;display:flex;flex-direction:column;overflow:hidden;position:relative}#voIn .vt.chan{padding:14mm 35mm 9mm 12mm}#voIn .vtGay{position:absolute;top:20mm;bottom:20mm;border-left:.2mm dashed #999}#voIn .vt:last-child{break-after:auto;page-break-after:auto}#voIn .vtDau{display:flex;gap:4mm;align-items:stretch;border-bottom:.6mm solid #000;padding-bottom:3.5mm}#voIn .vt:not(.chan) .vtDau{flex-direction:row-reverse}#voIn .vtDau img{width:22mm;height:22mm;flex:none;image-rendering:pixelated}#voIn .vtTT{flex:1;display:flex;flex-direction:column;justify-content:space-between;font-size:10.5pt}#voIn .vtTen{font-size:13pt;font-weight:700}#voIn .vtO{display:flex;gap:4mm}#voIn .vtO span{flex:none}#voIn .vtO i{flex:1;border-bottom:.3mm dotted #000;font-style:normal}#voIn .vtSo{flex:none;width:16mm;border:.5mm solid #000;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8pt}#voIn .vtSo b{font-size:18pt;line-height:1}#voIn .vtDong{flex:1;display:flex;flex-direction:column;justify-content:flex-start}#voIn .vtDong div{height:8mm;border-bottom:.25mm solid #888;flex:none}#voIn .vtM{position:absolute;width:0;height:0;border:3mm solid #000}#voIn .vtChan{font-size:7pt;text-align:center;color:#333;padding-top:1.5mm}
 @media print{body:not(.inNhan):not(.inVo)>*{display:none!important}body:not(.inNhan):not(.inVo):after{content:"Trang này không được in.";display:block;font:20px sans-serif;padding:40px}body.inNhan>*:not(#nhanIn){display:none!important}body.inNhan #nhanIn{display:flex!important;flex-wrap:wrap;gap:4mm}#nhanIn img{width:6.5cm;border:1px dashed #999}}
-#nhanIn{display:none}.nhanXem{text-align:center;margin:12px 0}.nhanXem canvas{max-width:100%;border:1px dashed #9aa6b8;border-radius:8px;background:#fff}.nhanNut{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.nhanSo{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;width:70px}
+#nhanIn{display:none}.inTab{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.inTab button{position:relative;font:inherit;font-weight:700;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}.inTab button.on{background:#1b2a4a;color:#fff;border-color:#1b2a4a}.inDem{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;border-radius:10px;background:#d93025;color:#fff;font:800 12px/20px Arial,sans-serif;font-style:normal;padding:0 5px}.inKB{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.inKB input{width:22px;height:22px;flex:none}.inKB div{flex:1;min-width:0}.inKB.moi{border-color:#d93025;background:#fff5f4}.inKBMoi{color:#d93025;font-weight:700}.nhanXem{text-align:center;margin:12px 0}.nhanXem canvas{max-width:100%;border:1px dashed #9aa6b8;border-radius:8px;background:#fff}.nhanNut{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.nhanSo{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;width:70px}
 
 /* ===== Giao dien hoa hoc ===== */
 body{background:#f2f6fc}
@@ -268,7 +268,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       <button id="moTN" class="tnBtn"><span class="ic" aria-hidden="true" data-bt="tn"></span><i class="dem" id="moi_moTN" hidden></i><b>Tài nguyên</b><span id="soTN"></span></button>
       <button id="moPTN" class="luyenBtn"><span class="ic" aria-hidden="true" style="font-size:34px">🧪</span><b>Phòng thí nghiệm ảo</b><span>Thí nghiệm ảo từng chương + phiếu nhiệm vụ chấm tự động</span></button>
       <button id="moBD" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moBD" hidden></i><b>Bảng điểm của em</b><span>Mọi điểm kiểm tra, trò chơi, điểm TX</span></button>
-      <button id="moNhan" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>🏷 Nhãn vở (mã QR)</b><span>Tải về, in và dán lên vở để nộp vở</span></button>
+      <button id="moNhan" class="txBtn" style="position:relative"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moIn" hidden></i><b>🖨 In tư liệu</b><span id="inChu">Nhãn vở, phiếu làm bài kiểm tra, tập làm bài, phiếu khảo bài</span></button>
       <button id="moTX" class="txBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><i class="dem" id="moi_moTX" hidden></i><b>Điểm TX</b><span id="soTX">Điểm thầy/cô cho trên lớp</span></button>
       <button id="moKT" class="ktBtn"><span class="ic" aria-hidden="true" data-bt="kq"></span><b>Kiến thức cần ôn</b><span id="soKT">Em yếu phần nào, câu nào sai</span></button>
       <button id="moLuyen" class="luyenBtn"><span class="ic" aria-hidden="true" data-bt="ong"></span><b>Luyện lại phần yếu</b><span>10 câu đúng phần em còn sai, có lời giải ngay</span></button>
@@ -352,28 +352,41 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </section>
 
 <section id="scrNhan" class="hidden">
-  <div class="card">
+  <div class="card inDau">
     <button class="btn2 nho" id="nhanVe">◀ Quay lại</button>
-    <h1 style="margin-top:10px">🏷 Nhãn vở của em</h1>
+    <h1 style="margin-top:10px">🖨 In tư liệu</h1>
+    <p class="sub">Những thứ em cần tự in. Khi thầy/cô gửi phiếu mới cần in, mục này hiện số đỏ.</p>
+    <div class="inTab" role="tablist"><button type="button" data-t="nhan" class="on">🏷 Nhãn vở</button><button type="button" data-t="pt">📋 Phiếu làm bài kiểm tra</button><button type="button" data-t="vt">📒 Tập làm bài</button><button type="button" data-t="kb">📝 Phiếu khảo bài<i class="inDem" id="inDemKB" hidden></i></button></div>
+  </div>
+  <div class="card" data-tab="nhan">
+    <h1>🏷 Nhãn vở của em</h1>
     <p class="sub">In nhãn này (cỡ nhãn vở), dán lên bìa vở. Khi nộp vở, thầy/cô quét mã QR là ghi nhận em đã nộp vào điểm TX. Mỗi em một mã riêng — không dán nhãn của bạn khác.</p>
     <p class="sub">Khi in: dùng đúng file PNG tải về, <b>không kéo méo</b>, không chụp màn hình hay gửi qua Zalo/Messenger rồi mới in (ảnh bị nén làm mã QR hỏng).</p>
     <div class="nhanXem"><canvas id="nhanCv" width="900" height="360"></canvas></div>
     <div class="nhanNut"><a class="btn" id="nhanTai" download="nhan-vo.png" style="width:auto;display:inline-flex;align-items:center;text-decoration:none;padding:10px 16px">⬇ Tải nhãn (PNG)</a><label class="sub" style="display:flex;align-items:center;gap:6px">Loại nhãn <select id="nhanLoai" class="nhanSo" style="width:auto"><option value="VO">Vở bài tập</option><option value="VL">Vở làm lại bài</option></select></label><label class="sub" style="display:flex;align-items:center;gap:6px">Số nhãn in <input type="number" id="nhanSo" class="nhanSo" min="1" max="12" value="1"></label><button class="btn2" id="nhanInN">🖨 In nhãn</button></div>
     <p class="sub" id="nhanTT"></p>
   </div>
-  <div class="card">
+  <div class="card" data-tab="pt" hidden>
     <h1>📋 Phiếu trả lời trắc nghiệm (2 mặt)</h1>
     <p class="sub">Phiếu riêng của em: <b>mặt trước</b> tô trắc nghiệm, <b>mặt sau</b> làm tự luận. Họ tên, lớp, SBD đã có trong <b>mã QR</b> – em <b>chỉ tô mã đề</b>, không tô SBD. Không viết, không tô lên mã QR và các ô vuông đen.</p>
     <div class="nhanNut"><label class="sub" style="display:flex;align-items:center;gap:6px">Số tờ <input type="number" id="ptSo" class="nhanSo" min="1" max="10" value="1"></label><button class="btn2" id="ptIn">🖨 In phiếu</button></div>
     <p class="sub">Khi in: khổ <b>A4</b>, <b>in 2 mặt – lật theo cạnh dài</b>, tỷ lệ <b>100%</b>, lề <b>Không có / None</b>, tắt <b>Đầu trang và chân trang</b>. Mỗi tờ dùng cho 1 bài kiểm tra.</p>
     <p class="sub" id="ptTT"></p>
   </div>
-  <div class="card">
-    <h1>📒 Vở A4 có mã QR</h1>
+  <div class="card" data-tab="vt" hidden>
+    <h1>📒 Tập làm bài – vở A4 có mã QR</h1>
     <p class="sub">In các tờ A4 này (2 mặt), đóng gáy bên trái thành tập để làm bài. Mỗi trang có mã QR riêng của em + số trang và 4 ô vuông đen ở góc: thầy/cô chụp trang là bài tự gắn vào tài khoản của em, app tự cắt đúng tờ giấy. Không tô, không cắt mất 4 ô góc. Lề gáy rộng 3.5 cm (lề trái mặt trước, lề phải mặt sau) để đóng tập; đường chấm mờ là chỗ bấm ghim/đóng gáy, không đóng lấn qua 4 ô vuông góc.</p>
     <div class="nhanNut"><label class="sub" style="display:flex;align-items:center;gap:6px">Từ trang <input type="number" id="vtTu" class="nhanSo" min="1" max="999" value="1"></label><label class="sub" style="display:flex;align-items:center;gap:6px">đến <input type="number" id="vtDen" class="nhanSo" min="1" max="999" value="40"></label><button class="btn2" id="vtIn">🖨 In vở</button></div>
     <p class="sub">Khi in: chọn khổ <b>A4</b>, <b>in 2 mặt – lật theo cạnh dài</b>, tỷ lệ <b>100%</b> (không “vừa trang”), lề <b>Không có / None</b>, tắt <b>Đầu trang và chân trang</b>. Không viết đè lên mã QR và 4 ô vuông góc. Trên điện thoại: chọn “Lưu PDF” rồi mang file đi in. In thêm thì đánh số tiếp (vd 41 → 80). Không dùng trang của bạn khác.</p>
     <p class="sub" id="vtTT"></p>
+  </div>
+  <div class="card" data-tab="kb" hidden>
+    <h1>📝 Phiếu khảo bài</h1>
+    <p class="sub">Mỗi bài khảo 1 mặt A4 ngang, có sẵn họ tên, SBD của em và mã QR riêng của bài (quét mã là vào thẳng bài trên iPad). Chọn 2 bài để in 2 mặt của 1 tờ.</p>
+    <div id="inKBDs"></div>
+    <div class="nhanNut"><button class="btn2" id="inKBChon" disabled>🖨 In các bài đã chọn</button></div>
+    <p class="sub">Khi in: khổ <b>A4 ngang</b>, tỉ lệ <b>100%</b>, lề <b>Không có / None</b>, tắt <b>Đầu trang và chân trang</b>; in 2 bài thì chọn <b>in 2 mặt – lật theo cạnh ngắn</b>. Trên điện thoại: chọn “Lưu PDF” rồi mang file đi in.</p>
+    <p class="sub" id="inKBTT"></p>
   </div>
 </section>
 <section id="scrBD" class="hidden">
@@ -1447,7 +1460,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       moTX: (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; }).map(function (c) { return l(c) + '|' + c.ngay + '|' + c.ghichu + '|' + c.diem; })
         .concat((duLieu.vo || []).map(function (c) { return l(c) + '|v|' + c.ngay + '|' + c.tab + '|' + c.tt; })),
       moTN: dsTN().map(function (t) { return t.ma; }),
-      moKB: (duLieu.kb || []).map(function (x) { return l(x) + '|' + x.id + '|' + (x.kq && !x.kq.cho ? 'd' + x.kq.diem : 'g'); })   // bài khảo mới gửi + có điểm khảo bài
+      moKB: (duLieu.kb || []).map(function (x) { return l(x) + '|' + x.id + '|' + (x.kq && !x.kq.cho ? 'd' + x.kq.diem : 'g'); }),   // bài khảo mới gửi + có điểm khảo bài
+      moIn: (duLieu.kb || []).filter(function (x) { return !x.kq; }).map(function (x) { return l(x) + '|in|' + x.id; })   // 🖨 In tư liệu: phiếu khảo bài mới cần in
     };
   }
   function moiKey() { return 'hs_xem_' + duLieu.mahs; }
@@ -1462,7 +1476,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (window.__XEMHS) return;
     var k = khoaMoi(), d = docDaXem();
     if (!d) { try { localStorage.setItem(moiKey(), JSON.stringify(k)); } catch (e) {} d = k; }   // lần đầu trên máy này: không báo dồn
-    var ten = { moBai: 'bài mở xem lại', moBD: 'điểm kiểm tra mới', moTX: 'điểm TX / nộp vở mới', moTN: 'tài nguyên mới', moKB: 'khảo bài mới (đoạn cần học / có điểm)' }, ds = [];
+    var ten = { moBai: 'bài mở xem lại', moBD: 'điểm kiểm tra mới', moTX: 'điểm TX / nộp vở mới', moTN: 'tài nguyên mới', moKB: 'khảo bài mới (đoạn cần học / có điểm)', moIn: 'phiếu khảo bài mới cần in' }, ds = [];
     Object.keys(k).forEach(function (m) {
       var cu = {}; (d[m] || []).forEach(function (x) { cu[x] = 1; });
       var n = k[m].filter(function (x) { return !cu[x]; }).length, el = $('moi_' + m);
@@ -1477,7 +1491,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     baoDiemMoi(k.moBD, d.moBD || []);
     var o = $('tbMoi'); o.hidden = !ds.length;
     o.innerHTML = ds.length ? '🔔 <b>Có thông tin mới:</b> ' + ds.join(' · ') : '';
-    [].forEach.call(o.querySelectorAll('a[data-m]'), function (a) { a.onclick = function (e) { e.preventDefault(); var b = $(a.getAttribute('data-m')); if (b && !b.hidden) b.click(); }; });
+    [].forEach.call(o.querySelectorAll('a[data-m]'), function (a) { a.onclick = function (e) { e.preventDefault(); var mm = a.getAttribute('data-m'), b = $(mm === 'moIn' ? 'moNhan' : mm); if (b && !b.hidden) { b.click(); if (mm === 'moIn') inTab('kb'); } }; });
   }
   // 🆕 Bảng nổi: em có điểm bài mới (chưa mở Bảng điểm trên máy này) → liệt kê bài + điểm, bấm Xem mở Bảng điểm
   function baoDiemMoi(moi, cu) {
@@ -1584,7 +1598,54 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var url = cv.toDataURL('image/png'); $('nhanTai').href = url; $('nhanTai').download = (loai === 'VL' ? 'nhan-vo-lam-lai-' : 'nhan-vo-') + duLieu.mahs + '.png';
     return url;
   }
-  $('moNhan').onclick = function () { man('scrNhan'); veNhan(); };
+  $('moNhan').onclick = function () { man('scrNhan'); veNhan(); inTab(INTAB || (inMoiKB().length ? 'kb' : 'nhan')); };
+  // ---------- 🖨 In tư liệu: mỗi loại 1 tab; tab Phiếu khảo bài liệt kê từng bài, báo bài mới cần in ----------
+  var INTAB = '';
+  function inMoiKB() {   // id các bài khảo chưa in/chưa xem ở tab này (so với lần trước trên máy này)
+    if (!duLieu) return []; var d = docDaXem() || {}, cu = {}; (d.moIn || []).forEach(function (x) { cu[x] = 1; });
+    return (duLieu.kb || []).filter(function (x) { return !x.kq && !cu[(x._l ? x._l.ten : '') + '|in|' + x.id]; }).map(function (x) { return x.id; });
+  }
+  function inTab(t) {
+    INTAB = t;
+    [].forEach.call(document.querySelectorAll('.inTab button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    [].forEach.call(document.querySelectorAll('#scrNhan [data-tab]'), function (c) { c.hidden = c.getAttribute('data-tab') !== t; });
+    if (t === 'kb') { var moi = inMoiKB(); veInKB(moi); daXemMuc('moIn'); }
+    var n = t === 'kb' ? 0 : inMoiKB().length; $('inDemKB').hidden = !n; $('inDemKB').textContent = n;
+  }
+  [].forEach.call(document.querySelectorAll('.inTab button'), function (b) { b.onclick = function () { inTab(b.getAttribute('data-t')); }; });
+  function veInKB(moi) {
+    var e = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var ds = (duLieu.kb || []).slice().sort(function (a, b) { return String(a.gui) < String(b.gui) ? 1 : -1; });
+    $('inKBDs').innerHTML = ds.length ? ds.map(function (x) {
+      var m = moi.indexOf(x.id) >= 0;
+      return '<label class="inKB' + (m ? ' moi' : '') + '"><input type="checkbox" value="' + e(x.id) + '"><div><b>' + e(x.ten) + '</b><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống' +
+        (x.kq ? (x.kq.cho ? ' · đã nộp tờ, chờ chấm' : ' · đã có điểm ' + e(String(x.kq.diem).replace(',', '.'))) : '') + (m ? ' · <span class="inKBMoi">mới</span>' : '') + '</div></div><button type="button" class="btn2 nho inKB1" data-id="' + e(x.id) + '">🖨 In</button></label>';
+    }).join('') : '<p class="sub">Chưa có phiếu khảo bài nào. Khi thầy/cô gửi bài khảo, phiếu sẽ hiện ở đây.</p>';
+    var chon = function () { return [].map.call($('inKBDs').querySelectorAll('input:checked'), function (c) { return c.value; }); };
+    var dem = function () { var n = chon().length; $('inKBChon').disabled = !n; $('inKBChon').textContent = '🖨 In ' + (n ? n + ' bài đã chọn' + (n === 2 ? ' (1 tờ 2 mặt)' : '') : 'các bài đã chọn'); };
+    [].forEach.call($('inKBDs').querySelectorAll('input'), function (c) { c.onchange = dem; });
+    [].forEach.call($('inKBDs').querySelectorAll('.inKB1'), function (b) { b.onclick = function (ev) { ev.preventDefault(); inKBHS([b.getAttribute('data-id')], $('inKBTT')); }; });
+    $('inKBChon').onclick = function () { var c = chon(); inKBHS(ds.filter(function (x) { return c.indexOf(x.id) >= 0; }).reverse().map(function (x) { return x.id; }), $('inKBTT')); };   // bài gửi trước in mặt 1
+    dem();
+  }
+  // In tờ khảo bài ngang 2 cột của em: mỗi bài 1 mặt, họ tên + SBD in sẵn, QR riêng từng bài (không lộ đáp án)
+  function inKBHS(ids, tt) {
+    if (!window.QRCode || !window.KB || !KB.trangNgang) { tt.textContent = !window.QRCode ? 'Đang tải bộ tạo mã QR… bấm lại sau giây lát.' : 'Trang chưa cập nhật – tải lại trang (Ctrl+F5) rồi thử lại.'; return; }
+    var goc = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    var h = ids.map(function (id, i) {
+      var x = (duLieu.kb || []).filter(function (k) { return k.id === id; })[0]; if (!x) return '';
+      // đáp án giả chỉ để vẽ ô: chỗ chọn = các lựa chọn (đã xếp ABC), Đúng/Sai = ô ☐, số = chỗ chấm, chỗ viết = độ dài
+      var daIn = (x.dai || []).map(function (n, j) { var k = (x.k || [])[j], ch = (x.ch || [])[j]; return k === 'chon' && ch && ch.length > 1 ? ch.join(' ~ ') : k === 'ds' ? 'ĐS: Đ' : k === 'so' ? '#0' : new Array((n || 6) + 1).join('x'); });
+      var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(goc, x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
+      var c = tam.querySelector('canvas');
+      return KB.trangNgang({ ten: x.ten, doan: x.doan, da: daIn }, { hoten: duLieu.hoten, mahs: duLieu.mahs }, (x._l || lopChon || {}).ten || '', c ? c.toDataURL('image/png') : '', { mat: ids.length > 1 ? i + 1 : 0 });
+    }).join('');
+    if (!h) { tt.textContent = 'Không thấy bài đã chọn.'; return; }
+    $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + ids.length + ' mặt A4 ngang…';
+    var pg = document.createElement('style'); pg.textContent = KB.cssNgang.replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}'; document.head.appendChild(pg);
+    document.body.classList.add('inVo');
+    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); tt.textContent = ''; }, 1500); }, 300);
+  }
   $('nhanLoai').onchange = function () { veNhan(); };
   // Phiếu trả lời 2 mặt riêng của em (QR PT/PS + SBD): in cùng cơ chế với vở (#voIn)
   $('ptIn').onclick = function () {
@@ -1669,6 +1730,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }).join('') || '<p class="sub">Chưa có bài khảo nào.</p>';
     [].forEach.call($('kbNoi').querySelectorAll('.kbInTo'), function (b) { b.onclick = function () {
       var x = ds[+b.getAttribute('data-i')];
+      if (window.KB && KB.trangNgang) return inKBHS([x.id], document.createElement('span'));
       if (!window.QRCode) { b.textContent = 'Đang tải bộ tạo mã QR… bấm lại'; return; }
       var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas'), daIn = (x.dai || []).map(function (n) { return new Array((n || 6) + 1).join('x'); });
