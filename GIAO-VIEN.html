@@ -190,6 +190,7 @@ button.ptDeBtn{display:block;width:100%;margin:8px 0;padding:12px;border:2px sol
 @media (max-width:480px){.pd{grid-template-columns:repeat(3,1fr)}}
 .khoi button{font-size:17px;padding:10px 18px}
 .khoi button small{font-weight:500;color:inherit;opacity:.7;margin-left:4px}
+.loaiTab.mucTab{flex-wrap:wrap;overflow:visible}.mucTab button{font-weight:700}.mayTab{margin-top:-4px}.mayTab button{font-size:14px;padding:6px 12px}.mayTab button:disabled{opacity:.45}
 .loaiTab{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 10px;padding-bottom:4px}.loaiTab button{font-size:15px;padding:8px 14px;white-space:nowrap;flex:none}
 .nhom{font-size:15px;font-weight:800;color:var(--muted);margin:16px 4px 6px;text-transform:uppercase;letter-spacing:.3px}
 .xdBox{margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
@@ -908,7 +909,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </section>
 
 <section id="scrDot" class="hidden">
-  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnKB">📝 Khảo bài</button><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="btn2" id="btnTM">🧮 Tách điểm Lý/Hóa/Sinh</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
+  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="btn2" id="btnTM">🧮 Tách điểm Lý/Hóa/Sinh</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
   <div class="loc khoi" id="locDot"></div>
   <button class="suaDe" id="btnRaHinh">🔎 Rà hình tất cả đề chưa thi</button><div id="raHinhKQ"></div>
   <div id="dsDot"></div>
@@ -2669,34 +2670,53 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       dangMo.forEach(function (d) { box.appendChild(theDot(d, false)); });
     }
     var ds = DOT.filter(function (d) { return khoiCua(d) === khoiChon && d.tt === 'DONG' && !d.giay; });
-    // Hàng tab loại bài trong khối: Đề giấy · Khảo bài nhanh · Khảo bài · Kiểm tra (chỉ hiện loại có đề)
+    // 3 mục trong khối: 🖨 Kiểm tra giấy · 💻 Kiểm tra trên máy (45′ / 15′ / 7′) · 📝 Khảo bài (điền khuyết)
     var giayK = DOT.filter(function (d) { return khoiCua(d) === khoiChon && d.giay; });
     var nCa = {}; giayK.forEach(function (d) { nCa[d.ca || d.madot] = 1; });
-    var LOAI = [{ k: 'giay', ten: '🖨 Đề giấy', n: Object.keys(nCa).length },
-      { k: 'nhanh', ten: 'Khảo bài nhanh · 7′', loc: function (d) { return d.phut <= 10; } },
-      { k: 'kb', ten: 'Khảo bài · 15′', loc: function (d) { return d.phut > 10 && d.phut <= 20; } },
-      { k: 'kt', ten: 'Kiểm tra · 45′', loc: function (d) { return d.phut > 20; } }];
-    LOAI.forEach(function (g) { if (g.loc) g.n = ds.filter(g.loc).length; });
-    var coLoai = LOAI.filter(function (g) { return g.n; });
-    var loaiChon = null; try { loaiChon = JSON.parse(localStorage.getItem('gv_loai') || '{}')[khoiChon]; } catch (e) {}
-    if (!coLoai.some(function (g) { return g.k === loaiChon; })) loaiChon = coLoai.length ? coLoai[0].k : null;
-    if (coLoai.length) {
-      var hang = document.createElement('div'); hang.className = 'loc khoi loaiTab';
-      coLoai.forEach(function (g) {
-        var b = document.createElement('button'); b.className = g.k === loaiChon ? 'on' : ''; b.setAttribute('data-loai', g.k);
-        b.innerHTML = g.ten + '<small>' + g.n + '</small>';
-        b.onclick = function () { var m = {}; try { m = JSON.parse(localStorage.getItem('gv_loai') || '{}'); } catch (e) {} m[khoiChon] = g.k; try { localStorage.setItem('gv_loai', JSON.stringify(m)); } catch (e) {} veDot(); };
-        hang.appendChild(b);
-      });
-      box.appendChild(hang);
+    var MAY = [{ k: 'kt', ten: '45 phút', loc: function (d) { return d.phut > 20; } },
+      { k: 'kb', ten: '15 phút', loc: function (d) { return d.phut > 10 && d.phut <= 20; } },
+      { k: 'nhanh', ten: '7 phút', loc: function (d) { return d.phut <= 10; } }];
+    MAY.forEach(function (g) { g.n = ds.filter(g.loc).length; });
+    var kbK = KBX.ds ? KBX.ds.filter(function (x) { return !x.an && (x.lop || []).some(function (l) { return khoiLop(l) === khoiChon; }); }) : null;
+    var MUC = [{ k: 'giay', ten: '🖨 Kiểm tra giấy', n: Object.keys(nCa).length },
+      { k: 'may', ten: '💻 Kiểm tra trên máy', n: ds.length },
+      { k: 'dk', ten: '📝 Khảo bài', n: kbK ? kbK.length : '' }];
+    var mucChon = null, mayChon = null;
+    try { var luu = JSON.parse(localStorage.getItem('gv_loai') || '{}'); mucChon = luu[khoiChon]; mayChon = luu[khoiChon + '|may']; } catch (e) {}
+    if (mucChon === 'nhanh' || mucChon === 'kb' || mucChon === 'kt') { mayChon = mucChon; mucChon = 'may'; }   // lựa chọn cũ
+    if (!MUC.some(function (g) { return g.k === mucChon; })) mucChon = MUC.filter(function (g) { return g.n; })[0] ? MUC.filter(function (g) { return g.n; })[0].k : 'giay';
+    var luuChon = function (k, v) { var m = {}; try { m = JSON.parse(localStorage.getItem('gv_loai') || '{}'); } catch (e) {} m[k] = v; try { localStorage.setItem('gv_loai', JSON.stringify(m)); } catch (e) {} veDot(); };
+    var hang = document.createElement('div'); hang.className = 'loc khoi loaiTab mucTab';
+    MUC.forEach(function (g) {
+      var b = document.createElement('button'); b.className = g.k === mucChon ? 'on' : ''; b.setAttribute('data-loai', g.k);
+      b.innerHTML = g.ten + (g.n !== '' ? '<small>' + g.n + '</small>' : '');
+      b.onclick = function () { luuChon(khoiChon, g.k); };
+      hang.appendChild(b);
+    });
+    box.appendChild(hang);
+    if (mucChon === 'giay') { if (giayK.length) veNhomGiay(box, giayK); else box.insertAdjacentHTML('beforeend', '<div class="card sub">Khối này chưa có đề giấy. Nạp ở 📥 Nạp đề mới (Kieu = GIAY).</div>'); }
+    if (mucChon === 'dk') veMucKB(box, kbK);
+    if (mucChon === 'may') {
+      var coMay = MAY.filter(function (g) { return g.n; });
+      if (!coMay.some(function (g) { return g.k === mayChon; })) mayChon = coMay.length ? coMay[0].k : null;
+      if (!coMay.length) box.insertAdjacentHTML('beforeend', '<div class="card sub">Khối này chưa có đề làm trên máy.</div>');
+      else {
+        var h2 = document.createElement('div'); h2.className = 'loc khoi loaiTab mayTab';
+        MAY.forEach(function (g) {
+          var b = document.createElement('button'); b.className = g.k === mayChon ? 'on' : ''; b.setAttribute('data-may', g.k); b.disabled = !g.n;
+          b.innerHTML = '⏱ ' + g.ten + '<small>' + g.n + '</small>';
+          b.onclick = function () { luuChon(khoiChon + '|may', g.k); };
+          h2.appendChild(b);
+        });
+        box.appendChild(h2);
+      }
     }
-    if (loaiChon === 'giay') veNhomGiay(box, giayK);
-    LOAI.filter(function (g) { return g.loc && g.k === loaiChon; }).forEach(function (g) {
+    MAY.filter(function (g) { return mucChon === 'may' && g.k === mayChon; }).forEach(function (g) {
       var dd = ds.filter(g.loc); if (!dd.length) return;
       // Chia 2 muc: Da thi / Chua thi; bam muc nao hien danh sach muc do
       var daThi = function (d) { var x = DATHI && DATHI[d.madot]; return !!(x && Object.keys(x).length); };
       [{ k: 'da', ten: '✓ Đã thi', loc: daThi }, { k: 'chua', ten: '○ Chưa thi', loc: function (d) { return !daThi(d); } }].forEach(function (m) {
-        var ds2 = dd.filter(m.loc), key = khoiChon + '|' + g.ten + '|' + m.k;
+        var ds2 = dd.filter(m.loc), key = khoiChon + '|' + g.k + '|' + m.k;
         var mo = MO_MUC[key] || ds2.some(function (d) { return d.madot === moRong; });
         var nut = document.createElement('button'); nut.className = 'mucThi' + (mo ? ' mo' : '') + (m.k === 'da' ? ' da' : '');
         nut.innerHTML = '<span>' + m.ten + '</span><b>' + ds2.length + ' đề</b><i>' + (mo ? '▾' : '▸') + '</i>';
@@ -2709,6 +2729,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         box.appendChild(khung);
       });
     });
+    return;
     if (!dangMo.length && !ds.length && !DOT.some(function (d) { return khoiCua(d) === khoiChon && d.giay; })) box.innerHTML += '<div class="card sub">Khối này chưa có đề.</div>';
   }
 
@@ -5515,6 +5536,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function kbLop0() { return DS[0]; }
   // QR tờ khảo bài = đường dẫn vào thẳng bài đó trong tài khoản em (GV chụp tờ vẫn đọc được mã)
   function kbQRText(id, sbd) { return KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), id, sbd) + (window.LAM_DEMO ? '&demo' : ''); }
+  function khoiLop(t) { var m = /^(\d+)/.exec(String(t || '')); return m ? m[1] : 'khac'; }
+  // Mục 📝 Khảo bài (điền khuyết) ngay trong danh sách đề của khối
+  function veMucKB(box, kbK) {
+    var o = document.createElement('div'); box.appendChild(o);
+    if (!kbK) {
+      o.innerHTML = '<div class="card sub">Đang tải khảo bài…</div>';
+      if (!veMucKB.dang) { veMucKB.dang = 1; goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'ds' }).then(function (r) { veMucKB.dang = 0; if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ ' + kbLop0().ten + ' chưa dán SoTheoDoi.gs mới (có Khảo bài).' : r.msg); KBX.ds = r.ds; if (!$('scrDot').classList.contains('hidden')) veDot(); }).catch(function (e) { veMucKB.dang = 0; o.innerHTML = '<div class="card"><p class="loi">' + esc(e.message) + '</p></div>'; }); }
+      return;
+    }
+    var h = '<div class="kbHang" style="margin:4px 0 8px"><span class="sub" style="flex:1">Bài điền khuyết: gửi cho lớp → em in tờ có QR (hoặc làm trên iPad) → chụp tờ → chấm → Điểm TX.</span><button class="btn nho" id="mkbMoi">➕ Khảo bài mới</button></div>';
+    if (!kbK.length) h += '<div class="card sub">Khối này chưa có bài khảo nào.</div>';
+    kbK.slice().reverse().forEach(function (x) {
+      var gui = Object.keys(x.gui || {});
+      h += '<div class="card kbThe" data-id="' + esc(x.id) + '"><div class="kbHang"><div style="flex:1"><b>' + esc(x.ten) + '</b><div class="sub">' + (x.nd.da || []).length + ' chỗ trống · ' + esc((x.lop || []).join(', ')) +
+        (gui.length ? ' · đã gửi: ' + gui.map(function (l) { return esc(l) + ' (' + ngay(x.gui[l]) + ')'; }).join(', ') : ' · <span style="color:#b26a00">chưa gửi</span>') + '</div></div><button class="btn2 nho kbMo">Mở ▸</button></div></div>';
+    });
+    o.innerHTML = h;
+    o.querySelector('#mkbMoi').onclick = function () { man('scrKB'); KBX.mo = null; veKBSoan(null); };
+    [].forEach.call(o.querySelectorAll('.kbThe'), function (c) { c.querySelector('.kbMo').onclick = function () { man('scrKB'); KBX.mo = c.getAttribute('data-id'); KBX.lop = null; veKBMot(); }; });
+  }
   function moKB() { man('scrKB'); KBX.mo = null; taiKB(); }
   function taiKB() {
     var o = $('kbBox'); o.innerHTML = '<div class="card sub">Đang tải danh sách khảo bài…</div>';
@@ -10965,7 +11006,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     });
     taiVe(taoXlsx(sheets), 'DIEM-PHAN-MON-' + tenFile(TMX.ca.replace(/-2\d\d$/, '')) + '-' + (files.length > 1 ? 'cac-phong' : tenFile(tmPhong(files[0]).replace(/^Phòng /, 'Phong-'))) + '.xlsx');
   }
-  $('btnKB').onclick = moKB; $('btnBoIn').onclick = moBoIn;
+  $('btnBoIn').onclick = moBoIn;
   $('btnTM').onclick = function () { moTM(); }; $('tmVeDot').onclick = function () { man('scrDot'); };
   $('kbVeDot').onclick = $('biVeDot').onclick = function () { man('scrDot'); };
   $('xbLuyen').onclick = function () {
