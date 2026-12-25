@@ -1644,7 +1644,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + ids.length + ' mặt A4 ngang…';
     var pg = document.createElement('style'); pg.textContent = KB.cssNgang.replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}'; document.head.appendChild(pg);
     document.body.classList.add('inVo');
-    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); tt.textContent = ''; }, 1500); }, 300);
+    moIn('inVo', function () { $('voIn').innerHTML = ''; pg.remove(); }, tt);
   }
   $('nhanLoai').onchange = function () { veNhan(); };
   // Phiếu trả lời 2 mặt riêng của em (QR PT/PS + SBD): in cùng cơ chế với vở (#voIn)
@@ -1659,7 +1659,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('voIn').innerHTML = h; $('ptTT').textContent = 'Đang mở hộp thoại in ' + n + ' tờ (' + 2 * n + ' trang)…';
     var pg = document.createElement('style'); pg.textContent = '@page{size:A4;margin:0}'; document.head.appendChild(pg);
     document.body.classList.add('inVo');
-    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); }, 1500); }, 300);
+    moIn('inVo', function () { $('voIn').innerHTML = ''; pg.remove(); }, $('ptTT'));
   };
   // Quên mật khẩu: mã 6 số gửi về email → đặt mật khẩu mới
   function qmMa() { var s2 = $('sbd').value.trim(); if (!lopChon) return { loi: 'Em chọn lớp trước.' }; if (!/^\d{2}$/.test(s2) && !/^\d{8}$/.test(s2)) return { loi: 'Gõ 2 số cuối SBD (hoặc đủ 8 số) ở ô Số báo danh.' }; return { ma: s2.length === 8 ? s2 : lopChon.tiento + s2 }; }
@@ -1738,7 +1738,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       $('voIn').innerHTML = h;
       var pg = document.createElement('style'); pg.textContent = KB.cssIn + '#voIn .kbTrang{min-height:0;height:296mm;overflow:hidden}'; document.head.appendChild(pg);
       document.body.classList.add('inVo');
-      setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); $('voIn').innerHTML = ''; pg.remove(); }, 1500); }, 300);
+      moIn('inVo', function () { $('voIn').innerHTML = ''; pg.remove(); }, b.parentNode.querySelector('.sub') || null);
     }; });
     [].forEach.call($('kbNoi').querySelectorAll('.kbLam'), function (b) { b.onclick = function () { lamKB(ds[+b.getAttribute('data-i')], $('kbLam' + b.getAttribute('data-i')), b); }; });
     [].forEach.call($('kbNoi').querySelectorAll('.kbXemAnh'), function (b) { b.onclick = function () {
@@ -1856,15 +1856,37 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     // lề trang = 0 khi in vở → trình duyệt không in thêm địa chỉ web, ngày giờ, số trang; lề thật do khung trang (1–1.5 cm, gáy 3.5 cm)
     var pg = document.createElement('style'); pg.id = 'vtPage'; pg.textContent = '@page{size:A4;margin:0}'; document.head.appendChild(pg);
     document.body.classList.add('inVo');
-    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inVo'); o.innerHTML = ''; pg.remove(); }, 1500); }, 300);
+    moIn('inVo', function () { o.innerHTML = ''; pg.remove(); }, $('vtTT'));
   };
   $('nhanInN').onclick = function () {
     var url = veNhan(); if (!url) return;
     var n = Math.max(1, Math.min(12, Number($('nhanSo').value) || 1)), o = $('nhanIn'); o.innerHTML = '';
     for (var i = 0; i < n; i++) { var im = document.createElement('img'); im.src = url; im.alt = 'Nhãn vở'; o.appendChild(im); }
     document.body.classList.add('inNhan');
-    setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('inNhan'); }, 800); }, 150);
+    moIn('inNhan', null, $('nhanTT'));
   };
+  // Mở hộp thoại in an toàn cho điện thoại: dọn trang khi in xong (afterprint), không dọn sau 1,5 giây
+  // (iPhone/Android: window.print() trả về ngay → dọn sớm thì in ra trang trống); có nút in lại; báo khi mở trong Zalo/Facebook
+  function moIn(cls, donDep, tt) {
+    if (moIn.truoc) moIn.truoc();
+    var xong = false, ketThuc = function () {
+      if (xong) return; xong = true; moIn.truoc = null; window.removeEventListener('afterprint', ketThuc);
+      document.body.classList.remove(cls); if (donDep) donDep(); if (tt) tt.innerHTML = '';
+    };
+    moIn.truoc = ketThuc;
+    var trongApp = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|MicroMessenger|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+    window.addEventListener('afterprint', ketThuc);
+    setTimeout(function () {
+      if (!trongApp) { try { window.print(); } catch (e) {} }
+      if (xong || !tt) return;
+      tt.innerHTML = (trongApp ? '<b style="color:#c0392b">⚠ Em đang mở trang trong Zalo/Facebook/Messenger – ứng dụng này không in được.</b> Bấm nút ⋯ (góc trên) → <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome), đăng nhập rồi bấm in lại. <button class="btn2 nho" data-inchep>📋 Chép đường dẫn</button> ' :
+        'Chưa thấy hộp thoại in? ') + '<button class="btn2 nho" data-inlai>🖨 Bấm để in</button> <button class="btn2 nho" data-indong>Xong</button>';
+      var b1 = tt.querySelector('[data-inlai]'), b2 = tt.querySelector('[data-indong]'), b3 = tt.querySelector('[data-inchep]');
+      if (b1) b1.onclick = function () { try { window.print(); } catch (e) { alert('Trình duyệt này không in được. Mở trang bằng Safari hoặc Chrome rồi in lại.'); } };
+      if (b2) b2.onclick = ketThuc;
+      if (b3) b3.onclick = function () { var u = location.href.split('#')[0]; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b3.textContent = '✓ Đã chép – dán vào Safari/Chrome'; }).catch(function () { prompt('Chép đường dẫn này, dán vào Safari/Chrome:', u); }); };
+    }, 400);
+  }
   // ---------- Bang diem cua em: moi diem kiem tra (ke ca de chua mo xem lai), tro choi (cao nhat moi buoi), diem TX ----------
   $('bdVe').onclick = function () { man('scrHome'); };
   $('moBD').onclick = function () {
