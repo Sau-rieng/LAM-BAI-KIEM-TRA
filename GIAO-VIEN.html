@@ -860,7 +860,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .kbHang button,.kbNut button,.kbNut label.btn2,#kbBox label.btn2,#biBox .btn{width:auto;margin:0;padding:8px 12px;font-size:14px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;font-weight:600}.kbNut label.btn2,#kbBox label.btn2{background:#fff;cursor:pointer}.kbNut .btn,.kbHang .btn,#biBox .btn{background:var(--pri);color:#fff;border:2px solid var(--pri)}
 #kbBox label.kbChk,#biBox label.kbChk,#biBox label.biL{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}#kbBox input[type=checkbox],#biBox input[type=checkbox],.kbCM input[type=checkbox]{width:20px;height:20px;padding:0}#biBox input[type=number],#biBox select{width:70px;font-size:15px;padding:4px 6px;border-radius:8px}#biBox select{width:auto;max-width:100%}
 .kbCM input.kbDoc,#kbDiem{font-size:15px;padding:4px 6px;border-radius:8px}#kbSrc{font-size:15px;border:2px solid var(--line);border-radius:12px;padding:10px}.kbTabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.kbTabs button{border:1px solid #c9d8f5;background:#f2f6ff;border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}.kbTabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.kbIPad{border:2px solid #2f6fdf;background:#f3f7ff;border-radius:12px;padding:8px 12px;margin:8px 0}.kbNut{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.kbNut label.btn2{cursor:pointer}.kbDaGui{background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:6px 10px;font-weight:700}.kbBang td,.kbBang th{padding:6px 8px;text-align:left}.kbTTc{color:#8a6d00}.kbTTa{color:#1a56c4;font-weight:700}.kbTTx{color:#1b5e20;font-weight:700}
+.kbIPad{border:2px solid #2f6fdf;background:#f3f7ff;border-radius:12px;padding:8px 12px;margin:8px 0}.kbNut{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.kbNut label.btn2{cursor:pointer}.kbNgangO{display:inline-flex;gap:4px;align-items:center}.kbNgangO select{font:inherit;font-size:14px;max-width:240px;padding:4px;border-radius:8px;border:1px solid #c5cfdf}.kbDaGui{background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:6px 10px;font-weight:700}.kbBang td,.kbBang th{padding:6px 8px;text-align:left}.kbTTc{color:#8a6d00}.kbTTa{color:#1a56c4;font-weight:700}.kbTTx{color:#1b5e20;font-weight:700}
 .kbQuet{border:1px solid #e3e8f2;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px}.kbQuet .tot{color:#1b5e20}.kbQuet .xau{color:#b3261e}.kbLops,.biHS{display:flex;flex-wrap:wrap;gap:6px 14px}.kbChk{cursor:pointer}.kbXem{border:1px dashed #c9d8f5;border-radius:10px;padding:10px}.kbCot2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.kbCot2{grid-template-columns:1fr}}
 .kbCM{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9500;display:flex;align-items:center;justify-content:center;padding:10px}.kbCMH{background:#fff;border-radius:16px;width:100%;max-width:1200px;max-height:94vh;overflow:auto;padding:12px 14px}.kbCMT{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:8px}@media(max-width:800px){.kbCMT{grid-template-columns:1fr}}.kbAnh img{width:100%;border:1px solid #ddd;border-radius:8px}
 .kbCT{border-collapse:collapse;width:100%}.kbCT td,.kbCT th{border:1px solid #e3e8f2;padding:4px 6px}.kbCT tr.d td{background:#f1faf2}.kbCT tr.s td{background:#fff5f5}.kbDoc{width:100%;font:inherit;border:1px solid #ccd;border-radius:6px;padding:3px 5px}.kbCT input[type=checkbox]{width:20px;height:20px}
@@ -5513,6 +5513,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function choQR() { return window.QRCode ? Promise.resolve() : new Promise(function (ok, loi) { var n = 0, t = setInterval(function () { if (window.QRCode) { clearInterval(t); ok(); } else if (++n > 40) { clearInterval(t); loi(new Error('chưa tải được bộ tạo mã QR – kiểm tra mạng rồi thử lại')); } }, 250); }); }
   function kbLop0() { return DS[0]; }
+  // QR tờ khảo bài = đường dẫn vào thẳng bài đó trong tài khoản em (GV chụp tờ vẫn đọc được mã)
+  function kbQRText(id, sbd) { return KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), id, sbd) + (window.LAM_DEMO ? '&demo' : ''); }
   function moKB() { man('scrKB'); KBX.mo = null; taiKB(); }
   function taiKB() {
     var o = $('kbBox'); o.innerHTML = '<div class="card sub">Đang tải danh sách khảo bài…</div>';
@@ -5600,6 +5602,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<div class="kbNut">' +
       (gui ? '<span class="kbDaGui">📤 Đã gửi HS ' + esc(ngayDu(gui)) + '</span><button class="btn2 nho" id="kbThu">Thu hồi</button>' : '<button class="btn nho" id="kbGui">📤 Gửi cho HS lớp ' + esc(l.ten) + '</button>') +
       '<button class="btn2 nho" id="kbIn">🖨 In tờ cho cả lớp</button>' +
+      '<span class="kbNgangO"><button class="btn2 nho" id="kbInNg">🖨 In tờ ngang 2 cột</button><select id="kbNgSau" title="Mặt sau của tờ (in 2 mặt)"><option value="">Mặt sau: để trống</option>' +
+      (KBX.ds || []).filter(function (y) { return y.id !== x.id; }).slice().reverse().map(function (y) { return '<option value="' + esc(y.id) + '"' + (KBX.sau === y.id ? ' selected' : '') + '>Mặt sau: ' + esc(y.ten) + '</option>'; }).join('') + '</select></span>' +
       '<label class="btn2 nho">📷 Chụp tờ<input type="file" id="kbChup" accept="image/*" capture="environment" hidden></label>' +
       '<label class="btn2 nho">🖼 Chọn nhiều ảnh<input type="file" id="kbNhieu" accept="image/*" multiple hidden></label>' +
       '<button class="btn2 nho" id="kbAI"' + (choAI.length ? '' : ' disabled') + '>🤖 AI chấm nháp ' + choAI.length + ' tờ</button>' +
@@ -5617,6 +5621,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if ($('kbGui')) $('kbGui').onclick = function () { var b = this; b.disabled = true; goi(l.url, { action: 'gv_kb', ma: MA, op: 'gui', id: x.id }).then(function (r) { if (!r.ok) throw new Error(r.msg); (x.gui = x.gui || {})[l.ten] = new Date().toISOString(); baoXB('📤 Đã gửi "' + x.ten + '" cho ' + r.so + ' em lớp ' + l.ten + ' (kèm tin nhắn trong app).'); lai(); }).catch(function (e) { b.disabled = false; alert(e.message); }); };
     if ($('kbThu')) $('kbThu').onclick = function () { if (!confirm('Thu hồi: học sinh lớp ' + l.ten + ' không còn thấy bài khảo này?')) return; goi(l.url, { action: 'gv_kb', ma: MA, op: 'thugui', id: x.id }).then(function () { delete x.gui[l.ten]; lai(); }); };
     $('kbIn').onclick = function () { inKB(x, l, hs); };
+    $('kbNgSau').onchange = function () { KBX.sau = this.value; };
+    $('kbInNg').onclick = function () { var y = (KBX.ds || []).filter(function (z) { return z.id === $('kbNgSau').value; })[0] || null; inKBNgang(x, y, l, hs); };
     $('kbChup').onchange = $('kbNhieu').onchange = function () { var fs = [].slice.call(this.files); this.value = ''; if (fs.length) quetKB(x, fs); };
     $('kbAI').onclick = function () {
       var b = this, ds = choAI.slice(), i = 0, loi = 0; b.disabled = true;
@@ -5642,9 +5648,24 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function inKB(x, l, hs) {
     choQR().then(function () {
       var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt chặn cửa sổ mới. Cho phép pop-up rồi bấm lại.'); return; }
-      var h = hs.map(function (m) { return KB.trangIn(x.nd ? Object.assign({ ten: x.ten }, x.nd) : x, m, l.ten, qrAnh(KB.ma(x.id, m.mahs), 300, 'M')); }).join('');
+      var h = hs.map(function (m) { return KB.trangIn(x.nd ? Object.assign({ ten: x.ten }, x.nd) : x, m, l.ten, qrAnh(kbQRText(x.id, m.mahs), 300, 'M')); }).join('');
       w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>KHAO-BAI-' + esc(l.ten) + '</title><style>' + KB.cssIn + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}</style></head><body>' +
         '<div class="thanhIn">' + hs.length + ' tờ khảo bài lớp ' + esc(l.ten) + ' · in A4, tỉ lệ 100%, lề 0, tắt đầu/chân trang · mỗi em 1 tờ riêng có mã QR. <button onclick="print()">🖨 In</button></div>' + h + '</body></html>');
+      w.document.close();
+    }).catch(function (e) { alert(e.message); });
+  }
+  // Tờ khảo bài KHỔ NGANG 2 cột: mặt 1 = bài này, mặt 2 = bài ghép (nếu chọn) → 1 tờ in 2 mặt = 2 bài. Mỗi mặt: họ tên, SBD in sẵn + QR riêng của bài đó.
+  function inKBNgang(x, y, l, hs) {
+    choQR().then(function () {
+      var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt chặn cửa sổ mới. Cho phép pop-up rồi bấm lại.'); return; }
+      var nd = function (z) { return z.nd ? Object.assign({ ten: z.ten }, z.nd) : z; };
+      var h = hs.map(function (m) {
+        return KB.trangNgang(nd(x), m, l.ten, qrAnh(kbQRText(x.id, m.mahs), 300, 'M'), { mat: y ? 1 : 0 }) +
+          (y ? KB.trangNgang(nd(y), m, l.ten, qrAnh(kbQRText(y.id, m.mahs), 300, 'M'), { mat: 2 }) : '');
+      }).join('');
+      w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>KHAO-BAI-NGANG-' + esc(l.ten) + '</title><style>' + KB.css + KB.cssNgang + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}.thanhIn .loi{color:#b00020;font-weight:700}</style></head><body>' +
+        '<div class="thanhIn">' + hs.length + ' em lớp ' + esc(l.ten) + ' · ' + (y ? 'mỗi em 1 tờ in 2 mặt (mặt 1: ' + esc(x.ten) + ' · mặt 2: ' + esc(y.ten) + ') – chọn in 2 mặt, lật theo cạnh NGẮN' : 'mỗi em 1 mặt') + ' · khổ A4 ngang, tỉ lệ 100%, lề 0, tắt đầu/chân trang. <button onclick="print()">🖨 In</button> <span id="kbDai"></span></div>' + h +
+        '<script>setTimeout(function(){var d={};[].forEach.call(document.querySelectorAll(".kbNg"),function(s){var t=s.querySelector(".kbNgThan");if(t&&t.scrollWidth>t.clientWidth+2)d[s.querySelector(".kbNgTen").textContent]=1;});var k=Object.keys(d);if(k.length)document.getElementById("kbDai").innerHTML="<span class=loi>⚠ Dài quá 1 mặt, phần cuối bị cắt: "+k.join(", ")+" – bớt chỗ trống rồi in lại.</span>";},400);<\/script></body></html>');
       w.document.close();
     }).catch(function (e) { alert(e.message); });
   }
@@ -5789,7 +5810,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       });
       if (co('biKB') && kbs.length) {
         var x = kbs.filter(function (y) { return y.id === $('biKBs').value; })[0];
-        if (x) ds.forEach(function (h) { trang.push(KB.trangIn(Object.assign({ ten: x.ten }, x.nd), h, l.ten, qr(KB.ma(x.id, h.mahs), 300, 'M'))); if (hai) trang.push(trangTrang); });
+        if (x) ds.forEach(function (h) { trang.push(KB.trangIn(Object.assign({ ten: x.ten }, x.nd), h, l.ten, qr(kbQRText(x.id, h.mahs), 300, 'M'))); if (hai) trang.push(trangTrang); });
       }
       if (co('biVo')) {
         var tu = so('biVoTu', 999), den = Math.max(tu, so('biVoDen', 999)); if (den - tu > 119) den = tu + 119;

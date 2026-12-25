@@ -85,3 +85,11 @@ Soạn đúng **`K-Khao-bai-5-phut.md`** (kèm `Mau-dinh-dang-de.md`, `Danh-muc-
 - **Khối A**: một khối văn bản trong khung code, đúng định dạng trên (dòng `#` tên bài, dòng `@ipad:` mã đợt, rồi đoạn có `[đáp án]`), không thêm lời dẫn bên trong khối. Giáo viên dán vào **📝 Khảo bài → ➕ Khảo bài mới**. App báo lỗi nếu có ngoặc lẻ hoặc chỗ trống chưa có đáp án.
 - **Khối B**: đề iPad đúng `Mau-dinh-dang-de.md`. Giáo viên nạp ở **📥 Nạp đề mới**, rồi bật **⚡ Khảo bài** trên thẻ đề.
 - Sau 2 khối, liệt kê ngắn: trang SGK đã dùng, số chỗ trống, cấu trúc bản iPad, mã đợt.
+
+## Tờ in khổ ngang 2 cột (giáo viên yêu cầu 25/12/2026)
+
+- Trang giáo viên → 📝 Khảo bài → mở bài → chọn lớp → **🖨 In tờ ngang 2 cột**, chọn **Mặt sau** là bài thứ hai: mỗi em 1 tờ A4 ngang in 2 mặt (lật cạnh ngắn), mỗi mặt 1 bài chia 2 cột.
+- Mỗi mặt in sẵn **họ tên, lớp, SBD** của em và **mã QR riêng của bài đó**. HS quét mã → vào thẳng bài trong tài khoản (chỉ cần nhập mã xem bài). GV chụp tờ đã làm thì app vẫn đọc mã QR để gắn đúng em.
+- Trên giấy: chỗ chọn hiện thành `(n)[lựa chọn ; lựa chọn ; …]` để khoanh, ô Đúng/Sai là ô ☐ ghi V/X, ô số là chỗ chấm.
+- Muốn vừa 1 mặt: khoảng 45–50 chỗ trống, mỗi chỗ chọn 4–5 lựa chọn ngắn. Nếu dài quá, cửa sổ in báo ⚠ tên bài bị cắt.
+- Mỗi bài 1 file .txt (dòng đầu `# Hóa 12 – Bài 15: …`); ion viết bằng chỉ số trên Unicode (Cu²⁺), không viết Cu2+ (app sẽ hạ số 2 xuống).

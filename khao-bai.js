@@ -97,6 +97,12 @@
       if (k === 'chon') return '<button type="button" class="kbO kbChon' + (v ? ' co' : '') + '" data-o="' + n + '"><b>(' + n + ')</b> ' + (v ? hoa(v) : '<span class="kbCho">chọn</span>') + ' ▾</button>';
       return '<span class="kbO kbNhap"><b>(' + n + ')</b> <input data-o="' + n + '" value="' + e(v) + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (k === 'so' ? ' inputmode="decimal" size="6" placeholder="số"' : ' size="10"') + ' aria-label="Chỗ trống ' + n + '"></span>';
     }
+    if (opt.gon && a) {   // tờ ngang 2 cột: khoanh lựa chọn trong [ ], ô ☐ ghi V/X, chỗ chấm ghi số
+      var g = KB.loai(a);
+      if (g.k === 'ds') return '<span class="kbG"><b>(' + n + ')</b> <span class="kbHop"></span></span>';
+      if (g.k === 'chon') return '<span class="kbG"><b>(' + n + ')</b>[<i>' + KB.luaChon(a).map(hoa).join('</i> ; <i>') + '</i>]</span>';
+      return '<span class="kbG"><b>(' + n + ')</b> <span class="kbCham" style="min-width:' + (g.k === 'so' ? 22 : dai(a)) + 'mm"></span></span>';
+    }
     if (opt.in && a) {
       var o = KB.loai(a);
       if (o.k === 'ds') return '<span class="kbO kbODS"><b>(' + n + ')</b> Đ ☐ S ☐</span>';
@@ -185,9 +191,33 @@
   };
   // Bản iPad đi kèm (mã đợt khảo bài 7xx): dòng "@ipad: H10-B07-701" trong văn bản nạp
   KB.maIpad = function (src) { var m = /^\s*@ipad\s*:\s*([A-Za-z0-9-]+)\s*$/im.exec(String(src || '')); return m ? m[1].toUpperCase() : ''; };
-  // Mã QR của tờ khảo bài: KB<id>-<SBD>
+  // Mã QR của tờ khảo bài: KB<id>-<SBD> (cũ) hoặc đường dẫn XEM-LAI.html?kb=<id>&sbd=<SBD> (HS quét là vào thẳng bài; GV chụp tờ vẫn đọc được)
   KB.ma = function (id, sbd) { return String(id) + '-' + sbd; };
-  KB.docMa = function (t) { var m = /^(KB\d{12})-(\d{8})$/.exec(String(t || '').trim()); return m ? { id: m[1], sbd: m[2] } : null; };
+  KB.maURL = function (goc, id, sbd) { return String(goc || '') + 'XEM-LAI.html?kb=' + encodeURIComponent(id) + '&sbd=' + encodeURIComponent(sbd); };
+  KB.docMa = function (t) {
+    t = String(t || '').trim();
+    var m = /^(KB\d{12})-(\d{8})$/.exec(t); if (m) return { id: m[1], sbd: m[2] };
+    m = /[?&]kb=(KB\d{12})&sbd=(\d{8})(?:&|#|$)/.exec(t); return m ? { id: m[1], sbd: m[2] } : null;
+  };
+  // Tờ in KHỔ NGANG chia 2 cột: 1 bài = 1 mặt; in 2 mặt thì 1 tờ = 2 bài. Đầu mặt: QR riêng của bài + họ tên, SBD in sẵn.
+  // kb = {ten, doan, da}; hs = {hoten, mahs}; o = {mat: 1|2, chuong: 'dòng nhỏ trên tên bài'}
+  KB.trangNgang = function (kb, hs, lop, qrSrc, o) {
+    o = o || {};
+    return '<section class="kbNg"><div class="kbNgDau"><img class="kbNgQR" alt="QR" src="' + qrSrc + '"><div class="kbNgTT">' +
+      '<div class="kbNgCh">KHẢO BÀI LÍ THUYẾT' + (o.chuong ? ' · ' + e(o.chuong) : '') + '</div><div class="kbNgTen">' + hoa(String(kb.ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, '')) + '</div>' +
+      '<div class="kbNgHD">Làm trên iPad: quét mã QR → nhập mã xem bài → làm ngay bài này. Làm trên giấy: khoanh lựa chọn đúng trong [ ] (các lựa chọn ngăn bằng dấu ;); ghi V (đúng) hoặc X (sai) vào ô ☐; ghi số vào chỗ chấm.</div></div>' +
+      '<div class="kbNgHS"><div class="kbNgTenHS">' + e(hs.hoten) + '</div><div>Lớp ' + e(lop) + ' · SBD <b>' + e(hs.mahs) + '</b></div><div>Điểm: ………' + (o.mat ? ' &nbsp; <b>Mặt ' + o.mat + '</b>' : '') + '</div></div></div>' +
+      '<div class="kbNgThan">' + KB.ve(kb.doan, { gon: true, daIn: kb.da }).replace('class="kbDoan"', 'class="kbDoan kbNgDoan"') + '</div></section>';
+  };
+  KB.cssNgang = '@page{size:A4 landscape;margin:0}body{margin:0;font-family:"Times New Roman",Times,serif;color:#000}' +
+    '.kbNg{box-sizing:border-box;width:297mm;height:209mm;padding:7mm 10mm 6mm;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}.kbNg:last-child{page-break-after:auto;break-after:auto}' +
+    '.kbNgDau{display:flex;gap:4mm;align-items:center;border-bottom:.5mm solid #000;padding-bottom:2mm;flex:none}.kbNgQR{width:23mm;height:23mm;image-rendering:pixelated;flex:none}' +
+    '.kbNgTT{flex:1;min-width:0}.kbNgCh{font-size:9pt;font-weight:700}.kbNgTen{font-size:14pt;font-weight:700;line-height:1.25}.kbNgHD{font-size:8pt;font-style:italic;line-height:1.3}' +
+    '.kbNgHS{flex:none;width:62mm;border:.3mm solid #000;padding:1.5mm 2.5mm;font-size:9.5pt;line-height:1.45}.kbNgTenHS{font-size:11.5pt;font-weight:700}' +
+    '.kbNgThan{flex:1;min-height:0;column-count:2;column-gap:7mm;column-rule:.2mm solid #000;column-fill:auto;padding-top:1.5mm}' +
+    '.kbNgDoan{font-size:9pt;line-height:1.2;text-align:justify}.kbNgDoan sub,.kbNgDoan sup{font-size:.72em;line-height:0}.kbNgDoan sub{vertical-align:-.25em}.kbNgDoan .kbD1{margin:0 0 .5mm}.kbNgDoan .kbCach{height:1mm}.kbNgDoan .kbMucT{font-weight:700;margin:1.2mm 0 .4mm;break-after:avoid}' +
+    '.kbG b{font-size:7.5pt;font-weight:700}.kbG i{font-style:italic}.kbHop{display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #000;vertical-align:-.5mm}.kbCham{display:inline-block;border-bottom:.3mm dotted #000;height:3mm}' +
+    '.kbNgDoan .kbBang2{border-collapse:collapse;margin:.6mm 0 1mm;width:100%;font-size:8.6pt;line-height:1.15;text-align:left;break-inside:avoid}.kbNgDoan .kbBang2 td,.kbNgDoan .kbBang2 th{border:.25mm solid #000;padding:.3mm 1.2mm;background:none}';
   if (typeof window !== 'undefined') window.KB = KB;
   if (typeof module !== 'undefined') module.exports = KB;
 })();

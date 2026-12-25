@@ -482,6 +482,29 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 
   DS.forEach(function (l, i) { var o = document.createElement('option'); o.value = i; o.textContent = l.ten; $('lop').appendChild(o); });
   $('lop').onchange = function () { lopChon = DS[this.value] || null; $('pre').textContent = lopChon ? lopChon.tiento : '------'; };
+  // Quét mã QR trên tờ khảo bài (XEM-LAI.html?kb=<id>&sbd=<SBD>): chọn sẵn lớp + SBD, đăng nhập xong mở thẳng bài đó
+  var KB_DEN = null;
+  (function () {
+    var p = new URLSearchParams(location.search), id = p.get('kb') || '', sb = p.get('sbd') || '';
+    if (!/^KB\d{12}$/.test(id)) return;
+    KB_DEN = { id: id, sbd: /^\d{8}$/.test(sb) ? sb : '' };
+    try { history.replaceState(null, '', location.pathname + (window.LAM_DEMO ? '?demo' : '')); } catch (e) {}
+    if (!KB_DEN.sbd) return;
+    var j = -1; DS.forEach(function (l, k) { if (l.tiento === KB_DEN.sbd.slice(0, 6)) j = k; });
+    if (j >= 0) { $('lop').value = j; $('lop').onchange(); }
+    $('sbd').value = j >= 0 ? KB_DEN.sbd.slice(-2) : KB_DEN.sbd;
+    setTimeout(function () { if (!duLieu) { var m = $('msg'); m.className = 'msg'; m.textContent = '📝 Mở bài khảo trên tờ giấy: em nhập mã xem bài rồi bấm Đăng nhập.'; try { $('maxem').focus(); } catch (e) {} } }, 50);
+  })();
+  function denKB() {
+    if (!KB_DEN || !duLieu) return;
+    var x = (duLieu.kb || []).filter(function (k) { return k.id === KB_DEN.id; })[0];
+    if (!x) { if (TAT.length > 1 || !(duLieu.cacLop || []).length) { KB_DEN = null; } return; }   // chờ tải lớp khác (nếu có)
+    var la = KB_DEN.sbd && KB_DEN.sbd !== duLieu.mahs; KB_DEN = null;
+    $('moKB').onclick();
+    var el = document.getElementById('kbM_' + x.id);
+    if (el) { el.classList.add('kbDen'); el.scrollIntoView({ block: 'start' }); }
+    if (la) alert('Tờ giấy này in SBD của bạn khác. Em đang mở bài bằng tài khoản của mình.');
+  }
   // Trang GV bam "Xem nhu hoc sinh": tu chon lop, dien SBD + mat khau va dang nhap
   setTimeout(function () {
     var x = window.__XEMHS || null; if (!x) try { x = JSON.parse(localStorage.getItem('gv_xemhs') || 'null'); localStorage.removeItem('gv_xemhs'); } catch (e) {}
@@ -489,6 +512,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var n = null; try { n = JSON.parse(localStorage.getItem('hs_nho') || 'null'); } catch (e) {}
       if (!n || !n.sbd || !n.mx) return;
       var j2 = -1; DS.forEach(function (l, k) { if (l.ten === n.lop) j2 = k; }); if (j2 < 0) return;
+      if (KB_DEN && KB_DEN.sbd && (String(n.sbd).length === 8 ? n.sbd : DS[j2].tiento + n.sbd) !== KB_DEN.sbd) return;   // máy ghi nhớ bạn khác: không tự đăng nhập, để em của tờ giấy tự đăng nhập
       $('lop').value = j2; $('lop').onchange(); $('sbd').value = n.sbd; $('maxem').value = n.mx; $('nhoDN').checked = true;
       // hiện ngay dữ liệu lần trước (lưu trên máy này), cập nhật ngầm từ sổ
       var c = null; try { c = JSON.parse(localStorage.getItem('hs_dl') || 'null'); } catch (e) {}
@@ -557,7 +581,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           var oHome = !$('scrHome').classList.contains('hidden');
           duLieu = j; duLieu.mahs = du.mahs; duLieu.maxem = du.maxem; KT = null; if (!nen) KT_SEL = 'tat'; setTimeout(hgChay, 1500); $('maxem').value = ''; $('msg').textContent = '';
           LOP_CHINH = lopChon; TAT = [{ l: lopChon, j: j }]; ganLop(j, lopChon);
-          if (!nen || oHome) veHome(); taiLopKhac(j.cacLop || []); moMucGV();
+          if (!nen || oHome) veHome(); taiLopKhac(j.cacLop || []); moMucGV(); denKB();
         })
         .catch(function () {
           if (lan < 5) {
@@ -618,6 +642,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         goc.tinMoi = (goc.tinMoi || 0) + (x.j.tinMoi || 0);
       });
       if (TAT.length > 1 && !$('scrHome').classList.contains('hidden')) veHome();
+      denKB();
     });
   }
   function nhanLop(x) { return TAT.length > 1 && x && x._l ? ' <span class="lopTag">' + x._l.ten + '</span>' : ''; }
@@ -1615,7 +1640,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   };
   // ---------- Khảo sát (GV mở đợt, có giờ mở/đóng; phiếu ẩn danh) ----------
   // ---------- 📝 Khảo bài: đoạn để học trước (chưa có đáp án) + kết quả khi thầy/cô chấm xong ----------
-  (function () { var st = document.createElement('style'); st.textContent = window.KB ? KB.css + '.kbMuc{border:1px solid #e3e8f2;border-radius:14px;padding:12px 14px;margin:10px 0}.kbMuc h2{margin:0 0 4px;font-size:18px}.kbInNut{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.kbInNut .btn2{width:auto;margin:0}.kbMucD{font-size:28px;font-weight:800;color:#0b3a8a}.kbBangHS{border-collapse:collapse;width:100%;margin-top:8px}.kbBangHS td,.kbBangHS th{border:1px solid #e3e8f2;padding:5px 7px;text-align:left}.kbBangHS tr.d td{background:#f1faf2}.kbBangHS tr.s td{background:#fff5f5}.kbAnhHS img{width:100%;border-radius:8px;border:1px solid #ddd;margin-top:8px}.kbLamND{font-size:18px;margin-top:10px}.kbNopH{position:sticky;bottom:0;background:#fff;display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3e8f2}.kbNopH .btn{width:auto;margin:0;flex:1}.kbNopH .sub{margin:0}' : ''; document.head.appendChild(st); })();
+  (function () { var st = document.createElement('style'); st.textContent = window.KB ? KB.css + '.kbMuc{border:1px solid #e3e8f2;border-radius:14px;padding:12px 14px;margin:10px 0}.kbMuc h2{margin:0 0 4px;font-size:18px}.kbMuc.kbDen{border:2px solid #2f6fdf;box-shadow:0 0 0 4px #e3ecff}.kbInNut{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.kbInNut .btn2{width:auto;margin:0}.kbMucD{font-size:28px;font-weight:800;color:#0b3a8a}.kbBangHS{border-collapse:collapse;width:100%;margin-top:8px}.kbBangHS td,.kbBangHS th{border:1px solid #e3e8f2;padding:5px 7px;text-align:left}.kbBangHS tr.d td{background:#f1faf2}.kbBangHS tr.s td{background:#fff5f5}.kbAnhHS img{width:100%;border-radius:8px;border:1px solid #ddd;margin-top:8px}.kbLamND{font-size:18px;margin-top:10px}.kbNopH{position:sticky;bottom:0;background:#fff;display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3e8f2}.kbNopH .btn{width:auto;margin:0;flex:1}.kbNopH .sub{margin:0}' : ''; document.head.appendChild(st); })();
   function veKBNut() {
     var ds = duLieu.kb || [], b = $('moKB'); if (!b) return;
     if (!ds.length || !window.KB) { b.hidden = true; return; }
@@ -1629,7 +1654,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var e = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
     var ds = (duLieu.kb || []).slice().sort(function (a, b) { return String(a.gui) < String(b.gui) ? 1 : -1; });
     $('kbNoi').innerHTML = ds.map(function (x, i) {
-      var k = x.kq, h = '<div class="kbMuc"><h2>' + e(x.ten) + '</h2><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống</div>';
+      var k = x.kq, h = '<div class="kbMuc" id="kbM_' + e(x.id) + '"><h2>' + e(x.ten) + '</h2><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống</div>';
       if (k && !k.cho) {
         var d = (k.ct || []).filter(function (z) { return z.dung; }).length, coDA = (k.ct || []).some(function (z) { return z.da; });
         var hien = function (z, j) { return z.da ? KB.hienTL(z.da, z.doc) : x.k && x.k[j] === 'ds' ? (z.doc === 'D' ? 'V' : z.doc === 'S' ? 'X' : z.doc) : z.doc; };
@@ -1645,7 +1670,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     [].forEach.call($('kbNoi').querySelectorAll('.kbInTo'), function (b) { b.onclick = function () {
       var x = ds[+b.getAttribute('data-i')];
       if (!window.QRCode) { b.textContent = 'Đang tải bộ tạo mã QR… bấm lại'; return; }
-      var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.ma(x.id, duLieu.mahs), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
+      var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas'), daIn = (x.dai || []).map(function (n) { return new Array((n || 6) + 1).join('x'); });
       var h = KB.trangIn({ ten: x.ten, doan: x.doan, da: daIn }, { hoten: duLieu.hoten, mahs: duLieu.mahs }, (x._l || lopChon || {}).ten || '', c ? c.toDataURL('image/png') : '');
       $('voIn').innerHTML = h;
