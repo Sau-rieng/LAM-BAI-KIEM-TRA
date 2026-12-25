@@ -7,6 +7,7 @@
      a) Phát biểu … [ĐS: Đ]   /   [ĐS: S]                       ← ô ĐÚNG/SAI: iPad tích V (đúng) hoặc X (sai)
      Các phát biểu đúng là [#134]                              ← ô NHẬP SỐ (số hoặc dãy số thứ tự)
      | Cột 1 | Cột 2 |                                          ← dòng bắt đầu bằng | là hàng của bảng (hàng đầu = tiêu đề)
+     @hinh: https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/hinh/<mã>/anh.png | ghi chú   ← hình minh hoạ (ảnh đen trắng, lưu ở hinh/ của repo)
    Mỗi [ … ] là 1 chỗ trống, đánh số (1), (2)… theo thứ tự. Dòng trống = xuống đoạn mới. Dòng bắt đầu bằng "- " = gạch đầu dòng. */
 (function () {
   var KB = {};
@@ -127,6 +128,8 @@
         (bang = bang || []).push(c); return;
       }
       dongBang();
+      var hm = /^\s*@hinh\s*:\s*(https:\/\/[^\s|"'<>]+)\s*(?:\|.*)?$/i.exec(d);   // @hinh: https://…/anh.png | ghi chú → hình minh hoạ (đen trắng)
+      if (hm) { h += '<figure class="kbHinh"><img src="' + e(hm[1]) + '" alt="Hình minh hoạ" loading="lazy"></figure>'; return; }
       if (/^\s*##/.test(d)) { h += '<div class="kbMucT">' + mo(d.replace(/^\s*#+\s*/, '')) + '</div>'; return; }
       if (!d.trim()) { h += '<div class="kbCach"></div>'; return; }
       h += '<div class="kbD1">' + (/^\s*-\s/.test(d) ? '• ' + mo(d.replace(/^\s*-\s/, '')) : mo(d)) + '</div>';
@@ -134,7 +137,7 @@
     dongBang();
     return '<div class="kbDoan">' + h + '</div>';
   };
-  KB.css = '.kbDoan{line-height:2.1;white-space:normal}.kbD1{margin:2px 0}.kbCach{height:8px}.kbMucT{font-weight:800;margin:10px 0 2px}.kbO{display:inline-block;border-bottom:1.5px solid #333;padding:0 4px;margin:0 2px;min-width:70px;line-height:1.4}.kbO b{font-size:.8em;color:#555;font-weight:700}' +
+  KB.css = '.kbHinh{margin:6px 0;text-align:center}.kbHinh img{max-width:100%;height:auto;background:#fff}.kbDoan{line-height:2.1;white-space:normal}.kbD1{margin:2px 0}.kbCach{height:8px}.kbMucT{font-weight:800;margin:10px 0 2px}.kbO{display:inline-block;border-bottom:1.5px solid #333;padding:0 4px;margin:0 2px;min-width:70px;line-height:1.4}.kbO b{font-size:.8em;color:#555;font-weight:700}' +
     '.kbHien{background:#e8f5e9;border-color:#2e7d32}.kbDung{background:#e8f5e9;border-color:#2e7d32}.kbSai{background:#fde7e7;border-color:#c62828}.kbDa{color:#1b5e20;font-weight:700;margin-left:4px}' +
     '.kbBang2{border-collapse:collapse;margin:6px 0;max-width:100%}.kbBang2 td,.kbBang2 th{border:1px solid #9aa6b8;padding:2px 8px;vertical-align:middle}.kbBang2 th{background:#f1f4f9}.kbLC{font-size:.85em;color:#444;font-style:italic;margin-right:4px}' +
     // iPad: nút chọn, ô V/X, ô nhập
@@ -153,7 +156,7 @@
     '.kbTrang:last-child{page-break-after:auto;break-after:auto}.kbDau{display:flex;gap:5mm;align-items:center;border-bottom:.6mm solid #000;padding-bottom:3mm}.kbQR{width:26mm;height:26mm;image-rendering:pixelated;flex:none}' +
     '.kbTT{flex:1;font-size:12pt;line-height:1.5}.kbTenBai{font-size:14pt;font-weight:700}.kbHD{font-style:italic;font-size:11pt;margin:3mm 0}.kbDoan{font-size:13pt;line-height:2.6;text-align:justify}.kbD1{margin:0}.kbCach{height:2mm}.kbMucT{font-weight:700;margin:2mm 0 0}' +
     '.kbO{display:inline-block;border-bottom:.3mm dotted #000;min-width:30mm;padding:0 1mm;margin:0 1mm;line-height:1.3}.kbO b{font-size:9pt;font-weight:700}.kbODS{border:0;min-width:0}.kbLC{font-size:10.5pt;font-style:italic}' +
-    '.kbBang2{border-collapse:collapse;margin:1mm 0;line-height:1.6}.kbBang2 td,.kbBang2 th{border:.3mm solid #000;padding:0 2mm}.kbChan{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#444}';
+    '.kbBang2{border-collapse:collapse;margin:1mm 0;line-height:1.6}.kbBang2 td,.kbBang2 th{border:.3mm solid #000;padding:0 2mm}.kbChan{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#444}.kbTrang .kbHinh img{max-width:150mm}';
 
   // ---------- HS làm trên iPad: gắn sự kiện vào khung đã vẽ bằng KB.ve(doan, {lam}) ----------
   // L = {tl: [], ch: [[…]], k: ['chon'|'ds'|'so'|'viet']}, doiCB(n, giá trị) gọi mỗi lần em chọn/nhập
@@ -217,7 +220,7 @@
     '.kbNgThan{flex:1;min-height:0;column-count:2;column-gap:7mm;column-rule:.2mm solid #000;column-fill:auto;padding-top:1.5mm}' +
     '.kbNgDoan{font-size:9pt;line-height:1.2;text-align:justify}.kbNgDoan sub,.kbNgDoan sup{font-size:.72em;line-height:0}.kbNgDoan sub{vertical-align:-.25em}.kbNgDoan .kbD1{margin:0 0 .5mm}.kbNgDoan .kbCach{height:1mm}.kbNgDoan .kbMucT{font-weight:700;margin:1.2mm 0 .4mm;break-after:avoid}' +
     '.kbG b{font-size:7.5pt;font-weight:700}.kbG i{font-style:italic}.kbHop{display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #000;vertical-align:-.5mm}.kbCham{display:inline-block;border-bottom:.3mm dotted #000;height:3mm}' +
-    '.kbNgDoan .kbBang2{border-collapse:collapse;margin:.6mm 0 1mm;width:100%;font-size:8.6pt;line-height:1.15;text-align:left;break-inside:avoid}.kbNgDoan .kbBang2 td,.kbNgDoan .kbBang2 th{border:.25mm solid #000;padding:.3mm 1.2mm;background:none}';
+    '.kbNgDoan .kbHinh{margin:.5mm 0 .8mm;break-inside:avoid}.kbNgDoan .kbHinh img{width:76%;display:block;margin:0 auto}.kbNgDoan .kbBang2{border-collapse:collapse;margin:.6mm 0 1mm;width:100%;font-size:8.6pt;line-height:1.15;text-align:left;break-inside:avoid}.kbNgDoan .kbBang2 td,.kbNgDoan .kbBang2 th{border:.25mm solid #000;padding:.3mm 1.2mm;background:none}';
   if (typeof window !== 'undefined') window.KB = KB;
   if (typeof module !== 'undefined') module.exports = KB;
 })();
