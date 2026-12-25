@@ -10725,9 +10725,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function tmDe(m) { return { cau: m.cau.map(function (q) { return { cau: q.cau, loai: q.loai, da: q.da, w: q.w, pm: q.pm }; }) }; }
   function tmPms() { var o = []; if (TMX.de) TMX.de.ma.forEach(function (m) { m.cau.forEach(function (q) { if (q.pm && o.indexOf(q.pm) < 0) o.push(q.pm); }); }); return ['LY', 'HOA', 'SINH'].filter(function (k) { return o.indexOf(k) >= 0; }); }
-  function tmKhoa(f, t) { return 'gv_tm|' + TMX.ca + '|' + f.ten + '|' + (t.chu.sbd || 'tr' + t.so); }
-  function tmLuu(f, t) { try { localStorage.setItem(tmKhoa(f, t), JSON.stringify({ sua: t.sua, tl: t.tl, xem: t.xem, nk: t.nk })); } catch (e) {} }
-  function tmDoc(f, t) { try { var o = JSON.parse(localStorage.getItem(tmKhoa(f, t)) || 'null'); if (o) { t.sua = o.sua || {}; t.tl = o.tl || {}; t.xem = !!o.xem; t.nk = o.nk || []; } } catch (e) {} }
+  function tmKhoa(f, t) { return 'gv_tm|' + TMX.ca + '|' + f.ten + '|tr' + t.so; }
+  function tmLuu(f, t) { try { localStorage.setItem(tmKhoa(f, t), JSON.stringify({ sua: t.sua, tl: t.tl, xem: t.xem, nk: t.nk, sbd: t.sbdSua })); } catch (e) {} }
+  function tmDoc(f, t) { try { var o = JSON.parse(localStorage.getItem(tmKhoa(f, t)) || 'null'); if (o) { t.sua = o.sua || {}; t.tl = o.tl || {}; t.xem = !!o.xem; t.nk = o.nk || []; if (o.sbd) { t.sbdSua = o.sbd; t.sbdGoc = t.chu.sbd; t.chu.sbd = o.sbd; t.chu.loi = (t.chu.loi || []).filter(function (x) { return !/SBD/.test(x); }); } } } catch (e) {} }
   // tính lại điểm 1 trang (áp sửa của GV)
   function tmTinh(t, f) {
     var m = tmMaDe(t.chu.made); t.m = m;
@@ -10752,6 +10752,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     t.kq = kq;
     var sbdTrung = f && f.trang.filter(function (x) { return x !== t && x.chu.sbd && x.chu.sbd === t.chu.sbd; }).length;
     if (sbdTrung) t.loi.push('trùng SBD trong file');
+    var fKhac = t.chu.sbd ? TMX.file.filter(function (x) { return x !== f && x.trang.some(function (y) { return y.chu.sbd === t.chu.sbd; }); }).map(function (x) { return x.ten; }) : [];
+    if (fKhac.length) t.loi.push('SBD trùng với ' + fKhac.join(', ') + ' (TNMaker có thể đọc nhầm SBD)');
     var td = TM.toiDa(tmDe(m)); Object.keys(kq.pm).forEach(function (k) { if (kq.pm[k] > (td[k] || 0) + 1e-9) t.loi.push(TM.TEN_PM[k] + ' vượt điểm tối đa'); });
     t.can = !t.xem && (t.loi.length > 0 || kq.ghi.length > 0 || kq.co.some(function (c) { return !c.xong; }));
   }
@@ -10792,7 +10794,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function veTMFile(f, fi, pms) {
     var can = f.trang.filter(function (t) { return t.can; }).length;
-    var h = '<div class="card tmFile"><div class="kbHang"><h2 style="margin:0;flex:1">📄 ' + esc(f.ten) + '</h2>' +
+    var h = '<div class="card tmFile"><div class="kbHang"><h2 style="margin:0;flex:1">📄 ' + esc(tmPhong(f)) + ' <small class="sub">' + esc(f.ten) + '</small></h2>' +
       (f.xong ? '<button class="btn nho" data-tmx="' + fi + '">⬇ Xuất Excel</button>' : '') + '<button class="btn2 nho" data-tmbo="' + fi + '">✕ Bỏ</button></div>';
     if (!f.xong) h += '<p class="sub">Đang đọc trang ' + f.trang.length + '/' + (f.so || '?') + '…</p>';
     else h += '<p class="sub">' + f.trang.length + ' học sinh · ' + (can ? '<b class="tmDo">⚠ ' + can + ' trang cần thầy/cô xem</b>' : '<b class="tmXanh">✓ mọi trang khớp TNMaker</b>') + (f.thang ? ' · <b class="tmDo">' + esc(f.thang) + '</b>' : '') + ' · Bấm một dòng để xem ảnh và sửa.</p>';
@@ -10812,6 +10814,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function veTMCT(f, t, pms) {
     var h = '<div class="tmCTk"><div class="tmAnh">' + (t.anh ? '<img src="' + t.anh + '" alt="Trang ' + t.so + '">' : '<p class="sub">Không có ảnh</p>') + '</div><div class="tmCau">';
+    h += '<div class="kbHang"><span class="sub">SBD</span><input id="tmSbd" inputmode="numeric" maxlength="8" style="width:120px;margin:0" value="' + esc(t.chu.sbd || '') + '">' + (t.sbdGoc ? '<span class="sub">(TNMaker đọc ' + esc(t.sbdGoc) + ')</span>' : '<span class="sub">sửa nếu em tô nhầm SBD</span>') + '</div>';
     h += '<p class="sub">Trang ' + t.so + ' · SBD <b>' + esc(t.chu.sbd || '?') + '</b> · mã <b>' + esc(t.chu.made || '?') + '</b> · TNMaker: P1 ' + (t.chu.p1 == null ? '?' : t.chu.p1) + ' · P2 ' + (t.chu.p2 ? t.chu.p2.join(';') : '?') + ' · P3 ' + (t.chu.p3 == null ? '?' : t.chu.p3) + ' · Tổng ' + so3(t.chu.tong) + '</p>';
     var co = tmCo(t); if (co.length) h += '<ul class="tmCoDs">' + co.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     if (t.kq) {
@@ -10849,6 +10852,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     [].forEach.call(o.querySelectorAll('[data-tmds]'), function (s) { s.onclick = function (e) { e.stopPropagation(); }; s.onchange = function () { var c = s.getAttribute('data-tmds'), r = t.kq.cau.filter(function (x) { return x.cau === c; })[0]; doi(c, +s.value, c + ' ' + r.y + '/4 → ' + s.value + '/4'); }; });
     [].forEach.call(o.querySelectorAll('[data-tmok]'), function (b) { b.onclick = function () { var c = t.kq.co[+b.getAttribute('data-tmok')]; doi(c.cau, true, 'chấp nhận ' + c.chu.replace(/ – giữ điểm máy, chờ GV$/, '')); }; });
     [].forEach.call(o.querySelectorAll('[data-tmgiu]'), function (b) { b.onclick = function () { var c = t.kq.co[+b.getAttribute('data-tmgiu')]; var r = t.kq.cau.filter(function (x) { return x.cau === c.cau; })[0]; doi(c.cau, r.loai === 'DS' ? r.y : r.dung, 'giữ điểm TNMaker câu ' + c.cau); }; });
+    var sb = o.querySelector('#tmSbd'); if (sb) sb.onchange = function () {
+      var v = sb.value.trim(); if (v === t.chu.sbd) return; if (!/^\d{8}$/.test(v)) { alert('SBD phải đủ 8 chữ số.'); sb.value = t.chu.sbd || ''; return; }
+      if (!t.sbdGoc) t.sbdGoc = t.chu.sbd; t.chu.sbd = v; t.sbdSua = v; t.chu.loi = (t.chu.loi || []).filter(function (x) { return !/SBD/.test(x); });
+      t.nk = t.nk || []; t.nk.push('GV sửa SBD ' + t.sbdGoc + ' → ' + v); TMX.file.forEach(function (x) { x.trang.forEach(function (y) { tmTinh(y, x); }); }); tmLuu(f, t); veTM(); };
     var x = o.querySelector('[data-tmxem]'); if (x) x.onclick = function () { t.xem = true; tmTinh(t, f); tmLuu(f, t); veTM(); };
     var hn = o.querySelector('[data-tmhoan]'); if (hn) hn.onclick = function () { t.sua = {}; t.nk = []; t.xem = false; tmTinh(t, f); tmLuu(f, t); veTM(); };
     var dg = o.querySelector('[data-tmdong]'); if (dg) dg.onclick = function () { TMX.mo = null; veTM(); };
@@ -10889,6 +10896,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
             f.trang.forEach(function (t) { tmTinh(t, f); });   // tính lại khi đủ trang (trùng SBD)
             var lech = f.trang.filter(function (t) { return t.kq && !Object.keys(t.sua || {}).length && t.kq.ghi.some(function (g) { return g.tong; }); }).length;
             if (f.trang.length > 2 && lech === f.trang.length) f.thang = 'Mọi trang lệch Tổng TNMaker: có thể thang Đ/S trong TNMaker khác 0,2/0,4/0,7/1 – kiểm tra cài đặt TNMaker';
+            TMX.file.forEach(function (x) { if (x !== f && x.xong) x.trang.forEach(function (t) { tmTinh(t, x); }); });
             f.xong = true; pdf.destroy(); veTM();
           });
         }).catch(function (e) { f.xong = true; f.loi = 'Không đọc được file: ' + e.message; veTM(); }).then(function () { return lam(k + 1); });
@@ -10896,6 +10904,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       lam(0);
     }).catch(function (e) { alert(e.message); });
   }
+  function tmPhong(f) { var m = /TN\s*0*(\d{2,4})/i.exec(f.ten); return m ? 'Phòng ' + m[1] : f.ten.replace(/^Bai[ _]cham[ _]/i, '').slice(0, 28); }
   function xuatTM(files) {
     var pms = tmPms(), sheets = [];
     files.forEach(function (f) {
@@ -10909,7 +10918,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         pms.map(function (k) { return 'Câu sai – ' + TM.TEN_PM[k]; }), ['Ghi chú cho GV']);
       var n = pms.length, C = function (i) { return cot(i); };
       var iTN = 4, iTong = 4 + n, iTL = iTong + 1, iPM = iTL + n, iT = iPM + n;
-      var dong = [[{ v: 'BẢNG ĐIỂM ' + (TMX.de.ma[0].ten || TMX.ca) + ' – ' + f.ten + ' (điểm tách theo phân môn)', s: 1 }],
+      var dong = [[{ v: 'BẢNG ĐIỂM ' + (TMX.de.ma[0].ten || TMX.ca) + ' – ' + tmPhong(f) + ' (điểm tách theo phân môn)', s: 1 }],
         ['Trắc nghiệm chấm từ TNMaker; Đ/S: 1 ý 0,2 – 2 ý 0,4 – 3 ý 0,7 – 4 ý 1,0. Cột tự luận (cam) để GV nhập; cột ' + pms.map(function (k) { return TM.TEN_PM[k]; }).join('/') + '/Tổng tự cộng.'],
         dau.map(function (x) { return { v: x, s: 6 }; })];
       f.trang.forEach(function (t, i) {
@@ -10932,9 +10941,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         tb[c] = { f: 'IFERROR(ROUND(AVERAGE(' + C(c) + '4:' + C(c) + cuoi + '),2),"")', v: vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length * 100) / 100 : '', s: 2 };
       }
       dong.push(tb);
-      sheets.push({ ten: f.ten.replace(/^Bai[ _]cham[ _]/i, 'Phong ') || 'Phong', dinh: 3, rong: [5, 11, 24, 7].concat(pms.map(function () { return 10; }), [10], pms.map(function () { return 11; }), pms.map(function () { return 9; }), [10], pms.map(function () { return 26; }), [46]), dong: dong });
+      sheets.push({ ten: tmPhong(f), dinh: 3, rong: [5, 11, 24, 7].concat(pms.map(function () { return 10; }), [10], pms.map(function () { return 11; }), pms.map(function () { return 9; }), [10], pms.map(function () { return 26; }), [46]), dong: dong });
     });
-    taiVe(taoXlsx(sheets), 'DIEM-PHAN-MON-' + tenFile(TMX.ca.replace(/-2\d\d$/, '')) + '-' + (files.length > 1 ? 'cac-phong' : tenFile(files[0].ten.replace(/^Bai[ _]cham[ _]/i, ''))) + '.xlsx');
+    taiVe(taoXlsx(sheets), 'DIEM-PHAN-MON-' + tenFile(TMX.ca.replace(/-2\d\d$/, '')) + '-' + (files.length > 1 ? 'cac-phong' : tenFile(tmPhong(files[0]).replace(/^Phòng /, 'Phong-'))) + '.xlsx');
   }
   $('btnKB').onclick = moKB; $('btnBoIn').onclick = moBoIn;
   $('btnTM').onclick = function () { moTM(); }; $('tmVeDot').onclick = function () { man('scrDot'); };

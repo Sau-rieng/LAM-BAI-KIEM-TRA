@@ -58,9 +58,12 @@
   // Ô vuông đen: vùng tối liền, gần vuông, đặc
   function timO(img, g) {
     var W = img.w, H = img.h, n = W * H, nhan = new Int32Array(n), ds = [], hang = new Int32Array(n), nguong = 95;
+    // một số bản TNMaker chấm dấu xanh giữa ô vuông mốc: coi điểm xanh đậm là một phần ô
+    var den = new Uint8Array(n), dd = img.data;
+    for (var z = 0, z4 = 0; z < n; z++, z4 += 4) { var R0 = dd[z4], G0 = dd[z4 + 1], B0 = dd[z4 + 2]; den[z] = g[z] < nguong || (G0 > 120 && G0 > R0 + 45 && G0 > B0 + 45) ? 1 : 0; }
     var minC = Math.max(4, Math.round(W * 0.005)), maxC = Math.round(W * 0.06);
     for (var s = 0; s < n; s++) {
-      if (nhan[s] || g[s] >= nguong) continue;
+      if (nhan[s] || !den[s]) continue;
       var id = ds.length + 1, dau = 0, cuoi = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, dem = 0, sx = 0, sy = 0, qua = false;
       hang[cuoi++] = s; nhan[s] = id;
       while (dau < cuoi) {
@@ -71,7 +74,7 @@
         for (var k = 0; k < 4; k++) {
           var q = lan[k]; if (q < 0 || q >= n) continue;
           if ((k === 0 && x === 0) || (k === 1 && x === W - 1)) continue;
-          if (!nhan[q] && g[q] < nguong) { nhan[q] = id; hang[cuoi++] = q; }
+          if (!nhan[q] && den[q]) { nhan[q] = id; hang[cuoi++] = q; }
         }
       }
       var w = x1 - x0 + 1, h = y1 - y0 + 1;
@@ -206,11 +209,16 @@
     var W = img.w, best = [0, 0], bv = -1e9, N = 16, cs = [], sn = [];
     for (var a = 0; a < N; a++) { cs.push(Math.cos(2 * Math.PI * a / N)); sn.push(Math.sin(2 * Math.PI * a / N)); }
     var lay = function (x, y) { var p = apH(H, x, y), xi = Math.round(p[0]), yi = Math.round(p[1]); return xi < 0 || yi < 0 || xi >= W || yi >= img.h ? 200 : g[yi * W + xi]; };
+    var d = img.data, mauO = function (x, y) { var p = apH(H, x, y), xi = Math.round(p[0]), yi = Math.round(p[1]); if (xi < 0 || yi < 0 || xi >= W || yi >= img.h) return 0; var i = (yi * W + xi) * 4; return mau(d[i], d[i + 1], d[i + 2]) ? 1 : 0; };
     for (var dx = -1.5; dx <= 1.501; dx += 0.25) for (var dy = -1.5; dy <= 1.501; dy += 0.25) {
       var v = 0;
       for (var i = 0; i < pts.length; i++) {
         var x = pts[i][0] + dx, y = pts[i][1] + dy;
-        for (var a2 = 0; a2 < N; a2++) v += lay(x + 2.4 * cs[a2], y + 2.4 * sn[a2]) * 0.5 + lay(x + 0.9 * cs[a2], y + 0.9 * sn[a2]) * 0.5 - lay(x + 1.6 * cs[a2], y + 1.6 * sn[a2]);
+        for (var a2 = 0; a2 < N; a2++) {
+          v += lay(x + 2.4 * cs[a2], y + 2.4 * sn[a2]) * 0.5 + lay(x + 0.9 * cs[a2], y + 0.9 * sn[a2]) * 0.5 - lay(x + 1.6 * cs[a2], y + 1.6 * sn[a2]);
+          // vòng màu TNMaker khoanh (bản có lưới trắng che viền ô in): vòng phải nằm quanh tâm
+          v += 120 * (mauO(x + 1.5 * cs[a2], y + 1.5 * sn[a2]) + mauO(x + 1.9 * cs[a2], y + 1.9 * sn[a2]) - mauO(x + 0.4 * cs[a2], y + 0.4 * sn[a2]) - mauO(x + 3.0 * cs[a2], y + 3.0 * sn[a2]));
+        }
       }
       v -= (Math.abs(dx) + Math.abs(dy)) * pts.length * 2;   // ưu tiên dời ít
       if (v > bv) { bv = v; best = [dx, dy]; }
