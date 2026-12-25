@@ -5968,7 +5968,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var dtbThat = {};
     hs.forEach(function (x) {
       var t = x.tx.slice(), tt = that[x.stt] || {}, du = true;
-      c.imp.forEach(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]; t[j] = v; if (v === null || v === undefined) du = false; });
+      c.imp.forEach(function (j) { if (t[j] === null || t[j] === undefined) du = false; });   // TX thật lấy từ Sổ vnEdu
       var ck = tt.ck !== undefined ? tt.ck : x.ck; if (ck === null || ck === undefined) du = false;
       dtbThat[x.stt] = du ? MT.dtb(t, x.gk, ck, n) : null;
     });
@@ -5983,19 +5983,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var cot = Array.apply(null, Array(n)).map(function (_, j) { return j; });
     h += '<div class="bang" id="mtBangBox"><table class="mtBang"><thead><tr><th>STT</th><th>Họ và tên</th>' + cot.map(function (j) { return '<th>TX' + (j + 1) + (mon(j) ? '<small class="thLoai">' + esc(mon(j)) + '</small>' : '') + (c.imp.indexOf(j) >= 0 ? '<small class="thLoai">★ cải thiện</small>' : '') + '</th>'; }).join('') +
       '<th>GK</th>' + (hk === 'hk2' ? '<th>ĐTB HK I</th>' : '') + '<th>ĐTB hiện tại</th><th>Nhóm</th><th>Thi giả định</th>' + c.imp.map(function (j) { return '<th>TX' + (j + 1) + ' mục tiêu</th>'; }).join('') + '<th>ĐTB mục tiêu' + (cheNam ? ' (HK II → năm)' : '') + '</th>' +
-      c.imp.map(function (j) { return '<th class="mtThat">TX' + (j + 1) + ' thật</th>'; }).join('') + '<th class="mtThat">CK thật</th><th class="mtThat">ĐTB thật</th></tr></thead><tbody>';
+      '<th class="mtThat">CK thật</th><th class="mtThat">ĐTB thật</th></tr></thead><tbody>';
     hs.forEach(function (x) {
       var k = r.kq[x.stt] || {}, tt = that[x.stt] || {}, canTang = k.g > 1 && k.tang && k.tang.some(Boolean);
       if (MT_LOC && !(canTang || k.g === 1)) return;
-      h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { return '<td>' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td>' + mtSo(x.gk) + '</td>' +
+      h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { var q = c.imp.indexOf(j), tg = q >= 0 && k.tang && k.tang[q]; return '<td' + (tg ? ' class="mtTang mtGoc" title="Cột cần tăng"' : '') + '>' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td>' + mtSo(x.gk) + '</td>' +
         (hk === 'hk2' ? '<td>' + (hk1 && hk1[x.stt] !== null && hk1[x.stt] !== undefined ? mtSo(hk1[x.stt]) : '') + '</td>' : '') +
         '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + mtSo(k.thi) + '</td>' +
         c.imp.map(function (j, q) { var v = k.tgt ? k.tgt[j] : null, tang = k.tang && k.tang[q], trong = x.tx[j] === null || x.tx[j] === undefined; return '<td class="' + (tang ? 'mtTang' : '') + '" title="' + (trong ? 'Cột còn trống: mức tối thiểu cần đạt' : '') + '">' + (v === null || v === undefined ? '' : (trong ? '≥ ' : '') + mtSo(v)) + '</td>'; }).join('') +
         '<td><b>' + mtSo(k.dtb) + (cheNam && k.dtb !== undefined ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], k.dtb)) : '') + '</b>' + (k.ok === false ? ' ⚠' : '') + '</td>' +
-        c.imp.map(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]; return '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="' + j + '" inputmode="decimal" value="' + (v === null || v === undefined ? '' : mtSo(v)) + '"></td>'; }).join('') +
         '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="ck" inputmode="decimal" value="' + (tt.ck !== undefined ? mtSo(tt.ck) : mtSo(x.ck)) + '"></td><td class="mtThat"><b>' + (dtbThat[x.stt] === null ? '' : mtSo(dtbThat[x.stt]) + (cheNam ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : '')) + '</b></td></tr>';
     });
-    h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có.</p>';
+    h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có. Cột TX ban đầu tô cam = cột cần thay đổi. Điểm TX thật lấy từ 📒 Sổ vnEdu (nạp lại file mới để cập nhật).</p>';
     o.innerHTML = h; ganMT(l, vn, so, hk, { hs: hs, r: r, c: c, n: n, dtbThat: dtbThat, hk1: hk1, cheNam: cheNam, tkMT: tkMT, tkTh: tkTh });
   }
   // ĐTB học kỳ thật (×10) từng em: đủ TX cải thiện + CK (thật hoặc trong sổ); null nếu chưa đủ
@@ -6004,7 +6003,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var c = d.cai, n = c.n, that = d.that || {}, out = {};
     d.hs.forEach(function (x) {
       var t = x.tx.slice(0, n); while (t.length < n) t.push(null);
-      var tt = that[x.stt] || {}, du = true; c.imp.forEach(function (j) { var v = tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : t[j]; t[j] = v; if (v === null || v === undefined) du = false; });
+      var tt = that[x.stt] || {}, du = true; c.imp.forEach(function (j) { if (t[j] === null || t[j] === undefined) du = false; });
       var ck = tt.ck !== undefined ? tt.ck : x.ck; if (ck === null || ck === undefined) du = false;
       out[x.stt] = du ? MT.dtb(t, x.gk, ck, n) : null;
     });
@@ -6050,13 +6049,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function mtXuat(l, hk, X) {
     var c = X.c, n = X.n, so2 = function (v) { return v === null || v === undefined ? '' : { v: v / 10, s: 2 }; };
-    var dau = ['STT', 'Họ và tên'].concat(Array.apply(null, Array(n)).map(function (_, j) { return 'TX' + (j + 1) + (c.mon && c.mon[j] ? ' (' + c.mon[j] + ')' : ''); }), ['GK'], hk === 'hk2' ? ['ĐTB HK I'] : [], ['ĐTB hiện tại', 'Nhóm', 'Thi giả định'], c.imp.map(function (j) { return 'TX' + (j + 1) + ' mục tiêu'; }), ['ĐTB mục tiêu', 'Cần tăng TX'], c.imp.map(function (j) { return 'TX' + (j + 1) + ' thật'; }), ['CK thật', 'ĐTB thật']);
+    var dau = ['STT', 'Họ và tên'].concat(Array.apply(null, Array(n)).map(function (_, j) { return 'TX' + (j + 1) + (c.mon && c.mon[j] ? ' (' + c.mon[j] + ')' : ''); }), ['GK'], hk === 'hk2' ? ['ĐTB HK I'] : [], ['ĐTB hiện tại', 'Nhóm', 'Thi giả định'], c.imp.map(function (j) { return 'TX' + (j + 1) + ' mục tiêu'; }), ['ĐTB mục tiêu', 'Cần tăng TX'], ['CK thật', 'ĐTB thật']);
     var dong = [dau];
     X.hs.forEach(function (x) {
       var k = X.r.kq[x.stt] || {}, tt = (MTS[l.ten][hk].that || {})[x.stt] || {};
       dong.push([{ v: x.stt, s: 3 }, x.ten].concat(x.tx.map(so2), [so2(x.gk)], hk === 'hk2' ? [so2(X.hk1 ? X.hk1[x.stt] : null)] : [], [so2(MT.dtb(x.tx, x.gk, x.ck, n)), k.g && k.g <= 4 ? { v: k.g, s: 3 } : '', so2(k.thi)],
         c.imp.map(function (j) { return so2(k.tgt ? k.tgt[j] : null); }), [so2(k.dtb), k.g > 1 && k.tang && k.tang.some(Boolean) ? 'Có' : ''],
-        c.imp.map(function (j) { return so2(tt.tx && tt.tx[j] !== undefined ? tt.tx[j] : x.tx[j]); }), [so2(tt.ck !== undefined ? tt.ck : x.ck), so2(X.dtbThat[x.stt])]));
+        [so2(tt.ck !== undefined ? tt.ck : x.ck), so2(X.dtbThat[x.stt])]));
     });
     var tk = [['Mức', 'Mục tiêu: số HS', 'Mục tiêu: tỉ lệ (%)', 'Điểm thật: số HS', 'Điểm thật: tỉ lệ (%)', 'Chỉ tiêu (%)']];
     X.tkMT.forEach(function (t, i) { tk.push([t.ten, { v: t.so, s: 3 }, { v: t.pt, s: 2 }, { v: X.tkTh[i].so, s: 3 }, { v: X.tkTh[i].pt, s: 2 }, t.ct === null ? '' : { v: Number(t.ct), s: 2 }]); });
@@ -6073,7 +6072,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var N = d1.length, nam = {}, thieu = 0;
     d1.forEach(function (x) { var a = hk1 ? hk1[x.stt] : null, b = hk2 ? hk2[x.stt] : null; nam[x.stt] = a !== null && a !== undefined && b !== null && b !== undefined ? MT.dtbNam(a, b) : null; if (a === null || a === undefined) thieu++; });
     var tk = MT.thongKe(d1.map(function (x) { return nam[x.stt]; }), N, ct);
-    h += (thieu ? '<p class="loi">' + thieu + ' em chưa đủ ĐTB HK I thật (thiếu TX cải thiện hoặc CK) – nhập ở tab Học kỳ I.</p>' : '') +
+    h += (thieu ? '<p class="loi">' + thieu + ' em chưa đủ ĐTB HK I thật (thiếu TX cải thiện trong Sổ vnEdu hoặc CK) – nạp lại Sổ vnEdu hoặc nhập CK ở tab Học kỳ I.</p>' : '') +
       '<div class="mtTK"><b>📌 Cả năm (điểm thật)</b><table class="vnTK"><tr><th>Mức</th><th>Số HS</th><th>Tỉ lệ</th><th>Chỉ tiêu</th><th>Chênh</th></tr>' + tk.map(function (t) { var dat = t.chenh !== null && t.chenh >= 0; return '<tr class="' + (dat ? '' : 'vnDuoi') + '"><td>' + t.ten + '</td><td>' + t.so + '</td><td>' + t.pt.toFixed(2) + '%</td><td>' + (t.ct === null ? '' : Number(t.ct).toFixed(2) + '%') + '</td><td>' + (t.chenh === null ? '' : (t.chenh > 0 ? '+' : '') + t.chenh.toFixed(2) + '%') + '</td></tr>'; }).join('') + '</table></div>' +
       '<div class="bang"><table class="mtBang"><thead><tr><th>STT</th><th>Họ và tên</th><th>ĐTB HK I</th><th>ĐTB HK II</th><th>ĐTB cả năm</th>' + MT.TEN.map(function (t, i) { return '<th>HK II cần để năm ' + t + '</th>'; }).join('') + '</tr></thead><tbody>' +
       d1.map(function (x) { var a = hk1 ? hk1[x.stt] : null, b = hk2 ? hk2[x.stt] : null; return '<tr><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td><td>' + mtSo(a) + '</td><td>' + mtSo(b) + '</td><td><b>' + mtSo(nam[x.stt]) + '</b></td>' +
