@@ -4,7 +4,7 @@ Bản 25/12/2026. Dùng cho đề **giữa kì, cuối kì KHTN 8, 9** (chỉ 2 
 (Bản đầy đủ có đáp án và SBD kiểm thử nằm ở Drive của GV, **không đưa lên repo**.)
 
 ## Dùng
-Trang GV → **Kiểm tra → 🧮 Tách điểm Lý/Hóa/Sinh** (hoặc trong 📷 Chấm phiếu giấy, sau khi chọn đề và lớp).
+Trang GV → **Kiểm tra → khối 9 (hoặc khối của đề KHTN) → 🖨 Kiểm tra giấy → 🧮 Tách điểm Lý/Hóa/Sinh – KHTN** (hoặc trong 📷 Chấm phiếu giấy, sau khi chọn đề và lớp).
 1. Chọn đề giấy trong kho (kho phải có phân môn từng câu: cột `PhanMon` ở tab mã đề, hoặc `ChuDe` ở `KIEN THUC THEM`).
 2. Chọn một hay nhiều file PDF (mỗi phòng một file). File chỉ đọc trên máy, không gửi lên đâu.
 3. Bảng mỗi phòng: SBD, họ tên (nếu SBD có trong danh sách lớp), mã, điểm TN từng phân môn, Tổng TN, Tổng TNMaker, 3 ô tự luận (cam) để GV nhập, cờ.

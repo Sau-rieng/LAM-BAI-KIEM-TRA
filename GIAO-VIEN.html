@@ -848,6 +848,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .mtCard label.kbChk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.mtCard label.kbChk input{width:20px;height:20px}.mtCard .kbHang button{width:auto;margin:0}
 .mtTKs{display:flex;gap:16px;flex-wrap:wrap}.mtTK{flex:1;min-width:300px}.mtBang td,.mtBang th{padding:5px 6px;text-align:center;white-space:nowrap}.mtBang td.mtTen{text-align:left}.mtTang{background:#ffd9a8;font-weight:800;text-decoration:underline}.mtThat{background:#f4f8ff}.mtI{width:54px;font-size:14px;padding:3px;border:1px solid #ccd;border-radius:6px;text-align:center}.mtI.sai{background:#fde7e7}.mtBang tr.mtG1 td:first-child{box-shadow:inset 4px 0 0 #1b5e20}
 .tmX{color:#1b8a2e;font-weight:700}.tmD{color:#c0392b;font-weight:700}.tmV{color:#b38f00;font-weight:700}.tmDo{color:#c0392b}.tmXanh{color:#1b8a2e}
+.tmNut{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border:2px dashed #c7d3ea;border-radius:12px;background:#fff;cursor:pointer;font-size:16px}.tmNut .sub{font-size:14px}
 .tmChon{display:inline-flex;width:auto;cursor:pointer;margin-right:8px}
 .tmCuon{overflow-x:auto;margin-top:8px}.tmBang td,.tmBang th{white-space:nowrap;font-size:14px;padding:6px 8px}.tmBang td.trai{text-align:left}
 .tmBang .tmCoO{white-space:normal;min-width:220px;max-width:420px;font-size:13px}.tmDong{cursor:pointer}.tmDong:hover{background:#f3f6fb}.tmCan{background:#fff4e5}.tmMo{outline:2px solid var(--pri)}
@@ -909,7 +910,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </section>
 
 <section id="scrDot" class="hidden">
-  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="btn2" id="btnTM">🧮 Tách điểm Lý/Hóa/Sinh</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
+  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
   <div class="loc khoi" id="locDot"></div>
   <button class="suaDe" id="btnRaHinh">🔎 Rà hình tất cả đề chưa thi</button><div id="raHinhKQ"></div>
   <div id="dsDot"></div>
@@ -2694,6 +2695,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       hang.appendChild(b);
     });
     box.appendChild(hang);
+    if (mucChon === 'giay' && !/^1[0-2]$/.test(khoiChon)) {
+      // Đề GHK/CHK KHTN 8, 9 chấm bằng TNMaker: tách điểm Lý/Hóa/Sinh
+      var nTM = document.createElement('button'); nTM.className = 'qChon tmNut'; nTM.id = 'btnTM';
+      nTM.innerHTML = '<b>🧮 Tách điểm Lý/Hóa/Sinh – KHTN</b><span class="sub">Đề giữa kì, cuối kì KHTN 8, 9: tải PDF “Bai cham_TN…” TNMaker đã chấm → điểm từng phân môn, Excel.</span>';
+      nTM.onclick = function () { moTM(); };
+      box.appendChild(nTM);
+    }
     if (mucChon === 'giay') { if (giayK.length) veNhomGiay(box, giayK); else box.insertAdjacentHTML('beforeend', '<div class="card sub">Khối này chưa có đề giấy. Nạp ở 📥 Nạp đề mới (Kieu = GIAY).</div>'); }
     if (mucChon === 'dk') veMucKB(box, kbK);
     if (mucChon === 'may') {
@@ -10810,7 +10818,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function so3(x) { return x === null || x === undefined || x === '' ? '' : String(Math.round(x * 1000) / 1000); }
   function veTM() {
     var o = $('tmBox'), cas = tmCaGiay(), pms = tmPms();
-    var h = '<div class="card"><h1>🧮 Tách điểm Lý / Hóa / Sinh từ PDF TNMaker</h1><p class="sub">Vẫn chấm trắc nghiệm bằng TNMaker. Tải lên file PDF <b>“Bai cham_TN…”</b> TNMaker xuất ra (mỗi phòng một file): app dựa vào vòng <span class="tmX">xanh</span>/<span class="tmD">đỏ</span>/<span class="tmV">vàng</span> TNMaker đã khoanh để biết câu đúng/sai, rồi cộng điểm theo phân môn của từng câu trong kho đề. Đ/S: 1 ý 0,2 · 2 ý 0,4 · 3 ý 0,7 · 4 ý 1. File chỉ đọc trên máy này, không gửi đi đâu.</p>';
+    var h = '<div class="card"><h1>🧮 Tách điểm Lý / Hóa / Sinh – KHTN (PDF TNMaker)</h1><p class="sub">Vẫn chấm trắc nghiệm bằng TNMaker. Tải lên file PDF <b>“Bai cham_TN…”</b> TNMaker xuất ra (mỗi phòng một file): app dựa vào vòng <span class="tmX">xanh</span>/<span class="tmD">đỏ</span>/<span class="tmV">vàng</span> TNMaker đã khoanh để biết câu đúng/sai, rồi cộng điểm theo phân môn của từng câu trong kho đề. Đ/S: 1 ý 0,2 · 2 ý 0,4 · 3 ý 0,7 · 4 ý 1. File chỉ đọc trên máy này, không gửi đi đâu.</p>';
     h += '<div class="nhan">① Đề kiểm tra (đề giấy trong kho)</div>';
     if (!cas.length) h += '<p class="loi">Kho chưa có đề giấy nào. Nạp kho đề (có cột PhanMon) ở Kiểm tra → 📥 Nạp đề mới.</p>';
     else h += '<select id="tmCa" class="qBaiChon"><option value="">— Chọn đề —</option>' + cas.map(function (c) { return '<option value="' + esc(c.k) + '"' + (TMX.ca === c.k ? ' selected' : '') + '>' + esc(c.ds[0].ten) + ' · ' + esc(c.k.replace(/-2\d\d$/, '')) + ' · mã ' + esc(c.ds.map(function (d) { return d.madot.slice(-3); }).join(', ')) + '</option>'; }).join('') + '</select>';
@@ -11007,7 +11015,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     taiVe(taoXlsx(sheets), 'DIEM-PHAN-MON-' + tenFile(TMX.ca.replace(/-2\d\d$/, '')) + '-' + (files.length > 1 ? 'cac-phong' : tenFile(tmPhong(files[0]).replace(/^Phòng /, 'Phong-'))) + '.xlsx');
   }
   $('btnBoIn').onclick = moBoIn;
-  $('btnTM').onclick = function () { moTM(); }; $('tmVeDot').onclick = function () { man('scrDot'); };
+  $('tmVeDot').onclick = function () { man('scrDot'); };
   $('kbVeDot').onclick = $('biVeDot').onclick = function () { man('scrDot'); };
   $('xbLuyen').onclick = function () {
     var b = this, o = $('xbMsg'); b.disabled = true;
