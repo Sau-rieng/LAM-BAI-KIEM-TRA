@@ -20,4 +20,11 @@ Giáo viên gửi **đề gốc 1 mã** (mã `…-201`) do các kênh ra đề K
    - `DAP-AN-<tiền tố>.docx` + `.pdf` → giáo viên giữ.
 6. Nhắc: sau khi nạp, chỉnh điểm từng phần ở **🎯 Điểm từng phần** nếu cần; in phiếu trả lời ở **🧾 In phiếu trả lời**; chấm ở **📷 Quét chấm phiếu**.
 
+### Đề KHTN 8, 9 (chấm bằng TNMaker, app tách điểm Lý/Hóa/Sinh)
+- Đề gốc phải có **phân môn từng câu**: cột `PhanMon` (LY/HOA/SINH) ở tab đề, hoặc `ChuDe` của `KIEN THUC THEM` bắt đầu bằng "Vật lí –", "Hóa học –", "Sinh học –". Thiếu thì công cụ cảnh báo – hỏi giáo viên, không tự đoán.
+- Đánh mã **trùng mã giáo viên nhập vào TNMaker**: thêm `--ma-dau` (vd KHTN 9 `--ma-dau 229` → 229–232, KHTN 8 `--ma-dau 233` → 233–236). Hỏi giáo viên nếu chưa rõ.
+- `--thang K10` (Đ/S 0,2 / 0,4 / 0,7 / 1, trùng thang đặt trong TNMaker).
+- File `KHO-DE-…-GIAY.xlsx` ra có cột `Goc | Nhom | PhanMon` ở mỗi mã, `KIEN THUC THEM` có `ChuDe | NoiDung`. Giáo viên nạp file này, rồi tải PDF "Bai cham_TN…" của TNMaker vào **Kiểm tra → 🧮 Tách điểm Lý/Hóa/Sinh** (xem `K-Cham-KHTN-phan-mon.md`).
+- Gửi kèm (để nhập TNMaker): bảng đáp án từng mã trong file `DAP-AN-…`.
+
 Quy ước chi tiết (giới hạn phiếu, cột Goc, ThangDS, cách trộn): `K1-Tron-de-giay.md`.

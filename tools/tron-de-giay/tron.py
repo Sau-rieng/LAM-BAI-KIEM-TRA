@@ -5,7 +5,7 @@
   - DAP-AN-<tiền tố>.docx / .pdf : đáp án mọi mã + bảng đối chiếu về câu gốc
 Cách chạy (ở kênh TRỘN ĐỀ, hoặc trong repo LAM-BAI-KIEM-TRA):
   python3 tools/tron-de-giay/tron.py --kho KHO-DE-H12-HK1-201.xlsx --word H12-HK1-201.docx --so-ma 4 --ra ra/
-Tùy chọn: --tron-ca-goc (mã 201 cũng trộn; mặc định 201 giữ nguyên thứ tự gốc) · --truong "TRƯỜNG THPT ..." · --ky "ĐỀ KIỂM TRA CUỐI HỌC KÌ I"
+Tùy chọn: --ma-dau 229 (đánh mã 229, 230…; mặc định 201) · --tron-ca-goc (mã 201 cũng trộn; mặc định 201 giữ nguyên thứ tự gốc) · --truong "TRƯỜNG THPT ..." · --ky "ĐỀ KIỂM TRA CUỐI HỌC KÌ I"
           --nam "2026 – 2027" · --thang K10|K12|"0.2;0.4;0.7;1" · --lop "12G01, 12G02" · --seed 1 · --khong-pdf
 Quy ước: tai-lieu-kenh/K1-Tron-de-giay.md"""
 import argparse, copy, html, json, os, random, re, subprocess, sys
@@ -25,6 +25,13 @@ PHAN = {'TN': 'I', 'DS': 'II', 'TLN': 'III'}
 KHOA_PA = re.compile(r'(cả\s+[ABCD]\b|[ABCD]\s+(và|hoặc)\s+[ABCD]\b|tất cả|cả hai|cả ba|đều đúng|đều sai|không có (phương án|đáp án))', re.I)
 
 def chu(v): return '' if v is None else str(v).strip()
+def pmChuan(x):
+    t = boDau(x).replace('–', '').replace('-', '')
+    if t in ('LY', 'HOA', 'SINH'): return t
+    if t.startswith('VATLI') or t.startswith('VATLY'): return 'LY'
+    if t.startswith('HOA'): return 'HOA'
+    if t.startswith('SINH'): return 'SINH'
+    return ''
 def boDau(s):
     import unicodedata
     s = unicodedata.normalize('NFD', chu(s)).replace('đ', 'd').replace('Đ', 'D')
@@ -43,18 +50,23 @@ def docKho(duong):
         if not chu(r[0]): continue
         loai = boDau(o(r, 'LOAI'))
         cau.append({'cau': chu(r[0]), 'hoi': o(r, 'NOIDUNG'), 'pa': [o(r, k) for k in 'ABCD'], 'da': o(r, 'DAPAN'), 'hinh': o(r, 'HINH'),
-                    'loai': loai, 'w': o(r, 'DIEM') or DIEM_MAC.get(loai, '0.25'), 'nhom': o(r, 'NHOM')})
+                    'loai': loai, 'w': o(r, 'DIEM') or DIEM_MAC.get(loai, '0.25'), 'nhom': o(r, 'NHOM'), 'pm': pmChuan(o(r, 'PHANMON'))})
     def bang(ten):
         if ten not in wb.sheetnames: return []
         w = wb[ten]; d = [boDau(c.value) for c in w[1]]
         return [{d[i]: chu(v) for i, v in enumerate(r) if i < len(d)} for r in w.iter_rows(min_row=2, values_only=True) if r and chu(r[0])]
     ch = (bang('CAU HINH THEM') or [{}])[0]
-    kt = {x.get('CAU'): (x.get('KIENTHUC', ''), x.get('MUCDO', '')) for x in bang('KIEN THUC THEM') if x.get('MADOT', ma) == ma}
+    ktB = [x for x in bang('KIEN THUC THEM') if x.get('MADOT', ma) == ma]
+    kt = {x.get('CAU'): (x.get('KIENTHUC', ''), x.get('MUCDO', '')) for x in ktB}
+    cdB = {x.get('CAU'): (x.get('CHUDE', ''), x.get('NOIDUNG', ''), pmChuan(x.get('PHANMON', ''))) for x in ktB}
     gt = {x.get('CAU'): x.get('GIAITHICH', '') for x in bang('GIAI THICH THEM') if x.get('MADOT', ma) == ma}
     ch['_TL'] = [[x.get('CAU', ''), x.get('NOIDUNG', ''), x.get('HINH', ''), x.get('DIEM', ''), x.get('LOIGIAI', '')] for x in bang('TU LUAN THEM') if x.get('MADOT', ma) in (ma, '')]
     ch['_RB'] = [[x.get('CAU', ''), x.get('BUOC', ''), x.get('NOIDUNG', ''), x.get('DIEM', '')] for x in (bang('RUBRIC THEM') or bang('RUBRIC')) if x.get('MADOT', ma) in (ma, '')]
     for c in cau:
         c['kt'], c['md'] = kt.get(c['cau'], ('', '')); c['gt'] = gt.get(c['cau'], '')
+        c['cd'], c['nd'], pmK = cdB.get(c['cau'], ('', '', ''))
+        # Phân môn (đề KHTN tích hợp): cột PhanMon của tab đề, hoặc PhanMon/ChuDe ("Vật lí – …") của KIEN THUC THEM
+        c['pm'] = c['pm'] or pmK or pmChuan(c['cd'])
         if c['loai'] == 'DS': c['da'] = boDau(c['da']).replace('Đ', 'D')
     return ma, cau, ch
 
@@ -330,12 +342,13 @@ def taoDapAn(tien, MA, a, thang, ra):
 def taoKho(tien, MA, ch, a, thang, ra):
     wb = Workbook(); wb.remove(wb.active)
     for ma, ds in MA.items():
-        ws = wb.create_sheet(ma); ws.append(['Cau', 'NoiDung', 'A', 'B', 'C', 'D', 'DapAn', 'Hinh', 'Loai', 'Diem', 'Goc'])
+        coPM = any(x.get('pm') for x in ds)
+        ws = wb.create_sheet(ma); ws.append(['Cau', 'NoiDung', 'A', 'B', 'C', 'D', 'DapAn', 'Hinh', 'Loai', 'Diem', 'Goc'] + (['Nhom', 'PhanMon'] if coPM else []))
         for x in ds:
             rel = duongHinh(x['hinh'], a.maGoc)
-            ws.append([x['cau'], x['hoi']] + x['pa'] + [x['da'].replace('D', 'Đ') if x['loai'] == 'DS' else x['da'], rel or x['hinh'], x['loai'], x['w'], x['goc']])
+            ws.append([x['cau'], x['hoi']] + x['pa'] + [x['da'].replace('D', 'Đ') if x['loai'] == 'DS' else x['da'], rel or x['hinh'], x['loai'], x['w'], x['goc']] + ([x.get('nhom', ''), x.get('pm', '')] if coPM else []))
     c = wb.create_sheet('CAU HINH THEM'); c.append(['MaDot', 'TenBai', 'ThoiGian_phut', 'TrangThai', 'ChoXemLai', 'Lop', 'Kieu', 'ThangDS'])
-    k = wb.create_sheet('KIEN THUC THEM'); k.append(['MaDot', 'Cau', 'KienThuc', 'MucDo'])
+    k = wb.create_sheet('KIEN THUC THEM'); k.append(['MaDot', 'Cau', 'KienThuc', 'MucDo', 'ChuDe', 'NoiDung'])
     g = wb.create_sheet('GIAI THICH THEM'); g.append(['MaDot', 'Cau', 'GiaiThich'])
     tl = ch.get('_TL') or []
     t = wb.create_sheet('TU LUAN THEM') if tl else None
@@ -348,7 +361,7 @@ def taoKho(tien, MA, ch, a, thang, ra):
         for r in tl: t.append([ma] + [duongHinh(r[2], a.maGoc) or r[2] if j == 2 else r[j] for j in range(5)])
         for r in rb: u.append([ma] + r)
         for x in ds:
-            k.append([ma, x['cau'], x['kt'], x['md']])
+            k.append([ma, x['cau'], x['kt'], x['md'], x.get('cd', ''), x.get('nd', '')])
             if x['gt']: g.append([ma, x['cau'], x['gt']])
     for s in wb.worksheets:
         for cell in s[1]: cell.font = Font(bold=True)
@@ -361,7 +374,7 @@ def pdf(f, ra):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--kho', required=True); ap.add_argument('--word'); ap.add_argument('--so-ma', type=int, default=4); ap.add_argument('--ra', default='ra-tron')
+    ap.add_argument('--kho', required=True); ap.add_argument('--word'); ap.add_argument('--so-ma', type=int, default=4); ap.add_argument('--ma-dau', type=int, default=201, help='số mã đầu tiên, vd 229 → 229–232 (trùng mã đã nhập TNMaker)'); ap.add_argument('--ra', default='ra-tron')
     ap.add_argument('--tron-ca-goc', action='store_true'); ap.add_argument('--seed', type=int, default=None)
     ap.add_argument('--truong', default='TRƯỜNG THPT ……………………'); ap.add_argument('--to', default='Tổ: Hóa học'); ap.add_argument('--ky', default=None)
     ap.add_argument('--nam', default='2026 – 2027'); ap.add_argument('--mon', default=None); ap.add_argument('--thang', default=None); ap.add_argument('--lop', default='')
@@ -375,8 +388,12 @@ def main():
     loi = [c['cau'] for c in goc if c['loai'] not in ('TN', 'DS', 'TLN')]
     if loi: sys.exit('Cột Loai không hợp lệ ở câu: %s' % loi)
     if not 1 <= a.so_ma <= 9: sys.exit('--so-ma từ 1 đến 9')
+    if not (200 <= a.ma_dau and a.ma_dau + a.so_ma - 1 <= 299): sys.exit('--ma-dau: các mã phải trong khoảng 200–299')
     rnd = random.Random(a.seed); canh = set()
-    MA = {'%s-2%02d' % (tien, i + 1): tron1(goc, i == 0 and not a.tron_ca_goc, rnd, canh) for i in range(a.so_ma)}
+    if any(c.get('pm') for c in goc) or re.match(r'^(KHTN|H?[6-9]\b|H[6-9]-)', maGoc, re.I):
+        thieu = [c['cau'] for c in goc if not c.get('pm')]
+        if thieu: canh.add('Đề KHTN: %d câu chưa có phân môn (cột PhanMon LY/HOA/SINH hoặc ChuDe "Vật lí – …"): %s – app không tách được điểm Lý/Hóa/Sinh' % (len(thieu), ', '.join(thieu[:8])))
+    MA = {'%s-%03d' % (tien, a.ma_dau + i): tron1(goc, i == 0 and not a.tron_ca_goc, rnd, canh) for i in range(a.so_ma)}
     kiemTra(goc, MA)
     os.makedirs(a.ra, exist_ok=True)
     tl = phanTuLuan(a.word)
