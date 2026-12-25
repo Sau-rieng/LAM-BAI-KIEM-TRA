@@ -1882,9 +1882,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var tx = (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; });
     var cot = kt.map(function (x) { return Number(x.diem); }).concat(tro.map(function (x) { return x.cao; }));
     var tb = cot.length ? cot.reduce(function (a, b) { return a + b; }, 0) / cot.length : null, tbTX = tx.length ? tx.reduce(function (a, c) { return a + Number(c.diem); }, 0) / tx.length : null;
-    var h = '<div class="txTB">TB kiểm tra + trò chơi: <b>' + (tb === null ? '–' : so(tb)) + '</b> (' + cot.length + ' cột) · TB điểm TX: <b>' + (tbTX === null ? '–' : so(tbTX)) + '</b></div>';
     // 4 ô tổng: cao nhất · điểm cộng tất cả · TB + cộng · điểm cuối (lớp chính)
     var D = duLieu.dc;
+    if (D && D.tbtx !== undefined) tbTX = D.tbtx;   // cùng cách tính với trang GV (bỏ cột cộng, lên bảng)
+    var h = '<div class="txTB">TB kiểm tra + trò chơi: <b>' + (tb === null ? '–' : so(tb)) + '</b> (' + cot.length + ' cột) · TB điểm TX: <b>' + (tbTX === null || tbTX === undefined ? '–' : so(tbTX)) + '</b></div>';
     if (D && D.cao !== null && D.cao !== undefined) {
       var cg = Number(D.cong) || 0, sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + so(Math.abs(v)); };
       h += '<div class="bdTong"><div><b>' + so(D.cao) + '</b><span>Điểm cao nhất</span></div><div><b>' + sg(cg) + '</b><span>Điểm cộng tất cả</span></div>' +
