@@ -1,6 +1,6 @@
 # K-Cham-KHTN-phan-mon — Tách điểm Lý / Hóa / Sinh từ PDF TNMaker
 
-Bản 25/12/2026. GV vẫn chấm trắc nghiệm bằng **TNMaker**. App không đọc phiếu thô: chỉ đọc file PDF **"Bai cham_TNxxx"** TNMaker xuất ra (đã chấm) và chia điểm về từng phân môn.
+Bản 25/12/2026. Dùng cho đề **giữa kì, cuối kì KHTN 8, 9** (chỉ 2 kì này gộp Lý – Hóa – Sinh chung 1 đề). GV vẫn chấm trắc nghiệm bằng **TNMaker**. App không đọc phiếu thô: chỉ đọc file PDF **"Bai cham_TNxxx"** TNMaker xuất ra (đã chấm) và chia điểm về từng phân môn.
 (Bản đầy đủ có đáp án và SBD kiểm thử nằm ở Drive của GV, **không đưa lên repo**.)
 
 ## Dùng

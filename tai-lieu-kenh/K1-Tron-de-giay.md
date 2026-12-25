@@ -71,7 +71,7 @@ Tab `RUBRIC THEM` (`MaDot | Cau | Buoc | NoiDung | Diem`, xem `K1-Ra-de.md`): h�
 
 Tab `KIEN THUC THEM` (`MaDot | Cau | KienThuc | MucDo | ChuDe | NoiDung`) và `GIAI THICH THEM` (`MaDot | Cau | GiaiThich`): **mỗi mã đề đủ mọi câu**, `Cau` theo số câu của mã đó. Lời giải Phần I viết theo **chữ cái của mã đó** (đã đổi sau khi trộn).
 
-Đề **KHTN tích hợp** (KHTN 6–9): thêm cột **`PhanMon`** (cột M, sau `Nhom`) ở tab mỗi mã đề, giá trị `LY`, `HOA`, `SINH`; cùng câu gốc thì cùng phân môn ở mọi mã (trang nạp kiểm). Kho thiếu cột này thì app suy từ `ChuDe` của `KIEN THUC THEM` (bắt đầu bằng `Vật lí –`, `Hóa học –`, `Sinh học –`). Dùng cho 🧮 Tách điểm Lý/Hóa/Sinh, xem `K-Cham-KHTN-phan-mon.md`.
+Đề **KHTN giữa kì / cuối kì** (chỉ đề GHK, CHK gộp Lý – Hóa – Sinh chung 1 đề): thêm cột **`PhanMon`** (cột M, sau `Nhom`) ở tab mỗi mã đề, giá trị `LY`, `HOA`, `SINH`; cùng câu gốc thì cùng phân môn ở mọi mã (trang nạp kiểm). Kho thiếu cột này thì app suy từ `ChuDe` của `KIEN THUC THEM` (bắt đầu bằng `Vật lí –`, `Hóa học –`, `Sinh học –`). Dùng cho 🧮 Tách điểm Lý/Hóa/Sinh, xem `K-Cham-KHTN-phan-mon.md`.
 
 ## 5. Trang nạp tự kiểm (lỗi thì không cho nạp)
 
@@ -99,7 +99,7 @@ Ngoài file Excel nạp kho, gửi kèm để in:
 - [ ] Đủ file Word + PDF cho từng mã và file đáp án; mở file PDF xem lại hình, bảng, số trang.
 - [ ] Đề có tự luận thì file nạp có tab `TU LUAN THEM` và `RUBRIC THEM` (mỗi bước 0.25, tổng = điểm câu).
 - [ ] Công cụ không còn cảnh báo (hoặc đã sửa tay phần cảnh báo).
-- [ ] Đề KHTN: mọi câu có `PhanMon`; mã đề trùng mã nhập TNMaker (`--ma-dau`); `ThangDS` = `K10`.
+- [ ] Đề KHTN GHK/CHK: mọi câu có `PhanMon`; mã đề trùng mã nhập TNMaker (`--ma-dau`); `ThangDS` = `K10`.
 
 ## Chấm tự luận theo rubric (từ 11/2026)
 - Lời giải câu tự luận (cột LoiGiai của `TU LUAN THEM`) viết **theo bước, có điểm từng bước**, ví dụ "Viết đúng PTHH … (0.25) – Tính n(CO2) = 0.15 mol (0.25) – Kết luận … (0.5)". Tổng điểm các bước phải bằng cột Diem của câu.

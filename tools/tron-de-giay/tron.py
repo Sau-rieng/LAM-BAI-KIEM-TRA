@@ -390,7 +390,10 @@ def main():
     if not 1 <= a.so_ma <= 9: sys.exit('--so-ma từ 1 đến 9')
     if not (200 <= a.ma_dau and a.ma_dau + a.so_ma - 1 <= 299): sys.exit('--ma-dau: các mã phải trong khoảng 200–299')
     rnd = random.Random(a.seed); canh = set()
-    if any(c.get('pm') for c in goc) or re.match(r'^(KHTN|H?[6-9]\b|H[6-9]-)', maGoc, re.I):
+    # Chỉ đề GHK/CHK KHTN mới gộp Lý–Hóa–Sinh chung 1 đề → cần phân môn từng câu; đề KHTN khác (1 môn) bỏ qua
+    kyKT = ' '.join([maGoc, a.ky or '', ch.get('TENBAI', '')])
+    laGopMon = any(c.get('pm') for c in goc) or (re.match(r'^(KHTN|H?[6-9]\b|H[6-9]-)', maGoc, re.I) and re.search(r'GHK|CHK|GK|CK|HK\s*[12I]|gi[uữ]a\s*(h[oọ]c\s*)?k[iìỳ]|cu[oố]i\s*(h[oọ]c\s*)?k[iìỳ]', kyKT, re.I))
+    if laGopMon:
         thieu = [c['cau'] for c in goc if not c.get('pm')]
         if thieu: canh.add('Đề KHTN: %d câu chưa có phân môn (cột PhanMon LY/HOA/SINH hoặc ChuDe "Vật lí – …"): %s – app không tách được điểm Lý/Hóa/Sinh' % (len(thieu), ', '.join(thieu[:8])))
     MA = {'%s-%03d' % (tien, a.ma_dau + i): tron1(goc, i == 0 and not a.tron_ca_goc, rnd, canh) for i in range(a.so_ma)}
