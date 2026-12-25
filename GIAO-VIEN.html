@@ -2582,7 +2582,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   // ---------- Danh sach de: chia theo khoi, trong khoi chia 15 phut / 45 phut ----------
   var khoiChon = null, moRong = null, DATHI = null, QUETLUC = {}, MAYLUC = {}, SO_LL = { biet: 14, hieu: 7, khac: 3 }; var DAXEM = {};
   try { khoiChon = localStorage.getItem('gv_khoi'); } catch (e) {}
-  function khoiCua(d) { var m = /^H(\d+)-/i.exec(d.madot) || /H[óo]a\s*(\d+)/i.exec(d.ten); return m ? m[1] : 'khac'; }
+  function khoiCua(d) { var m = /^H(\d+)-/i.exec(d.madot) || /^KHTN\s*-?(\d+)/i.exec(d.madot) || /H[óo]a\s*(\d+)/i.exec(d.ten) || /KHTN\s*(\d+)/i.exec(d.ten); return m ? m[1] : 'khac'; }
   function tenNgan(d) { return String(d.ten).replace(/^H[óo]a\s*\d+\s*[–-]\s*/i, ''); }
   function dathiHtml(d) {
     if (!DATHI) return '<span class="dt">Đang kiểm tra lớp đã thi…</span>';
@@ -2655,13 +2655,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     $('soDot').textContent = DOT.length + ' đề · ' + dangMo.length + ' đang mở';
     // Tab khoi
     var cacKhoi = []; DOT.forEach(function (d) { var k = khoiCua(d); if (cacKhoi.indexOf(k) < 0) cacKhoi.push(k); });
+    if (cacKhoi.indexOf('8') < 0) cacKhoi.push('8');   // KHTN 8 (đề GHK/CHK chấm TNMaker) luôn có mục
     cacKhoi.sort(function (a, b) { return (a === 'khac') - (b === 'khac') || Number(a) - Number(b); });
     if (cacKhoi.indexOf(khoiChon) < 0) khoiChon = cacKhoi[cacKhoi.length - 1] || null;
     var tab = $('locDot'); tab.innerHTML = '';
     cacKhoi.forEach(function (k) {
       var b = document.createElement('button'); b.className = k === khoiChon ? 'on' : '';
       var n = DOT.filter(function (d) { return khoiCua(d) === k; }).length;
-      b.innerHTML = (k === 'khac' ? 'Khác' : 'Hóa ' + k) + '<small>' + n + '</small>';
+      b.innerHTML = (k === 'khac' ? 'Khác' : k === '8' ? 'KHTN 8' : 'Hóa ' + k) + '<small>' + n + '</small>';
       b.onclick = function () { khoiChon = k; moRong = null; try { localStorage.setItem('gv_khoi', k); } catch (e) {} veDot(); };
       tab.appendChild(b);
     });
