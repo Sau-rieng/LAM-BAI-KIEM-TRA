@@ -95,3 +95,18 @@ Soạn đúng **`K-Khao-bai-5-phut.md`** (kèm `Mau-dinh-dang-de.md`, `Danh-muc-
 - Mỗi bài 1 file .txt (dòng đầu `# Hóa 12 – Bài 15: …`); ion viết bằng chỉ số trên Unicode (Cu²⁺), không viết Cu2+ (app sẽ hạ số 2 xuống).
 - Học sinh tự in: tài khoản HS → **🖨 In tư liệu** (thay ô Nhãn vở cũ) có 4 tab: Nhãn vở · Phiếu làm bài kiểm tra · Tập làm bài · Phiếu khảo bài. Tab Phiếu khảo bài liệt kê từng bài (in 1 bài/mặt hoặc chọn 2 bài in 1 tờ 2 mặt); bài mới gửi hiện số đỏ trên ô và trên tab. Cần dán SoTheoDoi.gs mới (25/12/2026) để tờ HS tự in có đủ các lựa chọn.
 - **Hình minh hoạ**: một dòng riêng `@hinh: https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/hinh/<mã>/<tệp>.png | ghi chú` (ảnh đen trắng, đẩy vào `hinh/<mã>/` của repo, vd `hinh/H12-B16/hinh1-2.png`). Hình hiện trên iPad và trên tờ in; trên hình chỉ ghi kí hiệu (a), (b), (1)… để hỏi bằng chỗ chọn, không ghi đáp án lên hình. Mỗi hình chiếm khoảng 4 dòng, nên bớt chỗ trống cho vừa 1 mặt.
+
+## Một tờ giấy = 2 mặt không bỏ trống (giáo viên yêu cầu 26/12/2026)
+
+- **Bài thường (1 bài học):** soạn vừa **1 mặt** (khoảng 45–50 chỗ trống). Học sinh/giáo viên **ghép 2 bài thành 1 tờ**: mặt 1 bài này, mặt 2 bài kia.
+  - Tài khoản HS → Khảo bài → **🖨 In chung với bài khác (1 tờ 2 mặt)** (hoặc 🖨 In tư liệu → Phiếu khảo bài → chọn 2 bài).
+  - Trang GV → mở bài → **🖨 In tờ ngang 2 cột**, chọn Mặt sau = bài thứ hai.
+  - In 2 mặt, **lật theo cạnh ngắn** (khổ ngang).
+- **Bài ôn tập chương:** soạn **đủ 2 mặt** (khoảng 90–100 chỗ trống). Chỗ chia mặt ghi **một dòng riêng**:
+  ```
+  --- MẶT SAU ---
+  ```
+  Dòng này không hiện trên iPad, chỉ dùng khi in. Mặt sau in lại họ tên, SBD, QR của em, ghi "Mặt 2".
+  - Không ghi dòng chia: app **tự chia** sang mặt sau khi mặt 1 tràn (cắt theo dòng, không cắt ngay sau tiêu đề mục `##` hay giữa bảng). Ghi dòng chia để chủ động chỗ cắt đẹp hơn (vd đầu mục C).
+  - Mặt 2 nên đầy gần bằng mặt 1; thiếu thì thêm câu Đúng/Sai hoặc câu chọn cho kín mặt.
+- Tờ in không còn dòng tiêu đề/đường dẫn của trình duyệt nếu trong hộp thoại in bỏ chọn **Đầu trang và chân trang** (lề **Không có**) – trình duyệt nhớ cho lần sau.

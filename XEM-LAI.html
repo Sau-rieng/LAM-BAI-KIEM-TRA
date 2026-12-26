@@ -1632,16 +1632,20 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function inKBHS(ids, tt) {
     if (!window.QRCode || !window.KB || !KB.trangNgang) { tt.textContent = !window.QRCode ? 'Đang tải bộ tạo mã QR… bấm lại sau giây lát.' : 'Trang chưa cập nhật – tải lại trang (Ctrl+F5) rồi thử lại.'; return; }
     var goc = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
-    var h = ids.map(function (id, i) {
-      var x = (duLieu.kb || []).filter(function (k) { return k.id === id; })[0]; if (!x) return '';
+    var mat = [];
+    ids.forEach(function (id) {
+      var x = (duLieu.kb || []).filter(function (k) { return k.id === id; })[0]; if (!x) return;
       // đáp án giả chỉ để vẽ ô: chỗ chọn = các lựa chọn (đã xếp ABC), Đúng/Sai = ô ☐, số = chỗ chấm, chỗ viết = độ dài
       var daIn = (x.dai || []).map(function (n, j) { var k = (x.k || [])[j], ch = (x.ch || [])[j]; return k === 'chon' && ch && ch.length > 1 ? ch.join(' ~ ') : k === 'ds' ? 'ĐS: Đ' : k === 'so' ? '#0' : new Array((n || 6) + 1).join('x'); });
       var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(goc, x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas');
-      return KB.trangNgang({ ten: x.ten, doan: x.doan, da: daIn }, { hoten: duLieu.hoten, mahs: duLieu.mahs }, (x._l || lopChon || {}).ten || '', c ? c.toDataURL('image/png') : '', { mat: ids.length > 1 ? i + 1 : 0 });
-    }).join('');
-    if (!h) { tt.textContent = 'Không thấy bài đã chọn.'; return; }
-    $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + ids.length + ' mặt A4 ngang…';
+      var kb = { ten: x.ten, doan: x.doan, da: daIn }, hs = { hoten: duLieu.hoten, mahs: duLieu.mahs }, lop = (x._l || lopChon || {}).ten || '', q = c ? c.toDataURL('image/png') : '';
+      (KB.chiaMat ? KB.chiaMat(kb, hs, lop, q) : [x.doan]).forEach(function (d) { mat.push([Object.assign({}, kb, { doan: d }), hs, lop, q]); });
+    });
+    if (!mat.length) { tt.textContent = 'Không thấy bài đã chọn.'; return; }
+    var h = mat.map(function (a, i) { return KB.trangNgang(a[0], a[1], a[2], a[3], { mat: mat.length > 1 ? i + 1 : 0 }); }).join('');
+    $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + mat.length + ' mặt A4 ngang…';
+    document.title = 'Khảo bài – ' + duLieu.hoten;
     var pg = document.createElement('style'); pg.textContent = KB.cssNgang.replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}'; document.head.appendChild(pg);
     document.body.classList.add('inVo');
     moIn('inVo', function () { $('voIn').innerHTML = ''; pg.remove(); }, tt);
@@ -1725,12 +1729,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           (k.anh ? '<button class="btn2 nho kbXemAnh" data-i="' + i + '">📄 Xem tờ giấy của em</button><div class="kbAnhHS" id="kbAnh' + i + '"></div>' : '');
       } else if (x.mo) h += '<p class="sub" style="color:#0b3a8a"><b>✍️ Thầy/cô đã mở bài. Em làm ngay trên máy:</b> nhấp vào chỗ trống để chọn đáp án, ô Đúng/Sai tích <b>V</b> (đúng) hoặc <b>X</b> (sai), ô số thì gõ số. Mỗi em chỉ nộp 1 lần.</p><button class="btn kbLam" data-i="' + i + '">✍️ Làm bài</button><div class="kbLamBox" id="kbLam' + i + '"></div>';
       else h += (k && k.cho ? '<p class="sub" style="color:#8a6d00">⏳ Thầy/cô đã nhận tờ của em, đang chấm.</p>' : '<p class="sub">Đọc và học thuộc các chỗ trống' + (x.lamIP ? ' (ở lớp em sẽ làm trên iPad: chọn đáp án, tích V/X, gõ số)' : '') + ':</p>') + KB.ve(x.doan) +
-        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em</button><span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
+        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em</button>' + (ds.filter(function (z) { return !(z.kq && !z.kq.cho); }).length > 1 ? '<button class="btn2 nho kbInDoi" data-i="' + i + '">🖨 In chung với bài khác (1 tờ 2 mặt)</button>' : '') + '<span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
       return h + '</div>';
     }).join('') || '<p class="sub">Chưa có bài khảo nào.</p>';
+    [].forEach.call($('kbNoi').querySelectorAll('.kbInDoi'), function (b) { b.onclick = function () {
+      var x = ds[+b.getAttribute('data-i')];
+      man('scrNhan'); veNhan(); inTab('kb');
+      var c = $('inKBDs').querySelector('input[value="' + x.id + '"]'); if (c) { c.checked = true; c.dispatchEvent(new Event('change')); c.closest('label').scrollIntoView({ block: 'center' }); }
+      $('inKBTT').textContent = 'Chọn thêm 1 bài nữa rồi bấm “In 2 bài đã chọn (1 tờ 2 mặt)”: mỗi mặt giấy 1 bài, in 2 mặt lật theo cạnh ngắn.';
+    }; });
     [].forEach.call($('kbNoi').querySelectorAll('.kbInTo'), function (b) { b.onclick = function () {
       var x = ds[+b.getAttribute('data-i')];
-      if (window.KB && KB.trangNgang) return inKBHS([x.id], document.createElement('span'));
+      if (window.KB && KB.trangNgang) return inKBHS([x.id], b.parentNode.querySelector('.sub') || document.createElement('span'));
       if (!window.QRCode) { b.textContent = 'Đang tải bộ tạo mã QR… bấm lại'; return; }
       var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas'), daIn = (x.dai || []).map(function (n) { return new Array((n || 6) + 1).join('x'); });
@@ -1871,16 +1881,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     if (moIn.truoc) moIn.truoc();
     var xong = false, ketThuc = function () {
       if (xong) return; xong = true; moIn.truoc = null; window.removeEventListener('afterprint', ketThuc);
-      document.body.classList.remove(cls); if (donDep) donDep(); if (tt) tt.innerHTML = '';
+      document.body.classList.remove(cls); if (donDep) donDep(); if (tt) tt.innerHTML = ''; document.title = moIn.tieuDe;
     };
-    moIn.truoc = ketThuc;
+    moIn.truoc = ketThuc; moIn.tieuDe = moIn.tieuDe || document.title.replace(/^Khảo bài – .*/, 'Tài khoản học sinh – Khám phá Hóa học');
     var trongApp = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|MicroMessenger|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
     window.addEventListener('afterprint', ketThuc);
     setTimeout(function () {
       if (!trongApp) { try { window.print(); } catch (e) {} }
       if (xong || !tt) return;
       tt.innerHTML = (trongApp ? '<b style="color:#c0392b">⚠ Em đang mở trang trong Zalo/Facebook/Messenger – ứng dụng này không in được.</b> Bấm nút ⋯ (góc trên) → <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome), đăng nhập rồi bấm in lại. <button class="btn2 nho" data-inchep>📋 Chép đường dẫn</button> ' :
-        'Chưa thấy hộp thoại in? ') + '<button class="btn2 nho" data-inlai>🖨 Bấm để in</button> <button class="btn2 nho" data-indong>Xong</button>';
+        'Chưa thấy hộp thoại in? ') + '<button class="btn2 nho" data-inlai>🖨 Bấm để in</button> <button class="btn2 nho" data-indong>Xong</button>' +
+        '<br><small>Tờ in ra có dòng chữ, đường dẫn ở trên/dưới? Trong hộp thoại in, mở <b>Cài đặt khác</b> → bỏ chọn <b>Đầu trang và chân trang</b>, lề chọn <b>Không có</b> (chỉ làm 1 lần, máy nhớ).</small>';
       var b1 = tt.querySelector('[data-inlai]'), b2 = tt.querySelector('[data-indong]'), b3 = tt.querySelector('[data-inchep]');
       if (b1) b1.onclick = function () { try { window.print(); } catch (e) { alert('Trình duyệt này không in được. Mở trang bằng Safari hoặc Chrome rồi in lại.'); } };
       if (b2) b2.onclick = ketThuc;

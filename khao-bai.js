@@ -128,6 +128,7 @@
         (bang = bang || []).push(c); return;
       }
       dongBang();
+      if (KB.LA_MAT.test(d)) return;   // dòng chia mặt giấy: không hiện
       var hm = /^\s*@hinh\s*:\s*(https:\/\/[^\s|"'<>]+)\s*(?:\|.*)?$/i.exec(d);   // @hinh: https://…/anh.png | ghi chú → hình minh hoạ (đen trắng)
       if (hm) { h += '<figure class="kbHinh"><img src="' + e(hm[1]) + '" alt="Hình minh hoạ" loading="lazy"></figure>'; return; }
       if (/^\s*##/.test(d)) { h += '<div class="kbMucT">' + mo(d.replace(/^\s*#+\s*/, '')) + '</div>'; return; }
@@ -211,6 +212,38 @@
       '<div class="kbNgHD">Làm trên iPad: quét mã QR → nhập mã xem bài → làm ngay bài này. Làm trên giấy: khoanh lựa chọn đúng trong [ ] (các lựa chọn ngăn bằng dấu ;); ghi V (đúng) hoặc X (sai) vào ô ☐; ghi số vào chỗ chấm.</div></div>' +
       '<div class="kbNgHS"><div class="kbNgTenHS">' + e(hs.hoten) + '</div><div>Lớp ' + e(lop) + ' · SBD <b>' + e(hs.mahs) + '</b></div><div>Điểm: ………' + (o.mat ? ' &nbsp; <b>Mặt ' + o.mat + '</b>' : '') + '</div></div></div>' +
       '<div class="kbNgThan">' + KB.ve(kb.doan, { gon: true, daIn: kb.da }).replace('class="kbDoan"', 'class="kbDoan kbNgDoan"') + '</div></section>';
+  };
+  // Dòng chia mặt giấy (bài ôn tập chương soạn đủ 2 mặt): một dòng riêng "--- MẶT SAU ---"
+  KB.LA_MAT = /^\s*-{2,}\s*m[ặa]t\s*sau\s*-{2,}\s*$/i;
+  var maHoa = function (doan) { return (doan || []).map(function (x) { return typeof x === 'string' ? x.replace(/[\u0001\u0002]/g, '') : '\u0001' + x.o + '\u0002'; }).join(''); };
+  var giaiMa = function (t) { var o = [], re = /\u0001(\d+)\u0002/g, m, c = 0; while ((m = re.exec(t))) { if (m.index > c) o.push(t.slice(c, m.index)); o.push({ o: +m[1] }); c = re.lastIndex; } if (c < t.length) o.push(t.slice(c)); return o; };
+  // Các mặt giấy của 1 bài (khổ ngang 2 cột): chia theo dòng "--- MẶT SAU ---"; mặt nào tràn thì tự chia tiếp theo dòng (đo trên trang)
+  KB.chiaMat = function (kb, hs, lop, qrSrc) {
+    var dong = maHoa(kb.doan).split('\n'), phan = [[]];
+    dong.forEach(function (d) { if (KB.LA_MAT.test(d)) phan.push([]); else phan[phan.length - 1].push(d); });
+    phan = phan.filter(function (p) { return p.join('').trim(); });
+    if (!phan.length) phan = [[]];
+    var trang = function (ds) { return KB.trangNgang({ ten: kb.ten, doan: giaiMa(ds.join('\n')), da: kb.da }, hs, lop, qrSrc, { mat: 1 }); };
+    var tran = function (ds) {
+      if (typeof document === 'undefined' || !document.body) return false;
+      var box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden';
+      box.innerHTML = '<style>' + KB.cssNgang.replace(/@page\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '') + '</style>' + trang(ds);
+      document.body.appendChild(box);
+      var t = box.querySelector('.kbNgThan'), r = t ? (t.scrollWidth > t.clientWidth + 2 || t.scrollHeight > t.clientHeight + 2) : false;
+      box.remove(); return r;
+    };
+    var mat = [];
+    phan.forEach(function (ds) {
+      var con = ds, vong = 0;
+      while (con.length && vong++ < 6) {
+        if (!tran(con) || con.length < 2) { mat.push(con); break; }
+        var lo = 1, hi = con.length - 1;   // số dòng nhiều nhất vừa 1 mặt
+        while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid))) hi = mid - 1; else lo = mid; }
+        while (lo > 1 && /^\s*(##|\|)/.test(con[lo - 1])) lo--;   // không cắt ngay sau tiêu đề mục / giữa bảng
+        mat.push(con.slice(0, lo)); con = con.slice(lo);
+      }
+    });
+    return mat.map(function (ds) { return giaiMa(ds.join('\n')); });
   };
   KB.cssNgang = '@page{size:A4 landscape;margin:0}body{margin:0;font-family:"Times New Roman",Times,serif;color:#000}' +
     '.kbNg{box-sizing:border-box;width:297mm;height:209mm;padding:7mm 10mm 6mm;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}.kbNg:last-child{page-break-after:auto;break-after:auto}' +

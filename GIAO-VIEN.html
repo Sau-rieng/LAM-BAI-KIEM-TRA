@@ -5710,12 +5710,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     choQR().then(function () {
       var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt chặn cửa sổ mới. Cho phép pop-up rồi bấm lại.'); return; }
       var nd = function (z) { return z.nd ? Object.assign({ ten: z.ten }, z.nd) : z; };
+      // mỗi bài có thể 1 hay nhiều mặt (bài ôn tập chương: dòng "--- MẶT SAU ---" hoặc tự chia khi tràn)
+      var m0 = hs[0] || { hoten: 'Họ và tên', mahs: '00000000' }, qr0 = qrAnh(kbQRText(x.id, m0.mahs), 300, 'M');
+      var px = KB.chiaMat ? KB.chiaMat(nd(x), m0, l.ten, qr0) : [nd(x).doan], py = y ? (KB.chiaMat ? KB.chiaMat(nd(y), m0, l.ten, qr0) : [nd(y).doan]) : [];
+      var tong = px.length + py.length;
       var h = hs.map(function (m) {
-        return KB.trangNgang(nd(x), m, l.ten, qrAnh(kbQRText(x.id, m.mahs), 300, 'M'), { mat: y ? 1 : 0 }) +
-          (y ? KB.trangNgang(nd(y), m, l.ten, qrAnh(kbQRText(y.id, m.mahs), 300, 'M'), { mat: 2 }) : '');
+        var k = 0, mat = function (z, d) { k++; return KB.trangNgang(Object.assign({}, nd(z), { doan: d }), m, l.ten, qrAnh(kbQRText(z.id, m.mahs), 300, 'M'), { mat: tong > 1 ? k : 0 }); };
+        return px.map(function (d) { return mat(x, d); }).join('') + py.map(function (d) { return mat(y, d); }).join('') + (tong % 2 && tong > 1 ? '<section class="kbNg"></section>' : '');
       }).join('');
       w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>KHAO-BAI-NGANG-' + esc(l.ten) + '</title><style>' + KB.css + KB.cssNgang + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}.thanhIn .loi{color:#b00020;font-weight:700}</style></head><body>' +
-        '<div class="thanhIn">' + hs.length + ' em lớp ' + esc(l.ten) + ' · ' + (y ? 'mỗi em 1 tờ in 2 mặt (mặt 1: ' + esc(x.ten) + ' · mặt 2: ' + esc(y.ten) + ') – chọn in 2 mặt, lật theo cạnh NGẮN' : 'mỗi em 1 mặt') + ' · khổ A4 ngang, tỉ lệ 100%, lề 0, tắt đầu/chân trang. <button onclick="print()">🖨 In</button> <span id="kbDai"></span></div>' + h +
+        '<div class="thanhIn">' + hs.length + ' em lớp ' + esc(l.ten) + ' · ' + (tong > 1 ? 'mỗi em ' + tong + ' mặt' + (tong > 2 ? ' (' + Math.ceil(tong / 2) + ' tờ)' : ' = 1 tờ') + ' (' + esc(x.ten) + (px.length > 1 ? ': ' + px.length + ' mặt' : '') + (y ? ' + ' + esc(y.ten) + (py.length > 1 ? ': ' + py.length + ' mặt' : '') : '') + ') – chọn in 2 mặt, lật theo cạnh NGẮN' : 'mỗi em 1 mặt') + ' · khổ A4 ngang, tỉ lệ 100%, lề 0, tắt đầu/chân trang. <button onclick="print()">🖨 In</button> <span id="kbDai"></span></div>' + h +
         '<script>setTimeout(function(){var d={};[].forEach.call(document.querySelectorAll(".kbNg"),function(s){var t=s.querySelector(".kbNgThan");if(t&&t.scrollWidth>t.clientWidth+2)d[s.querySelector(".kbNgTen").textContent]=1;});var k=Object.keys(d);if(k.length)document.getElementById("kbDai").innerHTML="<span class=loi>⚠ Dài quá 1 mặt, phần cuối bị cắt: "+k.join(", ")+" – bớt chỗ trống rồi in lại.</span>";},400);<\/script></body></html>');
       w.document.close();
     }).catch(function (e) { alert(e.message); });
