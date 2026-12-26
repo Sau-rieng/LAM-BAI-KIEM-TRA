@@ -211,39 +211,61 @@
       '<div class="kbNgCh">KHẢO BÀI LÍ THUYẾT' + (o.chuong ? ' · ' + e(o.chuong) : '') + '</div><div class="kbNgTen">' + hoa(String(kb.ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, '')) + '</div>' +
       '<div class="kbNgHD">Làm trên iPad: quét mã QR → nhập mã xem bài → làm ngay bài này. Làm trên giấy: khoanh lựa chọn đúng trong [ ] (các lựa chọn ngăn bằng dấu ;); ghi V (đúng) hoặc X (sai) vào ô ☐; ghi số vào chỗ chấm.</div></div>' +
       '<div class="kbNgHS"><div class="kbNgTenHS">' + e(hs.hoten) + '</div><div>Lớp ' + e(lop) + ' · SBD <b>' + e(hs.mahs) + '</b></div><div>Điểm: ………' + (o.mat ? ' &nbsp; <b>Mặt ' + o.mat + '</b>' : '') + '</div></div></div>' +
-      '<div class="kbNgThan">' + KB.ve(kb.doan, { gon: true, daIn: kb.da }).replace('class="kbDoan"', 'class="kbDoan kbNgDoan"') + '</div></section>';
+      '<div class="kbNgThan">' + KB.ve(kb.doan, { gon: true, daIn: kb.da }).replace('class="kbDoan"', 'class="kbDoan kbNgDoan"' + (o.co ? ' style="font-size:' + o.co + 'pt"' : '')) + '</div></section>';
   };
   // Dòng chia mặt giấy (bài ôn tập chương soạn đủ 2 mặt): một dòng riêng "--- MẶT SAU ---"
   KB.LA_MAT = /^\s*-{2,}\s*m[ặa]t\s*sau\s*-{2,}\s*$/i;
   var maHoa = function (doan) { return (doan || []).map(function (x) { return typeof x === 'string' ? x.replace(/[\u0001\u0002]/g, '') : '\u0001' + x.o + '\u0002'; }).join(''); };
   var giaiMa = function (t) { var o = [], re = /\u0001(\d+)\u0002/g, m, c = 0; while ((m = re.exec(t))) { if (m.index > c) o.push(t.slice(c, m.index)); o.push({ o: +m[1] }); c = re.lastIndex; } if (c < t.length) o.push(t.slice(c)); return o; };
-  // Các mặt giấy của 1 bài (khổ ngang 2 cột): chia theo dòng "--- MẶT SAU ---"; mặt nào tràn thì tự chia tiếp theo dòng (đo trên trang)
+  // Các mặt giấy của 1 bài (khổ ngang 2 cột).
+  //  - Bài riêng (1 bài học): luôn 1 mặt; dài quá thì thu nhỏ chữ cho vừa (9 → 7.5pt).
+  //  - Bài ôn tập chương (tên có "ôn tập"/"chương" hoặc có dòng "--- MẶT SAU ---"): mặc định 2 mặt; chia ở dòng chia mặt,
+  //    không có thì chia đôi cho 2 mặt đều nhau (cắt theo dòng, không cắt ngay sau tiêu đề mục / giữa bảng).
+  // Trả về mảng doan từng mặt; mảng.co = cỡ chữ (pt) nếu phải thu nhỏ.
+  KB.laChuong = function (kb) {
+    var ten = String(kb.ten || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd');
+    return /on\s*tap|chuong/i.test(ten) || maHoa(kb.doan).split('\n').some(function (d) { return KB.LA_MAT.test(d); });
+  };
   KB.chiaMat = function (kb, hs, lop, qrSrc) {
-    var dong = maHoa(kb.doan).split('\n'), phan = [[]];
+    var dong = maHoa(kb.doan).split('\n'), phan = [[]], chuong = KB.laChuong(kb);
     dong.forEach(function (d) { if (KB.LA_MAT.test(d)) phan.push([]); else phan[phan.length - 1].push(d); });
     phan = phan.filter(function (p) { return p.join('').trim(); });
     if (!phan.length) phan = [[]];
-    var trang = function (ds) { return KB.trangNgang({ ten: kb.ten, doan: giaiMa(ds.join('\n')), da: kb.da }, hs, lop, qrSrc, { mat: 1 }); };
-    var tran = function (ds) {
+    var trang = function (ds, co) { return KB.trangNgang({ ten: kb.ten, doan: giaiMa(ds.join('\n')), da: kb.da }, hs, lop, qrSrc, { mat: 1, co: co }); };
+    var tran = function (ds, co) {
       if (typeof document === 'undefined' || !document.body) return false;
       var box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden';
-      box.innerHTML = '<style>' + KB.cssNgang.replace(/@page\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '') + '</style>' + trang(ds);
+      box.innerHTML = '<style>' + KB.cssNgang.replace(/@page\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '') + '</style>' + trang(ds, co);
       document.body.appendChild(box);
       var t = box.querySelector('.kbNgThan'), r = t ? (t.scrollWidth > t.clientWidth + 2 || t.scrollHeight > t.clientHeight + 2) : false;
       box.remove(); return r;
     };
+    var raDoan = function (ds) { return giaiMa(ds.join('\n')); };
+    var catDuoc = function (ds, k) { while (k > 1 && /^\s*(##|\|)/.test(ds[k - 1])) k--; while (k < ds.length - 1 && /^\s*\|/.test(ds[k])) k++; return k; };
+    if (!chuong) {   // bài riêng: 1 mặt, thu nhỏ chữ nếu cần
+      var tat = [].concat.apply([], phan), kq = [raDoan(tat)], co = [0, 8.5, 8, 7.5].filter(function (c) { return !tran(tat, c || undefined); })[0];
+      kq.co = co === undefined ? 7.5 : co || undefined; kq.tran = co === undefined;
+      return kq;
+    }
     var mat = [];
+    if (phan.length === 1 && phan[0].length > 1) {   // chương không có dòng chia: chia đôi đều
+      var ds = phan[0], dai = ds.map(function (d) { return d.length + 40; }), tong = dai.reduce(function (a, b) { return a + b; }, 0), k = 0, cong = 0;
+      while (k < ds.length - 1 && cong + dai[k] / 2 < tong / 2) { cong += dai[k]; k++; }
+      k = catDuoc(ds, Math.max(1, k));
+      if (tran(ds.slice(0, k))) { var lo = 1, hi = k; while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(ds.slice(0, mid))) hi = mid - 1; else lo = mid; } k = catDuoc(ds, lo); }
+      phan = [ds.slice(0, k), ds.slice(k)];
+    }
     phan.forEach(function (ds) {
       var con = ds, vong = 0;
       while (con.length && vong++ < 6) {
         if (!tran(con) || con.length < 2) { mat.push(con); break; }
-        var lo = 1, hi = con.length - 1;   // số dòng nhiều nhất vừa 1 mặt
+        var lo = 1, hi = con.length - 1;
         while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid))) hi = mid - 1; else lo = mid; }
-        while (lo > 1 && /^\s*(##|\|)/.test(con[lo - 1])) lo--;   // không cắt ngay sau tiêu đề mục / giữa bảng
+        lo = catDuoc(con, lo);
         mat.push(con.slice(0, lo)); con = con.slice(lo);
       }
     });
-    return mat.map(function (ds) { return giaiMa(ds.join('\n')); });
+    return mat.map(raDoan);
   };
   KB.cssNgang = '@page{size:A4 landscape;margin:0}body{margin:0;font-family:"Times New Roman",Times,serif;color:#000}' +
     '.kbNg{box-sizing:border-box;width:297mm;height:209mm;padding:7mm 10mm 6mm;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}.kbNg:last-child{page-break-after:auto;break-after:auto}' +

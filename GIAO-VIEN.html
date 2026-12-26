@@ -5715,8 +5715,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var px = KB.chiaMat ? KB.chiaMat(nd(x), m0, l.ten, qr0) : [nd(x).doan], py = y ? (KB.chiaMat ? KB.chiaMat(nd(y), m0, l.ten, qr0) : [nd(y).doan]) : [];
       var tong = px.length + py.length;
       var h = hs.map(function (m) {
-        var k = 0, mat = function (z, d) { k++; return KB.trangNgang(Object.assign({}, nd(z), { doan: d }), m, l.ten, qrAnh(kbQRText(z.id, m.mahs), 300, 'M'), { mat: tong > 1 ? k : 0 }); };
-        return px.map(function (d) { return mat(x, d); }).join('') + py.map(function (d) { return mat(y, d); }).join('') + (tong % 2 && tong > 1 ? '<section class="kbNg"></section>' : '');
+        var k = 0, mat = function (z, d, co) { k++; return KB.trangNgang(Object.assign({}, nd(z), { doan: d }), m, l.ten, qrAnh(kbQRText(z.id, m.mahs), 300, 'M'), { mat: tong > 1 ? k : 0, co: co }); };
+        return px.map(function (d) { return mat(x, d, px.co); }).join('') + py.map(function (d) { return mat(y, d, py.co); }).join('') + (tong % 2 && tong > 1 ? '<section class="kbNg"></section>' : '');
       }).join('');
       w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>KHAO-BAI-NGANG-' + esc(l.ten) + '</title><style>' + KB.css + KB.cssNgang + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}.thanhIn .loi{color:#b00020;font-weight:700}</style></head><body>' +
         '<div class="thanhIn">' + hs.length + ' em lớp ' + esc(l.ten) + ' · ' + (tong > 1 ? 'mỗi em ' + tong + ' mặt' + (tong > 2 ? ' (' + Math.ceil(tong / 2) + ' tờ)' : ' = 1 tờ') + ' (' + esc(x.ten) + (px.length > 1 ? ': ' + px.length + ' mặt' : '') + (y ? ' + ' + esc(y.ten) + (py.length > 1 ? ': ' + py.length + ' mặt' : '') : '') + ') – chọn in 2 mặt, lật theo cạnh NGẮN' : 'mỗi em 1 mặt') + ' · khổ A4 ngang, tỉ lệ 100%, lề 0, tắt đầu/chân trang. <button onclick="print()">🖨 In</button> <span id="kbDai"></span></div>' + h +

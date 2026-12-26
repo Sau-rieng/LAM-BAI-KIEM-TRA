@@ -1640,10 +1640,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(goc, x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas');
       var kb = { ten: x.ten, doan: x.doan, da: daIn }, hs = { hoten: duLieu.hoten, mahs: duLieu.mahs }, lop = (x._l || lopChon || {}).ten || '', q = c ? c.toDataURL('image/png') : '';
-      (KB.chiaMat ? KB.chiaMat(kb, hs, lop, q) : [x.doan]).forEach(function (d) { mat.push([Object.assign({}, kb, { doan: d }), hs, lop, q]); });
+      var pm = KB.chiaMat ? KB.chiaMat(kb, hs, lop, q) : [x.doan];
+      pm.forEach(function (d) { mat.push([Object.assign({}, kb, { doan: d }), hs, lop, q, pm.co]); });
     });
     if (!mat.length) { tt.textContent = 'Không thấy bài đã chọn.'; return; }
-    var h = mat.map(function (a, i) { return KB.trangNgang(a[0], a[1], a[2], a[3], { mat: mat.length > 1 ? i + 1 : 0 }); }).join('');
+    var h = mat.map(function (a, i) { return KB.trangNgang(a[0], a[1], a[2], a[3], { mat: mat.length > 1 ? i + 1 : 0, co: a[4] }); }).join('');
     $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + mat.length + ' mặt A4 ngang…';
     document.title = 'Khảo bài – ' + duLieu.hoten;
     var pg = document.createElement('style'); pg.textContent = KB.cssNgang.replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}'; document.head.appendChild(pg);

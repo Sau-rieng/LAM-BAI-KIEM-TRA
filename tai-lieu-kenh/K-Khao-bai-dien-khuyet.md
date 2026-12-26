@@ -96,17 +96,12 @@ Soạn đúng **`K-Khao-bai-5-phut.md`** (kèm `Mau-dinh-dang-de.md`, `Danh-muc-
 - Học sinh tự in: tài khoản HS → **🖨 In tư liệu** (thay ô Nhãn vở cũ) có 4 tab: Nhãn vở · Phiếu làm bài kiểm tra · Tập làm bài · Phiếu khảo bài. Tab Phiếu khảo bài liệt kê từng bài (in 1 bài/mặt hoặc chọn 2 bài in 1 tờ 2 mặt); bài mới gửi hiện số đỏ trên ô và trên tab. Cần dán SoTheoDoi.gs mới (25/12/2026) để tờ HS tự in có đủ các lựa chọn.
 - **Hình minh hoạ**: một dòng riêng `@hinh: https://sau-rieng.github.io/LAM-BAI-KIEM-TRA/hinh/<mã>/<tệp>.png | ghi chú` (ảnh đen trắng, đẩy vào `hinh/<mã>/` của repo, vd `hinh/H12-B16/hinh1-2.png`). Hình hiện trên iPad và trên tờ in; trên hình chỉ ghi kí hiệu (a), (b), (1)… để hỏi bằng chỗ chọn, không ghi đáp án lên hình. Mỗi hình chiếm khoảng 4 dòng, nên bớt chỗ trống cho vừa 1 mặt.
 
-## Một tờ giấy = 2 mặt không bỏ trống (giáo viên yêu cầu 26/12/2026)
+## Một tờ giấy = 2 mặt không bỏ trống (giáo viên chốt 26/12/2026)
 
-- **Bài thường (1 bài học):** soạn vừa **1 mặt** (khoảng 45–50 chỗ trống). Học sinh/giáo viên **ghép 2 bài thành 1 tờ**: mặt 1 bài này, mặt 2 bài kia.
-  - Tài khoản HS → Khảo bài → **🖨 In chung với bài khác (1 tờ 2 mặt)** (hoặc 🖨 In tư liệu → Phiếu khảo bài → chọn 2 bài).
-  - Trang GV → mở bài → **🖨 In tờ ngang 2 cột**, chọn Mặt sau = bài thứ hai.
-  - In 2 mặt, **lật theo cạnh ngắn** (khổ ngang).
-- **Bài ôn tập chương:** soạn **đủ 2 mặt** (khoảng 90–100 chỗ trống). Chỗ chia mặt ghi **một dòng riêng**:
-  ```
-  --- MẶT SAU ---
-  ```
-  Dòng này không hiện trên iPad, chỉ dùng khi in. Mặt sau in lại họ tên, SBD, QR của em, ghi "Mặt 2".
-  - Không ghi dòng chia: app **tự chia** sang mặt sau khi mặt 1 tràn (cắt theo dòng, không cắt ngay sau tiêu đề mục `##` hay giữa bảng). Ghi dòng chia để chủ động chỗ cắt đẹp hơn (vd đầu mục C).
-  - Mặt 2 nên đầy gần bằng mặt 1; thiếu thì thêm câu Đúng/Sai hoặc câu chọn cho kín mặt.
+- **Bài riêng (1 bài học) = luôn 1 mặt.** Soạn vừa 1 mặt (khoảng 45–50 chỗ trống). Dài hơn một chút app tự thu nhỏ chữ (9 → 7.5pt) cho vừa, không tràn sang mặt sau. Dài quá nữa thì cửa sổ in của GV báo ⚠ – phải bớt.
+  - Ghép **2 bài riêng thành 1 tờ** (mặt 1 bài này, mặt 2 bài kia): tài khoản HS → Khảo bài → **🖨 In chung với bài khác (1 tờ 2 mặt)**; trang GV → mở bài → **🖨 In tờ ngang 2 cột**, chọn Mặt sau = bài thứ hai. In 2 mặt, **lật theo cạnh ngắn**.
+- **Bài ôn tập chương = mặc định 2 mặt** (1 tờ). App nhận là bài chương khi **tên bài có "Ôn tập" hoặc "Chương"** (vd `# Hóa 12 – Ôn tập chương 6: Pin điện và điện phân`), hoặc có dòng chia mặt.
+  - Soạn đủ 2 mặt: khoảng 90–100 chỗ trống, mỗi mặt gần đầy.
+  - Chỗ chia mặt ghi **một dòng riêng** `--- MẶT SAU ---` (không hiện trên iPad). Không ghi thì app tự chia đôi cho 2 mặt đều nhau, cắt theo dòng, không cắt ngay sau tiêu đề mục `##` hay giữa bảng.
+  - Mặt sau in lại họ tên, SBD, QR của em, ghi "Mặt 2".
 - Tờ in không còn dòng tiêu đề/đường dẫn của trình duyệt nếu trong hộp thoại in bỏ chọn **Đầu trang và chân trang** (lề **Không có**) – trình duyệt nhớ cho lần sau.
