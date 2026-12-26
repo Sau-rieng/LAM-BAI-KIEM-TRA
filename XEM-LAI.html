@@ -1989,13 +1989,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     };
     moIn.truoc = ketThuc; moIn.tieuDe = moIn.tieuDe || document.title.replace(/^Khảo bài – .*/, 'Tài khoản học sinh – Khám phá Hóa học');
     var trongApp = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|MicroMessenger|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+    // iPhone/iPad: Safari chặn lệnh in không đi thẳng từ cú bấm ("blocked from automatically printing") -> không tự in, hiện nút to để em bấm
+    var laIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     window.addEventListener('afterprint', ketThuc);
     setTimeout(function () {
-      if (!trongApp) { try { window.print(); } catch (e) {} }
+      if (!trongApp && !laIOS) { try { window.print(); } catch (e) {} }
       if (xong || !tt) return;
-      tt.innerHTML = (trongApp ? '<b style="color:#c0392b">⚠ Em đang mở trang trong Zalo/Facebook/Messenger – ứng dụng này không in được.</b> Bấm nút ⋯ (góc trên) → <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome), đăng nhập rồi bấm in lại. <button class="btn2 nho" data-inchep>📋 Chép đường dẫn</button> ' :
+      tt.innerHTML = (laIOS && !trongApp ? '<b>Trang đã sẵn sàng – bấm nút dưới để mở hộp thoại in.</b><br><button class="btn nho" data-inlai style="font-size:17px;padding:12px 18px;margin:8px 8px 4px 0">🖨 In ngay</button><button class="btn2 nho" data-indong>Xong</button><br><small>Nếu iPhone hỏi “blocked from automatically printing”, chọn <b>Allow</b> (Cho phép) – máy sẽ nhớ.</small>' : (trongApp ? '<b style="color:#c0392b">⚠ Em đang mở trang trong Zalo/Facebook/Messenger – ứng dụng này không in được.</b> Bấm nút ⋯ (góc trên) → <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome), đăng nhập rồi bấm in lại. <button class="btn2 nho" data-inchep>📋 Chép đường dẫn</button> ' :
         'Chưa thấy hộp thoại in? ') + '<button class="btn2 nho" data-inlai>🖨 Bấm để in</button> <button class="btn2 nho" data-indong>Xong</button>' +
-        '<br><small>Tờ in ra có dòng chữ, đường dẫn ở trên/dưới? Trong hộp thoại in, mở <b>Cài đặt khác</b> → bỏ chọn <b>Đầu trang và chân trang</b>, lề chọn <b>Không có</b> (chỉ làm 1 lần, máy nhớ).</small>';
+        '<br><small>Tờ in ra có dòng chữ, đường dẫn ở trên/dưới? Trong hộp thoại in, mở <b>Cài đặt khác</b> → bỏ chọn <b>Đầu trang và chân trang</b>, lề chọn <b>Không có</b> (chỉ làm 1 lần, máy nhớ).</small>');
       var b1 = tt.querySelector('[data-inlai]'), b2 = tt.querySelector('[data-indong]'), b3 = tt.querySelector('[data-inchep]');
       if (b1) b1.onclick = function () { try { window.print(); } catch (e) { alert('Trình duyệt này không in được. Mở trang bằng Safari hoặc Chrome rồi in lại.'); } };
       if (b2) b2.onclick = ketThuc;
