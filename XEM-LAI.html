@@ -50,6 +50,10 @@
 #scrHome .thuMuc > button:not(.ksBtn):hover{transform:translateY(-2px);border-color:#9ec2ef}
 .icE{display:flex!important;align-items:center;justify-content:center;font-size:30px;line-height:1;width:54px;height:54px;border-radius:14px;background:#eef4fd}
 .tnBtn .icE{background:#fff}
+#scrHome .thuMuc > button[data-mau]:not(.ksBtn):not(.tnBtn){background:var(--cn);border-color:var(--cv);box-shadow:0 3px 0 var(--cv),0 8px 18px rgba(23,32,51,.06)}
+#scrHome .thuMuc > button[data-mau] .icE{background:var(--c);width:60px;height:60px;border-radius:16px;font-size:34px;box-shadow:0 4px 10px rgba(23,32,51,.18)}
+@media (max-width:480px){#scrHome .thuMuc > button[data-mau] .icE{width:52px;height:52px;font-size:29px}}
+
 @media print{.thanhHS,.thTren,.thNen{display:none!important}body.coThanh{padding-left:0!important}}
 </style>
 <style>
@@ -556,8 +560,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var thHen = null;
   new MutationObserver(function () { if (thHen) return; thHen = setTimeout(function () { thHen = null; if (!$('thanhHS').hidden) veThanh(); }, 120); }).observe(document.querySelector('#scrHome .thuMuc'), { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ['hidden', 'style'] });
   // Ô trang chủ: biểu tượng riêng từng mục (giống thanh bên), bỏ emoji trùng trong tên
+  var MAU_O = [['#1f6fd1','#eaf2fe','#bcd5f6'],['#ea7a12','#fff3e6','#f7cfa3'],['#7b4fd6','#f2edfd','#d3c3f4'],['#1e9e5a','#e8f7ef','#a9dfc1'],['#d6336c','#fdebf1','#f3bdd0'],['#0f96a3','#e4f6f7','#a3dbe0'],['#c98a00','#fff7e0','#efd58f'],['#e0453a','#fdeceb','#f3b8b3']], soO = 0;
   [].forEach.call(document.querySelectorAll('#scrHome .thuMuc > button'), function (b) {
     var ic = b.querySelector('.ic'); if (!ic || !TH_IC[b.id]) return;
+    if (!b.classList.contains('ksBtn') && !b.classList.contains('tnBtn')) { var mo = MAU_O[soO++ % MAU_O.length]; b.setAttribute('data-mau', '1'); b.style.setProperty('--c', mo[0]); b.style.setProperty('--cn', mo[1]); b.style.setProperty('--cv', mo[2]); }
     ic.removeAttribute('data-bt'); ic.removeAttribute('style'); ic.className = 'ic icE'; ic.textContent = TH_IC[b.id];
     var t = b.querySelector('b'); if (t && t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = t.firstChild.nodeValue.replace(/^[^A-Za-zÀ-ỹĐđ0-9]+/, '');
   });

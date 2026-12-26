@@ -800,6 +800,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .o.chi .ic{color:var(--chi)}
 .o .so{background:#fff;border-radius:999px;padding:2px 9px;color:var(--xanhDam);top:14px}
 @media (max-width:480px){.oLuoi{grid-template-columns:1fr 1fr;gap:10px}.o{padding:12px;min-height:150px}.o .ic{width:42px;height:42px;margin-bottom:10px}.o .ic svg{width:26px;height:26px}.o .mt{font-size:12.5px}.o .so{position:static;align-self:flex-start;margin-bottom:6px}}
+.o[style]{background:var(--cn);border-color:var(--cv);box-shadow:0 3px 0 var(--cv),0 8px 18px rgba(23,32,51,.06)}
+.o[style]:hover{border-color:var(--c);box-shadow:0 5px 0 var(--cv),0 14px 26px rgba(23,32,51,.12)}
+.o[style] .ic,.o[style].chi .ic{width:60px;height:60px;border-radius:16px;background:var(--c);color:#fff;box-shadow:0 4px 10px rgba(23,32,51,.18)}
+.o[style] .ic svg{width:36px;height:36px}
+.o[style] .so{color:var(--c)}
+@media (max-width:480px){.o[style] .ic{width:50px;height:50px;border-radius:14px}.o[style] .ic svg{width:30px;height:30px}}
 @media (max-width:640px){.banner{min-height:200px;align-items:flex-start;background-size:auto 62%;background-position:right bottom}.banner:before{background:linear-gradient(180deg,#e8f2fe 0%,rgba(232,242,254,.9) 45%,rgba(232,242,254,0) 70%)}}
 
 /* Tin nhan */
@@ -8086,11 +8092,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       ] }
     ];
     var g = $('oNhom'); g.innerHTML = '';
+    var MAU_O = [['#1f6fd1','#eaf2fe','#bcd5f6'],['#ea7a12','#fff3e6','#f7cfa3'],['#7b4fd6','#f2edfd','#d3c3f4'],['#1e9e5a','#e8f7ef','#a9dfc1'],['#d6336c','#fdebf1','#f3bdd0'],['#0f96a3','#e4f6f7','#a3dbe0'],['#c98a00','#fff7e0','#efd58f'],['#e0453a','#fdeceb','#f3b8b3']], soO = 0;
     NHOM.forEach(function (n) {
       var h = document.createElement('h2'); h.className = 'homeH'; h.innerHTML = esc(n.ten) + (n.mt ? '<small>' + esc(n.mt) + '</small>' : ''); g.appendChild(h);
       var luoi = document.createElement('div'); luoi.className = 'oLuoi'; g.appendChild(luoi);
       n.o.forEach(function (o) {
-        var el = document.createElement(o.href ? 'a' : 'button'); el.className = 'o' + (o.chi ? ' chi' : '');
+        var el = document.createElement(o.href ? 'a' : 'button'); el.className = 'o' + (o.chi ? ' chi' : ''); var mo = MAU_O[soO++ % MAU_O.length]; el.style.setProperty('--c', mo[0]); el.style.setProperty('--cn', mo[1]); el.style.setProperty('--cv', mo[2]);
         if (o.href) { el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; }
         var ICO = { Sd: 'nhom', 'Đề': 'de', Tk: 'xem', Hs: 'hs', Tc: 'tro', Kq: 'kq', Ml: 'ml', '3D': 'tn', Ma: 'ma', Dt: 'dt', Tn: 'tin', Qp: 'de', Tx: 'kq', 'Vở': 'de' };
         if (o.tin) el.setAttribute('data-tin', '1');
