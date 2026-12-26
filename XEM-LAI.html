@@ -1618,15 +1618,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var ds = (duLieu.kb || []).slice().sort(function (a, b) { return String(a.gui) < String(b.gui) ? 1 : -1; });
     $('inKBDs').innerHTML = ds.length ? ds.map(function (x) {
       var m = moi.indexOf(x.id) >= 0;
-      return '<label class="inKB' + (m ? ' moi' : '') + '"><input type="checkbox" value="' + e(x.id) + '"><div><b>' + e(x.ten) + '</b><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống' +
+      return '<label class="inKB' + (m ? ' moi' : '') + '"><input type="checkbox" value="' + e(x.id) + '"><div><b>' + e(x.ten) + '</b><div class="sub">Gửi ' + ngGio(x.gui) + (TAT.length > 1 && x._l ? ' · lớp ' + e(x._l.ten) : '') + ' · ' + x.so + ' chỗ trống' + (kbCap(x.id).length > 1 ? ' · 🔗 in chung tờ với ' + e(((duLieu.kb || []).filter(function (k) { return k.id === x.cap; })[0] || {}).ten || '') : '') +
         (x.kq ? (x.kq.cho ? ' · đã nộp tờ, chờ chấm' : ' · đã có điểm ' + e(String(x.kq.diem).replace(',', '.'))) : '') + (m ? ' · <span class="inKBMoi">mới</span>' : '') + '</div></div><button type="button" class="btn2 nho inKB1" data-id="' + e(x.id) + '">🖨 In</button></label>';
     }).join('') : '<p class="sub">Chưa có phiếu khảo bài nào. Khi thầy/cô gửi bài khảo, phiếu sẽ hiện ở đây.</p>';
     var chon = function () { return [].map.call($('inKBDs').querySelectorAll('input:checked'), function (c) { return c.value; }); };
     var dem = function () { var n = chon().length; $('inKBChon').disabled = !n; $('inKBChon').textContent = '🖨 In ' + (n ? n + ' bài đã chọn' + (n === 2 ? ' (1 tờ 2 mặt)' : '') : 'các bài đã chọn'); };
     [].forEach.call($('inKBDs').querySelectorAll('input'), function (c) { c.onchange = dem; });
-    [].forEach.call($('inKBDs').querySelectorAll('.inKB1'), function (b) { b.onclick = function (ev) { ev.preventDefault(); inKBHS([b.getAttribute('data-id')], $('inKBTT')); }; });
+    [].forEach.call($('inKBDs').querySelectorAll('.inKB1'), function (b) { b.onclick = function (ev) { ev.preventDefault(); inKBHS(kbCap(b.getAttribute('data-id')), $('inKBTT')); }; });
     $('inKBChon').onclick = function () { var c = chon(); inKBHS(ds.filter(function (x) { return c.indexOf(x.id) >= 0; }).reverse().map(function (x) { return x.id; }), $('inKBTT')); };   // bài gửi trước in mặt 1
     dem();
+  }
+  // Bài đi cặp (GV ghép 2 bài riêng in chung 1 tờ): in cả 2, bài lưu trước là mặt 1
+  function kbCap(id) {
+    var x = (duLieu.kb || []).filter(function (k) { return k.id === id; })[0]; if (!x || !x.cap) return [id];
+    var y = (duLieu.kb || []).filter(function (k) { return k.id === x.cap; })[0]; if (!y) return [id];
+    return [x.id, y.id].sort();
   }
   // In tờ khảo bài ngang 2 cột của em: mỗi bài 1 mặt, họ tên + SBD in sẵn, QR riêng từng bài (không lộ đáp án)
   function inKBHS(ids, tt) {
@@ -1730,7 +1736,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           (k.anh ? '<button class="btn2 nho kbXemAnh" data-i="' + i + '">📄 Xem tờ giấy của em</button><div class="kbAnhHS" id="kbAnh' + i + '"></div>' : '');
       } else if (x.mo) h += '<p class="sub" style="color:#0b3a8a"><b>✍️ Thầy/cô đã mở bài. Em làm ngay trên máy:</b> nhấp vào chỗ trống để chọn đáp án, ô Đúng/Sai tích <b>V</b> (đúng) hoặc <b>X</b> (sai), ô số thì gõ số. Mỗi em chỉ nộp 1 lần.</p><button class="btn kbLam" data-i="' + i + '">✍️ Làm bài</button><div class="kbLamBox" id="kbLam' + i + '"></div>';
       else h += (k && k.cho ? '<p class="sub" style="color:#8a6d00">⏳ Thầy/cô đã nhận tờ của em, đang chấm.</p>' : '<p class="sub">Đọc và học thuộc các chỗ trống' + (x.lamIP ? ' (ở lớp em sẽ làm trên iPad: chọn đáp án, tích V/X, gõ số)' : '') + ':</p>') + KB.ve(x.doan) +
-        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em</button>' + (ds.filter(function (z) { return !(z.kq && !z.kq.cho); }).length > 1 ? '<button class="btn2 nho kbInDoi" data-i="' + i + '">🖨 In chung với bài khác (1 tờ 2 mặt)</button>' : '') + '<span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
+        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em' + (kbCap(x.id).length > 1 ? ' (1 tờ 2 mặt: ' + kbCap(x.id).map(function (id) { return e(((duLieu.kb || []).filter(function (k) { return k.id === id; })[0] || {}).ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, ''); }).join(' + ') + ')' : '') + '</button>' + (kbCap(x.id).length < 2 && ds.filter(function (z) { return !(z.kq && !z.kq.cho); }).length > 1 ? '<button class="btn2 nho kbInDoi" data-i="' + i + '">🖨 In chung với bài khác (1 tờ 2 mặt)</button>' : '') + '<span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
       return h + '</div>';
     }).join('') || '<p class="sub">Chưa có bài khảo nào.</p>';
     [].forEach.call($('kbNoi').querySelectorAll('.kbInDoi'), function (b) { b.onclick = function () {
@@ -1741,7 +1747,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }; });
     [].forEach.call($('kbNoi').querySelectorAll('.kbInTo'), function (b) { b.onclick = function () {
       var x = ds[+b.getAttribute('data-i')];
-      if (window.KB && KB.trangNgang) return inKBHS([x.id], b.parentNode.querySelector('.sub') || document.createElement('span'));
+      if (window.KB && KB.trangNgang) return inKBHS(kbCap(x.id), b.parentNode.querySelector('.sub') || document.createElement('span'));
       if (!window.QRCode) { b.textContent = 'Đang tải bộ tạo mã QR… bấm lại'; return; }
       var tam = document.createElement('div'); new window.QRCode(tam, { text: KB.maURL(location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), x.id, duLieu.mahs) + (window.LAM_DEMO ? '&demo' : ''), width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
       var c = tam.querySelector('canvas'), daIn = (x.dai || []).map(function (n) { return new Array((n || 6) + 1).join('x'); });

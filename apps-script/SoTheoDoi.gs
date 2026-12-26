@@ -6274,30 +6274,51 @@ function gvKB(d) {
   }
   if (op === 'luu') {
     const nd = d.nd || {}; if (!nd.da || !nd.da.length) return {ok: false, msg: 'Chưa có chỗ trống nào ([đáp án] trong ngoặc vuông)'};
-    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000), ipad: String(nd.ipad || '').trim().slice(0, 40)});
+    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000), ipad: String(nd.ipad || '').trim().slice(0, 40), cap: String(nd.cap || '').trim().slice(0, 20)});
     if (t.length > 45000) return {ok: false, msg: 'Bài quá dài'};
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
       const sh = kbTab(), x = d.id ? kbDocKho().filter(function (y) { return y.id === d.id; })[0] : null;
       const lops = (d.lop || []).join(',');
       if (x) sh.getRange(x.dong, 2, 1, 3).setValues([[nd.ten || '', t, lops]]);
-      else { const id = 'KB' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMddHHmmss'); sh.appendRow([id, nd.ten || '', t, lops, '{}', new Date(), '']); return {ok: true, id: id}; }
+      else {
+        // mã KB + giờ lưu; 2 bài lưu cùng giây (bài đi cặp) thì cộng thêm giây cho khỏi trùng
+        const co = {}; kbTab().getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues().forEach(function (r) { co[String(r[0]).trim()] = 1; });
+        let lc = new Date(), id = 'KB' + Utilities.formatDate(lc, Session.getScriptTimeZone(), 'yyMMddHHmmss');
+        while (co[id]) { lc = new Date(lc.getTime() + 1000); id = 'KB' + Utilities.formatDate(lc, Session.getScriptTimeZone(), 'yyMMddHHmmss'); }
+        sh.appendRow([id, nd.ten || '', t, lops, '{}', new Date(), '']); return {ok: true, id: id}; }
       return {ok: true, id: d.id};
     } finally { lock.releaseLock(); }
   }
-  const x = kbDocKho().filter(function (y) { return y.id === String(d.id || ''); })[0];
+  let x = kbDocKho().filter(function (y) { return y.id === String(d.id || ''); })[0];
   if (!x) return {ok: false, msg: 'Không thấy bài khảo này'};
   if (op === 'xoa') { kbTab().getRange(x.dong, 7).setValue(new Date()); return {ok: true}; }
-  if (op === 'gui') {   // gửi cho lớp của sổ này: HS thấy trong tài khoản + tin nhắn báo (mỗi lớp 1 lần)
+  const capCua = function (z) { const c = String((z.nd || {}).cap || ''); return c ? kbDocKho().filter(function (y) { return y.id === c; })[0] || null : null; };
+  if (op === 'cap') {   // ghép 2 bài riêng in chung 1 tờ (mỗi mặt 1 bài); d.b = '' để bỏ ghép
+    const y = d.b ? kbDocKho().filter(function (z) { return z.id === String(d.b); })[0] : null;
+    if (d.b && !y) return {ok: false, msg: 'Không thấy bài ghép'};
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const datCap = function (z, c) { z.nd.cap = c; kbTab().getRange(z.dong, 3).setValue(JSON.stringify(z.nd)); };
+      [capCua(x), y ? capCua(y) : null].forEach(function (z) { if (z && z.id !== x.id && (!y || z.id !== y.id)) datCap(z, ''); });
+      datCap(x, y ? y.id : ''); if (y) datCap(y, x.id);
+      MEMO = null;
+    } finally { lock.releaseLock(); }
+    return {ok: true};
+  }
+  if (op === 'gui') {   // gửi cho lớp của sổ này: HS thấy trong tài khoản + tin nhắn báo (mỗi lớp 1 lần); bài đi cặp gửi luôn cả cặp
+    const yC = capCua(x);
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { const gui = x.gui || {}; const lan2 = !!gui[lop]; gui[lop] = new Date().toISOString(); kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui));
+      if (yC) { const g2 = yC.gui || {}; if (!g2[lop]) { g2[lop] = gui[lop]; kbTab().getRange(yC.dong, 5).setValue(JSON.stringify(g2)); } }
       if (lan2) return {ok: true, so: 0, lai: true};
     } finally { lock.releaseLock(); }
+    if (yC) x = {ten: (x.id < yC.id ? x.ten + '" và "' + yC.ten : yC.ten + '" và "' + x.ten), nd: x.nd, id: x.id};
     const now = new Date(), nhom = 'K' + Date.now().toString(36), rows = dsLopTX().map(function (h) { return [now, h.mahs, h.hoten, 'GV', '📝 Khảo bài: "' + x.ten + '". Em mở mục 📝 Khảo bài trong tài khoản để xem đoạn cần học, chuẩn bị làm ' + (kbLaIPad(x.nd.da) ? 'trên iPad' : 'trên giấy') + ' ở lớp.', 'NHOM', nhom, '', Utilities.getUuid(), '', '']; });
     if (rows.length) { const sh = layTab(TAB_TIN, HEAD_TIN); sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD_TIN.length).setValues(rows); }
     return {ok: true, so: rows.length};
   }
-  if (op === 'thugui') { const gui = x.gui || {}; delete gui[lop]; kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui)); return {ok: true}; }
+  if (op === 'thugui') { [x, capCua(x)].forEach(function (z) { if (!z) return; const gui = z.gui || {}; delete gui[lop]; kbTab().getRange(z.dong, 5).setValue(JSON.stringify(gui)); }); return {ok: true}; }
   if (op === 'kq') return {ok: true, hs: dsLopTX(), kq: kbDocKQ(x.id)[x.id] || {}, mo: kbCo(x.id, 'mo'), daMo: kbCo(x.id, 'da')};
   if (op === 'mo' || op === 'da') {   // mở/đóng làm bài trên iPad; cho/không cho HS xem đáp án (riêng lớp của sổ này)
     if (op === 'mo' && d.bat) { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const gui = x.gui || {}; if (!gui[lop]) { gui[lop] = new Date().toISOString(); kbTab().getRange(x.dong, 5).setValue(JSON.stringify(gui)); } } finally { lock.releaseLock(); } }
@@ -6361,7 +6382,7 @@ function kbChoHS(ma) {
   return kbDocKho().filter(function (x) { return x.gui && x.gui[lop]; }).map(function (x) {
     const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong', da = x.nd.da || [], ip = kbLaIPad(da), mo = ip && kbCo(x.id, 'mo');
     const hienDA = !ip || kbCo(x.id, 'da');   // bài iPad: chỉ hiện đáp án khi thầy/cô cho xem (tránh lộ cho bạn chưa làm)
-    const o = {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: da.length, ipad: x.nd.ipad || '', lamIP: ip, mo: mo && !xong,
+    const o = {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: da.length, ipad: x.nd.ipad || '', cap: x.nd.cap || '', lamIP: ip, mo: mo && !xong,
       kq: xong ? {diem: k.diem, anh: !!k.anh, ip: k.ghi === 'iPad', ct: da.map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: hienDA ? a : '', doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
     o.dai = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'ds' ? 1 : Math.max.apply(null, (l.k === 'chon' ? l.ch : l.dung).concat(['']).map(function (t) { return String(t).length; })); });   // độ dài chỗ trống để HS tự in tờ (không lộ đáp án)
     if (ip) o.k = da.map(function (a) { return kbLoaiO(a).k; });
