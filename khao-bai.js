@@ -101,7 +101,7 @@
     if (opt.gon && a) {   // tờ ngang 2 cột: khoanh lựa chọn trong [ ], ô ☐ ghi V/X, chỗ chấm ghi số
       var g = KB.loai(a);
       if (g.k === 'ds') return '<span class="kbG"><b>(' + n + ')</b> <span class="kbHop"></span></span>';
-      if (g.k === 'chon') return '<span class="kbG"><b>(' + n + ')</b>[<i>' + KB.luaChon(a).map(hoa).join('</i> ; <i>') + '</i>]</span>';
+      if (g.k === 'chon') { var lc = KB.luaChon(a), rg = Math.max(14, Math.min(30, Math.max.apply(null, lc.map(function (t) { return String(t).length; })) * 1.7)); return '<span class="kbG"><b>(' + n + ')</b> <span class="kbCham" style="min-width:' + Math.round(rg) + 'mm"></span> [<i>' + lc.map(hoa).join('</i> ; <i>') + '</i>]</span>'; }
       return '<span class="kbG"><b>(' + n + ')</b> <span class="kbCham" style="min-width:' + (g.k === 'so' ? 22 : dai(a)) + 'mm"></span></span>';
     }
     if (opt.in && a) {
@@ -209,7 +209,7 @@
     o = o || {};
     return '<section class="kbNg"><div class="kbNgDau"><img class="kbNgQR" alt="QR" src="' + qrSrc + '"><div class="kbNgTT">' +
       '<div class="kbNgCh">KHẢO BÀI LÍ THUYẾT' + (o.chuong ? ' · ' + e(o.chuong) : '') + '</div><div class="kbNgTen">' + hoa(String(kb.ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, '')) + '</div>' +
-      '<div class="kbNgHD">Làm trên iPad: quét mã QR → nhập mã xem bài → làm ngay bài này. Làm trên giấy: khoanh lựa chọn đúng trong [ ] (các lựa chọn ngăn bằng dấu ;); ghi V (đúng) hoặc X (sai) vào ô ☐; ghi số vào chỗ chấm.</div></div>' +
+      '<div class="kbNgHD">Làm trên iPad: quét mã QR → nhập mã xem bài → làm ngay bài này. Làm trên giấy: chọn trong [ ] rồi ghi vào chỗ chấm (các lựa chọn ngăn bằng dấu ;); ghi V (đúng) hoặc X (sai) vào ô ☐; ghi số vào chỗ chấm.</div></div>' +
       '<div class="kbNgHS"><div class="kbNgTenHS">' + e(hs.hoten) + '</div><div>Lớp ' + e(lop) + ' · SBD <b>' + e(hs.mahs) + '</b></div><div>Điểm: ………' + (o.mat ? ' &nbsp; <b>Mặt ' + o.mat + '</b>' : '') + '</div></div></div>' +
       '<div class="kbNgThan">' + KB.ve(kb.doan, { gon: true, daIn: kb.da }).replace('class="kbDoan"', 'class="kbDoan kbNgDoan"' + (o.co ? ' style="font-size:' + o.co + 'pt"' : '')) + '</div></section>';
   };
