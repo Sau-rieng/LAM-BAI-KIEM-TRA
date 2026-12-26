@@ -1740,7 +1740,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var h = mat.map(function (a, i) { return KB.trangNgang(a[0], a[1], a[2], a[3], { mat: mat.length > 1 ? i + 1 : 0, co: a[4] }); }).join('');
     $('voIn').innerHTML = h; tt.textContent = 'Đang mở hộp thoại in ' + mat.length + ' mặt A4 ngang…';
     document.title = 'Khảo bài – ' + duLieu.hoten;
-    var pg = document.createElement('style'); pg.textContent = KB.cssNgang.replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}'; document.head.appendChild(pg);
+    // iPhone/iPad: Safari bỏ qua khổ ngang (@page landscape), in dọc rồi thu nhỏ trang -> nửa tờ trống. Xoay sẵn từng mặt 90° vào trang dọc A4.
+    var xoay = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (xoay) [].forEach.call($('voIn').querySelectorAll('.kbNg'), function (n) { var w = document.createElement('div'); w.className = 'kbXoay'; n.parentNode.insertBefore(w, n); w.appendChild(n); });
+    var pg = document.createElement('style'); pg.textContent = (xoay ? KB.cssNgang.replace(/@page\{[^}]*\}/, '@page{size:A4;margin:0}') : KB.cssNgang).replace(/body\{[^}]*\}/, '') + '#voIn .kbNg{font-family:"Times New Roman",Times,serif;color:#000;background:#fff}' +
+      (xoay ? '#voIn .kbXoay{width:210mm;height:296mm;position:relative;overflow:hidden;break-after:page;page-break-after:always}#voIn .kbXoay:last-child{break-after:auto;page-break-after:auto}#voIn .kbXoay .kbNg{position:absolute;top:0;left:0;transform-origin:0 0;transform:translateX(210mm) rotate(90deg);break-after:auto;page-break-after:auto}' : ''); document.head.appendChild(pg);
     document.body.classList.add('inVo');
     moIn('inVo', function () { $('voIn').innerHTML = ''; pg.remove(); }, tt);
   }
