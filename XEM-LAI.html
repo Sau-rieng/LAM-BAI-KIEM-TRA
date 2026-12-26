@@ -38,7 +38,7 @@
 .thTren button{background:none;border:0;color:#fff;font-size:24px;padding:2px 8px;line-height:1}
 .thTrenLogo svg{width:30px;height:30px;display:block}.thTren b{font-size:16px}
 .thNen{display:none}
-@media (min-width:900px){body.coThanh{padding-left:250px}.thTren{display:none!important}body.coThanh .bnHS{height:150px}}
+@media (min-width:900px){body.coThanh{padding-left:250px}.thTren{display:none!important}body.coThanh .bnHS{display:none}}
 @media (max-width:899px){
   .thanhHS{transform:translateX(-105%);transition:transform .2s ease-out;width:min(290px,86vw)}
   body.moMenu .thanhHS{transform:none}
@@ -211,8 +211,9 @@ img{-webkit-user-drag:none;pointer-events:none}
 body{background:#f2f6fc}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/giao-dien/nen-hoa.svg) 0 0/320px 320px;opacity:.055;pointer-events:none}
 .card{border:1px solid #e1ebf7;box-shadow:0 1px 2px rgba(23,32,51,.04),0 6px 18px rgba(31,95,191,.07)}
-.bnAnhHS{position:absolute;right:18px;bottom:-14px;height:calc(100% + 4px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:3px solid #fff;box-shadow:0 6px 16px rgba(23,32,51,.25);transform:rotate(3deg)}
-.bnHS{position:relative;height:118px;margin:-22px -22px 16px;border-radius:16px 16px 0 0;background:url(hinh/giao-dien/banner-ptn.svg) right center/cover no-repeat,#e6f1fd;border-bottom:1px solid #c9def7}
+.chimHS{position:relative;isolation:isolate;padding:14px 0 10px}
+.chimHS:before{content:"";position:absolute;left:-26px;top:50%;width:170px;height:170px;transform:translateY(-50%);z-index:-1;background:url(hinh/app/sau-rieng.jpg) center/cover no-repeat;opacity:.3;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent)}
+.bnHS{height:118px;margin:-22px -22px 16px;border-radius:16px 16px 0 0;background:url(hinh/giao-dien/banner-ptn.svg) right center/cover no-repeat,#e6f1fd;border-bottom:1px solid #c9def7}
 @media (max-width:480px){.bnHS{height:96px}}
 
 .thuMuc button{background:#eaf3fe;border:1.5px solid #c9def7;box-shadow:0 3px 0 #c9def7,0 8px 18px rgba(31,95,191,.08);transition:transform .14s}
@@ -257,14 +258,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </style>
 </head>
 <body>
-<aside class="thanhHS" id="thanhHS" hidden><div class="thBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo-sau-rieng.svg" width="40" height="40"/></svg><div><b>Khám phá Hóa học</b><small>Tài khoản học sinh</small></div><button class="thDong" id="thDong" type="button" aria-label="Đóng menu">✕</button></div><div class="thHS" id="thHS"></div><nav class="thNav" id="thNav" aria-label="Các mục"></nav><div class="thDuoi"><button type="button" id="thRa">🚪 Thoát</button></div></aside>
-<div class="thTren" id="thTren" hidden><button type="button" id="thMenu" aria-label="Mở menu">☰</button><span class="thTrenLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo-sau-rieng.svg" width="40" height="40"/></svg></span><b id="thTrenTen">Khám phá Hóa học</b></div>
+<aside class="thanhHS" id="thanhHS" hidden><div class="thBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo.svg" width="40" height="40"/></svg><div><b>Khám phá Hóa học</b><small>Tài khoản học sinh</small></div><button class="thDong" id="thDong" type="button" aria-label="Đóng menu">✕</button></div><div class="thHS" id="thHS"></div><nav class="thNav" id="thNav" aria-label="Các mục"></nav><div class="thDuoi"><button type="button" id="thRa">🚪 Thoát</button></div></aside>
+<div class="thTren" id="thTren" hidden><button type="button" id="thMenu" aria-label="Mở menu">☰</button><span class="thTrenLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo.svg" width="40" height="40"/></svg></span><b id="thTrenTen">Khám phá Hóa học</b></div>
 <div class="thNen" id="thNen"></div>
 <main>
 
 <section id="scrLogin" class="card">
   <div class="bnHS" aria-hidden="true"><img class="bnAnhHS" src="hinh/app/sau-rieng.jpg" alt="" loading="lazy"></div>
-    <div class="brandHS"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo-sau-rieng.svg" width="40" height="40"/></svg><span>Khám phá Hóa học</span></div>
+    <div class="brandHS"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo.svg" width="40" height="40"/></svg><span>Khám phá Hóa học</span></div>
   <h1>Tài khoản học sinh</h1>
   <p class="sub">Đăng nhập bằng số báo danh và mã xem bài giáo viên đã phát cho em để xem lại bài kiểm tra và tài nguyên học tập.</p>
   <label for="lop">Lớp</label>
@@ -293,10 +294,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 
 <section id="scrHome" class="hidden">
   <div class="card">
-    <div class="bnHS" aria-hidden="true"><img class="bnAnhHS" src="hinh/app/sau-rieng.jpg" alt=""></div>
-    <div class="brandHS" style="margin-bottom:10px"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo-sau-rieng.svg" width="40" height="40"/></svg><span>Khám phá Hóa học · Tài khoản học sinh</span></div>
-    <h1 id="tenHome"></h1>
-    <p class="chao" id="lopHome"></p>
+    <div class="bnHS" aria-hidden="true"></div>
+    <div class="brandHS" style="margin-bottom:10px"><svg viewBox="0 0 40 40" aria-hidden="true"><image href="hinh/app/logo.svg" width="40" height="40"/></svg><span>Khám phá Hóa học · Tài khoản học sinh</span></div>
+    <div class="chimHS"><h1 id="tenHome"></h1>
+    <p class="chao" id="lopHome"></p></div>
     <div id="tbMoi" hidden style="background:#fff4d6;border:2px solid #f0c36d;border-radius:14px;padding:10px 14px;margin:4px 0 12px;font-weight:600;line-height:1.5"></div>
     <div id="nvBox" hidden></div>
     <div class="thuMuc">
