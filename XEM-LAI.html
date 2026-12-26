@@ -489,7 +489,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var lopChon = null, duLieu = null, baiDangXem = null, LOP_CHINH = null, TAT = [];   // TAT: [{l, j}] các lớp em học (tài khoản chung)
   function $(id) { return document.getElementById(id); }
   function loi(t) { $('msg').className = 'msg err'; $('msg').textContent = t; }
-  function man(id) { ['scrLogin', 'scrHome', 'scrTN', 'scrDS', 'scrBai', 'scrTin', 'scrKT', 'scrTX', 'scrLuyen', 'scrBD', 'scrNhan', 'scrKS', 'scrMK', 'scrNV', 'scrKB'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
+  // Lịch sử màn hình: nút ◀ Quay lại về đúng màn trước đó (không luôn về trang chủ)
+  var LS_MAN = [], MAN_NAY = 'scrLogin';
+  function quayLai(mac) { var t; while (LS_MAN.length && ((t = LS_MAN.pop()) === MAN_NAY || t === 'scrLogin')) t = null; man(t || mac || 'scrHome', true); }
+  function man(id, lui) { if (!lui && id !== MAN_NAY && MAN_NAY !== 'scrLogin') { LS_MAN.push(MAN_NAY); if (LS_MAN.length > 20) LS_MAN.shift(); } if (id === 'scrHome' || id === 'scrLogin') LS_MAN = []; MAN_NAY = id; ['scrLogin', 'scrHome', 'scrTN', 'scrDS', 'scrBai', 'scrTin', 'scrKT', 'scrTX', 'scrLuyen', 'scrBD', 'scrNhan', 'scrKS', 'scrMK', 'scrNV', 'scrKB'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
     // Máy tính: trang tổng quan, bảng điểm, Điểm TX, kiến thức trải rộng; trang làm/xem bài giữ khổ vừa đọc
     document.body.classList.toggle('rongHS', /^(scrHome|scrBD|scrTX|scrKT|scrDS|scrTN)$/.test(id)); document.body.classList.toggle('vuaHS', /^(scrBai|scrNV|scrLuyen|scrTin|scrKS|scrKB)$/.test(id)); window.scrollTo(0, 0); }
 
@@ -1560,7 +1563,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         }).join('') + '</tbody></table>';
     }).join('');
   }
-  $('txVe').onclick = function () { man('scrHome'); };
+  $('txVe').onclick = function () { quayLai(); };
   function voTT(c) { return c.nop === true ? 'V' : c.nop || ''; }
   function txO(c) {
     if (c.diem !== null && c.diem !== undefined) return '<b>' + String(c.diem) + '</b>';
@@ -1629,10 +1632,19 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     dem();
   }
   // Bài đi cặp (GV ghép 2 bài riêng in chung 1 tờ): in cả 2, bài lưu trước là mặt 1
+  // Bài chưa ghép (gửi trước khi có ghép cặp): tự ghép với bài riêng khác gửi cùng lúc (cách nhau ≤ 5 phút)
   function kbCap(id) {
-    var x = (duLieu.kb || []).filter(function (k) { return k.id === id; })[0]; if (!x || !x.cap) return [id];
-    var y = (duLieu.kb || []).filter(function (k) { return k.id === x.cap; })[0]; if (!y) return [id];
-    return [x.id, y.id].sort();
+    var ds = duLieu.kb || [], x = ds.filter(function (k) { return k.id === id; })[0]; if (!x) return [id];
+    var chuong = function (k) { return window.KB && KB.laChuong ? KB.laChuong({ ten: k.ten, doan: k.doan }) : false; };
+    var y = x.cap ? ds.filter(function (k) { return k.id === x.cap; })[0] : null;
+    if (!y && !x.cap && !chuong(x)) {
+      var tg = function (k) { return new Date(k.gui).getTime() || 0; }, gan = function (a) {
+        return ds.filter(function (k) { return k.id !== a.id && !k.cap && !chuong(k) && Math.abs(tg(k) - tg(a)) <= 300000; })
+          .sort(function (p, q) { return Math.abs(tg(p) - tg(a)) - Math.abs(tg(q) - tg(a)) || (p.id < q.id ? -1 : 1); })[0] || null;
+      };
+      var c = gan(x); if (c && gan(c) && gan(c).id === x.id) y = c;   // ghép khi 2 bài "chọn nhau"
+    }
+    return y ? [x.id, y.id].sort() : [id];
   }
   // In tờ khảo bài ngang 2 cột của em: mỗi bài 1 mặt, họ tên + SBD in sẵn, QR riêng từng bài (không lộ đáp án)
   function inKBHS(ids, tt) {
@@ -1736,7 +1748,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           (k.anh ? '<button class="btn2 nho kbXemAnh" data-i="' + i + '">📄 Xem tờ giấy của em</button><div class="kbAnhHS" id="kbAnh' + i + '"></div>' : '');
       } else if (x.mo) h += '<p class="sub" style="color:#0b3a8a"><b>✍️ Thầy/cô đã mở bài. Em làm ngay trên máy:</b> nhấp vào chỗ trống để chọn đáp án, ô Đúng/Sai tích <b>V</b> (đúng) hoặc <b>X</b> (sai), ô số thì gõ số. Mỗi em chỉ nộp 1 lần.</p><button class="btn kbLam" data-i="' + i + '">✍️ Làm bài</button><div class="kbLamBox" id="kbLam' + i + '"></div>';
       else h += (k && k.cho ? '<p class="sub" style="color:#8a6d00">⏳ Thầy/cô đã nhận tờ của em, đang chấm.</p>' : '<p class="sub">Đọc và học thuộc các chỗ trống' + (x.lamIP ? ' (ở lớp em sẽ làm trên iPad: chọn đáp án, tích V/X, gõ số)' : '') + ':</p>') + KB.ve(x.doan) +
-        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em' + (kbCap(x.id).length > 1 ? ' (1 tờ 2 mặt: ' + kbCap(x.id).map(function (id) { return e(((duLieu.kb || []).filter(function (k) { return k.id === id; })[0] || {}).ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, ''); }).join(' + ') + ')' : '') + '</button>' + (kbCap(x.id).length < 2 && ds.filter(function (z) { return !(z.kq && !z.kq.cho); }).length > 1 ? '<button class="btn2 nho kbInDoi" data-i="' + i + '">🖨 In chung với bài khác (1 tờ 2 mặt)</button>' : '') + '<span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
+        (k ? '' : '<div class="kbInNut"><button class="btn2 nho kbInTo" data-i="' + i + '">🖨 In tờ khảo bài của em' + (kbCap(x.id).length > 1 ? ' (1 tờ 2 mặt: ' + kbCap(x.id).map(function (id) { return e(((duLieu.kb || []).filter(function (k) { return k.id === id; })[0] || {}).ten || '').replace(/^H[oó]a(?: học)?\s*1[0-2]\s*[–-]\s*/i, ''); }).join(' + ') + ')' : '') + '</button>' + '' + '<span class="sub">Tờ có mã QR riêng của em – làm xong nộp thầy/cô chụp là app chấm. ' + (x.ipad ? 'Trên lớp thầy/cô cũng có thể cho làm bản trên iPad.' : '') + '</span></div>');
       return h + '</div>';
     }).join('') || '<p class="sub">Chưa có bài khảo nào.</p>';
     [].forEach.call($('kbNoi').querySelectorAll('.kbInDoi'), function (b) { b.onclick = function () {
@@ -1788,7 +1800,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }).catch(function () { b.disabled = false; b.textContent = '📤 Nộp bài'; o.querySelector('.kbLoi').textContent = 'Mất mạng, bài vẫn lưu trên máy – thử nộp lại.'; });
     };
   }
-  $('kbVe').onclick = function () { var m = document.querySelector('.kbMenu'); if (m) m.remove(); man('scrHome'); };
+  $('kbVe').onclick = function () { var m = document.querySelector('.kbMenu'); if (m) m.remove(); quayLai(); };
   var KS = null;
   function ngGio(iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function veKSNut() {
@@ -1853,7 +1865,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     KS = { ma: ma, tl: luu || {} }; veKSForm();
   };
   $('ksVe').onclick = function () { if (KS) { try { localStorage.setItem('ks_' + duLieu.mahs + '_' + KS.ma, JSON.stringify(KS.tl)); } catch (e) {} } man('scrHome'); };
-  $('nhanVe').onclick = function () { man('scrHome'); };
+  $('nhanVe').onclick = function () { quayLai(); };
   // Vở A4 có QR từng trang: mã VT<SBD><3 số trang>; trang lẻ (mặt trước) lề trái rộng, trang chẵn (mặt sau) lề phải rộng
   $('vtIn').onclick = function () {
     if (!window.QRCode) { $('vtTT').textContent = 'Đang tải bộ tạo mã QR… bấm lại sau giây lát.'; return; }
@@ -1906,7 +1918,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }, 400);
   }
   // ---------- Bang diem cua em: moi diem kiem tra (ke ca de chua mo xem lai), tro choi (cao nhat moi buoi), diem TX ----------
-  $('bdVe').onclick = function () { man('scrHome'); };
+  $('bdVe').onclick = function () { quayLai(); };
   $('moBD').onclick = function () {
     var cuBD = {}, dx0 = docDaXem(); ((dx0 && dx0.moBD) || []).forEach(function (x) { cuBD[x] = 1; });
     var laMoi = function (x) { return dx0 && !cuBD[(x._l ? x._l.ten : '') + '|' + x.madot + '|' + x.diem]; };
