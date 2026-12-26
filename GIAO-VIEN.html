@@ -872,16 +872,59 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .bdSuaBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.dangSua td.bdO{cursor:pointer;outline:2px dashed #1a56c4;outline-offset:-3px}.dangSua td.bdO a{pointer-events:none}.bdSua{font-size:10px;color:#1a56c4;margin-left:1px;vertical-align:super}.kqHang .kqQuetEm{flex:none;align-self:center;margin-left:6px;padding:6px 10px}.kqChamTD{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;padding:10px;border-radius:12px;background:#eef4ff}.tcNen{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:12px}.tcHop{background:#fff;border-radius:16px;padding:16px;width:min(560px,100%);max-height:94vh;overflow:auto}.tcHop h3{margin:0 0 4px}.tcCau{margin:8px 0;padding:8px 10px;border-radius:10px;background:#f4f6fb;font-size:14px}.tcMuc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0}.tcMuc label{display:flex;gap:6px;align-items:center;font-weight:500}.tcMuc input{width:18px;height:18px;margin:0}.tcLop{display:flex;flex-wrap:wrap;gap:6px}.tcLop button{font:inherit;padding:5px 12px;border-radius:999px;border:1.5px solid #cfd5e3;background:#fff;cursor:pointer}.tcLop button.on{background:#1a56c4;color:#fff;border-color:#1a56c4}.tcHop textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #cfd5e3;margin-top:6px}.tinHuong{display:flex;gap:8px;margin:0 0 8px}.tinHuong button{flex:1;max-width:220px;font:inherit;font-weight:700;padding:9px 12px;border-radius:12px;border:1.5px solid #cfd5e3;background:#fff;cursor:pointer}.tinHuong button.on{background:#1a56c4;border-color:#1a56c4;color:#fff}.thSo{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:#eef1f7;color:#334;font-size:12px;line-height:20px}.tinHuong button.on .thSo{background:#fff;color:#1a56c4}.tinNut{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;align-items:center}.nvTabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 4px;-webkit-overflow-scrolling:touch}.nvTabs button{flex:none;font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;border:1.5px solid #cfd5e3;background:#fff;cursor:pointer;white-space:nowrap}.nvTabs button.on{background:#1a56c4;border-color:#1a56c4;color:#fff}.nvTabSo{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#fde8e8;color:#c5221f;font-size:12px;line-height:20px;text-align:center}.nvTabs button.on .nvTabSo{background:#fff}.nvNhacBar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}.nnKhung{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:#fafbff}.nnNhom{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.nnNhom label,.nnKhung .snMail{display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0;font-weight:400;width:auto;white-space:nowrap}.nnKhung input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}.nnNhom{flex-direction:column}.nnNd{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}.nnTu{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.nnTu select{font:inherit;padding:3px 6px}.snMail{display:inline-flex;align-items:center;gap:6px;margin:0 auto 0 0;font-size:14px;font-weight:500;cursor:pointer;width:auto;white-space:nowrap}.snMail input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
 .btnXanh{background:var(--xanhDam);color:#fff;min-width:110px}
 #xbToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;width:min(92vw,440px);box-sizing:border-box;background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.25)}#xbToast[hidden]{display:none}#xbToast small{opacity:.8}
+
+/* ===== Khung mới: thanh bên trái (máy tính) · menu ☰ trượt (điện thoại) ===== */
+.nIc{font-style:normal;width:26px;text-align:center;flex:none;font-size:18px;display:none}
+.abMenu{display:none;background:none;color:#fff;font-size:24px;padding:4px 10px;border-radius:10px;line-height:1}
+.menuNen{display:none}
+@media (min-width:900px){
+  body.coThanh{padding-left:248px}
+  .appbar{position:fixed;left:0;top:0;bottom:0;width:248px;overflow-y:auto;box-shadow:2px 0 14px rgba(10,20,40,.18)}
+  .ab{flex-direction:column;align-items:stretch;max-width:none;min-height:100%;padding:18px 12px 14px;gap:10px}
+  .brand{padding:2px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12);border-radius:0}
+  .brand span{display:block}
+  .nav{flex-direction:column;flex:1;overflow:visible;gap:4px;padding-top:6px}
+  .nav button{display:flex;align-items:center;gap:10px;text-align:left;font-size:16px;padding:12px 14px;opacity:.85}
+  .nav button.on{background:var(--xanhDam,#1f5fbf);color:#fff;box-shadow:0 3px 10px rgba(31,95,191,.45)}
+  .nIc{display:inline-block}
+  .abPhai{flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+  .abPhai>button{width:100%;justify-content:center}
+  .abTin{display:flex;align-items:center;gap:8px;justify-content:flex-start!important;padding:10px 14px}
+  .abTin:after{content:"Tin nhắn học sinh";font-size:15px;font-weight:600}
+  body.rongHet main{max-width:min(1600px,calc(97vw - 248px))}
+}
+@media (max-width:899px){
+  .abMenu{display:block;order:-1}
+  .ab .nav,.ab .abQR,.ab .abRa{display:none}
+  .ab{justify-content:space-between}
+  body.moMenu{overflow:hidden}
+  body.moMenu .menuNen{display:block;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:59}
+  body.moMenu .appbar{position:fixed;left:0;top:0;bottom:0;width:min(280px,84vw);z-index:60;overflow-y:auto;animation:menuVao .18s ease-out}
+  body.moMenu .ab{flex-direction:column;align-items:stretch;min-height:100%;padding:16px 12px;gap:10px}
+  body.moMenu .brand span{display:block}
+  body.moMenu .abMenu{align-self:flex-end;order:0;position:absolute;right:8px;top:10px}
+  body.moMenu .ab .nav{display:flex;flex-direction:column;overflow:visible;gap:4px;flex:1}
+  body.moMenu .nav button{display:flex;align-items:center;gap:10px;text-align:left;font-size:17px;padding:13px 14px;opacity:.9}
+  body.moMenu .nav button[data-di=home]{display:flex}
+  body.moMenu .nav button.on{background:var(--xanhDam,#1f5fbf);color:#fff}
+  body.moMenu .nIc{display:inline-block}
+  body.moMenu .abPhai{flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+  body.moMenu .ab .abQR,body.moMenu .ab .abRa{display:block;width:100%}
+  body.moMenu .abTin{display:flex;align-items:center;gap:8px;padding:10px 14px}body.moMenu .abTin:after{content:"Tin nhắn học sinh";font-size:15px;font-weight:600}
+}
+@keyframes menuVao{from{transform:translateX(-100%)}to{transform:none}}
+@media print{body.coThanh{padding-left:0!important}.appbar,.menuNen{display:none!important}}
 </style>
 </head>
 <body>
 <header class="appbar hidden" id="appbar">
   <div class="ab">
     <button class="brand" data-di="home" title="Trang chủ"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="8" fill="#fff"/><path d="M1 31H39A8 8 0 0 1 31 39H9A8 8 0 0 1 1 31Z" fill="#b8235a"/><rect x="1" y="1" width="38" height="38" rx="8" fill="none" stroke="#fff" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-size="17" font-weight="800" fill="#172033">Hh</text></svg><span><b>Khám phá Hóa học</b><small>Trang giáo viên</small></span></button>
-    <nav class="nav" aria-label="Chuyển trang"><button data-di="home">Trang chủ</button><button data-di="dot">Kiểm tra</button><button data-di="tro">Trò chơi</button><button data-di="tn">Tài nguyên</button><button data-di="hoso" id="btnHoSo">Hồ sơ HS</button><button data-di="caidat">Cài đặt</button></nav>
+    <button class="abMenu" id="abMenu" type="button" aria-label="Mở menu">☰</button><nav class="nav" aria-label="Chuyển trang"><button data-di="home"><i class="nIc">🏠</i>Trang chủ</button><button data-di="dot"><i class="nIc">📝</i>Kiểm tra</button><button data-di="tro"><i class="nIc">🎮</i>Trò chơi</button><button data-di="tn"><i class="nIc">📚</i>Tài nguyên</button><button data-di="hoso" id="btnHoSo"><i class="nIc">👥</i>Hồ sơ HS</button><button data-di="caidat"><i class="nIc">⚙️</i>Cài đặt</button></nav>
     <div class="abPhai"><button class="abTin" id="abTin" title="Tin nhắn học sinh"><span id="abTinIc"></span><i class="soDo" id="abTinSo" hidden></i></button><button class="abQR" id="abQR">Mã QR</button><button class="abRa" id="btnRa">Thoát</button></div>
   </div>
 </header>
+<div class="menuNen" id="menuNen"></div>
 <main>
 
 <section id="scrLogin" class="card dangNhap">
@@ -1146,6 +1189,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     document.body.classList.toggle('rong', id === 'scrPhat' || id === 'scrHome' || id === 'scrTin' || id === 'scrSoDo');
     document.body.classList.toggle('rongHet', /^(scrHoSo|scrMotHS|scrTX|scrHoSoSL|scrDot|scrQuet|scrTM)$/.test(id)); window.scrollTo(0, 0);
     $('appbar').classList.toggle('hidden', id === 'scrLogin');
+    document.body.classList.toggle('coThanh', id !== 'scrLogin'); document.body.classList.remove('moMenu');
     var muc = id === 'scrHome' ? 'home' : /scrHoSo|scrMotHS/.test(id) ? 'hoso' : /scrTro/.test(id) ? 'tro' : id === 'scrCaiDat' ? 'caidat' : (id === 'scrTN' || id === 'scrPTN') ? 'tn' : id === 'scrTin' ? 'tin' : 'dot';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-di') === muc); });
   }
@@ -11078,6 +11122,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     taiVe(taoXlsx(sheets), 'DIEM-PHAN-MON-' + tenFile(TMX.ca.replace(/-2\d\d$/, '')) + '-' + (files.length > 1 ? 'cac-phong' : tenFile(tmPhong(files[0]).replace(/^Phòng /, 'Phong-'))) + '.xlsx');
   }
   $('btnBoIn').onclick = moBoIn;
+  $('abMenu').onclick = function () { document.body.classList.toggle('moMenu'); this.textContent = document.body.classList.contains('moMenu') ? '✕' : '☰'; };
+  new MutationObserver(function () { if (!document.body.classList.contains('moMenu')) $('abMenu').textContent = '☰'; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  $('menuNen').onclick = function () { document.body.classList.remove('moMenu'); };
+  [].forEach.call(document.querySelectorAll('.appbar button'), function (b) { b.addEventListener('click', function () { if (b.id !== 'abMenu') document.body.classList.remove('moMenu'); }); });
   $('tmVeDot').onclick = function () { man('scrDot'); };
   $('kbVeDot').onclick = $('biVeDot').onclick = function () { man('scrDot'); };
   $('xbLuyen').onclick = function () {

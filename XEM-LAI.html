@@ -18,6 +18,39 @@
 .txTB{background:#eef4ff;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:17px}.txBangHS{width:100%;border-collapse:collapse}.txBangHS th,.txBangHS td{padding:8px;border-bottom:1px solid #e3e8f0;text-align:left}.txBangHS td:last-child,.txBangHS th:last-child{text-align:center;font-size:17px}
 #gvLop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}#gvLop .gvL{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid #c9dbf3;background:#fff;color:#1e3a5f;cursor:pointer}#gvLop .gvL.on{background:#1d5fbf;border-color:#1d5fbf;color:#fff}
 .kbAn{display:none}.kbToBox{margin:0 0 16px}.kbTo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #d9e2f1;border-radius:14px;padding:10px 12px;margin:8px 0}.kbToDs{flex:1 1 300px;display:flex;flex-direction:column;gap:6px}.kbTen{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#f4f7fc;border:0;border-radius:10px;padding:8px 10px;font-size:16px;color:inherit}.kbTen small{font-weight:400;font-size:13px;color:#5b6475}.kbToNut{display:flex;flex-direction:column;gap:6px;align-items:stretch}.kbToNut .btn{white-space:nowrap}.kbInTT{display:block;font-size:13px;max-width:320px}
+
+/* ===== Khung mới: thanh bên trái (máy tính) · menu ☰ trượt (điện thoại) ===== */
+.thanhHS{position:fixed;left:0;top:0;bottom:0;width:250px;background:#172033;color:#fff;z-index:60;display:flex;flex-direction:column;padding:16px 12px 12px;overflow-y:auto;box-shadow:2px 0 14px rgba(10,20,40,.18)}
+.thanhHS[hidden],.thTren[hidden]{display:none!important}
+.thBrand{display:flex;align-items:center;gap:10px;padding:0 6px 14px;border-bottom:1px solid rgba(255,255,255,.12);position:relative}
+.thBrand svg{width:38px;height:38px;flex:none}.thBrand b{display:block;font-size:16px}.thBrand small{display:block;font-size:12px;opacity:.65}
+.thDong{display:none;position:absolute;right:0;top:0;background:none;color:#fff;font-size:20px;padding:4px 8px}
+.thHS{padding:12px 8px 6px;font-size:14px;line-height:1.4;opacity:.92}.thHS b{display:block;font-size:16px}
+.thNav{display:flex;flex-direction:column;gap:3px;flex:1;padding-top:6px}
+.thNav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;opacity:.86;text-align:left;font-size:15.5px;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;position:relative}
+.thNav button:hover{opacity:1;background:rgba(255,255,255,.08)}
+.thNav button.on{opacity:1;background:#1f5fbf;box-shadow:0 3px 10px rgba(31,95,191,.45)}
+.thNav .ic2{width:24px;text-align:center;font-size:18px;flex:none}
+.thNav .so2{margin-left:auto;background:#e8455d;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.thDuoi{border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+.thDuoi button{width:100%;background:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:9px;font-size:15px}
+.thTren{position:sticky;top:0;z-index:40;background:#172033;color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.thTren button{background:none;border:0;color:#fff;font-size:24px;padding:2px 8px;line-height:1}
+.thTrenLogo svg{width:30px;height:30px;display:block}.thTren b{font-size:16px}
+.thNen{display:none}
+@media (min-width:900px){body.coThanh{padding-left:250px}.thTren{display:none!important}body.coThanh .bnHS{display:none}}
+@media (max-width:899px){
+  .thanhHS{transform:translateX(-105%);transition:transform .2s ease-out;width:min(290px,86vw)}
+  body.moMenu .thanhHS{transform:none}
+  body.moMenu{overflow:hidden}
+  body.moMenu .thNen{display:block;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:59}
+  .thDong{display:block}
+}
+#scrHome .thuMuc > button:not(.ksBtn):not(.tnBtn){background:#fff;border:1.5px solid #dfe6f2;box-shadow:0 2px 0 #dfe6f2,0 8px 18px rgba(31,95,191,.06)}
+#scrHome .thuMuc > button:not(.ksBtn):hover{transform:translateY(-2px);border-color:#9ec2ef}
+.icE{display:flex!important;align-items:center;justify-content:center;font-size:30px;line-height:1;width:54px;height:54px;border-radius:14px;background:#eef4fd}
+.tnBtn .icE{background:#fff}
+@media print{.thanhHS,.thTren,.thNen{display:none!important}body.coThanh{padding-left:0!important}}
 </style>
 <style>
 :root{--ink:#172033;--muted:#5b6175;--line:#d9dce5;--bg:#f4f5f9;--card:#fff;--pri:#1f5fbf;--ok:#1e8e3e;--bad:#c5221f;--okbg:#e8f5ec;--badbg:#fdecea}
@@ -223,6 +256,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </style>
 </head>
 <body>
+<aside class="thanhHS" id="thanhHS" hidden><div class="thBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="8" fill="#fff"/><path d="M1 31H39A8 8 0 0 1 31 39H9A8 8 0 0 1 1 31Z" fill="#b8235a"/><text x="20" y="25" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-size="17" font-weight="800" fill="#172033">Hh</text></svg><div><b>Khám phá Hóa học</b><small>Tài khoản học sinh</small></div><button class="thDong" id="thDong" type="button" aria-label="Đóng menu">✕</button></div><div class="thHS" id="thHS"></div><nav class="thNav" id="thNav" aria-label="Các mục"></nav><div class="thDuoi"><button type="button" id="thRa">🚪 Thoát</button></div></aside>
+<div class="thTren" id="thTren" hidden><button type="button" id="thMenu" aria-label="Mở menu">☰</button><span class="thTrenLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="8" fill="#fff"/><path d="M1 31H39A8 8 0 0 1 31 39H9A8 8 0 0 1 1 31Z" fill="#b8235a"/><text x="20" y="25" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-size="17" font-weight="800" fill="#172033">Hh</text></svg></span><b id="thTrenTen">Khám phá Hóa học</b></div>
+<div class="thNen" id="thNen"></div>
 <main>
 
 <section id="scrLogin" class="card">
@@ -495,7 +531,37 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function quayLai(mac) { var t; while (LS_MAN.length && ((t = LS_MAN.pop()) === MAN_NAY || t === 'scrLogin')) t = null; man(t || mac || 'scrHome', true); }
   function man(id, lui) { if (!lui && id !== MAN_NAY && MAN_NAY !== 'scrLogin') { if (LS_MAN[LS_MAN.length - 1] === id) LS_MAN.pop(); else { LS_MAN.push(MAN_NAY); if (LS_MAN.length > 20) LS_MAN.shift(); } } if (id === 'scrHome' || id === 'scrLogin') LS_MAN = []; MAN_NAY = id; ['scrLogin', 'scrHome', 'scrTN', 'scrDS', 'scrBai', 'scrTin', 'scrKT', 'scrTX', 'scrLuyen', 'scrBD', 'scrNhan', 'scrKS', 'scrMK', 'scrNV', 'scrKB'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
     // Máy tính: trang tổng quan, bảng điểm, Điểm TX, kiến thức trải rộng; trang làm/xem bài giữ khổ vừa đọc
-    document.body.classList.toggle('rongHS', /^(scrHome|scrBD|scrTX|scrKT|scrDS|scrTN)$/.test(id)); document.body.classList.toggle('vuaHS', /^(scrBai|scrNV|scrLuyen|scrTin|scrKS|scrKB)$/.test(id)); window.scrollTo(0, 0); }
+    document.body.classList.toggle('rongHS', /^(scrHome|scrBD|scrTX|scrKT|scrDS|scrTN)$/.test(id)); document.body.classList.toggle('vuaHS', /^(scrBai|scrNV|scrLuyen|scrTin|scrKS|scrKB)$/.test(id)); window.scrollTo(0, 0); veThanh(); }
+  // Thanh bên: dựng từ các ô của trang chủ (ô nào ẩn thì mục ẩn, số đỏ theo ô)
+  var TH_IC = { moKB: '📝', moKS: '📋', moBai: '🔍', moTN: '📚', moPTN: '🧪', moBD: '🏆', moNhan: '🖨️', moTX: '📒', moKT: '🎯', moLuyen: '💪', moCai: '📲', moMK: '🔑', moTin: '💬' };
+  var TH_MAN = { scrHome: 'home', scrKB: 'moKB', scrKS: 'moKS', scrDS: 'moBai', scrBai: 'moBai', scrTN: 'moTN', scrBD: 'moBD', scrNhan: 'moNhan', scrTX: 'moTX', scrKT: 'moKT', scrLuyen: 'moLuyen', scrMK: 'moMK', scrTin: 'moTin', scrNV: 'home' };
+  function veThanh() {
+    var coi = MAN_NAY !== 'scrLogin' && typeof duLieu !== 'undefined' && duLieu;
+    $('thanhHS').hidden = !coi; $('thTren').hidden = !coi; document.body.classList.toggle('coThanh', !!coi); document.body.classList.remove('moMenu');
+    if (!coi) return;
+    $('thHS').innerHTML = '<b>' + String(duLieu.hoten || '').replace(/</g, '&lt;') + '</b>' + String(($('lopHome') || {}).textContent || '').replace(/</g, '&lt;');
+    var muc = [{ id: 'home', ten: 'Trang chủ', ic: '🏠' }];
+    [].forEach.call(document.querySelectorAll('#scrHome .thuMuc > button'), function (b) {
+      if (b.hidden || b.style.display === 'none') return;
+      var t = (b.querySelector('b') || b).textContent.replace(/^[^A-Za-zÀ-ỹĐđ0-9]+/, '').replace(/\s*\(\d+\)\s*$/, '').trim();
+      var d = b.querySelector('.dem:not([hidden])');
+      muc.push({ id: b.id, ten: t, ic: TH_IC[b.id] || '•', so: d ? (d.textContent || '•') : '' });
+    });
+    var on = TH_MAN[MAN_NAY] || '';
+    $('thNav').innerHTML = muc.map(function (m) { return '<button type="button" data-th="' + m.id + '"' + (m.id === on ? ' class="on"' : '') + '><span class="ic2">' + m.ic + '</span>' + m.ten.replace(/</g, '&lt;') + (m.so ? '<span class="so2">' + m.so + '</span>' : '') + '</button>'; }).join('');
+    [].forEach.call($('thNav').querySelectorAll('button'), function (x) { x.onclick = function () { var id = x.getAttribute('data-th'); document.body.classList.remove('moMenu'); if (id === 'home') man('scrHome'); else { var b = $(id); if (b) b.click(); } }; });
+  }
+  var thHen = null;
+  new MutationObserver(function () { if (thHen) return; thHen = setTimeout(function () { thHen = null; if (!$('thanhHS').hidden) veThanh(); }, 120); }).observe(document.querySelector('#scrHome .thuMuc'), { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ['hidden', 'style'] });
+  // Ô trang chủ: biểu tượng riêng từng mục (giống thanh bên), bỏ emoji trùng trong tên
+  [].forEach.call(document.querySelectorAll('#scrHome .thuMuc > button'), function (b) {
+    var ic = b.querySelector('.ic'); if (!ic || !TH_IC[b.id]) return;
+    ic.removeAttribute('data-bt'); ic.removeAttribute('style'); ic.className = 'ic icE'; ic.textContent = TH_IC[b.id];
+    var t = b.querySelector('b'); if (t && t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = t.firstChild.nodeValue.replace(/^[^A-Za-zÀ-ỹĐđ0-9]+/, '');
+  });
+  $('thMenu').onclick = function () { document.body.classList.add('moMenu'); };
+  $('thDong').onclick = $('thNen').onclick = function () { document.body.classList.remove('moMenu'); };
+  $('thRa').onclick = function () { document.body.classList.remove('moMenu'); var r = $('btnRa0'); if (r) r.click(); };
 
   DS.forEach(function (l, i) { var o = document.createElement('option'); o.value = i; o.textContent = l.ten; $('lop').appendChild(o); });
   $('lop').onchange = function () { lopChon = DS[this.value] || null; $('pre').textContent = lopChon ? lopChon.tiento : '------'; };
