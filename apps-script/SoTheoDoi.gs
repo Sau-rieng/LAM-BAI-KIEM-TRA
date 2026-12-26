@@ -6262,7 +6262,9 @@ function kbChamO(a, tl) {   // giống KB.cham trong khao-bai.js
 }
 function kbCo(id, ten) { return PropertiesService.getScriptProperties().getProperty('kb' + ten + '|' + id) === '1'; }   // cờ theo sổ (= theo lớp): 'mo' mở làm iPad, 'da' cho HS xem đáp án
 function kbDatCo(id, ten, bat) { const P = PropertiesService.getScriptProperties(); if (bat) P.setProperty('kb' + ten + '|' + id, '1'); else P.deleteProperty('kb' + ten + '|' + id); }
-function kbDiem(ct, n) { if (!n) return null; const d = ct.filter(function (x) { return x.dung; }).length; return Math.round(d / n * 100) / 10; }
+function kbDiem(ct, n, bo) {   // bo: số thứ tự chỗ trống không in trên giấy (mục luyện tập bỏ cho vừa tờ) → không tính
+  bo = Array.isArray(bo) ? bo : []; const con = n - bo.filter(function (s) { return s >= 1 && s <= n; }).length; if (!con) return null;
+  const d = ct.filter(function (x, i) { return x.dung && bo.indexOf(i + 1) < 0; }).length; return Math.round(d / con * 100) / 10; }
 function gvKB(d) {
   const op = String(d.op || 'ds'), lop = lopNay();
   if (op === 'ds') {
@@ -6274,7 +6276,7 @@ function gvKB(d) {
   }
   if (op === 'luu') {
     const nd = d.nd || {}; if (!nd.da || !nd.da.length) return {ok: false, msg: 'Chưa có chỗ trống nào ([đáp án] trong ngoặc vuông)'};
-    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000), ipad: String(nd.ipad || '').trim().slice(0, 40), cap: String(nd.cap || '').trim().slice(0, 20)});
+    const t = JSON.stringify({ten: String(nd.ten || '').slice(0, 200), doan: nd.doan, da: nd.da, src: String(nd.src || '').slice(0, 20000), ipad: String(nd.ipad || '').trim().slice(0, 40), cap: String(nd.cap || '').trim().slice(0, 20), boIn: Array.isArray(nd.boIn) ? nd.boIn.map(Number).filter(function (n) { return n > 0; }).slice(0, 200) : undefined});
     if (t.length > 45000) return {ok: false, msg: 'Bài quá dài'};
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
@@ -6342,7 +6344,7 @@ function gvKB(d) {
     const ngu = da.map(function (a, i) {   // ngữ cảnh: vài chữ trước chỗ trống
       let truoc = ''; for (let j = 0; j < doan.length; j++) { if (doan[j] && doan[j].o === i + 1) break; if (typeof doan[j] === 'string') truoc += doan[j]; }
       return {so: i + 1, truoc: truoc.slice(-40), dapan: kbDapAn(a)};
-    });
+    }).filter(function (z) { return (x.nd.boIn || []).indexOf(z.so) < 0; });   // chỗ không in trên giấy: AI bỏ qua
     const b64 = Utilities.base64Encode(DriveApp.getFileById(k.anh).getBlob().getBytes());
     const yc = 'Ảnh là tờ khảo bài điền khuyết môn Hóa học của học sinh; các chỗ trống được đánh số (1), (2), ... và học sinh viết tay vào chỗ trống. ' +
       'Danh sách chỗ trống (số thứ tự, vài chữ đứng trước, đáp án đúng): ' + JSON.stringify(ngu) + '. ' +
@@ -6351,14 +6353,14 @@ function gvKB(d) {
     const kq = goiAI(yc, {b64: b64, mime: 'image/jpeg'}, 0.1, {thuLai: true, he: 'Bạn là giáo viên Hóa học chấm bài điền khuyết cẩn thận, công bằng. Chỉ trả về JSON hợp lệ.'});
     if (!kq || !Array.isArray(kq.o)) return {ok: false, msg: 'AI chưa đọc được, thử lại'};
     const ct = da.map(function (a, i) { const z = kq.o.filter(function (y) { return Number(y.so) === i + 1; })[0] || {}; return {doc: String(z.doc || '').slice(0, 80), dung: z.dung === true}; });
-    const dm = kbDiem(ct, da.length);
+    const dm = kbDiem(ct, da.length, x.nd.boIn);
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { kbGhiKQ(x.id, ma, {ct: ct, diem: dm, tt: 'ai'}); } finally { lock.releaseLock(); }
     return {ok: true, ct: ct, diem: dm, docDuoc: kq.doc_duoc !== false};
   }
   if (op === 'cham') {   // GV duyệt / chấm tay: ct [{doc, dung}] hoặc chỉ điểm
     const ct = Array.isArray(d.ct) ? d.ct.map(function (z) { return {doc: String(z.doc || '').slice(0, 80), dung: !!z.dung}; }) : null;
-    let dm = d.diem === '' || d.diem === null || d.diem === undefined ? (ct ? kbDiem(ct, (x.nd.da || []).length) : null) : Math.round(Number(String(d.diem).replace(',', '.')) * 100) / 100;
+    let dm = d.diem === '' || d.diem === null || d.diem === undefined ? (ct ? kbDiem(ct, (x.nd.da || []).length, k && k.ghi === 'iPad' ? [] : x.nd.boIn) : null) : Math.round(Number(String(d.diem).replace(',', '.')) * 100) / 100;
     if (dm !== null && (!isFinite(dm) || dm < 0 || dm > 10)) return {ok: false, msg: 'Điểm từ 0 đến 10'};
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { kbGhiKQ(x.id, ma, {ct: ct || (k ? k.ct : null), diem: dm, tt: 'xong', anh: k ? k.anh : ''}); } finally { lock.releaseLock(); }
@@ -6382,7 +6384,7 @@ function kbChoHS(ma) {
   return kbDocKho().filter(function (x) { return x.gui && x.gui[lop]; }).map(function (x) {
     const k = (kq[x.id] || {})[ma], xong = k && k.tt === 'xong', da = x.nd.da || [], ip = kbLaIPad(da), mo = ip && kbCo(x.id, 'mo');
     const hienDA = !ip || kbCo(x.id, 'da');   // bài iPad: chỉ hiện đáp án khi thầy/cô cho xem (tránh lộ cho bạn chưa làm)
-    const o = {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: da.length, ipad: x.nd.ipad || '', cap: x.nd.cap || '', lamIP: ip, mo: mo && !xong,
+    const o = {id: x.id, ten: x.ten, gui: x.gui[lop], doan: x.nd.doan, so: da.length, ipad: x.nd.ipad || '', cap: x.nd.cap || '', boIn: x.nd.boIn || null, lamIP: ip, mo: mo && !xong,
       kq: xong ? {diem: k.diem, anh: !!k.anh, ip: k.ghi === 'iPad', ct: da.map(function (a, i) { const z = (k.ct || [])[i] || {}; return {da: hienDA ? a : '', doc: z.doc || '', dung: !!z.dung}; })} : (k && k.anh ? {cho: true} : null)};
     o.dai = da.map(function (a) { const l = kbLoaiO(a); return l.k === 'ds' ? 1 : Math.max.apply(null, (l.k === 'chon' ? l.ch : l.dung).concat(['']).map(function (t) { return String(t).length; })); });   // độ dài chỗ trống để HS tự in tờ (không lộ đáp án)
     if (ip) o.k = da.map(function (a) { return kbLoaiO(a).k; });

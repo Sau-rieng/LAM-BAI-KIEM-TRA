@@ -226,7 +226,7 @@
     var ten = String(kb.ten || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd');
     return /on\s*tap|chuong/i.test(ten) || maHoa(kb.doan).split('\n').some(function (d) { return KB.LA_MAT.test(d); });
   };
-  KB.chiaMat = function (kb, hs, lop, qrSrc) {
+  KB.chiaMat = function (kb, hs, lop, qrSrc, boSan) {
     var dong = maHoa(kb.doan).split('\n'), phan = [[]], chuong = KB.laChuong(kb);
     dong.forEach(function (d) { if (KB.LA_MAT.test(d)) phan.push([]); else phan[phan.length - 1].push(d); });
     phan = phan.filter(function (p) { return p.join('').trim(); });
@@ -242,30 +242,60 @@
     };
     var raDoan = function (ds) { return giaiMa(ds.join('\n')); };
     var catDuoc = function (ds, k) { while (k > 1 && /^\s*(##|\|)/.test(ds[k - 1])) k--; while (k < ds.length - 1 && /^\s*\|/.test(ds[k])) k++; return k; };
-    if (!chuong) {   // bài riêng: 1 mặt, thu nhỏ chữ nếu cần
-      var tat = [].concat.apply([], phan), kq = [raDoan(tat)], co = [0, 8.5, 8, 7.5].filter(function (c) { return !tran(tat, c || undefined); })[0];
-      kq.co = co === undefined ? 7.5 : co || undefined; kq.tran = co === undefined;
-      return kq;
-    }
-    var mat = [];
-    if (phan.length === 1 && phan[0].length > 1) {   // chương không có dòng chia: chia đôi đều
-      var ds = phan[0], dai = ds.map(function (d) { return d.length + 40; }), tong = dai.reduce(function (a, b) { return a + b; }, 0), k = 0, cong = 0;
-      while (k < ds.length - 1 && cong + dai[k] / 2 < tong / 2) { cong += dai[k]; k++; }
-      k = catDuoc(ds, Math.max(1, k));
-      if (tran(ds.slice(0, k))) { var lo = 1, hi = k; while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(ds.slice(0, mid))) hi = mid - 1; else lo = mid; } k = catDuoc(ds, lo); }
-      phan = [ds.slice(0, k), ds.slice(k)];
-    }
-    phan.forEach(function (ds) {
-      var con = ds, vong = 0;
-      while (con.length && vong++ < 6) {
-        if (!tran(con) || con.length < 2) { mat.push(con); break; }
-        var lo = 1, hi = con.length - 1;
-        while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid))) hi = mid - 1; else lo = mid; }
-        lo = catDuoc(con, lo);
-        mat.push(con.slice(0, lo)); con = con.slice(lo);
+    // Chia các dòng thành mặt giấy (mỗi phần theo dòng chia mặt; mặt tràn thì cắt tiếp)
+    var xepMat = function (phan, chiaDoi) {
+      var mat = [];
+      if (chiaDoi && phan.length === 1 && phan[0].length > 1) {   // chương không có dòng chia: chia đôi đều
+        var ds = phan[0], dai = ds.map(function (d) { return d.length + 40; }), tong = dai.reduce(function (a, b) { return a + b; }, 0), k = 0, cong = 0;
+        while (k < ds.length - 1 && cong + dai[k] / 2 < tong / 2) { cong += dai[k]; k++; }
+        k = catDuoc(ds, Math.max(1, k));
+        if (tran(ds.slice(0, k))) { var lo0 = 1, hi0 = k; while (lo0 < hi0) { var m0 = Math.ceil((lo0 + hi0) / 2); if (tran(ds.slice(0, m0))) hi0 = m0 - 1; else lo0 = m0; } k = catDuoc(ds, lo0); }
+        phan = [ds.slice(0, k), ds.slice(k)];
       }
-    });
-    return mat.map(raDoan);
+      phan.forEach(function (ds) {
+        var con = ds, vong = 0;
+        while (con.length && vong++ < 6) {
+          if (!tran(con) || con.length < 2) { mat.push(con); break; }
+          var lo = 1, hi = con.length - 1;
+          while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid))) hi = mid - 1; else lo = mid; }
+          lo = catDuoc(con, lo);
+          mat.push(con.slice(0, lo)); con = con.slice(lo);
+        }
+      });
+      return mat;
+    };
+    // Mục luyện tập (Đúng/Sai, trả lời ngắn, bài tập…): thiếu chỗ thì bỏ trên giấy, ưu tiên phần khảo bài, giữ cỡ chữ 9
+    var laLuyen = function (d) {
+      if (!/^\s*##/.test(d)) return false;
+      var t = d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toUpperCase();
+      return /DUNG\s*(HAY|HOAC|\/|–|-)\s*SAI|TRA\s*LOI\s*NGAN|LUYEN\s*TAP|BAI\s*TAP|VAN\s*DUNG|CUNG\s*CO|TU\s*KIEM\s*TRA/.test(t);
+    };
+    var boMuc = function (phan) {   // bỏ mục luyện tập dưới cùng; null nếu hết
+      for (var pi = phan.length - 1; pi >= 0; pi--) {
+        var ds = phan[pi];
+        for (var i = ds.length - 1; i >= 0; i--) if (laLuyen(ds[i])) {
+          var j = i + 1; while (j < ds.length && !/^\s*##/.test(ds[j])) j++;
+          var moi = phan.slice(); moi[pi] = ds.slice(0, i).concat(ds.slice(j));
+          return { phan: moi.filter(function (p) { return p.join('').trim(); }), bo: ds.slice(i, j) };
+        }
+      }
+      return null;
+    };
+    var soO = function (ds) { var o = []; ds.join('\n').replace(/\u0001(\d+)\u0002/g, function (_, n) { o.push(+n); }); return o; };
+    var toiDa = chuong ? 2 : 1, bo = [];
+    if (Array.isArray(boSan)) {   // GV đã chốt các chỗ trống bỏ trên giấy (lưu khi soạn) → bỏ đúng các mục đó, không tự bỏ thêm
+      var r0; while ((r0 = boMuc(phan)) && soO(r0.bo).some(function (n) { return boSan.indexOf(n) >= 0; })) { phan = r0.phan; bo = bo.concat(soO(r0.bo)); }
+      toiDa = 99;
+    }
+    var mat = xepMat(phan, chuong);
+    while (mat.length > toiDa) { var r = boMuc(phan); if (!r) break; phan = r.phan; bo = bo.concat(soO(r.bo)); mat = xepMat(phan, chuong); }
+    var kq;
+    if (!chuong) {   // bài riêng: 1 mặt; bỏ hết luyện tập vẫn tràn thì mới thu nhỏ chữ
+      var tat = [].concat.apply([], phan), co = [0, 8.5, 8, 7.5].filter(function (c) { return !tran(tat, c || undefined); })[0];
+      kq = [raDoan(tat)]; kq.co = co === undefined ? 7.5 : co || undefined; kq.tran = co === undefined;
+    } else kq = mat.map(raDoan);
+    kq.bo = bo.sort(function (a, b) { return a - b; });
+    return kq;
   };
   KB.cssNgang = '@page{size:A4 landscape;margin:0}body{margin:0;font-family:"Times New Roman",Times,serif;color:#000}' +
     '.kbNg{box-sizing:border-box;width:297mm;height:209mm;padding:7mm 10mm 6mm;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}.kbNg:last-child{page-break-after:auto;break-after:auto}' +

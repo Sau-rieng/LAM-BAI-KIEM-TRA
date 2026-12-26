@@ -110,7 +110,8 @@ Soạn đúng **`K-Khao-bai-5-phut.md`** (kèm `Mau-dinh-dang-de.md`, `Danh-muc-
   - App lưu thành **2 bài khảo riêng** (chấm riêng, làm iPad riêng, điểm TX riêng) và **tự ghép in chung 1 tờ**: mặt 1 bài đầu, mặt 2 bài sau.
   - GV gửi 1 bài là gửi luôn bài ghép. Học sinh bấm **🖨 In tờ khảo bài** là ra 1 tờ 2 mặt, không phải cài đặt gì. In 2 mặt, lật theo cạnh ngắn.
   - Bài lẻ (cuối chương không có bài cặp): soạn 1 bài, in 1 mặt. GV ghép sau được ở mục **🔗 In chung 1 tờ với** khi mở bài.
-  - Dài hơn 1 mặt một chút: app thu nhỏ chữ (9 → 7.5pt) cho vừa, không tràn sang mặt kia.
+  - **Giữ chữ cỡ 9, ưu tiên phần khảo bài.** Dài hơn 1 mặt: app **bỏ bớt mục luyện tập trên giấy** (mục `##` có chữ Đúng hay sai / Trả lời ngắn / Luyện tập / Bài tập / Vận dụng / Củng cố), bỏ từ mục dưới cùng lên đến khi vừa. Các chỗ trống bị bỏ **không tính điểm khi chấm ảnh**; làm trên iPad vẫn đủ. Bỏ hết luyện tập vẫn chưa vừa thì mới thu nhỏ chữ (tối thiểu 7.5pt) – nên bớt nội dung.
+  - Vì vậy: đặt phần khảo bài (lý thuyết) lên trước, mục luyện tập để cuối, tiêu đề mục ghi rõ như trên.
 - **Làm trên máy (iPad) luôn riêng từng bài** (mã đợt 7xx riêng mỗi bài), trừ khi GV tự đặt 1 bài kiểm tra gồm nhiều bài.
 - **Bài ôn tập chương = 1 bài, 2 mặt.** Tên bài có "Ôn tập" hoặc "Chương" (vd `# Hóa 12 – Ôn tập chương 6: Pin điện và điện phân`). Soạn khoảng 90–100 chỗ trống; chỗ chia mặt ghi một dòng riêng `--- MẶT SAU ---` (không ghi thì app chia đôi đều). Mặt sau in lại họ tên, SBD, QR, ghi "Mặt 2". Bài chương không ghép với bài khác.
 - Tờ in không còn dòng tiêu đề/đường dẫn của trình duyệt nếu trong hộp thoại in bỏ chọn **Đầu trang và chân trang** (lề **Không có**) – trình duyệt nhớ cho lần sau.

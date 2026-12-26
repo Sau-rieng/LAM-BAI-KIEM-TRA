@@ -5629,7 +5629,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var lop = [].map.call(document.querySelectorAll('.kbLops input:checked'), function (c) { return c.value; });
       if (p.nhieu && (x || p.nhieu.length > 2)) { $('kbTT').textContent = 'Số bài không hợp lệ.'; return; }
       b.disabled = true; $('kbTT').textContent = 'Đang lưu…';
-      var luu1 = function (q, cap) { return goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x ? x.id : '', nd: { ten: q.ten, doan: q.doan, da: q.da, src: q.src, ipad: q.ipad, cap: cap || (x ? x.nd.cap || '' : '') }, lop: lop }).then(function (r) { if (!r.ok) throw new Error(r.msg); return r; }); };
+      var luu1 = function (q, cap) { return goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x ? x.id : '', nd: { ten: q.ten, doan: q.doan, da: q.da, src: q.src, ipad: q.ipad, cap: cap || (x ? x.nd.cap || '' : ''), boIn: kbBoIn(q) }, lop: lop }).then(function (r) { if (!r.ok) throw new Error(r.msg); return r; }); };
       var buoc = p.nhieu ? luu1(p.nhieu[0]).then(function (r1) {
         $('kbTT').textContent = 'Đã lưu bài 1 · đang lưu bài 2…';
         return luu1(p.nhieu[1], r1.id).then(function (r2) {
@@ -5647,6 +5647,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       }).catch(function (e) { b.disabled = false; $('kbTT').textContent = '✗ ' + e.message; });
     };
   }
+  // Chỗ trống bỏ trên giấy (mục luyện tập không vừa tờ, giữ chữ cỡ 9): chốt khi lưu để chấm ảnh đúng phần đã in
+  function kbBoIn(q) { try { return KB.chiaMat ? KB.chiaMat({ ten: q.ten, doan: q.doan, da: q.da }, { hoten: 'Họ và tên học sinh', mahs: '00000000' }, '12G01', '').bo || [] : []; } catch (e) { return []; } }
   function kbHienTai() { return (KBX.ds || []).filter(function (y) { return y.id === KBX.mo; })[0]; }
   function veKBMot() {
     var x = kbHienTai(), o = $('kbBox'); if (!x) { KBX.mo = null; return veKB(); }
@@ -5659,11 +5661,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         '<p class="sub kbCapDong">🔗 In chung 1 tờ (mỗi mặt 1 bài) với: <select id="kbCap"><option value="">— không ghép (in riêng 1 mặt) —</option>' +
         (KBX.ds || []).filter(function (y) { return y.id !== x.id && !(KB.laChuong && KB.laChuong({ ten: y.ten, doan: y.nd.doan })); }).slice().reverse().map(function (y) { return '<option value="' + esc(y.id) + '"' + (x.nd.cap === y.id ? ' selected' : '') + '>' + esc(y.ten) + (y.nd.cap && y.nd.cap !== x.id ? ' (đang ghép bài khác)' : '') + '</option>'; }).join('') +
         '</select> <span id="kbCapTT"></span><br>Gửi bài này là gửi luôn bài ghép; học sinh bấm In là ra 1 tờ 2 bài.</p>') +
+      (x.nd.boIn && x.nd.boIn.length ? '<p class="sub">✂ Trên giấy bỏ ' + x.nd.boIn.length + ' chỗ trống phần luyện tập (' + x.nd.boIn[0] + '–' + x.nd.boIn[x.nd.boIn.length - 1] + ') cho vừa 1 mặt cỡ chữ 9 – chấm ảnh không tính các chỗ này; làm trên iPad vẫn đủ.</p>' : '') +
       '<div class="kbTabs">' + lops.map(function (t) { return '<button class="' + (t === KBX.lop ? 'on' : '') + '" data-l="' + esc(t) + '">' + esc(t) + (x.gui && x.gui[t] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
       '<div id="kbLopBox"><p class="sub">Đang tải lớp ' + esc(KBX.lop) + '…</p></div></div>';
     o.innerHTML = h;
     $('kbVe').onclick = function () { KBX.mo = null; veKB(); };
     $('kbSua').onclick = function () { veKBSoan(x); };
+    if (!Array.isArray(x.nd.boIn) && x.nd.da && x.nd.da.length) {   // bài lưu trước khi có "bỏ luyện tập": tính và lưu một lần
+      var bo = kbBoIn({ ten: x.ten, doan: x.nd.doan, da: x.nd.da }); x.nd.boIn = bo;
+      goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'luu', id: x.id, nd: Object.assign({}, x.nd, { ten: x.ten, boIn: bo }), lop: x.lop }).catch(function () {});
+    }
     var kc = $('kbCap'); if (kc) kc.onchange = function () {
       var b = kc.value; kc.disabled = true; $('kbCapTT').textContent = 'Đang lưu…';
       goi(kbLop0().url, { action: 'gv_kb', ma: MA, op: 'cap', id: x.id, b: b }).then(function (r) {
@@ -5750,7 +5757,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var nd = function (z) { return z.nd ? Object.assign({ ten: z.ten }, z.nd) : z; };
       // mỗi bài có thể 1 hay nhiều mặt (bài ôn tập chương: dòng "--- MẶT SAU ---" hoặc tự chia khi tràn)
       var m0 = hs[0] || { hoten: 'Họ và tên', mahs: '00000000' }, qr0 = qrAnh(kbQRText(x.id, m0.mahs), 300, 'M');
-      var px = KB.chiaMat ? KB.chiaMat(nd(x), m0, l.ten, qr0) : [nd(x).doan], py = y ? (KB.chiaMat ? KB.chiaMat(nd(y), m0, l.ten, qr0) : [nd(y).doan]) : [];
+      var px = KB.chiaMat ? KB.chiaMat(nd(x), m0, l.ten, qr0, x.nd.boIn) : [nd(x).doan], py = y ? (KB.chiaMat ? KB.chiaMat(nd(y), m0, l.ten, qr0, y.nd.boIn) : [nd(y).doan]) : [];
       var tong = px.length + py.length;
       var h = hs.map(function (m) {
         var k = 0, mat = function (z, d, co) { k++; return KB.trangNgang(Object.assign({}, nd(z), { doan: d }), m, l.ten, qrAnh(kbQRText(z.id, m.mahs), 300, 'M'), { mat: tong > 1 ? k : 0, co: co }); };
