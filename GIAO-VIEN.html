@@ -549,6 +549,20 @@ body.rong main{max-width:1200px}
   .sdGhe .tt,.sdGhe .stt{color:#000!important}
   .sdDot,.sdChua{box-shadow:none;border:1px solid #000}
 }
+/* Ngân hàng câu hỏi */
+.nhTabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.nhTabs button{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;color:var(--ink)}.nhTabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.nhHang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.nhHang label{font-weight:700}
+.nhChip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;background:#fff;cursor:pointer;font-size:14px}.nhChip input{margin:0}.nhChip.on{border-color:var(--pri);background:#eaf2fe}
+.nhSeg button{border:1.5px solid var(--line);background:#fff;padding:7px 14px;font-weight:700;border-radius:0;margin-left:-1.5px}.nhSeg button:first-child{border-radius:10px 0 0 10px;margin-left:0}.nhSeg button:last-child{border-radius:0 10px 10px 0}.nhSeg button.on{background:var(--pri);border-color:var(--pri);color:#fff;position:relative}
+.nhKhung{border-collapse:collapse;margin:8px 0;font-size:14px}.nhKhung th,.nhKhung td{border:1px solid var(--line);padding:6px 8px;text-align:center}.nhKhung td:first-child{text-align:left;font-weight:700}.nhKhung input{width:64px;padding:5px;text-align:center}
+#scrNH input[type=number]{width:78px!important;min-width:0;padding:6px 8px!important;font-size:15px;text-align:center;box-sizing:border-box}
+.nhCau{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.nhCau .dau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}.nhCau .dau b{color:var(--ink);font-size:15px}
+.nhCau .the{border-radius:999px;padding:1px 8px;background:var(--off);font-weight:700}.nhCau .the.B{background:#e8f7ef;color:#1e7a47}.nhCau .the.H{background:#fff3e6;color:#a85500}.nhCau .the.V{background:#fdebf1;color:#a3264f}
+.nhCau .nd{margin:6px 0 4px;white-space:pre-wrap}.nhCau .pa{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:14px}.nhCau .pa .dung{font-weight:700;color:#1e7a47}.nhCau .gt{background:#f7f8fb;border-radius:8px;padding:6px 8px;font-size:13px;white-space:pre-wrap;margin-top:6px}
+.nhCau img{max-width:220px;max-height:140px;display:block;margin:4px 0}.nhCau .nut{margin-left:auto;display:flex;gap:6px}
+.nhBang{border-collapse:collapse;font-size:13px;width:100%}.nhBang th,.nhBang td{border:1px solid var(--line);padding:5px 6px;text-align:center}.nhBang td:first-child{text-align:left}.nhBang .k{color:var(--muted)}
+.nhCanh{background:#fff7e0;border:1px solid #efd58f;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.nhLoi{background:#fdeceb;border:1px solid #f3b8b3;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px;max-height:260px;overflow:auto}
+@media (max-width:640px){.nhCau .pa{grid-template-columns:1fr}#scrNH .nhKhung input[type=number]{width:62px!important}}
 /* Nap de */
 .napNut{background:var(--chi);color:#fff;padding:9px 14px;font-size:15px;white-space:nowrap}
 .napChon{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;padding:18px;border:2px dashed #9ec2ef;border-radius:14px;background:#f5f9ff;color:var(--pri);font-weight:700;cursor:pointer;text-align:center}
@@ -963,13 +977,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 </section>
 
 <section id="scrDot" class="hidden">
-  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
+  <div class="top"><div><h1>Các đề kiểm tra</h1><p class="sub" id="soDot"></p></div><div class="kbHang"><button class="btn2" id="btnNH">🗃 Ngân hàng &amp; Ra đề</button><button class="btn2" id="btnBoIn">🖨 Bộ in giấy</button><button class="napNut" id="btnNap">📥 Nạp đề mới</button></div></div>
   <div class="loc khoi" id="locDot"></div>
   <button class="suaDe" id="btnRaHinh">🔎 Rà hình tất cả đề chưa thi</button><div id="raHinhKQ"></div>
   <div id="dsDot"></div>
 </section>
 
 <section id="scrKB" class="hidden"><button class="btn2 nho" id="kbVeDot">◀ Các đề kiểm tra</button><div id="kbBox"></div></section>
+<section id="scrNH" class="hidden">
+  <div class="top"><div><h1>🗃 Ngân hàng câu hỏi &amp; Ra đề</h1><p class="sub">Kho chỉ giáo viên xem, lưu trong Google Drive (file <b>NGAN HANG CAU HOI</b>). App tự bốc câu theo khung 7 / 15 / 45 phút, trên giấy hoặc trên máy, kèm đủ đáp án để chấm.</p></div><button class="btn2 nho" id="nhVe">◀ Quay lại</button></div>
+  <div class="nhTabs"><button data-nt="rade" class="on">🎲 Ra đề</button><button data-nt="kho">📚 Kho câu hỏi</button><button data-nt="nap">📥 Nạp file từ kênh</button></div>
+  <div id="nhBox"></div>
+</section>
 <section id="scrTM" class="hidden"><button class="btn2 nho" id="tmVeDot">◀ Các đề kiểm tra</button><div id="tmBox"></div></section>
 <section id="scrBoIn" class="hidden"><button class="btn2 nho" id="biVeDot">◀ Các đề kiểm tra</button><div id="biBox"></div></section>
 <section id="scrNap" class="hidden">
@@ -1177,6 +1196,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 <script src="khao-bai.js"></script>
 <script src="muc-tieu.js"></script>
 <script src="tach-tnmaker.js"></script>
+<script src="ra-de.js"></script>
 <script src="doc-excel.js"></script>
 <script src="phieu-omr.js"></script>
 <script src="quet-omr.js"></script>
@@ -1193,9 +1213,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var MA = '', DOT = [], dotXem = null, hen = null, LECH = 0;
   function $(id) { return document.getElementById(id); }
   function man(id) {
-    ['scrLogin', 'scrHome', 'scrDot', 'scrNap', 'scrSoDo', 'scrTheo', 'scrPhat', 'scrHoSo', 'scrMotHS', 'scrTro', 'scrTroKQ', 'scrTroBo', 'scrCaiDat', 'scrTN', 'scrTin', 'scrHoSoSL', 'scrQuet', 'scrTX', 'scrVO', 'scrPTN', 'scrKB', 'scrBoIn', 'scrTM'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
+    ['scrLogin', 'scrHome', 'scrDot', 'scrNap', 'scrSoDo', 'scrTheo', 'scrPhat', 'scrHoSo', 'scrMotHS', 'scrTro', 'scrTroKQ', 'scrTroBo', 'scrCaiDat', 'scrTN', 'scrTin', 'scrHoSoSL', 'scrQuet', 'scrTX', 'scrVO', 'scrPTN', 'scrKB', 'scrBoIn', 'scrTM', 'scrNH'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); });
     document.body.classList.toggle('rong', id === 'scrPhat' || id === 'scrHome' || id === 'scrTin' || id === 'scrSoDo');
-    document.body.classList.toggle('rongHet', /^(scrHoSo|scrMotHS|scrTX|scrHoSoSL|scrDot|scrQuet|scrTM)$/.test(id)); window.scrollTo(0, 0);
+    document.body.classList.toggle('rongHet', /^(scrHoSo|scrMotHS|scrTX|scrHoSoSL|scrDot|scrQuet|scrTM|scrNH)$/.test(id)); window.scrollTo(0, 0);
     $('appbar').classList.toggle('hidden', id === 'scrLogin');
     document.body.classList.toggle('coThanh', id !== 'scrLogin'); document.body.classList.remove('moMenu');
     var muc = id === 'scrHome' ? 'home' : /scrHoSo|scrMotHS/.test(id) ? 'hoso' : /scrTro/.test(id) ? 'tro' : id === 'scrCaiDat' ? 'caidat' : (id === 'scrTN' || id === 'scrPTN') ? 'tn' : id === 'scrTin' ? 'tin' : 'dot';
@@ -1355,6 +1375,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     else if (k === 'tx') moTX();
     else if (k === 'vo') moVO();
     else if (k === 'ptn') moPTN();
+    else if (k === 'nh') moNH();
     else $('btnHoSo').onclick();
   }
   [].forEach.call(document.querySelectorAll('[data-di]'), function (b) { if (b.id !== 'btnHoSo') b.onclick = function () { diDen(b.getAttribute('data-di')); }; });
@@ -8070,6 +8091,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         { kh: 'Đề', ten: 'Đề kiểm tra', mt: 'Mở phòng chờ, phát đề, đóng đề; sửa tên, thời gian, lớp', so: DOT.length + ' đề', di: 'dot' },
         { kh: 'Tk', ten: 'Mã QR tài khoản HS', mt: 'Học sinh đăng nhập để xem lại bài và tài nguyên', qr: 'xem', chi: 1 },
         { kh: 'Hs', ten: 'Hồ sơ học sinh', mt: 'Bảng điểm, tiến bộ, kiến thức yếu, vắng thi', so: DS.length + ' lớp', di: 'hoso' },
+        { kh: 'Nh', ten: 'Ngân hàng & Ra đề', mt: 'Kho câu hỏi chuẩn hóa từ tài liệu; app tự ra đề 7, 15, 45 phút trên giấy hoặc trên máy', di: 'nh' },
         { kh: 'Qp', ten: 'Chấm phiếu giấy', mt: 'Chọn khối, bài, lớp rồi quét phiếu trắc nghiệm bằng camera điện thoại', di: 'quet' },
         { kh: 'Tx', ten: 'Điểm TX', mt: 'Chụp ảnh bảng điểm trên lớp, máy đọc và ghi vào danh sách theo ngày', di: 'tx' },
         { kh: 'Vở', ten: 'Nộp vở', mt: 'Quét QR nhãn vở: đúng hạn, trễ, vở trống, không nộp; nhiều loại vở (tab)', di: 'vo' },
@@ -8099,7 +8121,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       n.o.forEach(function (o) {
         var el = document.createElement(o.href ? 'a' : 'button'); el.className = 'o' + (o.chi ? ' chi' : ''); var mo = MAU_O[soO++ % MAU_O.length]; el.style.setProperty('--c', mo[0]); el.style.setProperty('--cn', mo[1]); el.style.setProperty('--cv', mo[2]);
         if (o.href) { el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; }
-        var ICO = { Sd: 'nhom', 'Đề': 'de', Tk: 'xem', Hs: 'hs', Tc: 'tro', Kq: 'kq', Ml: 'ml', '3D': 'tn', Ma: 'ma', Dt: 'dt', Tn: 'tin', Qp: 'de', Tx: 'kq', 'Vở': 'de' };
+        var ICO = { Sd: 'nhom', 'Đề': 'de', Tk: 'xem', Hs: 'hs', Tc: 'tro', Kq: 'kq', Ml: 'ml', '3D': 'tn', Ma: 'ma', Dt: 'dt', Tn: 'tin', Qp: 'de', Nh: 'ml', Tx: 'kq', 'Vở': 'de' };
         if (o.tin) el.setAttribute('data-tin', '1');
         el.innerHTML = (o.so ? '<span class="so">' + o.so + '</span>' : '') + '<span class="ic">' + (window.BT && BT[ICO[o.kh]] ? BT[ICO[o.kh]] : o.kh) + '</span><span class="ten">' + o.ten + '</span><span class="mt">' + o.mt + '</span>';
         if (o.di) el.onclick = function () { diDen(o.di); };
@@ -11207,6 +11229,253 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       $('napFile').value = ''; $('napNhanChu').textContent = '📂 Nạp thêm file khác';
     }).catch(function (e) { b.disabled = false; nutNap(); $('napMsg').textContent = 'Chưa nạp được: ' + e.message; });
   };
+
+  // =====================================================================
+  // NGÂN HÀNG CÂU HỎI + RA ĐỀ TỰ ĐỘNG (ra-de.js): kho trên Drive (gv_nh_*), ra đề -> gv_napde (giấy: trộn mã 2xx)
+  // =====================================================================
+  var NH = { tab: 'rade', tabs: null, khoi: '', cau: null, url: '', phut: 15, kieu: 'GIAY', soMa: 4, bai: [], khung: null, chon: null, canh: [], xong: null, nap: null, dang: false };
+  try { var nhL = JSON.parse(localStorage.getItem('gv_nh') || '{}'); ['khoi', 'phut', 'kieu', 'soMa'].forEach(function (k) { if (nhL[k] !== undefined) NH[k] = nhL[k]; }); } catch (e) {}
+  function nhLuuLS() { try { localStorage.setItem('gv_nh', JSON.stringify({ khoi: NH.khoi, phut: NH.phut, kieu: NH.kieu, soMa: NH.soMa })); } catch (e) {} }
+  function nhKhung(ph) { var k = RD.KHUNG[ph] || RD.KHUNG[ph <= 10 ? 7 : ph <= 20 ? 15 : 45]; return JSON.parse(JSON.stringify(k)); }
+  function moNH() {
+    man('scrNH'); if (!window.RD) { $('nhBox').innerHTML = '<p class="loi">Trang chưa tải xong ra-de.js – tải lại trang (Ctrl+F5).</p>'; return; }
+    if (!NH.khung) NH.khung = nhKhung(NH.phut);
+    veNH(); if (!NH.tabs) taiNH(NH.khoi);
+  }
+  $('nhVe').onclick = function () { diDen('home'); };
+  $('btnNH').onclick = moNH;
+  [].forEach.call(document.querySelectorAll('.nhTabs button'), function (b) { b.onclick = function () { NH.tab = b.getAttribute('data-nt'); [].forEach.call(document.querySelectorAll('.nhTabs button'), function (x) { x.classList.toggle('on', x === b); }); veNH(); }; });
+  function taiNH(khoi) {
+    NH.dang = true; veNH();
+    return goiBatKy({ action: 'gv_nh_ds', ma: MA, khoi: khoi || '' }).then(function (j) {
+      NH.dang = false;
+      if (!j.ok) throw new Error(/khong hop le/i.test(j.msg || '') && !j.tabs ? 'Sổ chưa cập nhật bản mới (thiếu Ngân hàng câu hỏi). Dán SoTheoDoi.gs mới vào sổ 10E01 rồi Triển khai → Phiên bản mới.' : (j.msg || 'lỗi'));
+      NH.tabs = j.tabs || []; NH.url = j.url || '';
+      if (!khoi && NH.tabs.length) { var k = NH.khoi && NH.tabs.some(function (x) { return x.khoi === NH.khoi; }) ? NH.khoi : NH.tabs[0].khoi; return taiNH(k); }
+      if (khoi) { NH.khoi = khoi; NH.cau = j.cau || []; nhLuuLS(); NH.bai = NH.bai.filter(function (b) { return NH.cau.some(function (c) { return c.Bai === b; }); }); }
+      veNH();
+    }).catch(function (e) { NH.dang = false; $('nhBox').innerHTML = '<div class="nhLoi">Chưa đọc được ngân hàng: ' + esc(e.message) + '</div>'; });
+  }
+  function nhBaiDs() {
+    var m = {}; (NH.cau || []).forEach(function (c) { if (c.TrangThai === 'AN') return; var x = m[c.Bai] || (m[c.Bai] = { bai: c.Bai, cd: c.ChuDe, n: 0, L: {} }); x.n++; x.L[c.Loai] = (x.L[c.Loai] || 0) + 1; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return String(a.bai).localeCompare(String(b.bai), 'vi', { numeric: true }); });
+  }
+  function nhChonKhoi() {
+    return '<div class="nhHang"><label>Khối:</label>' + (NH.tabs || []).map(function (x) { return '<button class="btn2 nho' + (x.khoi === NH.khoi ? ' on' : '') + '" data-nk="' + esc(x.khoi) + '" style="' + (x.khoi === NH.khoi ? 'background:var(--pri);color:#fff' : '') + '">' + esc(x.khoi) + ' · ' + x.so + ' câu</button>'; }).join('') +
+      (NH.url ? '<a class="sub" href="' + esc(NH.url) + '" target="_blank" rel="noopener" style="margin-left:auto">Mở file trên Drive ↗</a>' : '') + '</div>';
+  }
+  function ganKhoi() { [].forEach.call($('nhBox').querySelectorAll('[data-nk]'), function (b) { b.onclick = function () { NH.chon = null; NH.xong = null; taiNH(b.getAttribute('data-nk')); }; }); }
+  function veNH() {
+    var box = $('nhBox');
+    if (NH.tab === 'nap') return veNHNap(box);
+    if (NH.dang && !NH.cau) { box.innerHTML = '<p class="sub">Đang đọc ngân hàng câu hỏi…</p>'; return; }
+    if (NH.tabs && !NH.tabs.length) { box.innerHTML = '<div class="card"><h2>Ngân hàng đang trống</h2><p>Nhờ các kênh soạn tài liệu chuẩn hóa tài liệu thành file <b>NH-…xlsx</b> theo quy ước <i>K-Ngan-hang-cau-hoi.md</i>, rồi vào tab <b>📥 Nạp file từ kênh</b>.</p></div>'; return; }
+    if (!NH.cau) { box.innerHTML = '<p class="sub">Đang đọc…</p>'; return; }
+    if (NH.tab === 'kho') return veNHKho(box);
+    veNHRade(box);
+  }
+  // ---------- Ra đề ----------
+  function nhOpt() { return { bai: NH.bai, kieu: NH.kieu, phan: NH.khung, muc: NH.khung.muc }; }
+  function veNHRade(box) {
+    var bai = nhBaiDs(), K = NH.khung, hop = (NH.cau || []).filter(function (c) { return RD.hopLe(c, nhOpt()); });
+    var coL = {}; hop.forEach(function (c) { coL[c.Loai] = (coL[c.Loai] || 0) + 1; });
+    var tong = RD.LOAI.reduce(function (s, L) { return s + (K[L].n || 0) * (K[L].d || 0); }, 0);
+    var h = nhChonKhoi() +
+      '<div class="card"><h2>1. Chọn nội dung</h2><div class="nhHang"><label>Bài:</label>' + (bai.length ? bai.map(function (b) { var on = NH.bai.indexOf(b.bai) >= 0; return '<label class="nhChip' + (on ? ' on' : '') + '" title="' + esc(b.cd || '') + '"><input type="checkbox" data-nb="' + esc(b.bai) + '"' + (on ? ' checked' : '') + '> ' + esc(b.bai) + ' <span class="sub">' + b.n + '</span></label>'; }).join('') : '<span class="sub">Khối này chưa có câu.</span>') + '</div>' +
+      '<p class="sub">Không chọn bài nào = lấy cả khối (đề ôn tập, giữa kì).</p>' +
+      '<div class="nhHang"><label>Thời gian:</label><span class="nhSeg">' + [7, 15, 45].map(function (p) { return '<button data-np="' + p + '"' + (NH.phut === p ? ' class="on"' : '') + '>' + p + ' phút</button>'; }).join('') + '</span> <input type="number" id="nhPhut" min="1" max="180" value="' + NH.phut + '" style="width:70px"> phút' +
+      '<label style="margin-left:14px">Làm:</label><span class="nhSeg"><button data-nkieu="GIAY"' + (NH.kieu === 'GIAY' ? ' class="on"' : '') + '>🖨 Trên giấy</button><button data-nkieu="MAY"' + (NH.kieu !== 'GIAY' ? ' class="on"' : '') + '>💻 Trên máy</button></span>' +
+      (NH.kieu === 'GIAY' ? '<label style="margin-left:14px">Số mã đề:</label><input type="number" id="nhSoMa" min="1" max="8" value="' + NH.soMa + '" style="width:56px">' : '') + '</div></div>' +
+      '<div class="card"><h2>2. Khung đề</h2><table class="nhKhung"><tr><th>Phần</th><th>Số câu</th><th>Điểm/câu</th><th>Kho có (phù hợp)</th></tr>' + RD.LOAI.map(function (L) {
+        return '<tr><td>' + RD.TEN_LOAI[L] + '</td><td><input type="number" min="0" max="60" data-kn="' + L + '" value="' + (K[L].n || 0) + '"></td><td><input type="number" min="0" step="0.05" data-kd="' + L + '" value="' + (K[L].d || 0) + '"></td><td' + ((K[L].n || 0) > (coL[L] || 0) ? ' style="color:var(--bad);font-weight:700"' : '') + '>' + (coL[L] || 0) + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="nhHang"><label>Tỉ lệ mức độ (%):</label> Biết <input type="number" data-km="0" value="' + K.muc[0] + '" style="width:56px"> Hiểu <input type="number" data-km="1" value="' + K.muc[1] + '" style="width:56px"> Vận dụng <input type="number" data-km="2" value="' + K.muc[2] + '" style="width:56px"></div>' +
+      '<p class="sub">Tổng điểm: <b' + (Math.abs(tong - 10) > 0.001 ? ' style="color:var(--bad)"' : '') + '>' + (Math.round(tong * 100) / 100) + '</b>' + (Math.abs(tong - 10) > 0.001 ? ' (nên bằng 10)' : '') + ' · Đề 7 và 15 phút mặc định không có tự luận. Phần III đề giấy chỉ lấy câu có đáp án ≤ 4 ký tự.</p>' +
+      '<button class="btnXanh" id="nhBoc">🎲 Bốc đề</button></div>';
+    if (NH.chon) h += veNHXem();
+    if (NH.xong) h += veNHXong();
+    box.innerHTML = h; ganKhoi();
+    [].forEach.call(box.querySelectorAll('[data-nb]'), function (x) { x.onchange = function () { var b = x.getAttribute('data-nb'); NH.bai = NH.bai.filter(function (y) { return y !== b; }); if (x.checked) NH.bai.push(b); NH.chon = null; veNH(); }; });
+    [].forEach.call(box.querySelectorAll('[data-np]'), function (x) { x.onclick = function () { NH.phut = Number(x.getAttribute('data-np')); NH.khung = nhKhung(NH.phut); NH.chon = null; nhLuuLS(); veNH(); }; });
+    $('nhPhut').onchange = function () { var p = Math.round(Number(this.value)); if (p >= 1 && p <= 180) { NH.phut = p; NH.khung = nhKhung(p); NH.chon = null; nhLuuLS(); veNH(); } };
+    [].forEach.call(box.querySelectorAll('[data-nkieu]'), function (x) { x.onclick = function () { NH.kieu = x.getAttribute('data-nkieu'); NH.chon = null; nhLuuLS(); veNH(); }; });
+    if ($('nhSoMa')) $('nhSoMa').onchange = function () { var n = Math.round(Number(this.value)); if (n >= 1 && n <= 8) { NH.soMa = n; nhLuuLS(); } };
+    [].forEach.call(box.querySelectorAll('[data-kn],[data-kd]'), function (x) { x.onchange = function () { var L = x.getAttribute('data-kn') || x.getAttribute('data-kd'), v = Number(String(x.value).replace(',', '.')) || 0; if (x.hasAttribute('data-kn')) NH.khung[L].n = Math.max(0, Math.round(v)); else NH.khung[L].d = Math.max(0, v); veNH(); }; });
+    [].forEach.call(box.querySelectorAll('[data-km]'), function (x) { x.onchange = function () { NH.khung.muc[Number(x.getAttribute('data-km'))] = Math.max(0, Number(x.value) || 0); }; });
+    $('nhBoc').onclick = function () {
+      if (!RD.LOAI.some(function (L) { return NH.khung[L].n > 0; })) { alert('Khung đề chưa có câu nào.'); return; }
+      var r = RD.boc(NH.cau, Object.assign(nhOpt(), { seed: Date.now() }));
+      NH.chon = r.chon; NH.canh = r.canh; NH.xong = null; NH.moGT = {}; veNH();
+      var el = $('nhXem'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (NH.chon) ganNHXem(box);
+    if (NH.xong) ganNHXong(box);
+  }
+  function nhTruong() { try { return localStorage.getItem('gv_nh_truong') || 'TRƯỜNG ……………………'; } catch (e) { return 'TRƯỜNG ……………………'; } }
+  function nhMucCls(m) { return m === 'Biết' ? 'B' : m === 'Hiểu' ? 'H' : 'V'; }
+  function nhTheCau(c, ten, i, nut) {
+    var pa = '';
+    if (c.Loai === 'TN') pa = '<div class="pa">' + ['A', 'B', 'C', 'D'].map(function (k) { return '<div' + (c.DapAn === k ? ' class="dung"' : '') + '>' + k + '. ' + esc(c[k]) + '</div>'; }).join('') + '</div>';
+    else if (c.Loai === 'DS') pa = '<div class="pa">' + ['A', 'B', 'C', 'D'].map(function (k, j) { return '<div>' + 'abcd'[j] + ') ' + esc(c[k]) + ' <b class="' + (c.DapAn[j] === 'Đ' ? 'dung' : '') + '">[' + esc(c.DapAn[j]) + ']</b></div>'; }).join('') + '</div>';
+    else if (c.Loai === 'TLN') pa = '<div class="pa"><div class="dung">Đáp án: ' + esc(c.DapAn) + '</div></div>';
+    else pa = '<div class="sub">' + esc(c.Diem) + ' điểm</div>';
+    return '<div class="nhCau"><div class="dau"><b>' + esc(ten) + '</b><span class="the ' + nhMucCls(c.MucDo) + '">' + esc(c.MucDo) + '</span><span>' + esc(c.Bai) + '</span><span>' + esc(c.MaCau) + '</span>' + (c.Nhom ? '<span>chùm ' + esc(c.Nhom) + '</span>' : '') + '<span>' + (c.dung ? 'đã dùng ' + c.dung + ' lần' : 'chưa dùng') + '</span>' + (nut || '') + '</div>' +
+      '<div class="sub">🎯 ' + esc(c.KienThuc) + '</div><div class="nd">' + esc(c.NoiDung) + '</div>' + (c.Hinh && /^https?:/.test(c.Hinh) ? '<img src="' + esc(c.Hinh) + '" alt="" loading="lazy">' : '') + pa +
+      (c.GiaiThich ? '<details' + (NH.moGT && NH.moGT[c.MaCau] ? ' open' : '') + '><summary class="sub">💡 Lời giải</summary><div class="gt">' + esc(c.GiaiThich) + '</div></details>' : '<div class="sub" style="color:var(--bad)">Chưa có lời giải</div>') + '</div>';
+  }
+  function veNHXem() {
+    var dem = {}, tong = 0, muc = {};
+    var ds = NH.chon.map(function (c, i) { dem[c.Loai] = (dem[c.Loai] || 0) + 1; tong += Number(NH.khung[c.Loai].d) || 0; muc[c.MucDo] = (muc[c.MucDo] || 0) + 1;
+      return nhTheCau(c, RD.PHAN[c.Loai] + '.' + dem[c.Loai], i, '<span class="nut">' + (c.Nhom ? '' : '<button class="btn2 nho" data-ndoi="' + i + '">↻ Đổi câu</button>') + '</span>'); }).join('');
+    var tenMd = NH.bai.length ? (NH.bai.length > 3 ? NH.bai.slice(0, 3).join(', ') + '…' : NH.bai.join(', ')) : 'Ôn tập';
+    return '<div class="card" id="nhXem"><h2>3. Xem trước đề (' + NH.chon.length + ' câu)</h2>' +
+      (NH.canh.length ? '<div class="nhCanh">⚠ ' + NH.canh.map(esc).join('<br>⚠ ') + '</div>' : '') +
+      '<p class="sub">' + RD.MUC.map(function (m) { return m + ' ' + (muc[m] || 0); }).join(' · ') + ' · Bấm ↻ để đổi một câu (ưu tiên cùng mức, cùng bài, ít dùng). Bấm 🎲 Bốc đề để bốc lại cả đề.</p>' + ds +
+      '<div class="card" style="background:#f7f9fd"><h2>4. Chốt đề</h2><div class="nhHang"><label>Tên bài:</label><input id="nhTen" style="flex:1;min-width:220px" value="' + esc((NH.khoi || '') + ' – ' + tenMd) + '"></div>' +
+      '<div class="nhHang"><label>Lớp:</label><input id="nhLop" placeholder="để trống = lớp mặc định của khối" style="flex:1;min-width:220px"></div>' +
+      (NH.kieu === 'GIAY' ? '<div class="nhHang"><label>Dòng đầu đề:</label><input id="nhTruong" style="flex:1;min-width:220px" value="' + esc(nhTruong()) + '"></div>' : '') +
+      '<p class="sub">' + (NH.kieu === 'GIAY' ? 'App trộn thành ' + NH.soMa + ' mã đề (2xx), nạp vào kho đề giấy kèm đáp án để quét chấm, rồi mở bản in A4 ngang gập 4 trang.' : 'App nạp 1 đề vào kho, đề đang đóng – mở phòng chờ ở mục Kiểm tra khi lên lớp.') + '</p>' +
+      '<button class="btnXanh" id="nhChot">✅ Chốt và nạp vào kho đề</button> <span id="nhChotTT" class="sub"></span></div></div>';
+  }
+  function ganNHXem(box) {
+    [].forEach.call(box.querySelectorAll('[data-ndoi]'), function (b) { b.onclick = function () { var i = Number(b.getAttribute('data-ndoi')), cu = NH.chon[i]; if (!RD.doi(NH.chon, i, NH.cau, nhOpt())) { alert('Kho không còn câu khác cùng loại để đổi.'); return; } void cu; veNH(); var x = box.querySelectorAll('.nhCau')[i]; if (x) x.scrollIntoView({ block: 'center' }); }; });
+    [].forEach.call(box.querySelectorAll('#nhXem details'), function (d) { d.ontoggle = function () { var m = d.parentNode.querySelector('.dau span:nth-of-type(3)'); if (m) NH.moGT[m.textContent] = d.open; }; });
+    $('nhChot').onclick = nhChot;
+  }
+  function nhMaMoi(tien, giay, n) {
+    var co = {}; (DOT || []).forEach(function (d) { co[d.madot] = 1; });
+    if (!giay) { for (var k = 101; k < 200; k++) if (!co[tien + '-' + k]) return [tien + '-' + k]; return null; }
+    for (var b = 200; b + n <= 300; b += 10) { var ds = []; for (var j = 1; j <= n; j++) ds.push(tien + '-' + (b + j)); if (ds.every(function (m) { return !co[m]; })) return ds; }
+    return null;
+  }
+  function nhTien() {
+    var so = NH.bai.map(function (b) { return (/(\d+)/.exec(b) || [])[1]; }).filter(Boolean).map(Number).sort(function (a, b) { return a - b; });
+    var t = !NH.bai.length ? 'OT' : so.length === NH.bai.length ? 'B' + so[0] + (so.length > 1 ? '-' + so[so.length - 1] : '') : String(NH.bai[0]).replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+    return NH.khoi + '-' + t + (NH.phut ? '-P' + NH.phut : '');
+  }
+  function nhChot() {
+    var b = $('nhChot'), giay = NH.kieu === 'GIAY', ten = $('nhTen').value.trim(), lop = $('nhLop').value.trim();
+    if (!ten) { alert('Nhập tên bài.'); return; }
+    var mas = nhMaMoi(nhTien(), giay, giay ? NH.soMa : 1);
+    if (!mas) { alert('Hết mã đề trống cho ' + nhTien()); return; }
+    var diem = {}; RD.LOAI.forEach(function (L) { diem[L] = NH.khung[L].d; });
+    var vers = RD.tron(NH.chon, mas.length, { tron: giay, ma: mas.map(function (m) { return m.split('-').pop(); }), khtn: /^KHTN/.test(NH.khoi), seed: Date.now() });
+    vers.forEach(function (v, i) { v.madot = mas[i]; });
+    var truong = $('nhTruong') ? $('nhTruong').value.trim() : ''; if (truong) try { localStorage.setItem('gv_nh_truong', truong); } catch (e) {}
+    var meta = { truong: truong || nhTruong(), ten: ten, phut: NH.phut, lop: lop, giay: giay, ca: mas[0], thang: /^H10$/.test(NH.khoi) ? 'K10' : 'K12', diem: diem };
+    b.disabled = true; b.textContent = 'Đang nạp…';
+    goiBatKy({ action: 'gv_napde', ma: MA, de: vers.map(function (v) { return RD.goi(v, meta); }) }).then(function (j) {
+      if (!j.ok) throw new Error(j.loi === 'ma' ? 'Mã đăng nhập chưa đúng.' : (j.msg || 'lỗi'));
+      DOT = j.dot || DOT;
+      NH.xong = { vers: vers, meta: meta, mas: mas };
+      NH.chon.forEach(function (c) { c.dung = (c.dung || 0) + 1; });
+      goiBatKy({ action: 'gv_nh_dung', ma: MA, madot: mas[0], ds: NH.chon.map(function (c) { return c.MaCau; }) }).catch(function () {});
+      NH.chon = null; veNH();
+      var el = $('nhXong'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) { b.disabled = false; b.textContent = '✅ Chốt và nạp vào kho đề'; $('nhChotTT').textContent = 'Chưa nạp được: ' + e.message; });
+  }
+  function veNHXong() {
+    var X = NH.xong;
+    return '<div class="card napXong" id="nhXong"><h2>✓ Đã nạp ' + X.mas.length + ' đề vào kho</h2><p>' + X.mas.map(esc).join(', ') + ' – ' + esc(X.meta.ten) + ' · ' + X.meta.phut + ' phút' + (X.meta.giay ? ' · đề giấy (đáp án đã có trong kho để quét chấm)' : ' · làm trên máy') + '</p>' +
+      (X.meta.giay ? '<div class="nhHang">' + X.vers.map(function (v, i) { return '<button class="btn2" data-nin="' + i + '">🖨 In mã ' + esc(v.ma) + '</button>'; }).join('') + '<button class="btn2" data-nin="tat">🖨 In tất cả mã</button><button class="btn2" data-nin="da">📄 In đáp án + hướng dẫn chấm</button></div><p class="sub">Bản in: A4 ngang, in 2 mặt lật cạnh ngắn, tỉ lệ 100%, lề 0, tắt đầu/chân trang. Mỗi mã cố gắng vừa 1 tờ (4 trang nhỏ).</p>' : '') +
+      '<button class="btn" id="nhXemDs">Xem trong danh sách đề ▶</button></div>';
+  }
+  function ganNHXong(box) {
+    var X = NH.xong;
+    [].forEach.call(box.querySelectorAll('[data-nin]'), function (b) { b.onclick = function () {
+      var k = b.getAttribute('data-nin'), h = '', ghi = '';
+      if (k === 'da') h = RD.inDapAn(X.vers, X.meta);
+      else (k === 'tat' ? X.vers : [X.vers[Number(k)]]).forEach(function (v) { var r = RD.inDe(v, X.meta); h += r.html; ghi += ' · Mã ' + v.ma + ': ' + r.soTrang + ' trang nhỏ, chữ ' + r.co + 'pt' + (r.mat > 2 ? ' ⚠ quá 1 tờ' : ''); });
+      var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt chặn cửa sổ in – cho phép cửa sổ bật lên rồi bấm lại.'); return; }
+      w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>DE-' + esc(X.mas[0]) + '</title><style>body{margin:0}' + RD.CSS + (k === 'da' ? '@page{size:A4;margin:0}' : '') + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}</style></head><body><div class="thanhIn">' + esc(X.meta.ten) + esc(ghi) + ' · ' + (k === 'da' ? 'A4 dọc' : 'A4 ngang, in 2 mặt lật cạnh ngắn') + ', tỉ lệ 100%, lề 0. <button onclick="print()">🖨 In</button></div>' + h + '</body></html>');
+      w.document.close();
+    }; });
+    $('nhXemDs').onclick = function () { var x = (DOT || []).filter(function (z) { return z.madot === X.mas[0]; })[0]; if (x) { khoiChon = khoiCua(x); moRong = x.madot; } diDen('dot'); };
+  }
+  // ---------- Kho ----------
+  function veNHKho(box) {
+    var bai = nhBaiDs(), q = NH.tim || '', an = NH.xemAn;
+    var bang = '<table class="nhBang"><tr><th>Bài</th>' + RD.LOAI.map(function (L) { return '<th>' + L + '<div class="k">B · H · V</div></th>'; }).join('') + '<th>Tổng</th></tr>' + bai.map(function (b) {
+      return '<tr><td><b>' + esc(b.bai) + '</b> <span class="k">' + esc(b.cd || '') + '</span></td>' + RD.LOAI.map(function (L) {
+        var ds = NH.cau.filter(function (c) { return c.Bai === b.bai && c.Loai === L && c.TrangThai !== 'AN'; });
+        return '<td>' + (ds.length ? RD.MUC.map(function (m) { return ds.filter(function (c) { return c.MucDo === m; }).length; }).join(' · ') : '<span class="k">–</span>') + '</td>';
+      }).join('') + '<td><b>' + b.n + '</b></td></tr>';
+    }).join('') + '</table>';
+    var loc = NH.cau.filter(function (c) { return (an ? c.TrangThai === 'AN' : c.TrangThai !== 'AN') && (!NH.locBai || c.Bai === NH.locBai) && (!q || (c.MaCau + ' ' + c.NoiDung + ' ' + c.KienThuc).toLowerCase().indexOf(q.toLowerCase()) >= 0); });
+    box.innerHTML = nhChonKhoi() + '<div class="card"><h2>Số câu theo bài</h2><div style="overflow:auto">' + bang + '</div><p class="sub">B · H · V = số câu Biết · Hiểu · Vận dụng. Mỗi bài nên có ít nhất gấp 3 số câu của một đề để các lần ra đề ít trùng.</p></div>' +
+      '<div class="card"><div class="nhHang"><input id="nhTim" placeholder="🔎 Tìm mã câu, nội dung, kiến thức…" value="' + esc(q) + '" style="flex:1;min-width:200px"><select id="nhLocBai"><option value="">Mọi bài</option>' + bai.map(function (b) { return '<option' + (NH.locBai === b.bai ? ' selected' : '') + '>' + esc(b.bai) + '</option>'; }).join('') + '</select><label class="nhChip"><input type="checkbox" id="nhXemAn"' + (an ? ' checked' : '') + '> Câu đã ẩn</label></div>' +
+      '<p class="sub">' + loc.length + ' câu' + (loc.length > 80 ? ' (hiện 80 câu đầu – lọc thêm để xem)' : '') + '</p>' +
+      loc.slice(0, 80).map(function (c) { return nhTheCau(c, c.Loai, 0, '<span class="nut"><button class="btn2 nho" data-nan="' + esc(c.MaCau) + '">' + (c.TrangThai === 'AN' ? '↩ Hiện lại' : '🚫 Ẩn') + '</button></span>'); }).join('') + '</div>';
+    ganKhoi();
+    var hen; $('nhTim').oninput = function () { var v = this.value; clearTimeout(hen); hen = setTimeout(function () { NH.tim = v; veNH(); var x = $('nhTim'); x.focus(); x.setSelectionRange(v.length, v.length); }, 300); };
+    $('nhLocBai').onchange = function () { NH.locBai = this.value; veNH(); };
+    $('nhXemAn').onchange = function () { NH.xemAn = this.checked; veNH(); };
+    [].forEach.call(box.querySelectorAll('[data-nan]'), function (b) { b.onclick = function () {
+      var m = b.getAttribute('data-nan'), c = NH.cau.filter(function (x) { return x.MaCau === m; })[0], an2 = c.TrangThai !== 'AN';
+      b.disabled = true;
+      goiBatKy({ action: 'gv_nh_an', ma: MA, khoi: NH.khoi, macau: m, an: an2 ? 1 : 0 }).then(function (j) { if (!j.ok) throw new Error(j.msg); c.TrangThai = an2 ? 'AN' : ''; veNH(); }).catch(function (e) { b.disabled = false; alert('Chưa lưu được: ' + e.message); });
+    }; });
+  }
+  // ---------- Nạp file ----------
+  function veNHNap(box) {
+    var N = NH.nap;
+    var h = '<div class="card"><h2>Nạp file ngân hàng từ kênh</h2><p class="sub">Chọn file <b>NH-….xlsx</b> kênh giao (mỗi khối một tab, dòng 1 có cột MaCau…) và các file hình (PNG/JPG) kèm theo. Câu trùng mã câu đã có sẽ được <b>cập nhật</b>, câu mới được thêm. Kho chỉ giáo viên xem, lưu trên Drive.</p>' +
+      '<label class="napChon">📂 Chọn file Excel ngân hàng<input type="file" id="nhFile" accept=".xlsx"></label>' +
+      '<label class="napChon" style="margin-top:8px">🖼 Chọn hình kèm theo (nếu có)<input type="file" id="nhHinh" accept="image/png,image/jpeg" multiple></label></div>';
+    if (N) {
+      var kh = Object.keys(N.kho);
+      h += '<div class="card"><h2>Kiểm tra file' + (N.ten ? ': ' + esc(N.ten) : '') + '</h2>' +
+        (N.loi.length ? '<div class="nhLoi"><b>✗ ' + N.loi.length + ' câu lỗi – sửa trong file (hoặc nhờ kênh sửa) rồi chọn lại:</b><br>' + N.loi.slice(0, 80).map(esc).join('<br>') + '</div>' : '') +
+        (N.canh.length ? '<div class="nhCanh"><b>⚠ ' + N.canh.length + ' lưu ý (vẫn nạp được):</b><br>' + N.canh.slice(0, 60).map(esc).join('<br>') + '</div>' : '') +
+        kh.map(function (k) {
+          var ds = N.kho[k], bai = {}; ds.forEach(function (c) { var x = bai[c.Bai] || (bai[c.Bai] = {}); x[c.Loai] = (x[c.Loai] || 0) + 1; });
+          return '<h3>' + esc(k) + ': ' + ds.length + ' câu</h3><table class="nhBang"><tr><th>Bài</th>' + RD.LOAI.map(function (L) { return '<th>' + L + '</th>'; }).join('') + '</tr>' + Object.keys(bai).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); }).map(function (b) { return '<tr><td>' + esc(b) + '</td>' + RD.LOAI.map(function (L) { return '<td>' + (bai[b][L] || '–') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+        }).join('') +
+        (N.thieuHinh.length ? '<div class="nhCanh">🖼 Chưa có file hình: ' + N.thieuHinh.map(esc).join(', ') + ' – chọn thêm hình ở trên (hoặc nạp trước, gắn hình sau).</div>' : '') +
+        (kh.length && !N.loi.length ? '<button class="btnXanh" id="nhNapGui">📥 Nạp ' + kh.map(function (k) { return N.kho[k].length + ' câu ' + k; }).join(', ') + ' vào ngân hàng</button>' : '') + ' <span id="nhNapTT" class="sub"></span></div>';
+    }
+    box.innerHTML = h;
+    $('nhFile').onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      f.arrayBuffer().then(docExcelTatCa).then(function (tabs) { var r = RD.docFile(tabs); r.ten = f.name; r.hinh = (NH.nap && NH.nap.hinh) || {}; NH.nap = r; nhHinhThieu(); veNH(); }).catch(function (e) { alert('Không đọc được file: ' + e.message); });
+    };
+    $('nhHinh').onchange = function () {
+      var fs = [].slice.call(this.files); if (!NH.nap) NH.nap = { kho: {}, loi: [], canh: [], hinh: {} };
+      Promise.all(fs.map(function (f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok([f.name, r.result]); }; r.readAsDataURL(f); }); })).then(function (ds) { ds.forEach(function (x) { NH.nap.hinh[x[0]] = x[1]; }); nhHinhThieu(); veNH(); });
+    };
+    if ($('nhNapGui')) $('nhNapGui').onclick = nhNapGui;
+  }
+  function nhHinhThieu() {
+    var N = NH.nap; N.thieuHinh = [];
+    Object.keys(N.kho).forEach(function (k) { N.kho[k].forEach(function (c) { if (c.Hinh && c.Hinh !== '-' && !/^https?:/.test(c.Hinh) && !N.hinh[c.Hinh]) N.thieuHinh.push(c.Hinh); }); });
+  }
+  function nhNapGui() {
+    var N = NH.nap, b = $('nhNapGui'), tt = $('nhNapTT'), kh = Object.keys(N.kho), kq = [];
+    b.disabled = true;
+    var chuoi = Promise.resolve();
+    kh.forEach(function (k) {
+      chuoi = chuoi.then(function () {
+        var ds = N.kho[k], can = {}; ds.forEach(function (c) { if (c.Hinh && N.hinh[c.Hinh]) can[c.Hinh] = 1; });
+        var ten = Object.keys(can), thu = 'NH-' + k;
+        var p = Promise.resolve();
+        if (ten.length) p = goiBatKy({ action: 'gv_hinhde', ma: MA, madot: thu, chiDs: 1 }).then(function (j) {
+          if (!j.ok) throw new Error(j.msg); if (!j.coToken) throw new Error('Chưa có mã GitHub (tab MA) để tải hình');
+          var goc = j.goc, lo = [], p2 = Promise.resolve();
+          for (var i = 0; i < ten.length; i += 6) lo.push(ten.slice(i, i + 6));
+          lo.forEach(function (l, li) { p2 = p2.then(function () { tt.textContent = k + ': tải hình ' + Math.min((li + 1) * 6, ten.length) + '/' + ten.length + '…'; return goiBatKy({ action: 'gv_hinh', ma: MA, madot: thu, hinh: l.map(function (n) { return { ten: n.replace(/[^A-Za-z0-9_.\-]/g, '_'), data: N.hinh[n] }; }) }).then(function (r) { if (!r.ok) throw new Error(r.msg); }); }); });
+          return p2.then(function () { ds.forEach(function (c) { if (can[c.Hinh]) c.Hinh = goc + c.Hinh.replace(/[^A-Za-z0-9_.\-]/g, '_'); }); });
+        });
+        return p.then(function () {
+          var lo = [], p3 = Promise.resolve(), moi = 0, sua = 0;
+          for (var i = 0; i < ds.length; i += 300) lo.push(ds.slice(i, i + 300));
+          lo.forEach(function (l, li) { p3 = p3.then(function () { tt.textContent = k + ': ghi câu ' + Math.min((li + 1) * 300, ds.length) + '/' + ds.length + '…'; return goiBatKy({ action: 'gv_nh_nap', ma: MA, khoi: k, cau: l }).then(function (j) { if (!j.ok) throw new Error((j.msg || 'lỗi') + (j.loi ? ': ' + j.loi.slice(0, 5).join('; ') : '')); moi += j.moi; sua += j.sua; }); }); });
+          return p3.then(function () { kq.push(k + ': thêm ' + moi + ', cập nhật ' + sua); });
+        });
+      });
+    });
+    chuoi.then(function () { NH.nap = null; NH.tabs = null; NH.cau = null; NH.tab = 'kho'; [].forEach.call(document.querySelectorAll('.nhTabs button'), function (x) { x.classList.toggle('on', x.getAttribute('data-nt') === 'kho'); }); alert('✓ Đã nạp – ' + kq.join(' · ')); taiNH(kh[0]); })
+      .catch(function (e) { b.disabled = false; tt.textContent = 'Chưa nạp xong: ' + e.message + (kq.length ? ' (đã xong ' + kq.join(', ') + ')' : ''); });
+  }
 
   // =====================================================================
   // SO DO LOP: xep cho ngoi, ca thi nhieu ma de (2 em ke ben khac ma), thu bai vi pham khi dang thi

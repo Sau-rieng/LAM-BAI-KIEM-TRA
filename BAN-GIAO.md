@@ -102,3 +102,10 @@ Phiên trước kiểm thử bằng máy chủ giả lập Node (chạy `SoTheoD
 ### 📊 Số liệu tổng hợp (09/11)
 - Hồ sơ HS → 📊 Số liệu tổng hợp (scrHoSoSL): chọn khoảng ngày, phút chấm/nhập 1 bài → gọi gv_solieu ở mọi lớp (bỏ DEMO), gộp đúng 7 chỉ số của bảng hồ sơ dự thi + bảng từng lớp + "Cách tính từng số" + Chép bảng.
 - Server gvSoLieu: BAI LAM (đề, lượt nộp, lần sau cùng theo đợt/ca), XEM LAI, HOAT DONG, TRO CHOI NHOM, XEM TAI NGUYEN, TIN NHAN (Tu=HS) trong khoảng ngày. Bỏ hàm chuanDS trùng tên (bản đúng/sai của bộ câu dùng chung hàm cũ).
+
+### 🗃 Ngân hàng câu hỏi + Ra đề tự động (27/12)
+- Quy ước kênh: tai-lieu-kenh/K-Ngan-hang-cau-hoi.md + MAU-NGAN-HANG.xlsx (tab = khối, cột MaCau…TrangThai).
+- Server (SoTheoDoi.gs, gọi qua goiBatKy = sổ đầu tiên): file Drive "NGAN HANG CAU HOI" (tự tìm/tạo cùng thư mục KHO DE, id nhớ ở ScriptProperties NH_ID), tab mỗi khối + tab DA DUNG. Actions gv_nh_nap (upsert theo MaCau, kiểm lỗi), gv_nh_ds (tabs + câu + lượt dùng), gv_nh_dung (ghi lượt dùng, d.ds), gv_nh_an (ẩn/hiện).
+- ra-de.js (RD): docFile, KHUNG 7/15/45, boc (đơn vị câu/chùm, chia mức, rải bài, ưu tiên ít dùng), doi, tron (đảo câu trong phần, đảo PA TN trừ KhoaPA, đảo ý DS + Goc ':perm', đổi lời giải, KHTN xen môn), goi (payload gv_napde), inDe (A4 ngang 2 trang nhỏ/mặt, tự giảm cỡ chữ 11→9 để vừa 4 trang), inDapAn.
+- GIAO-VIEN.html: scrNH (tab Ra đề / Kho / Nạp), nút 🗃 ở danh sách đề + ô trang chủ. Chốt → gv_napde (giấy: 2xx cùng ca, thang K10/K12) → gv_nh_dung → in qua cửa sổ mới. Mã đề <Khối>-B<bài>-P<phút>-1xx/2xx.
+- Test: /home/claude/t/tnhq.js (mock), bộ thử /home/claude/nh/NH-thu.xlsx.

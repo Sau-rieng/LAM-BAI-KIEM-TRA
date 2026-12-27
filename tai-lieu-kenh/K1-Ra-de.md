@@ -57,6 +57,10 @@ Tỉ lệ mức độ gợi ý: kiểm tra ~40% Biết · 30% Hiểu · 30% Vậ
 - Lời giải khớp đáp án (đáp án TN trong lời giải trùng cột DapAn; Đ/S đúng thứ tự a–d; TLN ra đúng số).
 - Mã đợt theo `Quy-uoc-chung.md`: `H<khối>-B<bài>-<mã đề>`; khảo bài và kiểm tra cùng phạm vi phân biệt bằng dãy mã đề (vd khảo bài 501, kiểm tra 101–104); phiếu ôn/bù đưa lên iPad dùng dãy 9xx.
 
+## Ngân hàng câu hỏi (từ 27/12/2026)
+
+Ngoài đề soạn sẵn, kênh có thể **chuẩn hóa tài liệu thành ngân hàng câu hỏi** để app tự ra đề 7/15/45 phút trên giấy hoặc trên máy. Xem `K-Ngan-hang-cau-hoi.md` và file mẫu `MAU-NGAN-HANG.xlsx`.
+
 ## Nạp đề vào kho (giáo viên)
 
 1. Trang giáo viên → **Kiểm tra** → **📥 Nạp đề mới** → chọn file `KHO-DE-<mã đợt>.xlsx`.

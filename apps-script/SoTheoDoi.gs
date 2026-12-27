@@ -224,6 +224,10 @@ function doPost(e) {
       case 'gv_kb':
       case 'gv_tin_nhom':
       case 'gv_napde':
+      case 'gv_nh_nap':
+      case 'gv_nh_ds':
+      case 'gv_nh_dung':
+      case 'gv_nh_an':
       case 'gv_tronde':
       case 'gv_xemde':
       case 'gv_degiay':
@@ -347,6 +351,10 @@ function doPost(e) {
         if (d.action === 'gv_kb') return json(gvKB(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
+        if (d.action === 'gv_nh_nap') return json(gvNhNap(d));
+        if (d.action === 'gv_nh_ds') return json(gvNhDs(d));
+        if (d.action === 'gv_nh_dung') return json(gvNhDung(d));
+        if (d.action === 'gv_nh_an') return json(gvNhAn(d));
         if (d.action === 'gv_tronde') return json(gvTronDe(d));
         if (d.action === 'gv_bocau_nap') return json(gvBoCauNap(d));
         if (d.action === 'gv_bocau_ds') return json({ok: true, ds: docDsBo()});
@@ -2483,6 +2491,131 @@ function gvHinh(d) {
 // d.de = [{madot, ten, phut, lop, thay, cau: [[Cau, NoiDung, A, B, C, D, DapAn, Hinh, Loai, Diem]], kt: [[Cau, KienThuc, MucDo]]}]
 // Tao tab de (thay = true: ghi de tab cu), them/sua dong CAU HINH (de moi luon DONG, KHONG cho xem lai), thay dong KIEN THUC cua dot.
 // ---------------------------------------------------------------------
+
+// =====================================================================
+// NGAN HANG CAU HOI (chi GV): file Google Sheet rieng "NGAN HANG CAU HOI" tren Drive (cung thu muc KHO DE),
+// moi khoi 1 tab (H10, H12, KHTN9…), tab DA DUNG ghi lan dung de ra de. App doc kho nay de tu ra de 7/15/45 phut giay/may.
+// =====================================================================
+const NH_TEN = 'NGAN HANG CAU HOI';
+const NH_COT = ['MaCau', 'Bai', 'ChuDe', 'KienThuc', 'MucDo', 'Loai', 'NoiDung', 'A', 'B', 'C', 'D', 'DapAn', 'Hinh', 'GiaiThich', 'Diem', 'HuongDanCham', 'Nhom', 'KhoaPA', 'DungCho', 'PhanMon', 'Nguon', 'TrangThai', 'NgayNap'];
+const NH_DUNG = ['MaCau', 'MaDot', 'Ngay'];
+let NH_NHO = null;
+function nganHang() {
+  if (NH_NHO) return NH_NHO;
+  const pr = PropertiesService.getScriptProperties();
+  let id = pr.getProperty('NH_ID');
+  if (id) { try { return (NH_NHO = SpreadsheetApp.openById(id)); } catch (e) { id = ''; } }
+  const it = DriveApp.getFilesByName(NH_TEN);
+  while (it.hasNext()) { const f = it.next(); if (f.getMimeType() === MimeType.GOOGLE_SHEETS && !f.isTrashed()) { id = f.getId(); break; } }
+  if (!id) {
+    const ss = SpreadsheetApp.create(NH_TEN); id = ss.getId();
+    try { const kf = DriveApp.getFileById(KHO_DE_ID), ps = kf.getParents(); if (ps.hasNext()) DriveApp.getFileById(id).moveTo(ps.next()); } catch (e) {}
+    const sh = ss.getSheets()[0]; sh.setName('DA DUNG'); sh.getRange(1, 1, 1, NH_DUNG.length).setValues([NH_DUNG]).setFontWeight('bold'); sh.setFrozenRows(1);
+  }
+  pr.setProperty('NH_ID', id);
+  return (NH_NHO = SpreadsheetApp.openById(id));
+}
+function nhTab(khoi, tao) {
+  const ss = nganHang(); let sh = ss.getSheetByName(khoi);
+  if (!sh && tao) { sh = ss.insertSheet(khoi); sh.getRange(1, 1, 1, NH_COT.length).setValues([NH_COT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function nhKhoiHopLe(k) { return /^(H|KHTN)\d{1,2}$/.test(k); }
+function nhChuanLoai(v) { const s = khongDau(v).replace(/\s+/g, ''); return {TN: 'TN', DS: 'DS', DUNGSAI: 'DS', TLN: 'TLN', TRALOINGAN: 'TLN', TL: 'TL', TULUAN: 'TL'}[s] || ''; }
+function nhChuanMuc(v) { const s = khongDau(v).replace(/\s+/g, ''); return {BIET: 'Biết', NB: 'Biết', HIEU: 'Hiểu', TH: 'Hiểu', VANDUNG: 'Vận dụng', VD: 'Vận dụng', VDC: 'Vận dụng'}[s] || ''; }
+// Kiem 1 cau (mang theo NH_COT); tra ve chuoi loi ('' = hop le)
+function nhKiemCau(r, khoi) {
+  const ma = String(r[0] || '').trim(), loai = r[5];
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.\-]{2,39}$/.test(ma)) return 'Ma cau khong hop le';
+  if (ma.toUpperCase().indexOf(khoi.toUpperCase() + '-') !== 0) return 'Ma cau phai bat dau bang ' + khoi + '-';
+  if (!loai) return 'Loai phai la TN, DS, TLN hoac TL';
+  if (!String(r[6] || '').trim()) return 'Thieu noi dung';
+  if (!r[4]) return 'Muc do phai la Biet, Hieu hoac Van dung';
+  if (!String(r[3] || '').trim()) return 'Thieu kien thuc';
+  const da = String(r[11] || '').trim();
+  if (loai === 'TN') { if (!/^[ABCD]$/.test(da)) return 'Dap an TN phai la A-D'; if ([7, 8, 9, 10].some(function (j) { return !String(r[j] || '').trim(); })) return 'TN thieu phuong an'; }
+  if (loai === 'DS') { if (!/^[DS]{4}$/.test(khongDau(da).replace(/[^DS]/g, ''))) return 'Dap an DS phai du 4 chu D/S'; if ([7, 8, 9, 10].some(function (j) { return !String(r[j] || '').trim(); })) return 'DS thieu y a-d'; }
+  if (loai === 'TLN' && !da) return 'TLN thieu dap an';
+  if (loai === 'TL' && !(Number(r[14]) > 0)) return 'Tu luan thieu Diem';
+  return '';
+}
+function gvNhNap(d) {
+  const khoi = String(d.khoi || '').trim().toUpperCase();
+  if (!nhKhoiHopLe(khoi)) return {ok: false, msg: 'Khoi khong hop le: ' + khoi + ' (vd H10, H12, KHTN9)'};
+  const ds = Array.isArray(d.cau) ? d.cau : [];
+  if (!ds.length) return {ok: false, msg: 'Chua co cau nao'};
+  if (ds.length > 1500) return {ok: false, msg: 'Moi lan nap toi da 1500 cau'};
+  const bay = new Date(), hang = [], loi = [];
+  ds.forEach(function (x) {
+    const r = NH_COT.map(function (c) { const v = x[c]; return v === undefined || v === null ? '' : String(v).trim(); });
+    r[5] = nhChuanLoai(r[5]); r[4] = nhChuanMuc(r[4]);
+    if (r[5] === 'DS') r[11] = khongDau(r[11]).replace(/[^DS]/g, '').replace(/D/g, 'Đ');
+    if (r[5] === 'TN') r[11] = r[11].toUpperCase();
+    r[14] = r[14].replace(',', '.'); r[19] = r[19] ? chuanPM(r[19]) : ''; r[21] = khongDau(r[21]) === 'AN' ? 'AN' : '';
+    r[22] = bay;
+    const l = nhKiemCau(r, khoi); if (l) loi.push(r[0] + ': ' + l); else hang.push(r);
+  });
+  if (loi.length) return {ok: false, loi: loi.slice(0, 60), msg: loi.length + ' cau loi, chua nap cau nao'};
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = nhTab(khoi, true), v = sh.getDataRange().getValues(), dong = {};
+    for (let i = 1; i < v.length; i++) { const m = String(v[i][0]).trim(); if (m) dong[m] = i + 1; }
+    let moi = 0, sua = 0; const them = [], trung = {};
+    hang.forEach(function (r) {
+      if (trung[r[0]]) return; trung[r[0]] = 1;
+      if (dong[r[0]]) { sh.getRange(dong[r[0]], 1, 1, NH_COT.length).setValues([r]); sua++; } else { them.push(r); moi++; }
+    });
+    if (them.length) sh.getRange(sh.getLastRow() + 1, 1, them.length, NH_COT.length).setValues(them);
+    return {ok: true, khoi: khoi, moi: moi, sua: sua, tong: sh.getLastRow() - 1};
+  } finally { lock.releaseLock(); }
+}
+function nhDocDung() {
+  const sh = nganHang().getSheetByName('DA DUNG'), m = {};
+  if (!sh) return m;
+  sh.getDataRange().getValues().slice(1).forEach(function (r) {
+    const k = String(r[0]).trim(); if (!k) return;
+    const x = m[k] || (m[k] = {n: 0, cuoi: 0, dot: []}); x.n++;
+    const t = r[2] instanceof Date ? r[2].getTime() : 0; if (t > x.cuoi) x.cuoi = t;
+    if (x.dot.length < 6) x.dot.push(String(r[1]));
+  });
+  return m;
+}
+function gvNhDs(d) {
+  const ss = nganHang(), khoi = String(d.khoi || '').trim().toUpperCase();
+  const tabs = ss.getSheets().map(function (s) { return s.getName(); }).filter(nhKhoiHopLe)
+    .map(function (k) { return {khoi: k, so: Math.max(0, ss.getSheetByName(k).getLastRow() - 1)}; });
+  const out = {ok: true, tabs: tabs, url: ss.getUrl()};
+  if (!khoi) return out;
+  if (!nhKhoiHopLe(khoi)) return {ok: false, msg: 'Khoi khong hop le'};
+  const sh = ss.getSheetByName(khoi), dung = nhDocDung();
+  out.khoi = khoi; out.cau = [];
+  if (!sh) return out;
+  const v = sh.getDataRange().getValues(), h = v.shift().map(function (x) { return String(x).trim(); });
+  v.forEach(function (r) {
+    if (!String(r[0]).trim()) return;
+    const o = {}; h.forEach(function (c, j) { if (c) o[c] = r[j] instanceof Date ? r[j].getTime() : String(r[j] == null ? '' : r[j]); });
+    const u = dung[o.MaCau]; o.dung = u ? u.n : 0; o.cuoi = u ? u.cuoi : 0; o.dot = u ? u.dot : [];
+    out.cau.push(o);
+  });
+  return out;
+}
+function gvNhDung(d) {
+  const ds = (Array.isArray(d.ds) ? d.ds : []).map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 400);
+  const madot = String(d.madot || '').trim();
+  if (!ds.length || !madot) return {ok: false, msg: 'Thieu ma cau hoac ma dot'};
+  const sh = nganHang().getSheetByName('DA DUNG') || (function () { const s = nganHang().insertSheet('DA DUNG'); s.getRange(1, 1, 1, NH_DUNG.length).setValues([NH_DUNG]).setFontWeight('bold'); return s; })();
+  const bay = new Date();
+  sh.getRange(sh.getLastRow() + 1, 1, ds.length, 3).setValues(ds.map(function (m) { return [m, madot, bay]; }));
+  return {ok: true, so: ds.length};
+}
+function gvNhAn(d) {
+  const khoi = String(d.khoi || '').trim().toUpperCase(), ma = String(d.macau || '').trim();
+  if (!nhKhoiHopLe(khoi) || !ma) return {ok: false, msg: 'Thieu khoi/ma cau'};
+  const sh = nhTab(khoi, false); if (!sh) return {ok: false, msg: 'Chua co tab ' + khoi};
+  const v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]).trim() === ma) { sh.getRange(i + 1, 22).setValue(d.an ? 'AN' : ''); return {ok: true}; }
+  return {ok: false, msg: 'Khong tim thay cau ' + ma};
+}
 const HEAD_DE = ['Cau', 'NoiDung', 'A', 'B', 'C', 'D', 'DapAn', 'Hinh', 'Loai', 'Diem'];
 const TAB_CAM = ['CAU HINH', 'MA', 'KIEN THUC', 'TRO CHOI', 'BO CAU', 'GIAI THICH', 'CAU HINH THEM', 'KIEN THUC THEM', 'GIAI THICH THEM', 'TU LUAN', 'TU LUAN THEM', 'DOI MA', 'LUYEN THEM', 'SUA DAP AN', 'RUBRIC'];
 // ---- DOI MA DE luc nap (trung kho): nho "ma trong file -> ma moi" o tab DOI MA (kho), chep hinh hinh/<goc>/ -> hinh/<moi>/ ----
