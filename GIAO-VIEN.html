@@ -34,7 +34,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 .loc{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
 .loc button{border:2px solid var(--line);padding:8px 12px;font-size:15px}
 .loc button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#hoSo .canhbao{color:var(--warn);font-weight:600}.thiGhep{max-width:190px;font-size:13px}@media (max-width:640px){.thiGhep{max-width:112px;font-size:12px}}
+#hoSo .canhbao{color:var(--warn);font-weight:600}.mtBang td.mtDan{cursor:cell}.mtBang td.mtDan:focus{outline:2px solid #1f5fbf;outline-offset:-2px}.thiGhep{max-width:190px;font-size:13px}@media (max-width:640px){.thiGhep{max-width:112px;font-size:12px}}
 .dot .dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .dot .ma{font-size:14px;color:var(--muted)}
 .sw{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -6107,7 +6107,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     h += (r.loi.length ? '<div class="loi">⚠ ' + r.loi.map(esc).join('<br>⚠ ') + '</div>' : '') +
       '<p class="sub">Số HS cần đạt (cộng dồn' + (cheNam ? ', theo chỉ tiêu cả năm' : '') + '): ' + MT.TEN.map(function (t, i) { return t + ': <b>' + r.can[i] + '</b>'; }).join(' · ') + '. Nhóm 1: <b>' + g1 + '</b> em – TX cải thiện = 10, thi ≥ <b>' + (r.thi1 === null ? '–' : mtSo(r.thi1)) + '</b>. Nhóm 2–4: <b>' + canT + '</b> em cần tăng TX.</p>' +
       '<div class="mtTKs">' + bangTK(tkMT, '🎯 Mục tiêu' + (cheNam ? ' (ĐTB cả năm)' : '')) + bangTK(tkTh, '📌 Điểm thật' + (cheNam ? ' (ĐTB cả năm)' : '') + ' – em chưa đủ điểm tính chưa đạt') + '</div>' +
-      '<div class="kbHang" style="margin:8px 0"><label class="kbChk"><input type="checkbox" id="mtLoc"' + (MT_LOC ? ' checked' : '') + '> Chỉ em cần cải thiện</label><button class="btn2 nho" id="mtXuat">⬇ Tải Excel</button><button class="btn2 nho" id="mtIn">🖨 In</button></div>';
+      '<div class="kbHang" style="margin:8px 0"><label class="kbChk"><input type="checkbox" id="mtLoc"' + (MT_LOC ? ' checked' : '') + '> Chỉ em cần cải thiện</label><button class="btn2 nho" id="mtXuat">⬇ Tải Excel</button><button class="btn2 nho" id="mtIn">🖨 In</button>' + (MT_HOAN && MT_HOAN.d === d ? '<button class="btn2 nho" id="mtHoan">↶ Hoàn tác dán</button>' : '') + '</div>' +
+      '<p class="sub">📋 <b>Dán cột điểm từ Excel:</b> chép cột trong Excel → bấm vào ô của em đầu tiên (cột TX, GK, Thi giả định hoặc CK thật) → <b>Ctrl+V</b>. Điểm điền xuống theo thứ tự dòng.</p>';
     var cot = Array.apply(null, Array(n)).map(function (_, j) { return j; });
     h += '<div class="bang" id="mtBangBox"><table class="mtBang"><thead><tr><th>STT</th><th>Họ và tên</th>' + cot.map(function (j) { return '<th>TX' + (j + 1) + (mon(j) ? '<small class="thLoai">' + esc(mon(j)) + '</small>' : '') + (c.imp.indexOf(j) >= 0 ? '<small class="thLoai">★ cải thiện</small>' : '') + '</th>'; }).join('') +
       '<th>GK</th>' + (hk === 'hk2' ? '<th>ĐTB HK I</th>' : '') + '<th>ĐTB hiện tại</th><th>Nhóm</th><th>Thi giả định</th>' + c.imp.map(function (j) { return '<th>TX' + (j + 1) + ' mục tiêu</th>'; }).join('') + '<th>ĐTB mục tiêu' + (cheNam ? ' (HK II → năm)' : '') + '</th>' +
@@ -6115,12 +6116,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     hs.forEach(function (x) {
       var k = r.kq[x.stt] || {}, tt = that[x.stt] || {}, canTang = k.g > 1 && k.tang && k.tang.some(Boolean);
       if (MT_LOC && !(canTang || k.g === 1)) return;
-      h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { var q = c.imp.indexOf(j), tg = q >= 0 && k.tang && k.tang[q]; return '<td' + (tg ? ' class="mtTang mtGoc" title="Cột cần tăng"' : '') + '>' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td>' + mtSo(x.gk) + '</td>' +
+      h += '<tr class="mtG' + (k.g || '') + '"><td>' + x.stt + '</td><td class="mtTen">' + esc(x.ten) + '</td>' + cot.map(function (j) { var q = c.imp.indexOf(j), tg = q >= 0 && k.tang && k.tang[q]; return '<td tabindex="0" data-c="tx' + j + '" data-s="' + x.stt + '" class="mtDan' + (tg ? ' mtTang mtGoc" title="Cột cần tăng' : '') + '">' + mtSo(x.tx[j]) + '</td>'; }).join('') + '<td tabindex="0" data-c="gk" data-s="' + x.stt + '" class="mtDan">' + mtSo(x.gk) + '</td>' +
         (hk === 'hk2' ? '<td>' + (hk1 && hk1[x.stt] !== null && hk1[x.stt] !== undefined ? mtSo(hk1[x.stt]) : '') + '</td>' : '') +
-        '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + (x.ck !== null && x.ck !== undefined ? mtSo(k.thi) + ' <small class="sub">(thật)</small>' : '<input class="mtThiHS' + (k.sua ? ' daSua' : '') + '" data-s="' + x.stt + '" inputmode="decimal" title="Sửa điểm thi giả định của em này – TX cải thiện tự tính lại. Xóa trống để về mặc định." value="' + mtSo(k.thi) + '">') + '</td>' +
+        '<td>' + mtSo(MT.dtb(x.tx, x.gk, x.ck, n)) + '</td><td><b>' + (k.g && k.g <= 4 ? k.g : '–') + '</b></td><td>' + (x.ck !== null && x.ck !== undefined ? mtSo(k.thi) + ' <small class="sub">(thật)</small>' : '<input class="mtThiHS' + (k.sua ? ' daSua' : '') + '" data-c="thi" data-s="' + x.stt + '" inputmode="decimal" title="Sửa điểm thi giả định của em này – TX cải thiện tự tính lại. Xóa trống để về mặc định." value="' + mtSo(k.thi) + '">') + '</td>' +
         c.imp.map(function (j, q) { var v = k.tgt ? k.tgt[j] : null, tang = k.tang && k.tang[q], trong = x.tx[j] === null || x.tx[j] === undefined; return '<td class="' + (tang ? 'mtTang' : '') + '" title="' + (trong ? 'Cột còn trống: mức tối thiểu cần đạt' : '') + '">' + (v === null || v === undefined ? '' : (trong ? '≥ ' : '') + mtSo(v)) + '</td>'; }).join('') +
         '<td><b>' + mtSo(k.dtb) + (cheNam && k.dtb !== undefined ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], k.dtb)) : '') + '</b>' + (k.ok === false ? ' <span title="Không đạt mức của nhóm dù TX cải thiện = 10 với điểm thi này">⚠</span>' : '') + '</td>' +
-        '<td class="mtThat"><input class="mtI" data-s="' + x.stt + '" data-j="ck" inputmode="decimal" value="' + (tt.ck !== undefined ? mtSo(tt.ck) : mtSo(x.ck)) + '"></td><td class="mtThat"><b>' + (dtbThat[x.stt] === null ? '' : mtSo(dtbThat[x.stt]) + (cheNam ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : '')) + '</b></td></tr>';
+        '<td class="mtThat"><input class="mtI" data-c="ck" data-s="' + x.stt + '" data-j="ck" inputmode="decimal" value="' + (tt.ck !== undefined ? mtSo(tt.ck) : mtSo(x.ck)) + '"></td><td class="mtThat"><b>' + (dtbThat[x.stt] === null ? '' : mtSo(dtbThat[x.stt]) + (cheNam ? ' → ' + mtSo(MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : '')) + '</b></td></tr>';
     });
     h += '</tbody></table></div><p class="sub">Ô <span class="mtTang" style="padding:0 4px">tô cam, chữ đậm gạch chân</span> = cột TX cần tăng (in đen trắng vẫn thấy). "≥" = cột còn trống, mức tối thiểu cần đạt (chia đều các cột cải thiện). Tăng cột thấp trước, bước 0.1, không hạ điểm đã có. Mốc của cột còn trống = TB các cột TX em đã có. Cột TX ban đầu tô cam = cột cần thay đổi. Ô <b>Thi giả định</b> sửa được từng em (ô tím = đã sửa): TX cải thiện của em đó tự tính lại cho vừa mức cần đạt của nhóm; xóa trống để về mặc định. Điểm TX thật lấy từ 📒 Sổ vnEdu (nạp lại file mới để cập nhật).</p>';
     o.innerHTML = h; ganMT(l, vn, so, hk, { hs: hs, r: r, c: c, n: n, dtbThat: dtbThat, hk1: hk1, cheNam: cheNam, tkMT: tkMT, tkTh: tkTh });
@@ -6176,6 +6177,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         mtBan(so); lai();
       };
     });
+    var bang = $('mtBangBox'); if (bang) bang.addEventListener('paste', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-c]') : null; if (!o) return;
+      var chu = (e.clipboardData || window.clipboardData).getData('text'); if (!chu) return;
+      var dong = chu.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+      if (dong.length < 2 && o.tagName === 'INPUT') return;   // dán 1 số vào ô gõ: để trình duyệt làm như thường
+      e.preventDefault(); mtDan(so, hk, o, dong, lai);
+    });
+    if ($('mtHoan')) $('mtHoan').onclick = function () { var d = so[hk], cu = JSON.parse(MT_HOAN.cu); d.hs = cu.hs; d.that = cu.that; d.thiSua = cu.thiSua; MT_HOAN = null; mtBan(so); lai(); };
     $('mtXuat').onclick = function () { mtXuat(l, hk, X); };
     $('mtIn').onclick = function () {
       var w = window.open('', '_blank'); if (!w) { alert('Cho phép cửa sổ bật lên rồi bấm lại.'); return; }
@@ -6183,6 +6192,40 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         document.querySelector('.mtTKs').outerHTML + '<br>' + $('mtBangBox').innerHTML.replace(/<input[^>]*value="([^"]*)"[^>]*>/g, '$1') + '<p>Bảng mục tiêu, không phải điểm chính thức. In ngày ' + homNay() + '.</p></body></html>');
       w.document.close(); setTimeout(function () { w.print(); }, 400);
     };
+  }
+  // Dán 1 cột từ Excel vào cột TX / GK / Thi giả định / CK thật, bắt đầu từ ô đang chọn, điền xuống theo thứ tự dòng
+  var MT_HOAN = null;   // bản trước lần dán gần nhất (để hoàn tác)
+  function mtDan(so, hk, o, dong, lai) {
+    if (MT_LOC) { alert('Bỏ chọn "Chỉ em cần cải thiện" rồi dán, để điểm không lệch dòng.'); return; }
+    if (dong.some(function (v) { return v.indexOf('\t') >= 0; })) { alert('Chỉ chép 1 cột điểm rồi dán (đang chép nhiều cột).'); return; }
+    dong = dong.map(function (v) { return v.trim().replace(',', '.'); });
+    if (dong.length > 1 && dong[0] !== '' && isNaN(Number(dong[0]))) dong.shift();   // chép kèm dòng tiêu đề ("Hóa")
+    var sai = dong.filter(function (v) { return v !== '' && !(Number(v) >= 0 && Number(v) <= 10); });
+    if (sai.length) { alert('Chưa dán: có ô không phải điểm 0–10 (' + sai.slice(0, 5).join(', ') + ').'); return; }
+    var c = o.getAttribute('data-c'), stt = o.getAttribute('data-s'), d = so[hk];
+    var hang = [].slice.call($('mtBangBox').querySelectorAll('tbody tr')), r0 = hang.indexOf(o.closest('tr'));
+    var viec = [], bo = 0;
+    dong.slice(0, hang.length - r0).forEach(function (v, i) {
+      if (v === '') return;   // ô trống trong Excel: giữ điểm đang có
+      var oi = hang[r0 + i].querySelector('[data-c="' + c + '"]');
+      if (!oi) { bo++; return; }   // vd Thi giả định: em đã có điểm thi thật
+      viec.push({ s: oi.getAttribute('data-s'), v: Math.round(Number(v) * 10), ten: hang[r0 + i].querySelector('.mtTen').textContent });
+    });
+    if (!viec.length) { alert('Không có điểm nào để dán.'); return; }
+    var ten = c === 'gk' ? 'GK' : c === 'thi' ? 'Thi giả định' : c === 'ck' ? 'CK thật' : 'TX' + (+c.slice(2) + 1), cuoi = viec[viec.length - 1], du = dong.length - (hang.length - r0);
+    if (!confirm('Dán ' + viec.length + ' điểm vào cột ' + ten + '\nTừ: ' + viec[0].s + '. ' + viec[0].ten + ' (' + mtSo(viec[0].v) + ')\nĐến: ' + cuoi.s + '. ' + cuoi.ten + ' (' + mtSo(cuoi.v) + ')' +
+      (du > 0 ? '\n⚠ Thừa ' + du + ' dòng ở cuối, sẽ bỏ.' : '') + (bo ? '\n⚠ ' + bo + ' em đã có điểm thi thật, giữ nguyên.' : ''))) return;
+    MT_HOAN = { d: d, cu: JSON.stringify({ hs: d.hs, that: d.that || {}, thiSua: d.thiSua || {} }) };
+    d.that = d.that || {}; d.thiSua = d.thiSua || {};
+    viec.forEach(function (w) {
+      if (c === 'thi') d.thiSua[w.s] = w.v;
+      else if (c === 'ck') (d.that[w.s] = d.that[w.s] || {}).ck = w.v;
+      else d.hs.forEach(function (h) {
+        if (String(h.stt) !== w.s) return;
+        if (c === 'gk') h.gk = w.v; else { var j = +c.slice(2); while (h.tx.length <= j) h.tx.push(null); h.tx[j] = w.v; }
+      });
+    });
+    mtBan(so); lai();
   }
   function mtXuat(l, hk, X) {
     var c = X.c, n = X.n, so2 = function (v) { return v === null || v === undefined ? '' : { v: v / 10, s: 2 }; };
