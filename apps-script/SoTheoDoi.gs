@@ -222,6 +222,7 @@ function doPost(e) {
       case 'gv_sua_diem':
       case 'gv_vnedu':
       case 'gv_thi':
+      case 'gv_nx_diem':
       case 'gv_kb':
       case 'gv_tin_nhom':
       case 'gv_napde':
@@ -350,6 +351,7 @@ function doPost(e) {
         if (d.action === 'gv_sua_diem') return json(gvSuaDiem(d));
         if (d.action === 'gv_vnedu') return json(gvVnEdu(d));
         if (d.action === 'gv_thi') return json(gvThi(d));
+        if (d.action === 'gv_nx_diem') return json(gvNxDiem(d));
         if (d.action === 'gv_kb') return json(gvKB(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
@@ -4024,6 +4026,25 @@ function gvAINhanXet(d) {
     'Chỉ đưa 3-5 kiến thức yếu nhất vào kien_thuc.';
   const kq = goiAI(yeuCau);
   return {ok: true, nx: kq};
+}
+// ✨ Cột Nhận xét (Sổ vnEdu): AI viết mỗi em 1 câu 10–15 từ, chỉ từ điểm số. Không nhận / gửi tên, SBD.
+function gvNxDiem(d) {
+  const ds = (Array.isArray(d.ds) ? d.ds : []).slice(0, 12);
+  if (!ds.length) return {ok: false, msg: 'Không có học sinh'};
+  const so = function (v) { return v === null || v === undefined || v === '' || !(Number(v) >= 0 && Number(v) <= 10) ? null : Number(v); };
+  const dong = ds.map(function (x) {
+    return 'id ' + Number(x.id) + ': ' + Object.keys(x.d || {}).slice(0, 12).filter(function (k) { return /^(TX|GK|CK)\d*$/.test(k) && so(x.d[k]) !== null; }).map(function (k) { return k + '=' + so(x.d[k]); }).join(', ') +
+      ' (trung bình các cột đã có: ' + (so(x.tb) === null ? '?' : so(x.tb)) + ')';
+  }).join('\n');
+  const yc = 'Môn ' + String(d.mon || 'Hóa').slice(0, 20) + '. Điểm thang 10 của từng học sinh (TX = thường xuyên theo thứ tự thời gian, GK = giữa kì, CK = cuối kì):\n' + dong + '\n' +
+    'Với MỖI id, viết một câu nhận xét tiếng Việt dài 10-15 từ, dựa đúng vào điểm: mức đạt, tiến bộ hay giảm sút, việc cần cố gắng. ' +
+    'Cột không có điểm là chưa kiểm tra, không được coi là 0 hay nhắc là thiếu. Không bịa về thái độ, chuyên cần. Không nêu con số điểm. Không gọi tên. Lời lẽ tôn trọng, động viên; các câu khác nhau, không lặp mẫu. ' +
+    'Trả về JSON: {"nx":[{"id":số,"nhan_xet":"câu"}]}';
+  try {
+    const kq = goiAI(yc, null, 0.7, {he: 'Bạn là giáo viên bộ môn ở Việt Nam viết nhận xét học bạ. Chỉ trả về JSON hợp lệ.'});
+    const co = {}; ds.forEach(function (x) { co[Number(x.id)] = 1; });
+    return {ok: true, nx: (Array.isArray(kq.nx) ? kq.nx : []).filter(function (x) { return x && co[Number(x.id)]; }).map(function (x) { return {id: Number(x.id), nhan_xet: boTheAI(x.nhan_xet).slice(0, 200)}; })};
+  } catch (e) { return {ok: false, msg: e.message}; }
 }
 // GV ghi HS vang thi 1 dot (kem ghi chu: co phep / khong phep / thi bu ngay...). Dong sau cung thang.
 function gvVang(d) {

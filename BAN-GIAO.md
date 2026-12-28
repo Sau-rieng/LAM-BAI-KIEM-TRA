@@ -112,7 +112,7 @@ Commit kết thúc bằng 2 dòng ghi công (Co-Authored-By / Claude-Session) th
   - Lớp: gv_sodo*, gv_vipham, gv_ds_lop, gv_capmk, gv_lamlai_lop
   - Mã: gv_ma, gv_madat, gv_baomat*
   - Khảo sát: gv_ks_*
-  - AI: gv_ainx, gv_aide, gv_ks_ai, gv_tl_ai, gv_tx_ai, gv_rubric_ai, gv_luyen_ai
+  - AI: gv_ainx, gv_nx_diem (cột ✨ Nhận xét trong Sổ vnEdu, không gửi tên), gv_aide, gv_ks_ai, gv_tl_ai, gv_tx_ai, gv_rubric_ai, gv_luyen_ai
 - **Hành động HS:** batdau, nop, vaobai, xemlai, chobai, mokhoa, kiemthu, hs_bai, hs_kienthuc, hs_kb_nop, hs_luyen*, hs_nv_*, hs_datmk, hs_quenmk, tn_*, tc_*.
 
 ## 5. Trang giáo viên – các khu chính
