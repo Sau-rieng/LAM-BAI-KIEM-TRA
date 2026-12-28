@@ -221,6 +221,7 @@ function doPost(e) {
       case 'gv_bao_diem':
       case 'gv_sua_diem':
       case 'gv_vnedu':
+      case 'gv_thi':
       case 'gv_kb':
       case 'gv_tin_nhom':
       case 'gv_napde':
@@ -348,6 +349,7 @@ function doPost(e) {
         if (d.action === 'gv_bao_diem') return json(gvBaoDiem(d));
         if (d.action === 'gv_sua_diem') return json(gvSuaDiem(d));
         if (d.action === 'gv_vnedu') return json(gvVnEdu(d));
+        if (d.action === 'gv_thi') return json(gvThi(d));
         if (d.action === 'gv_kb') return json(gvKB(d));
         if (d.action === 'gv_tin_nhom') return json(gvTinNhom());
         if (d.action === 'gv_napde') return json(gvNapDe(d));
@@ -677,7 +679,8 @@ function xemLaiTiep(ma, hs, ketqua) {
   } catch (e) {}
   let nv = []; try { nv = nvCuaHS(ma); } catch (e) {}
   let dc = null; try { const nvM = {}; nvM[ma] = (nv || []).reduce(function (a, x) { return a + (x.cong != null ? x.cong : 0); }, 0); const L = diemCuoiLop(nvM); if (L.hs && L.hs[ma]) { dc = L.hs[ma]; const tb = {}; L.bai.forEach(function (b) { tb[b.k] = b.ten; }); dc.caoTen = tb[dc.caoBai] || ''; } } catch (e) {}
-  return {ok: true, mahs: ma, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), kb: (function () { try { return kbChoHS(ma); } catch (e) { return []; } })(), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  let thi = []; try { thi = thiCuaHS(ma); } catch (e) {}
+  return {ok: true, mahs: ma, thi: thi, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), kb: (function () { try { return kbChoHS(ma); } catch (e) { return []; } })(), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -6568,6 +6571,35 @@ function gvVnEdu(d) {
   if (cu > m.length) sh.getRange(2, 2 + m.length, 1, cu - m.length).clearContent();
   sh.getRange(2, 1, 1, m.length + 1).setValues([[new Date()].concat(m)]);
   return {ok: true};
+}
+// 🎓 Điểm thi học kì (giữa kì / cuối kì) 4 môn do trường tổ chức: GV nạp file Excel, HS xem điểm của mình
+const TAB_THI = 'DIEM THI HK', HEAD_THI = ['Ky', 'MaHS', 'HoTen', 'Toan', 'Van', 'Li', 'Hoa', 'CapNhat'];
+function docThi() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_THI);   // chỉ đọc: chưa nạp lần nào thì không tạo tab
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_THI.length).getValues().map(function (r) {
+    return {ky: String(r[0]).trim(), mahs: String(r[1]).trim(), hoten: String(r[2]), d: r.slice(3, 7).map(function (v) { return v === '' ? null : Number(v); })};
+  }).filter(function (x) { return x.ky && x.mahs; });
+}
+function thiCuaHS(ma) { return docThi().filter(function (x) { return x.mahs === ma; }).map(function (x) { return {ky: x.ky, d: x.d}; }); }
+// d.luu = {ky: 'HK1-CK', ds: [{mahs, hoten, d: [Toán, Văn, Lí, Hóa]}]} thay toàn bộ điểm của kì đó (ds rỗng = xóa kì)
+function gvThi(d) {
+  if (d.luu === undefined) return {ok: true, ds: docThi()};
+  const ky = String((d.luu || {}).ky || ''), ds = (d.luu || {}).ds;
+  if (!/^HK[12]-(GK|CK)$/.test(ky) || !Array.isArray(ds)) return {ok: false, msg: 'Thiếu kì thi / danh sách'};
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = layTab(TAB_THI, HEAD_THI), luc = new Date();
+    const rows = docThi().filter(function (x) { return x.ky !== ky; }).map(function (x) { return [x.ky, x.mahs, x.hoten].concat(x.d.map(function (v) { return v === null ? '' : v; }), [luc]); });
+    ds.forEach(function (x) {
+      const ma = String(x.mahs || '').trim(); if (!ma) return;
+      const diem = [0, 1, 2, 3].map(function (i) { const v = (x.d || [])[i]; return v === null || v === undefined || v === '' || !(Number(v) >= 0 && Number(v) <= 10) ? '' : Number(v); });
+      rows.push([ky, ma, String(x.hoten || '').slice(0, 80).replace(/^[=+@-]+/, '')].concat(diem, [luc]));
+    });
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_THI.length).clearContent();
+    if (rows.length) { sh.getRange(2, 2, rows.length, 1).setNumberFormat('@'); sh.getRange(2, 1, rows.length, HEAD_THI.length).setValues(rows); }
+    return {ok: true, ds: docThi()};
+  } finally { lock.releaseLock(); }
 }
 // ✎ GV chỉnh điểm 1 em trong 1 đợt (sai sót): sửa dòng bài làm sau cùng, ghi lại điểm gốc + lý do vào Ghi chú
 function gvSuaDiem(d) {

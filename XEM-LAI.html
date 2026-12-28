@@ -729,7 +729,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         ganLop(x.j, x.l); TAT.push(x);
         goc.bai = goc.bai.concat(x.j.bai || []); goc.bangdiem = (goc.bangdiem || []).concat(x.j.bangdiem || []);
         if (x.j.dc) (goc.dcKhac = goc.dcKhac || []).push({ lop: (x.l && x.l.ten) || '', dc: x.j.dc });
-        goc.tx = (goc.tx || []).concat(x.j.tx || []); goc.vo = (goc.vo || []).concat(x.j.vo || []); goc.ks = (goc.ks || []).concat(x.j.ks || []); goc.kb = (goc.kb || []).concat(x.j.kb || []);
+        goc.thi = (goc.thi || []).concat(x.j.thi || []); goc.tx = (goc.tx || []).concat(x.j.tx || []); goc.vo = (goc.vo || []).concat(x.j.vo || []); goc.ks = (goc.ks || []).concat(x.j.ks || []); goc.kb = (goc.kb || []).concat(x.j.kb || []);
         goc.tinMoi = (goc.tinMoi || 0) + (x.j.tinMoi || 0);
       });
       if (TAT.length > 1 && !$('scrHome').classList.contains('hidden')) veHome();
@@ -1534,7 +1534,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var l = function (x) { return x._l ? x._l.ten : ''; };
     return {
       moBai: (duLieu.bai || []).filter(function (b) { return !b.tro; }).map(function (b) { return l(b) + '|' + b.madot; }),
-      moBD: (duLieu.bangdiem || []).map(function (b) { return l(b) + '|' + b.madot + '|' + b.diem; }),
+      moBD: (duLieu.bangdiem || []).map(function (b) { return l(b) + '|' + b.madot + '|' + b.diem; })
+        .concat((duLieu.thi || []).map(function (t) { return 'thi|' + t.ky + '|' + t.d.join('|'); })),
       moTX: (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; }).map(function (c) { return l(c) + '|' + c.ngay + '|' + c.ghichu + '|' + c.diem; })
         .concat((duLieu.vo || []).map(function (c) { return l(c) + '|v|' + c.ngay + '|' + c.tab + '|' + c.tt; })),
       moTN: dsTN().map(function (t) { return t.ma; }),
@@ -2042,6 +2043,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         '<p class="sub" style="margin:4px 0 0">Điểm cộng = nộp vở ' + sg(D.vo || 0) + ' · lên bảng ' + sg(D.len || 0) + ' · nhiệm vụ luyện tập ' + sg(D.nv || 0) + ' · TB TX ' + (D.tbtx === null || D.tbtx === undefined ? '–' : so(D.tbtx)) + ' → ' + sg(D.txc || 0) + '. Điểm cuối = điểm cao nhất + điểm cộng, tối đa 10.</p>' +
         '<p class="sub" style="margin:2px 0 0">Điểm TX quy ra điểm cộng: TB TX ≥9.5 +3 · ≥9 +2 · ≥8 +1.5 · ≥7 +1 · ≥6 +0.5.</p>';
     }
+    // 🎓 Điểm thi học kì do thầy/cô nạp (mỗi kì 1 dòng)
+    var TK = { 'HK1-GK': 'Giữa HK1', 'HK1-CK': 'Cuối HK1', 'HK2-GK': 'Giữa HK2', 'HK2-CK': 'Cuối HK2' }, daKy = {};
+    var thi = (duLieu.thi || []).filter(function (t) { if (!TK[t.ky] || daKy[t.ky]) return false; daKy[t.ky] = 1; return true; });
+    var thuTu = Object.keys(TK);
+    thi.sort(function (a, b) { return thuTu.indexOf(a.ky) - thuTu.indexOf(b.ky); });
+    if (thi.length) h += '<h2 style="margin-top:14px">🎓 Điểm thi học kì</h2><table class="txBangHS"><thead><tr><th>Kì thi</th><th>Toán</th><th>Văn</th><th>Lí</th><th>Hóa</th></tr></thead><tbody>' +
+      thi.map(function (t) { return '<tr><td>' + TK[t.ky] + '</td>' + t.d.map(function (v) { return '<td><b>' + (v === null || v === undefined ? '–' : so(v)) + '</b></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
     h += '<h2 style="margin-top:14px">📝 Bài kiểm tra</h2>' + (kt.length ? '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th></tr></thead><tbody>' + kt.slice().reverse().map(function (x) {
       return '<tr><td>' + ng(x.luc) + '</td><td>' + e(x.ten) + nhanLop(x) + (x.giay ? ' <small>(giấy)</small>' : '') + (x.xem ? ' <button class="btn2 nho bdXem" data-md="' + e(x.madot) + '" data-l="' + e(x._l ? x._l.ten : '') + '">Xem lại ▸</button>' : ' <small>· thầy/cô chưa mở xem lại</small>') + '</td><td><b>' + so(x.diem) + '</b>' + (laMoi(x) ? ' <span class="bdMoi">MỚI</span>' : '') + (x.chinh ? '<div class="bdChinh">✎ ' + e(x.chinh) + '</div>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="sub">Em chưa có bài kiểm tra nào.</p>');

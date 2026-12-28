@@ -34,6 +34,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 .loc{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
 .loc button{border:2px solid var(--line);padding:8px 12px;font-size:15px}
 .loc button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#hoSo .canhbao{color:var(--warn);font-weight:600}.thiGhep{max-width:190px;font-size:13px}@media (max-width:640px){.thiGhep{max-width:112px;font-size:12px}}
 .dot .dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .dot .ma{font-size:14px;color:var(--muted)}
 .sw{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -1055,7 +1056,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     <h1>Hồ sơ học sinh</h1>
     <p class="sub">Bảng điểm từng lớp. Bấm vào tên để xem tiến bộ của em đó, bấm vào điểm để mở bài làm (PDF).</p>
     <div class="loc" id="locLop" style="margin-top:12px"></div>
-    <div class="loc" id="cheDo"><button data-c="hs" class="on">👤 Học sinh</button><button data-c="nhom">👥 Nhóm (trò chơi nhóm)</button><button data-c="kt">🧭 Kiến thức</button><button data-c="luyen">🔁 Luyện tập</button><button data-c="ks">📋 Khảo sát</button><button data-c="sodo">🪑 Sơ đồ lớp</button><button data-c="mail">📧 Email HS</button><button data-c="vnedu">📒 Sổ vnEdu</button><button data-c="mt">🎯 Mục tiêu điểm</button></div>
+    <div class="loc" id="cheDo"><button data-c="hs" class="on">👤 Học sinh</button><button data-c="nhom">👥 Nhóm (trò chơi nhóm)</button><button data-c="kt">🧭 Kiến thức</button><button data-c="luyen">🔁 Luyện tập</button><button data-c="ks">📋 Khảo sát</button><button data-c="sodo">🪑 Sơ đồ lớp</button><button data-c="mail">📧 Email HS</button><button data-c="thi">🎓 Điểm thi HK</button><button data-c="vnedu">📒 Sổ vnEdu</button><button data-c="mt">🎯 Mục tiêu điểm</button></div>
   </div>
   <div id="hsCN" class="hsCN" hidden></div>
   <div id="hoSo"></div>
@@ -7062,7 +7063,118 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (b.getAttribute('data-c') === 'sodo') { moSoDo(HS_LOP ? HS_LOP.ten : null, null, 'hoso'); return; }
       HS_CHE = b.getAttribute('data-c'); [].forEach.call($('cheDo').children, function (x) { x.classList.toggle('on', x === b); }); if (HS_DL) veHoSo(); };
   });
-  function veHoSo() { if (HS_CHE === 'nhom') veNhom(); else if (HS_CHE === 'kt') veKTLop(); else if (HS_CHE === 'luyen') veLuyenLop(); else if (HS_CHE === 'ks') veKS(); else if (HS_CHE === 'mail') veEmail(); else if (HS_CHE === 'vnedu') veVnEdu(); else if (HS_CHE === 'mt') veMT(); else veBangDiem(); }
+  function veHoSo() { if (HS_CHE === 'nhom') veNhom(); else if (HS_CHE === 'kt') veKTLop(); else if (HS_CHE === 'luyen') veLuyenLop(); else if (HS_CHE === 'ks') veKS(); else if (HS_CHE === 'mail') veEmail(); else if (HS_CHE === 'vnedu') veVnEdu(); else if (HS_CHE === 'thi') veThi(); else if (HS_CHE === 'mt') veMT(); else veBangDiem(); }
+  // ---------- 🎓 Điểm thi học kì (4 môn): nạp file Excel của trường, ghép theo họ tên, lưu trong sổ lớp ----------
+  var THI_MON = ['Toán', 'Văn', 'Lí', 'Hóa'], THI_KY = { 'HK1-GK': 'Giữa HK1', 'HK1-CK': 'Cuối HK1', 'HK2-GK': 'Giữa HK2', 'HK2-CK': 'Cuối HK2' };
+  var THI = {}, THI_CHON = {}, THI_NHAP = null;   // THI: điểm đã lưu theo lớp; THI_NHAP: file vừa đọc, chưa lưu
+  // chữ thường, bỏ dấu (không dùng boDau: trang này có 2 hàm boDau khác nhau)
+  function thiChu(x) { return chuanTen(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+  function phanTichThi(o) {
+    var h = -1, cTen = -1;
+    for (var r = 0; r < Math.min(o.length, 30) && h < 0; r++) Array.from(o[r] || []).forEach(function (v, c) { if (h < 0 && /^h[ọo] v[àa] t[êe]n$/i.test(chuanTen(v))) { h = r; cTen = c; } });
+    if (h < 0) throw new Error('Không thấy dòng tiêu đề "Họ và tên" trong file.');
+    var cot = [-1, -1, -1, -1], cuoiTen = -1;
+    Array.from(o[h]).forEach(function (v, c) {
+      var k = thiChu(v), i = /^toan/.test(k) ? 0 : /^(ngu )?van$/.test(k) ? 1 : /^(vat )?l[iy]$/.test(k) ? 2 : /^hoa( hoc)?$/.test(k) ? 3 : -1;
+      if (i >= 0 && c > cTen && cot[i] < 0) { cot[i] = c; if (cuoiTen < 0 || c < cuoiTen) cuoiTen = c; }
+    });
+    if (cuoiTen < 0) throw new Error('Không thấy cột Toán, Văn, Lí, Hóa trong file.');
+    var tren = o.slice(0, h).map(function (row) { return Array.from(row || []).join(' '); }).join(' ').normalize('NFC');
+    var mL = /L[ỚớOo]P\s*(\d+\s*[A-Za-z]+\w*)/i.exec(tren), k2 = thiChu(tren);
+    var hk = /(hk|hoc ki|hoc ky)\s*(2|ii)(?![a-z0-9])/.test(k2) ? 'HK2' : 'HK1', loai = /giua\s*(hk|hoc)/.test(k2) ? 'GK' : /cuoi\s*(hk|hoc)/.test(k2) ? 'CK' : '';
+    var hs = [];
+    for (var r2 = h + 1; r2 < o.length; r2++) {
+      var row = o[r2] || [];
+      var ten = []; for (var c = cTen; c < cuoiTen; c++) if (row[c] !== undefined && row[c] !== null) ten.push(String(row[c]).trim());
+      ten = ten.join(' ').replace(/\s+/g, ' ').trim();
+      if (!ten || !(Number(row[0]) > 0)) continue;
+      var loi = [];
+      var d = cot.map(function (c2, i) {
+        var v = c2 < 0 ? null : row[c2];
+        if (v === null || v === undefined || String(v).trim() === '') return null;
+        var n = Number(String(v).trim().replace(',', '.'));
+        if (!(n >= 0 && n <= 10)) { loi.push(THI_MON[i] + ': ' + v); return null; }
+        return Math.round(n * 100) / 100;
+      });
+      hs.push({ stt: Number(row[0]), ten: ten, d: d, loi: loi });
+    }
+    if (!hs.length) throw new Error('Không thấy dòng học sinh nào (cột đầu phải là số thứ tự).');
+    return { lop: mL ? mL[1].replace(/\s/g, '') : '', ky: loai ? hk + '-' + loai : '', hs: hs, thieu: THI_MON.filter(function (m, i) { return cot[i] < 0; }) };
+  }
+  function loiSoThi(msg, l) { return /hop le/i.test(msg || '') ? 'Sổ lớp ' + l.ten + ' chưa dán SoTheoDoi.gs mới (có mục Điểm thi HK).' : (msg || 'Lỗi'); }
+  function veThi() {
+    var box = $('hoSo'), l = HS_LOP, j = V();
+    var tieuDe = '<div class="card"><h2>🎓 Điểm thi học kì · lớp ' + esc(l.ten) + '</h2>';
+    if (THI[l.ten]) { veThiBang(box, l, j); return; }
+    box.innerHTML = tieuDe + '<p class="sub">Đang tải…</p></div>';
+    goi(l.url, { action: 'gv_thi', ma: MA }).then(function (r) {
+      if (!r.ok) throw new Error(loiSoThi(r.msg, l));
+      THI[l.ten] = r.ds || [];
+      if (HS_LOP === l && HS_CHE === 'thi') veThiBang(box, l, j);
+    }).catch(function (e) { if (HS_LOP === l && HS_CHE === 'thi') box.innerHTML = tieuDe + '<p class="loi">' + esc(e.message) + '</p></div>'; });
+  }
+  function oThi(v) { return v === null || v === undefined ? '–' : String(v); }
+  function tbThi(ds, i) { var t = 0, n = 0; ds.forEach(function (x) { if (x.d[i] !== null && x.d[i] !== undefined) { t += x.d[i]; n++; } }); return n ? String(Math.round(t / n * 100) / 100) : '–'; }
+  function bangThi(dong, coGhep) {
+    return '<div class="bang"><table><thead><tr><th class="tn">Học sinh</th>' + (coGhep ? '<th>Trên app</th>' : '') + THI_MON.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      dong.map(function (x) { return '<tr' + (x.vang ? ' class="bdCam"' : '') + '><td class="tn">' + x.ten + '</td>' + (coGhep ? '<td>' + x.ghep + '</td>' : '') + x.d.map(function (v) { return '<td class="' + (v !== null && v < 5 ? 'vg' : '') + '">' + oThi(v) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '<tr class="tblop"><td class="tn">TB lớp</td>' + (coGhep ? '<td></td>' : '') + THI_MON.map(function (m, i) { return '<td>' + tbThi(dong, i) + '</td>'; }).join('') + '</tr></tbody></table></div>';
+  }
+  function veThiBang(box, l, j) {
+    var ds = THI[l.ten], nhap = THI_NHAP && THI_NHAP.lop === l.ten ? THI_NHAP : null;
+    var ky = THI_CHON[l.ten] || (ds.length ? ds.map(function (x) { return x.ky; }).sort().pop() : 'HK1-CK');
+    var cua = ds.filter(function (x) { return x.ky === ky; });
+    var card = document.createElement('div'); card.className = 'card';
+    var h = '<h2>🎓 Điểm thi học kì · lớp ' + esc(l.ten) + '</h2><p class="sub">Điểm 4 môn theo file của trường. Lưu trong sổ Google của lớp; mỗi em chỉ thấy điểm của mình trong Bảng điểm.</p>' +
+      '<div class="loc">' + Object.keys(THI_KY).map(function (k) { return '<button type="button" class="thiKy' + (k === ky ? ' on' : '') + '" data-k="' + k + '">' + THI_KY[k] + (ds.some(function (x) { return x.ky === k; }) ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
+      '<p><label class="btn2 nho">📂 Nạp file điểm ' + THI_KY[ky] + ' (.xls, .xlsx)<input type="file" id="thiFile" accept=".xls,.xlsx" hidden></label></p><div id="thiLoi" class="loi"></div>';
+    if (nhap) {
+      var dem = {}; nhap.hs.forEach(function (x) { if (x.ma) dem[x.ma] = (dem[x.ma] || 0) + 1; });
+      var trung = 0, chua = 0;
+      var dong = nhap.hs.map(function (x, i) {
+        var lap = x.ma && dem[x.ma] > 1; if (lap) trung++; if (!x.ma) chua++;
+        return { ten: esc(x.stt + '. ' + x.ten) + (x.loi.length ? ' <small class="canhbao">⚠ ' + esc(x.loi.join(', ')) + '</small>' : ''), d: x.d, vang: !x.ma || lap || x.loi.length,
+          ghep: '<select class="thiGhep" data-i="' + i + '" aria-label="Ghép ' + esc(x.ten) + '"><option value="">– bỏ qua –</option>' + j.hs.map(function (a) { return '<option value="' + esc(a.mahs) + '"' + (a.mahs === x.ma ? ' selected' : '') + '>' + esc(String(a.mahs).slice(-2) + '. ' + a.hoten) + '</option>'; }).join('') + '</select>' };
+      });
+      h += '<h3>Xem trước · ' + THI_KY[ky] + ' · ' + nhap.hs.length + ' học sinh (chưa lưu)</h3><p class="sub">File: ' + esc(nhap.tenFile) +
+        (chua ? ' · <span class="canhbao">⚠ ' + chua + ' em chưa ghép được (sẽ không lưu), chọn tên ở cột "Trên app"</span>' : ' · đã ghép đủ') +
+        (trung ? ' · <span class="canhbao">⚠ ' + trung + ' dòng ghép trùng một em</span>' : '') +
+        (nhap.thieu.length ? ' · <span class="canhbao">⚠ file không có cột ' + nhap.thieu.join(', ') + '</span>' : '') + '</p>' + bangThi(dong, true) +
+        '<button type="button" class="btn" id="thiLuu"' + (trung || chua === nhap.hs.length ? ' disabled' : '') + '>💾 Lưu điểm ' + THI_KY[ky] + '</button><button type="button" class="btn2" id="thiHuy">Hủy</button>';
+    } else if (cua.length) {
+      var ma = {}; cua.forEach(function (x) { ma[x.mahs] = x; });
+      var dong2 = j.hs.filter(function (a) { return ma[a.mahs]; }).map(function (a) { return { ten: esc(String(a.mahs).slice(-2)) + '. ' + tenGon(a.hoten), d: ma[a.mahs].d }; });
+      var thua = cua.filter(function (x) { return !j.hs.some(function (a) { return a.mahs === x.mahs; }); }).map(function (x) { return { ten: esc(x.hoten), d: x.d }; });
+      h += bangThi(dong2.concat(thua), false) + '<button type="button" class="btn2 nho" id="thiXoa">🗑 Xóa điểm ' + THI_KY[ky] + '</button>';
+    } else h += '<p class="sub">Chưa có điểm ' + THI_KY[ky] + '.</p>';
+    card.innerHTML = h; box.innerHTML = ''; box.appendChild(card);
+    var veLai = function () { if (HS_LOP === l && HS_CHE === 'thi') veThiBang(box, l, V()); };
+    var luu = function (ban, nut) {
+      nut.disabled = true; $('thiLoi').textContent = 'Đang lưu…';
+      goi(l.url, { action: 'gv_thi', ma: MA, luu: ban }).then(function (r) {
+        if (!r.ok) throw new Error(loiSoThi(r.msg, l));
+        THI[l.ten] = r.ds || []; THI_NHAP = null; veLai();
+      }).catch(function (e) { nut.disabled = false; $('thiLoi').textContent = 'Chưa lưu được: ' + e.message; });
+    };
+    [].forEach.call(card.querySelectorAll('.thiKy'), function (b) { b.onclick = function () { THI_CHON[l.ten] = b.getAttribute('data-k'); veLai(); }; });
+    [].forEach.call(card.querySelectorAll('.thiGhep'), function (s) { s.onchange = function () { nhap.hs[+s.getAttribute('data-i')].ma = s.value; THI_CHON[l.ten] = ky; veLai(); }; });
+    $('thiFile').onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      f.arrayBuffer().then(docExcel).then(function (x) {
+        var t = phanTichThi(x.o);
+        if (t.lop && chuan(t.lop) !== chuan(l.ten) && !confirm('File này ghi lớp ' + t.lop + ', không phải lớp ' + l.ten + '. Vẫn nạp?')) return;
+        var g = ghepVn(t, j);
+        THI_NHAP = { lop: l.ten, tenFile: f.name, thieu: t.thieu, hs: g.kq.map(function (k) { return { stt: k.v.stt, ten: k.v.ten, d: k.v.d, loi: k.v.loi, ma: k.x ? k.x.mahs : '' }; }) };
+        THI_CHON[l.ten] = t.ky || ky; veLai();
+      }).catch(function (e) { $('thiLoi').textContent = 'Không đọc được file: ' + e.message; });
+    };
+    if ($('thiHuy')) $('thiHuy').onclick = function () { THI_NHAP = null; veLai(); };
+    if ($('thiLuu')) $('thiLuu').onclick = function () {
+      if (cua.length && !confirm(THI_KY[ky] + ' đã có điểm ' + cua.length + ' em. Thay bằng file mới?')) return;
+      luu({ ky: ky, ds: nhap.hs.filter(function (x) { return x.ma; }).map(function (x) { return { mahs: x.ma, hoten: x.ten, d: x.d }; }) }, this);
+    };
+    if ($('thiXoa')) $('thiXoa').onclick = function () { if (confirm('Xóa điểm ' + THI_KY[ky] + ' của lớp ' + l.ten + '? Học sinh cũng không còn thấy.')) luu({ ky: ky, ds: [] }, this); };
+  }
   // ---------- Email HS: nạp file Excel (Họ và tên | Email), ghép theo họ tên vào cột EMAIL của DANHSACH – để em tự lấy lại mật khẩu ----------
   function veEmail() {
     var l = HS_LOP; if (!l) return;

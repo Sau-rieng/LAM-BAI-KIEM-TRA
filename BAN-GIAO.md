@@ -102,7 +102,7 @@ Commit kết thúc bằng 2 dòng ghi công (Co-Authored-By / Claude-Session) th
   - Giấy: gv_giay_*
   - Tự luận: gv_tl_*, gv_rubric*
   - Khảo bài: gv_kb
-  - Điểm: gv_tx*, gv_bangdiem, gv_vnedu, gv_sua_diem
+  - Điểm: gv_tx*, gv_bangdiem, gv_vnedu, gv_sua_diem, gv_thi (điểm thi giữa/cuối HK 4 môn: tab `DIEM THI HK` trong sổ lớp; HS xem ở Bảng điểm)
   - Hồ sơ: gv_hoso, gv_kienthuc, gv_nhanxet*, gv_solieu
   - Trò chơi: gv_trochoi, gv_tc*, gv_bocau_*
   - Tài nguyên: gv_tn_*, gv_tainguyen, gv_ptn
@@ -175,6 +175,7 @@ Commit kết thúc bằng 2 dòng ghi công (Co-Authored-By / Claude-Session) th
 ## 10. Việc còn treo
 
 - **Giáo viên cần làm:**
+  - Dán SoTheoDoi.gs mới có 🎓 Điểm thi HK (10E01 thử trước, rồi 12G01 và các sổ còn lại).
   - Dán SoTheoDoi.gs mới (ngân hàng câu hỏi, khảo bài cặp/boIn, PhanMon) vào 10E01 trước, rồi các sổ còn lại.
   - Mở Bài 15/16 trên trang GV một lần để tính boIn.
 - **Đã đề xuất, chưa làm:**
