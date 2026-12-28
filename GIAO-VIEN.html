@@ -6377,7 +6377,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var appTen = {}; j.hs.forEach(function (x) { appTen[x.mahs] = x.hoten; });
     var daGhep = {}; so.hs.forEach(function (x) { if (x.ma) daGhep[x.ma] = (daGhep[x.ma] || 0) + 1; });
     var lech = so.hs.filter(function (x) { return !x.ma || x.trung || daGhep[x.ma] > 1; }).length;
-    h += '<p class="sub">Bấm <b>tên cột</b> (TX…) để lấy điểm từ các cột trên app cho cả lớp · bấm vào ô để <b>gõ điểm</b> (Enter = xuống em dưới, mũi tên hoặc nút ◀ ▲ ▼ ▶ để di chuyển, Esc = bỏ; kéo ô vuông xanh ở góc ô để chép điểm cho các em khác; Ctrl+bấm / Shift+bấm chọn nhiều ô rồi gõ điểm + Ctrl+Enter để điền hết, Delete để xóa, Ctrl+D chép ô trên xuống). Ô đã sửa tô cam – bấm vào ô để xem điểm gốc và giờ sửa. Sửa xong bấm <b>💾 Lưu</b> (hoặc Ctrl+S) mới ghi vào sổ Google. ' +
+    h += '<p class="sub">Bấm <b>tên cột</b> (TX…) để lấy điểm từ các cột trên app cho cả lớp · <b>dán cột điểm từ Excel</b>: chép cột → bấm ô của em đầu tiên → Ctrl+V · bấm vào ô để <b>gõ điểm</b> (Enter = xuống em dưới, mũi tên hoặc nút ◀ ▲ ▼ ▶ để di chuyển, Esc = bỏ; kéo ô vuông xanh ở góc ô để chép điểm cho các em khác; Ctrl+bấm / Shift+bấm chọn nhiều ô rồi gõ điểm + Ctrl+Enter để điền hết, Delete để xóa, Ctrl+D chép ô trên xuống). Ô đã sửa tô cam – bấm vào ô để xem điểm gốc và giờ sửa. Sửa xong bấm <b>💾 Lưu</b> (hoặc Ctrl+S) mới ghi vào sổ Google. ' +
       (lech ? '<span class="canhbao">⚠ ' + lech + ' em chưa ghép được với app (tô vàng) – chọn tên đúng ở cột "Trên app".</span>' : '✓ Đã ghép đủ học sinh với app.') + '</p>';
     h += '<div class="bang"><table class="vnBangSo"><thead><tr><th>STT</th><th>Họ và tên (vnEdu)</th><th>Trên app</th>' +
       so.cot.map(function (c, i) { return '<th><button type="button" class="vnCotB" data-i="' + i + '" title="Lấy điểm từ app / sao chép cột">' + esc(c) + ' ▾</button>' + (so.nguon[c] ? '<small class="thLoai">' + esc(so.nguon[c]) + '</small>' : '') + '</th>'; }).join('') +
@@ -6412,7 +6412,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     // Nhập thẳng vào ô: gõ điểm, Enter/↓ xuống em dưới, ↑ lên, Tab/←/→ qua cột; nút ◀ ▲ ▼ ▶ cho điện thoại
     var dang = null, dieu = card.querySelector('#vnDieu');
     var o = function (r, i) { return card.querySelector('.vnI[data-r="' + r + '"][data-i="' + i + '"]'); };
-    var ghi = function (inp) {
+    var ghi = function (inp, nguon) {
+      nguon = typeof nguon === 'string' ? nguon : 'gõ tay';
       var r = +inp.getAttribute('data-r'), i = +inp.getAttribute('data-i'), x = so.hs[r], v = inp.value.trim().replace(',', '.');
       if (v !== '' && (!/^\d+(\.\d*)?$/.test(v) || Number(v) > 10)) { inp.classList.add('sai'); inp.title = 'Điểm từ 0 đến 10 (vd 7.5)'; return false; }
       inp.classList.remove('sai'); inp.title = '';
@@ -6420,7 +6421,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       if (moi !== null) inp.value = diem2(moi);
       inp.parentNode.classList.toggle('trong', moi === null);
       if (moi === cu) return true;
-      x.d[i] = moi; ghiLS(so, x, i, moi, 'gõ tay'); inp.parentNode.classList.toggle('daSua', daSuaVn(so, x, i)); veTin(inp);
+      x.d[i] = moi; ghiLS(so, x, i, moi, nguon); inp.parentNode.classList.toggle('daSua', daSuaVn(so, x, i)); veTin(inp);
       var dtb = dtbVn(so, x), td = card.querySelector('.vnDTB[data-r="' + r + '"]');
       td.className = 'tb vnDTB ' + (dtb === null ? '' : mauDiem(dtb)); td.textContent = dtb === null ? '–' : diem2(dtb);
       card.querySelector('#vnTKO').innerHTML = veTKBang(thongKeVn(so), so.khoi);
@@ -6478,6 +6479,28 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var chonDoan = function (r1, r2, i1, i2) { chon = []; for (var r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) for (var i = Math.min(i1, i2); i <= Math.max(i1, i2); i++) chon.push([r, i]); veChon(); };
     var dienChon = function (v) { var n = 0; chon.forEach(function (c) { var t = o(c[0], c[1]); if (t) { t.value = v; if (ghi(t) !== false) n++; } });
       $('vnTT').textContent = '✓ Đã ' + (v === '' ? 'xóa' : 'điền ' + v + ' vào') + ' ' + n + ' ô'; };
+    // Dán cột điểm từ Excel: bắt đầu từ ô đang chọn, điền xuống theo thứ tự dòng (nhiều cột thì điền sang phải); ô trống trong Excel giữ điểm cũ
+    card.querySelector('.vnBangSo').addEventListener('paste', function (e) {
+      var inp = e.target.closest ? e.target.closest('.vnI') : null; if (!inp) return;
+      var chu = (e.clipboardData || window.clipboardData).getData('text');
+      var dong = String(chu || '').replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(function (d) { return d.split('\t').map(function (v) { return v.trim().replace(',', '.'); }); });
+      if (dong.length < 2 && dong[0].length < 2) return;   // 1 số: để trình duyệt dán như thường
+      e.preventDefault();
+      if (dong.length > 1 && dong[0].every(function (v) { return v && isNaN(Number(v)); })) dong.shift();   // chép kèm dòng tiêu đề
+      var sai = []; dong.forEach(function (d) { d.forEach(function (v) { if (v !== '' && !(/^\d+(\.\d*)?$/.test(v) && Number(v) <= 10)) sai.push(v); }); });
+      if (sai.length) { alert('Chưa dán: có ô không phải điểm 0–10 (' + sai.slice(0, 5).join(', ') + ').'); return; }
+      var r0 = +inp.getAttribute('data-r'), i0 = +inp.getAttribute('data-i'), viec = [], thua = 0;
+      dong.forEach(function (d, a) { d.forEach(function (v, b) { if (v === '') return; var t = o(r0 + a, i0 + b); if (t) viec.push({ t: t, r: r0 + a, i: i0 + b, v: v }); else thua++; }); });
+      if (!viec.length) return;
+      var dau = viec[0], cuoi = viec[viec.length - 1], cots = viec.map(function (w) { return so.cot[w.i]; }).filter(function (c, k, a) { return a.indexOf(c) === k; });
+      if (!confirm('Dán ' + viec.length + ' điểm vào cột ' + cots.join(', ') + '\nTừ: ' + so.hs[dau.r].stt + '. ' + so.hs[dau.r].ten + ' (' + dau.v + ')\nĐến: ' + so.hs[cuoi.r].stt + '. ' + so.hs[cuoi.r].ten + ' (' + cuoi.v + ')' + (thua ? '\n⚠ Thừa ' + thua + ' ô ngoài bảng, sẽ bỏ.' : ''))) return;
+      var truoc = viec.map(function (w) { var v = so.hs[w.r].d[w.i]; return { t: w.t, v: v === null || v === undefined ? '' : String(v) }; });
+      viec.forEach(function (w) { w.t.value = w.v; ghi(w.t, 'dán từ Excel'); });
+      $('vnTT').textContent = '✓ Đã dán ' + viec.length + ' điểm – bấm 💾 Lưu ';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn2 nho'; b.textContent = '↶ Hoàn tác dán';
+      b.onclick = function () { truoc.forEach(function (w) { w.t.value = w.v; ghi(w.t, 'hoàn tác dán'); }); $('vnTT').textContent = '↶ Đã trả lại điểm trước khi dán'; };
+      $('vnTT').appendChild(b);
+    });
     card.querySelector('.vnBangSo').addEventListener('mousedown', function (e) {
       var inp = e.target.closest ? e.target.closest('.vnI') : null; if (!inp) return;
       var r = +inp.getAttribute('data-r'), i = +inp.getAttribute('data-i');
