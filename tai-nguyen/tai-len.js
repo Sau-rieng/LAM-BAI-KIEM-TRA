@@ -760,6 +760,19 @@ window.TAI_NGUYEN_TAILEN = /*DS*/[
   "ngay": "2026-12-15",
   "kienthuc": "",
   "mota": ""
+ },
+ {
+  "ma": "tl-261229-100424",
+  "file": "tai-len/tl-261229-100424.html",
+  "anh": "",
+  "ten": "Sự ăn mòn điện hóa sắt – Hóa học 12 (KNTT)",
+  "khoi": "12",
+  "bai": "Bài 22:",
+  "loai": "Thí nghiệm",
+  "kenh": "mp",
+  "ngay": "2026-12-29",
+  "kienthuc": "",
+  "mota": ""
  }
 ]/*HET*/;
 (function () { var a = window.TAI_NGUYEN_TAILEN || []; a.forEach(function (t) { t.tailen = 1; }); window.TAI_NGUYEN = (window.TAI_NGUYEN || []).concat(a); })();
