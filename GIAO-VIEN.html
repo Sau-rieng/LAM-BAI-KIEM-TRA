@@ -6081,6 +6081,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       '<div class="mtO"><label>Số cột TX (n, kể cả cột trống) <input type="number" min="1" max="8" id="mtN" value="' + (n || '') + '"></label></div>' +
       '<div class="mtO"><b>Cột TX</b> (tên môn · được cải thiện):' + Array.apply(null, Array(n)).map(function (_, j) { return '<label class="mtCot">TX' + (j + 1) + ' <input class="mtMon" data-j="' + j + '" value="' + esc(mon(j)) + '" placeholder="môn"> <input type="checkbox" class="mtImp" data-j="' + j + '"' + (c.imp.indexOf(j) >= 0 ? ' checked' : '') + '> cải thiện</label>'; }).join('') + '</div>' +
       '<div class="mtO"><b>Chỉ tiêu ' + (hk === 'hk1' ? 'HK I' : 'HK II') + ' (%)</b>' + MT.TEN.map(function (t, i) { return '<label>' + t + ' <input class="mtCt" data-i="' + i + '" inputmode="decimal" value="' + (c.ct[i] === null || c.ct[i] === undefined ? '' : c.ct[i]) + '"></label>'; }).join('') +
+      '<label>&lt; 3.5 tối đa <input id="mtCt35" inputmode="decimal" value="' + (c.ct35 === null || c.ct35 === undefined ? '' : c.ct35) + '"></label>' +
       '<label>Vượt chỉ tiêu +<input id="mtVuot" inputmode="decimal" value="' + c.vuot + '">%</label></div>' +
       '<div class="mtO"><b>Điểm thi giả định</b>' + ['Nhóm 2', 'Nhóm 3', 'Nhóm 4'].map(function (t, i) { return '<label>' + t + ' <input class="mtThi" data-i="' + i + '" inputmode="decimal" value="' + (c.thi[i] / 10).toFixed(1) + '"></label>'; }).join('') + '<span class="sub">Nhóm 1 (≥ 9.0): app tự tính điểm thi tối thiểu.</span></div>' +
       (hk === 'hk2' ? '<div class="mtO"><span class="sub">' + (cheNam ? '✓ Đang tính HK II để đạt <b>chỉ tiêu cả năm</b> (ĐTB năm = (HK I + 2×HK II)/3, dùng ĐTB HK I thật). Sửa chỉ tiêu cả năm ở tab Cả năm.' : 'Chưa đủ ĐTB HK I thật của mọi em hoặc chưa nhập chỉ tiêu cả năm → đang tính theo chỉ tiêu HK II.') + '</span></div>' : '') +
@@ -6102,11 +6103,27 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     });
     var tkMT = MT.thongKe(hs.map(function (x) { return r.kq[x.stt] ? r.kq[x.stt].dtb : null; }), hs.length, cfg.ct);
     var tkTh = MT.thongKe(hs.map(function (x) { return cheNam ? (dtbThat[x.stt] === null ? null : MT.dtbNam(hk1[x.stt], dtbThat[x.stt])) : dtbThat[x.stt]; }), hs.length, cfg.ct);
-    var bangTK = function (tk, tieu, can) { return '<div class="mtTK"><b>' + tieu + '</b><table class="vnTK"><tr><th>Mức</th><th>Số HS</th><th>Tỉ lệ</th><th>Chỉ tiêu</th>' + (can ? '<th>Cần đạt (HS)</th>' : '') + '<th>Chênh</th><th>Kết quả</th></tr>' + tk.map(function (t, i) { var dat = t.chenh !== null && t.chenh >= 0; return '<tr class="' + (dat ? '' : 'vnDuoi') + '"><td>' + t.ten + '</td><td>' + t.so + '</td><td>' + t.pt.toFixed(2) + '%</td><td>' + (t.ct === null ? '' : Number(t.ct).toFixed(2) + '%') + '</td>' + (can ? '<td><b>' + can[i] + '</b></td>' : '') + '<td>' + (t.chenh === null ? '' : (t.chenh > 0 ? '+' : '') + t.chenh.toFixed(2) + '%') + '</td><td>' + (dat ? '✓ Đạt' : '✗ Chưa đạt') + '</td></tr>'; }).join('') + '</table></div>'; };
+    // Điểm trừ: ≥9.0 cứ thiếu 2% trừ 1.0; ≥8.0 cứ 4%; ≥6.5 và ≥5.0 cứ 6%; < 3.5 cứ CAO hơn chỉ tiêu 2% trừ 1.0
+    var diemTru = function (lech, buoc) { return lech > 0 ? Math.floor(lech / buoc + 1e-9) : 0; };
+    var bangTK = function (tk, tieu, can, duoi) {
+      var tong = 0, o1 = function (v) { return v ? '−' + v.toFixed(1) : '0'; };
+      var dong = function (ten, so, pt, ct, canO, chenh, tru, dat) { return '<tr class="' + (dat ? '' : 'vnDuoi') + '"><td>' + ten + '</td><td>' + so + '</td><td>' + pt.toFixed(2) + '%</td><td>' + (ct === null ? '' : Number(ct).toFixed(2) + '%') + '</td>' + (can ? '<td><b>' + canO + '</b></td>' : '') + '<td>' + (chenh === null ? '' : (chenh > 0 ? '+' : '') + chenh.toFixed(2) + '%') + '</td>' + (can ? '<td><b>' + tru + '</b></td>' : '') + '<td>' + (dat === null ? '' : dat ? '✓ Đạt' : '✗ Chưa đạt') + '</td></tr>'; };
+      var h = '<div class="mtTK"><b>' + tieu + '</b><table class="vnTK"><tr><th>Mức</th><th>Số HS</th><th>Tỉ lệ</th><th>Chỉ tiêu</th>' + (can ? '<th>Cần đạt (HS)</th>' : '') + '<th>Chênh</th>' + (can ? '<th>Điểm trừ</th>' : '') + '<th>Kết quả</th></tr>';
+      tk.forEach(function (t, i) { var tru = t.chenh === null ? 0 : diemTru(-t.chenh, [2, 4, 6, 6][i]); tong += tru; h += dong(t.ten, t.so, t.pt, t.ct, can ? can[i] : '', t.chenh, o1(tru), t.chenh !== null && t.chenh >= 0); });
+      if (duoi) {
+        var chenh = duoi.ct === null ? null : Math.round((duoi.pt - duoi.ct) * 100) / 100, tru35 = chenh === null ? 0 : diemTru(chenh, 2); tong += tru35;
+        h += chenh === null ? '<tr><td>&lt; 3.5</td><td>' + duoi.so + '</td><td>' + duoi.pt.toFixed(2) + '%</td><td colspan="5">Nhập “&lt; 3.5 tối đa” trong ⚙ Cài đặt để tính</td></tr>'
+          : dong('&lt; 3.5', duoi.so, duoi.pt, duoi.ct, 'tối đa ' + Math.floor(duoi.ct * hs.length / 100 + 1e-9), chenh, o1(tru35), chenh <= 0);
+        h += '<tr><td colspan="6"><b>Tổng điểm trừ</b></td><td><b>' + o1(tong) + '</b></td><td></td></tr>';
+      }
+      return h + '</table></div>';
+    };
+    var soDuoi = hs.filter(function (x) { var k = r.kq[x.stt]; return k && k.dtb !== null && k.dtb !== undefined && k.dtb < 35; }).length;
+    var duoi35 = { so: soDuoi, pt: hs.length ? Math.round(soDuoi / hs.length * 10000) / 100 : 0, ct: c.ct35 === null || c.ct35 === undefined || c.ct35 === '' ? null : Number(c.ct35) };
     var g1 = hs.filter(function (x) { return r.kq[x.stt] && r.kq[x.stt].g === 1; }).length, canT = hs.filter(function (x) { var k = r.kq[x.stt]; return k && k.g > 1 && k.tang.some(Boolean); }).length;
     h += (r.loi.length ? '<div class="loi">⚠ ' + r.loi.map(esc).join('<br>⚠ ') + '</div>' : '') +
       '<p class="sub">Số HS cần đạt (cộng dồn' + (cheNam ? ', theo chỉ tiêu cả năm' : '') + '): ' + MT.TEN.map(function (t, i) { return t + ': <b>' + r.can[i] + '</b>'; }).join(' · ') + '. Nhóm 1: <b>' + g1 + '</b> em – TX cải thiện = 10, thi ≥ <b>' + (r.thi1 === null ? '–' : mtSo(r.thi1)) + '</b>. Nhóm 2–4: <b>' + canT + '</b> em cần tăng TX.</p>' +
-      '<div class="mtTKs">' + bangTK(tkMT, '🎯 Mục tiêu' + (cheNam ? ' (ĐTB cả năm)' : ''), r.can) + bangTK(tkTh, '📌 Điểm thật' + (cheNam ? ' (ĐTB cả năm)' : '') + ' – em chưa đủ điểm tính chưa đạt') + '</div>' +
+      '<div class="mtTKs">' + bangTK(tkMT, '🎯 Mục tiêu' + (cheNam ? ' (ĐTB cả năm)' : ''), r.can, duoi35) + bangTK(tkTh, '📌 Điểm thật' + (cheNam ? ' (ĐTB cả năm)' : '') + ' – em chưa đủ điểm tính chưa đạt') + '</div>' +
       '<div class="kbHang" style="margin:8px 0"><label class="kbChk"><input type="checkbox" id="mtLoc"' + (MT_LOC ? ' checked' : '') + '> Chỉ em cần cải thiện</label><button class="btn2 nho" id="mtXuat">⬇ Tải Excel</button><button class="btn2 nho" id="mtIn">🖨 In</button>' + (MT_HOAN && MT_HOAN.d === d ? '<button class="btn2 nho" id="mtHoan">↶ Hoàn tác dán</button>' : '') + '</div>' +
       '<p class="sub">📋 <b>Dán cột điểm từ Excel:</b> chép cột trong Excel → bấm vào ô của em đầu tiên (cột TX, GK, Thi giả định hoặc CK thật) → <b>Ctrl+V</b>. Điểm điền xuống theo thứ tự dòng.</p>';
     var cot = Array.apply(null, Array(n)).map(function (_, j) { return j; });
@@ -6148,6 +6165,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       c.imp = [].filter.call(document.querySelectorAll('.mtImp'), function (i) { return i.checked; }).map(function (i) { return +i.getAttribute('data-j'); }).filter(function (j) { return j < nv; });
       c.ct = [].map.call(document.querySelectorAll('.mtCt'), function (i) { return so10(i.value); });
       c.vuot = so10($('mtVuot').value) || 0;
+      c.ct35 = so10($('mtCt35').value);
+      if (c.ct35 !== null && (!isFinite(c.ct35) || c.ct35 < 0 || c.ct35 > 100)) { alert('Chỉ tiêu < 3.5 là phần trăm từ 0 đến 100.'); return; }
       c.thi = [].map.call(document.querySelectorAll('.mtThi'), function (i) { var v = so10(i.value); return v === null ? 0 : Math.round(v * 10); });
       if (c.ct.some(function (v) { return v !== null && (!isFinite(v) || v < 0 || v > 100); })) { alert('Chỉ tiêu là phần trăm từ 0 đến 100 (dấu chấm, vd 48.76).'); return; }
       mtBan(so); lai();
