@@ -11749,8 +11749,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         });
         return p.then(function () {
           var lo = [], p3 = Promise.resolve(), moi = 0, sua = 0;
-          for (var i = 0; i < ds.length; i += 300) lo.push(ds.slice(i, i + 300));
-          lo.forEach(function (l, li) { p3 = p3.then(function () { tt.textContent = k + ': ghi câu ' + Math.min((li + 1) * 300, ds.length) + '/' + ds.length + '…'; return goiBatKy({ action: 'gv_nh_nap', ma: MA, khoi: k, cau: l }).then(function (j) { if (!j.ok) throw new Error((j.msg || 'lỗi') + (j.loi ? ': ' + j.loi.slice(0, 5).join('; ') : '')); moi += j.moi; sua += j.sua; }); }); });
+          for (var i = 0; i < ds.length; i += 100) lo.push(ds.slice(i, i + 100));   // nạp lại = ghi đè từng dòng, chia nhỏ để không quá 60 giây
+          lo.forEach(function (l, li) { p3 = p3.then(function () { tt.textContent = k + ': ghi câu ' + Math.min((li + 1) * 100, ds.length) + '/' + ds.length + '…'; return goiBatKy({ action: 'gv_nh_nap', ma: MA, khoi: k, cau: l }).then(function (j) { if (!j.ok) throw new Error((j.msg || 'lỗi') + (j.loi ? ': ' + j.loi.slice(0, 5).join('; ') : '')); moi += j.moi; sua += j.sua; }); }); });
           return p3.then(function () { kq.push(k + ': thêm ' + moi + ', cập nhật ' + sua); });
         });
       });
