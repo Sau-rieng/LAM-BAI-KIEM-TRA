@@ -11670,7 +11670,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function veNHNap(box) {
     var N = NH.nap;
     var h = '<div class="card"><h2>Nạp file ngân hàng từ kênh</h2><p class="sub">Chọn file <b>NH-….xlsx</b> kênh giao (mỗi khối một tab, dòng 1 có cột MaCau…) và các file hình (PNG/JPG) kèm theo. Câu trùng mã câu đã có sẽ được <b>cập nhật</b>, câu mới được thêm. Kho chỉ giáo viên xem, lưu trên Drive.</p>' +
-      '<label class="napChon">📂 Chọn file Excel ngân hàng<input type="file" id="nhFile" accept=".xlsx"></label>' +
+      '<label class="napChon">📂 Chọn file Excel ngân hàng (chọn được nhiều file một lần)<input type="file" id="nhFile" accept=".xlsx" multiple></label>' +
       '<label class="napChon" style="margin-top:8px">🖼 Chọn hình kèm theo (nếu có)<input type="file" id="nhHinh" accept="image/png,image/jpeg" multiple></label></div>';
     if (N) {
       var kh = Object.keys(N.kho);
@@ -11686,8 +11686,29 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }
     box.innerHTML = h;
     $('nhFile').onchange = function () {
-      var f = this.files[0]; if (!f) return;
-      f.arrayBuffer().then(docExcelTatCa).then(function (tabs) { var r = RD.docFile(tabs); r.ten = f.name; r.hinh = (NH.nap && NH.nap.hinh) || {}; NH.nap = r; nhHinhThieu(); veNH(); }).catch(function (e) { alert('Không đọc được file: ' + e.message); });
+      var fs = [].slice.call(this.files).sort(function (a, b) { return a.name.localeCompare(b.name, 'vi', { numeric: true }); }); if (!fs.length) return;
+      var gop = { kho: {}, loi: [], canh: [] }, thay = {};
+      fs.reduce(function (p, f) {
+        return p.then(function () {
+          return f.arrayBuffer().then(docExcelTatCa).then(function (tabs) {
+            var r = RD.docFile(tabs), dau = fs.length > 1 ? f.name + ' · ' : '';
+            r.loi.forEach(function (x) { gop.loi.push(dau + x); });
+            r.canh.forEach(function (x) { gop.canh.push(dau + x); });
+            if (!Object.keys(r.kho).length && !r.loi.length) gop.canh.push(f.name + ': không có câu nào (thiếu cột MaCau?)');
+            Object.keys(r.kho).forEach(function (k) {
+              if (!gop.kho[k]) gop.kho[k] = [];
+              r.kho[k].forEach(function (c) {
+                var khoa = k + '|' + c.MaCau;
+                if (thay[khoa] && thay[khoa] !== f.name) { gop.loi.push(dau + c.MaCau + ': trùng mã câu với file ' + thay[khoa]); return; }
+                thay[khoa] = f.name; gop.kho[k].push(c);
+              });
+            });
+          }).catch(function (e) { gop.loi.push(f.name + ': không đọc được file (' + e.message + ')'); });
+        });
+      }, Promise.resolve()).then(function () {
+        gop.ten = fs.length > 1 ? fs.length + ' file (' + fs.map(function (f) { return f.name.replace(/\.xlsx$/i, ''); }).join(', ') + ')' : fs[0].name;
+        gop.hinh = (NH.nap && NH.nap.hinh) || {}; NH.nap = gop; nhHinhThieu(); veNH();
+      });
     };
     $('nhHinh').onchange = function () {
       var fs = [].slice.call(this.files); if (!NH.nap) NH.nap = { kho: {}, loi: [], canh: [], hinh: {} };
