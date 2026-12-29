@@ -243,21 +243,21 @@
     var raDoan = function (ds) { return giaiMa(ds.join('\n')); };
     var catDuoc = function (ds, k) { while (k > 1 && /^\s*(##|\|)/.test(ds[k - 1])) k--; while (k < ds.length - 1 && /^\s*\|/.test(ds[k])) k++; return k; };
     // Chia các dòng thành mặt giấy (mỗi phần theo dòng chia mặt; mặt tràn thì cắt tiếp)
-    var xepMat = function (phan, chiaDoi) {
+    var xepMat = function (phan, chiaDoi, cc) {
       var mat = [];
       if (chiaDoi && phan.length === 1 && phan[0].length > 1) {   // chương không có dòng chia: chia đôi đều
         var ds = phan[0], dai = ds.map(function (d) { return d.length + 40; }), tong = dai.reduce(function (a, b) { return a + b; }, 0), k = 0, cong = 0;
         while (k < ds.length - 1 && cong + dai[k] / 2 < tong / 2) { cong += dai[k]; k++; }
         k = catDuoc(ds, Math.max(1, k));
-        if (tran(ds.slice(0, k))) { var lo0 = 1, hi0 = k; while (lo0 < hi0) { var m0 = Math.ceil((lo0 + hi0) / 2); if (tran(ds.slice(0, m0))) hi0 = m0 - 1; else lo0 = m0; } k = catDuoc(ds, lo0); }
+        if (tran(ds.slice(0, k), cc)) { var lo0 = 1, hi0 = k; while (lo0 < hi0) { var m0 = Math.ceil((lo0 + hi0) / 2); if (tran(ds.slice(0, m0), cc)) hi0 = m0 - 1; else lo0 = m0; } k = catDuoc(ds, lo0); }
         phan = [ds.slice(0, k), ds.slice(k)];
       }
       phan.forEach(function (ds) {
         var con = ds, vong = 0;
         while (con.length && vong++ < 6) {
-          if (!tran(con) || con.length < 2) { mat.push(con); break; }
+          if (!tran(con, cc) || con.length < 2) { mat.push(con); break; }
           var lo = 1, hi = con.length - 1;
-          while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid))) hi = mid - 1; else lo = mid; }
+          while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (tran(con.slice(0, mid), cc)) hi = mid - 1; else lo = mid; }
           lo = catDuoc(con, lo);
           mat.push(con.slice(0, lo)); con = con.slice(lo);
         }
@@ -285,15 +285,18 @@
     var toiDa = chuong ? 2 : 1, bo = [];
     if (Array.isArray(boSan)) {   // GV đã chốt các chỗ trống bỏ trên giấy (lưu khi soạn) → bỏ đúng các mục đó, không tự bỏ thêm
       var r0; while ((r0 = boMuc(phan)) && soO(r0.bo).some(function (n) { return boSan.indexOf(n) >= 0; })) { phan = r0.phan; bo = bo.concat(soO(r0.bo)); }
-      toiDa = 99;
     }
     var mat = xepMat(phan, chuong);
     while (mat.length > toiDa) { var r = boMuc(phan); if (!r) break; phan = r.phan; bo = bo.concat(soO(r.bo)); mat = xepMat(phan, chuong); }
+    // Ôn tập chương vẫn quá 2 mặt → không đẻ thêm mặt vài dòng gây tốn giấy:
+    // trước hết chia lại đều 2 mặt (bỏ dòng "MẶT SAU" đặt lệch), giữ cỡ 9; vẫn tràn (máy HS có phông rộng hơn) mới thu nhỏ chữ
+    var coChuong;
+    if (chuong && mat.length > 2) [0, 8.5, 8, 7.5].some(function (c) { var m = xepMat([[].concat.apply([], phan)], true, c || undefined); if (m.length > 2) return false; mat = m; coChuong = c || undefined; return true; });
     var kq;
     if (!chuong) {   // bài riêng: 1 mặt; bỏ hết luyện tập vẫn tràn thì mới thu nhỏ chữ
       var tat = [].concat.apply([], phan), co = [0, 8.5, 8, 7.5].filter(function (c) { return !tran(tat, c || undefined); })[0];
       kq = [raDoan(tat)]; kq.co = co === undefined ? 7.5 : co || undefined; kq.tran = co === undefined;
-    } else kq = mat.map(raDoan);
+    } else { kq = mat.map(raDoan); kq.co = coChuong; }
     kq.bo = bo.sort(function (a, b) { return a - b; });
     return kq;
   };
