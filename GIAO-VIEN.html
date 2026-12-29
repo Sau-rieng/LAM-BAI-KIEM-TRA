@@ -11671,10 +11671,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var N = NH.nap;
     var h = '<div class="card"><h2>Nạp file ngân hàng từ kênh</h2><p class="sub">Chọn file <b>NH-….xlsx</b> kênh giao (mỗi khối một tab, dòng 1 có cột MaCau…) và các file hình (PNG/JPG) kèm theo. Câu trùng mã câu đã có sẽ được <b>cập nhật</b>, câu mới được thêm. Kho chỉ giáo viên xem, lưu trên Drive.</p>' +
       '<label class="napChon">📂 Chọn file Excel ngân hàng (chọn được nhiều file một lần)<input type="file" id="nhFile" accept=".xlsx" multiple></label>' +
-      '<label class="napChon" style="margin-top:8px">🖼 Chọn hình kèm theo (nếu có)<input type="file" id="nhHinh" accept="image/png,image/jpeg" multiple></label></div>';
+      '<label class="napChon" style="margin-top:8px">🖼 Chọn hình kèm theo (nếu có)<input type="file" id="nhHinh" accept="image/png,image/jpeg" multiple></label>' +
+      '<label class="napChon" style="margin-top:8px">📁 Hoặc chọn cả thư mục hình (gồm mọi thư mục con – trên máy tính)<input type="file" id="nhHinhTM" webkitdirectory multiple></label></div>';
     if (N) {
       var kh = Object.keys(N.kho);
+      var soHinh = Object.keys(N.hinh || {}).length;
       h += '<div class="card"><h2>Kiểm tra file' + (N.ten ? ': ' + esc(N.ten) : '') + '</h2>' +
+        (soHinh || N.baoHinh ? '<p id="nhSoHinh" role="status"><b>' + (soHinh ? '✓ Đã nhận ' + soHinh + ' hình.' : '') + '</b> ' + esc(N.baoHinh || '') + (kh.length ? '' : ' Bây giờ chọn file Excel ngân hàng ở nút 📂 phía trên.') + '</p>' : '') +
         (N.loi.length ? '<div class="nhLoi"><b>✗ ' + N.loi.length + ' câu lỗi – sửa trong file (hoặc nhờ kênh sửa) rồi chọn lại:</b><br>' + N.loi.slice(0, 80).map(esc).join('<br>') + '</div>' : '') +
         (N.canh.length ? '<div class="nhCanh"><b>⚠ ' + N.canh.length + ' lưu ý (vẫn nạp được):</b><br>' + N.canh.slice(0, 60).map(esc).join('<br>') + '</div>' : '') +
         kh.map(function (k) {
@@ -11710,9 +11713,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         gop.hinh = (NH.nap && NH.nap.hinh) || {}; NH.nap = gop; nhHinhThieu(); veNH();
       });
     };
-    $('nhHinh').onchange = function () {
-      var fs = [].slice.call(this.files); if (!NH.nap) NH.nap = { kho: {}, loi: [], canh: [], hinh: {} };
-      Promise.all(fs.map(function (f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok([f.name, r.result]); }; r.readAsDataURL(f); }); })).then(function (ds) { ds.forEach(function (x) { NH.nap.hinh[x[0]] = x[1]; }); nhHinhThieu(); veNH(); });
+    $('nhHinh').onchange = $('nhHinhTM').onchange = function () {
+      var tat = [].slice.call(this.files), fs = tat.filter(function (f) { return /\.(png|jpe?g)$/i.test(f.name); });
+      if (!tat.length) return;
+      if (!NH.nap) NH.nap = { kho: {}, loi: [], canh: [], hinh: {} };
+      NH.nap.baoHinh = 'Đang đọc ' + fs.length + ' hình…'; nhHinhThieu(); veNH();
+      var N = NH.nap;
+      Promise.all(fs.map(function (f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok([f.name, r.result]); }; r.onerror = function () { ok(null); }; r.readAsDataURL(f); }); })).then(function (ds) {
+        var hong = 0; ds.forEach(function (x) { if (x) NH.nap.hinh[x[0]] = x[1]; else hong++; });
+        NH.nap.baoHinh = !fs.length ? '✗ Không thấy file PNG/JPG nào (nếu đang là file .zip thì giải nén trước).' : hong ? '✗ ' + hong + ' hình không đọc được.' : '';
+        nhHinhThieu(); veNH();
+      });
     };
     if ($('nhNapGui')) $('nhNapGui').onclick = nhNapGui;
   }
