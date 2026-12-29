@@ -495,6 +495,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   <div class="xtKhung" id="xtKhung"><div class="xtTai" id="xtTai"><div class="vong"></div><span>Đang tải tài nguyên…</span></div></div>
 </div>
 <script src="cau-hinh-lop.js"></script>
+<script src="phong-to.js"></script>
 <script src="khao-sat.js"></script>
 <script src="khao-bai.js?v=2912"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1011,7 +1012,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
         box.appendChild(the); return;
       }
       var h = '<div class="qh"><b>Câu ' + n.so + '</b><span class="tag ' + trangThai + '">' + chu + '</span></div>' +
-        '<div class="nd">' + q.hoi + '</div>' + (q.hinh ? '<img src="' + q.hinh + '" alt="Hình câu hỏi">' : '');
+        '<div class="nd">' + q.hoi + '</div>' + (q.hinh ? '<img class="hinhCau" src="' + q.hinh + '" alt="Hình câu hỏi">' : '');
       if (q.loai === 'DS') {
         ['A', 'B', 'C', 'D'].forEach(function (k, y) {
           var da = q.dapan[y], x = (q.chon || '')[y];
@@ -1134,7 +1135,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       var n = o.querySelector('.llNut'); if (n) n.onclick = function () { lam(); };
     };
     var lam = function () {
-      var k = o.querySelector('.llLam'), h = '<div class="nd">' + q.hoi + '</div>' + (q.hinh ? '<img src="' + q.hinh + '" alt="">' : ''), chon = '';
+      var k = o.querySelector('.llLam'), h = '<div class="nd">' + q.hoi + '</div>' + (q.hinh ? '<img class="hinhCau" src="' + q.hinh + '" alt="">' : ''), chon = '';
       o.querySelector('.llNut').hidden = true; var tb0 = o.querySelector('.llTB'); if (tb0) tb0.remove();
       if (q.loai === 'TN') {
         var L = ['A', 'B', 'C', 'D'].filter(function (x) { return String(q.pa[x]).trim() !== ''; }).sort(function () { return Math.random() - 0.5; });
@@ -1267,7 +1268,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     else $('ltDoc').onclick = function () { gui('', this, null); };
   }
   function cauNV(q, so) {
-    var h = '<div class="nd"><b>Câu ' + so + (q.md ? ' (' + esc(q.md) + ')' : '') + ':</b> ' + q.hoi + '</div>' + (q.hinh ? '<img src="' + q.hinh + '" alt="">' : '');
+    var h = '<div class="nd"><b>Câu ' + so + (q.md ? ' (' + esc(q.md) + ')' : '') + ':</b> ' + q.hoi + '</div>' + (q.hinh ? '<img class="hinhCau" src="' + q.hinh + '" alt="">' : '');
     if (q.loai === 'TN') h += ['A', 'B', 'C', 'D'].filter(function (x) { return String(q.pa[x] || '').trim() !== ''; }).map(function (x) { return '<button type="button" class="llPa" data-l="' + x + '"><span>' + x + '.</span> ' + q.pa[x] + '</button>'; }).join('');
     else if (q.loai === 'DS') h += ['A', 'B', 'C', 'D'].map(function (x, y) { return '<div class="llY"><span>' + 'abcd'[y] + ') ' + q.pa[x] + '</span><span class="llDS" data-y="' + y + '"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></span></div>'; }).join('');
     else h += '<input type="text" class="llO" inputmode="decimal" placeholder="Đáp số của em" autocomplete="off">';
@@ -1385,7 +1386,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var veCau1 = function (p) {
       boQua = p.ma;
       var k = o.querySelector('.llLam'), nut = o.querySelector('.llNut'); if (nut) nut.hidden = true; var tb0 = o.querySelector('.llTB'); if (tb0) tb0.remove();
-      var h = '<div class="nd"><b>Câu tương tự' + (p.md ? ' (' + p.md + ')' : '') + ':</b> ' + p.hoi + '</div>' + (p.hinh ? '<img src="' + p.hinh + '" alt="">' : ''), chon = '';
+      var h = '<div class="nd"><b>Câu tương tự' + (p.md ? ' (' + p.md + ')' : '') + ':</b> ' + p.hoi + '</div>' + (p.hinh ? '<img class="hinhCau" src="' + p.hinh + '" alt="">' : ''), chon = '';
       if (p.loai === 'TN') {
         var L = ['A', 'B', 'C', 'D'].filter(function (x) { return String(p.pa[x]).trim() !== ''; }).sort(function () { return Math.random() - 0.5; });
         h += L.map(function (x, i) { return '<button type="button" class="llPa" data-l="' + x + '"><span>' + 'ABCD'[i] + '.</span> ' + p.pa[x] + '</button>'; }).join('');

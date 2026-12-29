@@ -11627,18 +11627,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function veNHXong() {
     var X = NH.xong;
     return '<div class="card napXong" id="nhXong"><h2>✓ Đã nạp ' + X.mas.length + ' đề vào kho</h2><p>' + X.mas.map(esc).join(', ') + ' – ' + esc(X.meta.ten) + ' · ' + X.meta.phut + ' phút' + (X.meta.giay ? ' · đề giấy (đáp án đã có trong kho để quét chấm)' : ' · làm trên máy') + '</p>' +
-      (X.meta.giay ? '<div class="nhHang">' + X.vers.map(function (v, i) { return '<button class="btn2" data-nin="' + i + '">🖨 In mã ' + esc(v.ma) + '</button>'; }).join('') + '<button class="btn2" data-nin="tat">🖨 In tất cả mã</button><button class="btn2" data-nin="da">📄 In đáp án + hướng dẫn chấm</button></div><p class="sub">Bản in: A4 ngang, in 2 mặt lật cạnh ngắn, tỉ lệ 100%, lề 0, tắt đầu/chân trang. Mỗi mã cố gắng vừa 1 tờ (4 trang nhỏ).</p>' : '') +
+      (X.meta.giay ? '<div class="nhHang">' + X.vers.map(function (v, i) { return '<button class="btn2" data-nin="' + i + '">🖨 In mã ' + esc(v.ma) + '</button>'; }).join('') + '<button class="btn2" data-nin="tat">🖨 In tất cả mã</button><button class="btn2" data-nin="da">📄 In đáp án + hướng dẫn chấm</button><label class="sub">Cỡ hình khi in <select id="nhCoHinh"><option value="nho">Nhỏ</option><option value="vua">Vừa</option><option value="lon">Lớn</option></select></label></div><p class="sub">Bản in: A4 ngang, in 2 mặt lật cạnh ngắn, tỉ lệ 100%, lề 0, tắt đầu/chân trang. Mỗi mã cố gắng vừa 1 tờ (4 trang nhỏ).</p>' : '') +
       '<button class="btn" id="nhXemDs">Xem trong danh sách đề ▶</button></div>';
   }
   function ganNHXong(box) {
     var X = NH.xong;
+    var chonCo = $('nhCoHinh');
+    if (chonCo) { try { chonCo.value = localStorage.getItem('gv_cohinh') || 'nho'; } catch (e) { chonCo.value = 'nho'; } chonCo.onchange = function () { try { localStorage.setItem('gv_cohinh', this.value); } catch (e) {} }; }
     [].forEach.call(box.querySelectorAll('[data-nin]'), function (b) { b.onclick = function () {
       var k = b.getAttribute('data-nin'), h = '', ghi = '';
+      var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt đang chặn cửa sổ in – cho phép cửa sổ bật lên rồi bấm lại.'); return; }
+      w.document.write('<p style="font:16px sans-serif">Đang tải hình…</p>');
+      if (chonCo) X.meta.coHinh = chonCo.value;
+      RD.taiHinh(k === 'da' ? [] : X.vers).then(function (hong) {
+      if (hong.length) ghi += ' · ⚠ ' + hong.length + ' hình chưa tải được, đóng rồi in lại';
       if (k === 'da') h = RD.inDapAn(X.vers, X.meta);
       else (k === 'tat' ? X.vers : [X.vers[Number(k)]]).forEach(function (v) { var r = RD.inDe(v, X.meta); h += r.html; ghi += ' · Mã ' + v.ma + ': ' + r.soTrang + ' trang nhỏ, chữ ' + r.co + 'pt' + (r.mat > 2 ? ' ⚠ quá 1 tờ' : ''); });
-      var w = window.open('', '_blank'); if (!w) { alert('Trình duyệt chặn cửa sổ in – cho phép cửa sổ bật lên rồi bấm lại.'); return; }
+      w.document.close(); w.document.open();
       w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>DE-' + esc(X.mas[0]) + '</title><style>body{margin:0}' + RD.CSS + (k === 'da' ? '@page{size:A4;margin:0}' : '') + '@media print{.thanhIn{display:none}}.thanhIn{background:#fff7d6;padding:8px 12px;font:14px Arial}</style></head><body><div class="thanhIn">' + esc(X.meta.ten) + esc(ghi) + ' · ' + (k === 'da' ? 'A4 dọc' : 'A4 ngang, in 2 mặt lật cạnh ngắn') + ', tỉ lệ 100%, lề 0. <button onclick="print()">🖨 In</button></div>' + h + '</body></html>');
       w.document.close();
+      });
     }; });
     $('nhXemDs').onclick = function () { var x = (DOT || []).filter(function (z) { return z.madot === X.mas[0]; })[0]; if (x) { khoiChon = khoiCua(x); moRong = x.madot; } diDen('dot'); };
   }

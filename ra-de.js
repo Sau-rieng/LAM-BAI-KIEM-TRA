@@ -245,7 +245,7 @@
     '.rdC img{display:block;max-width:100%;max-height:38mm;margin:1mm auto;filter:grayscale(1)}.rdHet{text-align:center;font-weight:700;margin-top:2mm}' +
     '.rdDA{font-family:"Times New Roman",serif;color:#000}.rdDA table{border-collapse:collapse;margin:2mm 0 4mm}.rdDA td,.rdDA th{border:.2mm solid #000;padding:1mm 2mm;text-align:center;font-size:10pt}';
   function khoiCau(q, so0) {
-    var c = q.c, t = '<div class="q"><b>Câu ' + so0 + '.</b> ' + nd(q.hoi) + '</div>' + (q.hinh && /^https?:/.test(q.hinh) ? '<img src="' + esc(q.hinh) + '" alt="">' : '');
+    var c = q.c, t = '<div class="q"><b>Câu ' + so0 + '.</b> ' + nd(q.hoi) + '</div>' + (q.hinh && /^https?:/.test(q.hinh) ? '<img src="' + esc(q.hinh) + '"' + coHinhIn(q.hinh) + ' alt="">' : '');
     if (q.loai === 'TN') {
       var dai = Math.max.apply(null, q.pa.map(function (x) { return String(x || '').length; }));
       t += '<div class="rdPA ' + (dai > 34 ? 'h1' : dai > 15 ? 'h2' : '') + '">' + q.pa.map(function (x, j) { return '<div><b>' + 'ABCD'[j] + '.</b> ' + nd(x) + '</div>'; }).join('') + '</div>';
@@ -253,6 +253,26 @@
     else if (q.loai === 'TL') t += '<div><i>(' + esc(String(so(c.Diem)).replace(',', '.')) + ' điểm)</i></div>';
     return '<div class="rdC">' + t + '</div>';
   }
+  // Cỡ hình khi in: nho (cao tối đa 38mm, không phóng) | vua (55mm) | lon (75mm); cần biết kích thước thật (RD.taiHinh)
+  var KICH = {}, CO_HINH = 'vua';
+  function coHinhIn(url) {
+    var k = KICH[url]; if (!k) return '';
+    var cao = { nho: 38, vua: 55, lon: 75 }[CO_HINH], t = Math.min(125 / k.w, cao / k.h);
+    if (CO_HINH === 'nho') t = Math.min(t, 25.4 / 96);
+    return ' style="width:' + (k.w * t).toFixed(1) + 'mm;height:' + (k.h * t).toFixed(1) + 'mm;max-height:none"';
+  }
+  // Tải trước mọi hình để xếp trang đúng chiều cao (chờ tối đa 15 giây mỗi hình)
+  RD.taiHinh = function (vers) {
+    var can = {}; vers.forEach(function (v) { v.cau.forEach(function (q) { if (q.hinh && /^https?:/.test(q.hinh) && !KICH[q.hinh]) can[q.hinh] = 1; }); });
+    return Promise.all(Object.keys(can).map(function (u) {
+      return new Promise(function (xong) {
+        var im = new Image(), hen = setTimeout(function () { xong(u); }, 15000);
+        im.onload = function () { clearTimeout(hen); KICH[u] = { w: im.naturalWidth, h: im.naturalHeight }; xong(''); };
+        im.onerror = function () { clearTimeout(hen); xong(u); };
+        im.src = u;
+      });
+    })).then(function (ds) { return ds.filter(Boolean); });   // danh sách hình không tải được
+  };
   function tieuPhan(L, n, d) {
     var dl = (n * d).toFixed(2).replace(/\.?0+$/, '');
     return '<div class="rdPh">' + ({ TN: 'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn', DS: 'PHẦN II. Câu trắc nghiệm đúng sai', TLN: 'PHẦN III. Câu trắc nghiệm trả lời ngắn', TL: 'PHẦN IV. Tự luận' })[L] +
@@ -278,6 +298,7 @@
     return trang;
   };
   RD.inDe = function (ver, meta) {
+    CO_HINH = { nho: 'nho', lon: 'lon' }[meta.coHinh] || 'vua';
     var dau = '<div class="rdDau"><div class="t"><div>' + esc(meta.truong || 'KHÁM PHÁ HÓA HỌC') + '</div><b>KIỂM TRA ' + meta.phut + ' PHÚT – ' + esc(meta.ten) + '</b><div style="font-size:.85em">Thời gian làm bài: ' + meta.phut + ' phút' + (meta.giay ? ' · Tô đáp án vào phiếu trả lời' : '') + '</div></div><div class="rdMa">Mã đề ' + esc(ver.ma) + '</div></div>' +
       '<div class="rdHs">Họ tên: ………………………………………… Lớp: ………… SBD: ……………</div>';
     var khoi = [], dem = {};
