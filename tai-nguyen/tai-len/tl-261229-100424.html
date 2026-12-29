@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Sự ăn mòn điện hóa sắt – Hóa học 12 (KNTT)</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root {
+    --bg: #0f141c;
+    --panel: #171e29;
+    --card: #1f2836;
+    --border: #303d52;
+    --text: #eef3fa;
+    --muted: #a9b8ce;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --ok: #22c55e;
+    --rust: #c25928;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.45; overflow: hidden;
+  }
+  .app {
+    display: flex; flex-direction: row; width: 100%; height: 100%;
+  }
+  .stage-wrap {
+    position: relative; flex: 1 1 62%; min-width: 0; height: 100%;
+    background: radial-gradient(circle at 50% 40%, #1c2635 0%, #0d121a 100%);
+    overflow: hidden;
+  }
+  #canvas-container { width: 100%; height: 100%; touch-action: none; }
+  .header-overlay {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    pointer-events: none; display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .title-box {
+    background: rgba(15, 20, 28, 0.84); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 14px; pointer-events: auto;
+    max-width: 100%;
+  }
+  .title-box h1 {
+    margin: 0; font-size: 18px; font-weight: 700; color: #fff;
+  }
+  .title-box .sub {
+    margin: 2px 0 0; font-size: 14px; color: var(--accent); font-weight: 600;
+  }
+  .eq-toast {
+    position: absolute; left: 12px; right: 12px; bottom: 12px;
+    background: rgba(15, 20, 28, 0.9); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 10px 14px; font-size: 16px;
+    color: #fff; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  .eq-toast .eq-label {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--accent); font-weight: 700; margin-bottom: 3px;
+  }
+  .eq-toast .eq-main { font-weight: 600; }
+  .hint-touch {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(15, 20, 28, 0.78); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--muted);
+    pointer-events: none;
+  }
+
+  .panel {
+    flex: 0 0 400px; max-width: 440px; height: 100%;
+    background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .btn-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  button, .link-btn {
+    min-height: 44px; padding: 8px 12px; font-size: 16px; font-weight: 600;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: #263244; color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; flex: 1 1 auto; text-align: center;
+  }
+  button:active, .link-btn:active { transform: scale(0.98); background: #33435b; }
+  button.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  button.active { background: var(--accent-dark); border-color: #7dd3fc; color: #fff; }
+  button.warn-btn { background: #92400e; border-color: var(--warn); color: #fff; }
+  button.yt-btn {
+    background: #991b1b; border-color: #f87171; color: #fff; width: 100%;
+  }
+  .mode-group { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg-group button { flex: 1 1 30%; font-size: 15px; padding: 8px 6px; }
+  .seg-disabled { opacity: 0.45; }
+
+  .slider-wrap { margin-top: 6px; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 16px; font-weight: 600; margin-bottom: 6px;
+  }
+  .slider-val { color: #fde047; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; height: 44px; margin: 0; background: transparent;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px; border-radius: 5px; background: #334155;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff; margin-top: -9px;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 10px; border-radius: 5px; background: #334155;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+  }
+
+  .cond-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .cond-item {
+    padding: 8px 10px; border-radius: 8px; font-size: 15px;
+    background: #141b25; border-left: 4px solid var(--ok);
+  }
+  .cond-item.miss { border-left-color: var(--danger); color: #fecaca; }
+  .cond-summary {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+  }
+  .cond-summary.ok { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid #22c55e; }
+  .cond-summary.no { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid #ef4444; }
+
+  .obs-text { font-size: 16px; color: #e2e8f0; margin: 0; }
+  .rust-bar-wrap {
+    margin-top: 8px; background: #0f141c; border-radius: 8px;
+    height: 14px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .rust-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #d97706, #b45309, #9a3412);
+    transition: width 0.15s linear;
+  }
+
+  details {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  summary {
+    font-size: 16px; font-weight: 700; color: #fde047;
+    cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  }
+  details ul { margin: 8px 0 4px 18px; padding: 0; font-size: 15px; color: var(--muted); }
+  details li { margin-bottom: 6px; }
+
+  .quiz-item {
+    background: #141b25; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 10px;
+  }
+  .quiz-q { font-size: 16px; font-weight: 600; margin: 0 0 8px; color: #fff; }
+  .quiz-meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt {
+    text-align: left; justify-content: flex-start; font-size: 15px;
+    font-weight: 500; padding: 10px 12px; min-height: 44px;
+    background: #1f2937; border: 1px solid #374151; color: #f3f4f6;
+  }
+  .quiz-opt.correct { background: rgba(34,197,94,0.22); border-color: #22c55e; color: #dcfce7; }
+  .quiz-opt.wrong { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fee2e2; }
+  .quiz-exp {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    background: #0f172a; border-left: 4px solid var(--accent);
+    font-size: 15px; color: #cbd5e1; display: none;
+  }
+  .quiz-exp.show { display: block; }
+
+  @media (max-width: 900px) {
+    .app { flex-direction: column; }
+    .stage-wrap { flex: 0 0 48%; height: 48%; width: 100%; }
+    .panel {
+      flex: 1 1 52%; max-width: none; width: 100%; height: 52%;
+      border-left: none; border-top: 1px solid var(--border);
+    }
+    .hint-touch { display: none; }
+    .eq-toast { font-size: 15px; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap">
+    <div id="canvas-container"></div>
+    <div class="header-overlay">
+      <div class="title-box">
+        <h1>Sự ăn mòn điện hóa sắt</h1>
+        <div class="sub">Hóa học 12 – Bài 22: Sự ăn mòn kim loại (KNTT)</div>
+      </div>
+    </div>
+    <div class="hint-touch">1 ngón: Xoay · 2 ngón: Phóng to / Di chuyển</div>
+    <div class="eq-toast" id="eq-toast">
+      <div class="eq-label" id="eq-label">Phương trình phản ứng</div>
+      <div class="eq-main" id="eq-main">Anode (−): Fe → Fe²⁺ + 2e | Cathode (+): ½O₂ + H₂O + 2e → 2OH⁻</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="card">
+      <div class="card-title">Chế độ quan sát 3D</div>
+      <div class="mode-group">
+        <button id="btn-mode-macro" class="active">1. Vĩ mô: Đinh sắt trong ống nghiệm</button>
+        <button id="btn-mode-micro">2. Phóng to vi mô: Pin Fe–C (Hình 22.3)</button>
+        <button id="btn-mode-chem">3. So sánh ăn mòn hóa học (Lò đốt Fe)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Điều khiển mô phỏng</div>
+      <div class="btn-row">
+        <button id="btn-play" class="primary">▶ Chạy</button>
+        <button id="btn-pause">⏸ Dừng</button>
+        <button id="btn-reset">↺ Làm lại</button>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-head">
+          <span id="time-label">Thời gian thí nghiệm</span>
+          <span class="slider-val" id="time-val">0.0 ngày</span>
+        </div>
+        <input type="range" id="slider-time" min="0" max="3" step="0.05" value="0">
+      </div>
+    </div>
+
+    <div class="card" id="card-conditions-ctrl">
+      <div class="card-title">Thiết lập điều kiện (Vĩ mô &amp; Vi mô)</div>
+      <div style="margin-bottom:8px;font-size:15px;color:var(--muted);">1. Môi trường không khí:</div>
+      <div class="seg-group" style="margin-bottom:10px;">
+        <button id="btn-air-dry">Không khí khô</button>
+        <button id="btn-air-humid" class="active">Không khí ẩm</button>
+      </div>
+
+      <div style="margin-bottom:8px;font-size:15px;color:var(--muted);">2. Dung dịch trong ống nghiệm / màng ẩm:</div>
+      <div class="seg-group" id="sol-group" style="margin-bottom:10px;">
+        <button id="btn-sol-distilled">Nước cất</button>
+        <button id="btn-sol-tap" class="active">Nước máy</button>
+        <button id="btn-sol-salt">Nước muối</button>
+      </div>
+
+      <div style="margin-bottom:8px;font-size:15px;color:var(--muted);">3. Thành phần đinh sắt:</div>
+      <div class="seg-group">
+        <button id="btn-mat-steel" class="active">Có carbon (Thép)</button>
+        <button id="btn-mat-pure">Sắt nguyên chất</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-cond-check">
+      <div class="card-title">Điều kiện ăn mòn điện hóa</div>
+      <ul class="cond-list">
+        <li class="cond-item" id="cond-1">✓ (1) Hai điện cực khác bản chất (Fe và C)</li>
+        <li class="cond-item" id="cond-2">✓ (2) Hai điện cực tiếp xúc trực tiếp hoặc qua dây dẫn</li>
+        <li class="cond-item" id="cond-3">✓ (3) Cùng tiếp xúc dung dịch chất điện li</li>
+      </ul>
+      <div class="cond-summary ok" id="cond-summary">Đủ 3 điều kiện → Xảy ra ăn mòn điện hóa.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quan sát hiện tượng</div>
+      <p class="obs-text" id="obs-text"></p>
+      <div class="rust-bar-wrap" aria-label="Mức độ gỉ định tính">
+        <div class="rust-bar-fill" id="rust-bar"></div>
+      </div>
+    </div>
+
+    <a class="link-btn yt-btn" href="https://www.youtube.com/results?search_query=th%C3%AD+nghi%E1%BB%87m+%C4%83n+m%C3%B2n+%C4%91i%E1%BB%87n+h%C3%B3a+%C4%91inh+s%E1%BA%AFt" target="_blank" rel="noopener noreferrer">
+      ▶ Xem thí nghiệm thật (YouTube)
+    </a>
+
+    <details>
+      <summary>Mô hình đã đơn giản hóa những gì?</summary>
+      <ul>
+        <li><strong>Thời gian tăng tốc:</strong> Quá trình gỉ diễn ra trong 3 ngày ngoài thực tế được thu gọn thành vài giây mô phỏng.</li>
+        <li><strong>Tốc độ gỉ chỉ mang tính định tính:</strong> Mô phỏng minh họa tương quan (không khí khô hầu như không gỉ &lt; nước cất &lt; nước máy &lt; nước muối), không phải số liệu động học chính xác.</li>
+        <li><strong>Thành phần gỉ sắt:</strong> Gỉ sắt thực tế có thành phần hóa học phức tạp (gồm nhiều oxide và hydroxide của sắt), mô hình chỉ ghi công thức đại diện Fe₂O₃·nH₂O như SGK.</li>
+        <li><strong>Sắt nguyên chất:</strong> Coi là tinh khiết tuyệt đối nên chỉ cho gỉ rất nhẹ; sắt thật luôn lẫn tạp chất và vẫn có thể bị ăn mòn điện hóa.</li>
+        <li><strong>Tỉ lệ kích thước vi mô:</strong> Các hạt Fe²⁺, e⁻, O₂, H₂O, OH⁻ và hạt carbon được phóng đại hàng triệu lần và giảm số lượng để học sinh dễ quan sát.</li>
+      </ul>
+    </details>
+
+    <div class="card">
+      <div class="card-title">Câu hỏi khám phá</div>
+      <div id="quiz-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ===== 1. DỮ LIỆU CÂU HỎI KHÁM PHÁ =====
+  const CAU_HOI = [
+    {
+      hoi: 'Quan sát chế độ "Phóng to vi mô" (Hình 22.3), trong pin điện hóa vi mô hình thành trên bề mặt gang thép, cực nào đóng vai trò là anode?',
+      pa: [
+        'Hạt carbon (C) – nơi xảy ra quá trình khử.',
+        'Sắt (Fe) – nơi xảy ra quá trình oxi hóa Fe thành Fe²⁺.',
+        'Lớp nước mỏng hòa tan O₂ và CO₂.',
+        'Lớp gỉ nâu đỏ Fe₂O₃·nH₂O bám trên bề mặt.'
+      ],
+      da: 1,
+      kt: 'Sự ăn mòn kim loại và chống ăn mòn kim loại',
+      md: 'Biết',
+      giai: 'Đáp án đúng là B: Trong pin điện hóa Fe–C, kim loại sắt (Fe) có tính khử mạnh hơn nên đóng vai trò anode (cực âm), bị oxi hóa: Fe → Fe²⁺ + 2e. Phương án A sai vì C là cathode (cực dương). Phương án C sai vì lớp nước là dung dịch chất điện li, không phải điện cực. Phương án D sai vì Fe₂O₃·nH₂O là sản phẩm tạo thành sau phản ứng.'
+    },
+    {
+      hoi: 'Trong mô phỏng vi mô pin điện hóa Fe–C ở không khí ẩm, quá trình nào xảy ra tại cathode (hạt carbon)?',
+      pa: [
+        'Fe → Fe²⁺ + 2e',
+        '3Fe + 2O₂ → Fe₃O₄',
+        '½O₂ + H₂O + 2e → 2OH⁻',
+        'C → C⁴⁺ + 4e'
+      ],
+      da: 2,
+      kt: 'Sự ăn mòn kim loại và chống ăn mòn kim loại',
+      md: 'Biết',
+      giai: 'Đáp án đúng là C: Tại cathode (hạt C), electron di chuyển từ Fe sang được oxygen hòa tan và nước nhận để tạo OH⁻: ½O₂ + H₂O + 2e → 2OH⁻. Phương án A sai vì đó là quá trình oxi hóa ở anode (Fe). Phương án B sai vì đó là phản ứng ăn mòn hóa học ở nhiệt độ cao. Phương án D sai vì carbon không bị oxi hóa trong pin này.'
+    },
+    {
+      hoi: 'Ở chế độ Vĩ mô, khi kéo thanh trượt thời gian lên 3.0 ngày và đổi dung dịch từ nước cất sang nước muối (nước biển), vì sao đinh thép trong nước muối bị gỉ nhanh nhất?',
+      pa: [
+        'Nước muối là dung dịch chất điện li mạnh chứa nhiều ion tự do, làm tăng độ dẫn điện nên ăn mòn điện hóa diễn ra nhanh hơn.',
+        'Muối ăn phản ứng trực tiếp với carbon tạo ra khí độc làm vỡ đinh sắt.',
+        'Nước muối biến sắt nguyên chất thành hợp kim mới có nhiệt độ nóng chảy thấp hơn.',
+        'Nước muối làm ngăn cản oxygen tiếp xúc với đinh sắt nên đinh bị ăn mòn hóa học mạnh.'
+      ],
+      da: 0,
+      kt: 'Sự ăn mòn kim loại và chống ăn mòn kim loại',
+      md: 'Hiểu',
+      giai: 'Đáp án đúng là A: Nước muối (nước biển) chứa nhiều ion chất điện li (Na⁺, Cl⁻...) giúp dẫn điện tốt trong các pin điện hóa vi mô Fe–C, thúc đẩy tốc độ ăn mòn điện hóa. Phương án B và C sai về mặt hóa học vì NaCl không phản ứng với C hay làm đổi thành phần hợp kim. Phương án D sai vì quá trình gỉ cần oxygen hòa tan và đây là ăn mòn điện hóa.'
+    },
+    {
+      hoi: 'Dựa vào các chế độ trong mô phỏng, hãy phân loại đúng 3 tình huống thép bị gỉ: (1) thép trong lò đốt không khí khô ở nhiệt độ cao, (2) thép trong không khí ẩm, (3) thép tiếp xúc với nước biển.',
+      pa: [
+        'Cả (1), (2), (3) đều là ăn mòn điện hóa.',
+        '(1) và (2) là ăn mòn hóa học; (3) là ăn mòn điện hóa.',
+        'Cả (1), (2), (3) đều là ăn mòn hóa học.',
+        '(1) là ăn mòn hóa học; (2) và (3) là ăn mòn điện hóa.'
+      ],
+      da: 3,
+      kt: 'Sự ăn mòn kim loại và chống ăn mòn kim loại',
+      md: 'Vận dụng',
+      giai: 'Đáp án đúng là D: (1) Không khí khô ở nhiệt độ cao không có dung dịch chất điện li, Fe phản ứng trực tiếp với O₂ tạo Fe₃O₄ nên là ăn mòn hóa học; (2) Không khí ẩm có màng nước hòa tan CO₂, O₂ và (3) Nước biển là dung dịch chất điện li mạnh nên đều tạo pin Fe–C gây ăn mòn điện hóa. Các phương án A, B, C đều phân loại sai ít nhất một tình huống.'
+    },
+    {
+      hoi: 'Thiết lập "Sắt nguyên chất" và "Không khí khô" trong mô phỏng rồi chạy tới 3.0 ngày. Vì sao không xảy ra ăn mòn điện hóa?',
+      pa: [
+        'Chỉ thiếu điều kiện hai điện cực tiếp xúc với nhau, còn dung dịch chất điện li vẫn đủ.',
+        'Thiếu cả điều kiện hai điện cực khác bản chất (không có C) và điều kiện dung dịch chất điện li (không khí khô).',
+        'Vì sắt nguyên chất không thể phản ứng với oxygen ở bất kì điều kiện nào.',
+        'Vì nước trong ống nghiệm đã hòa tan hết sắt trước khi tạo pin điện.'
+      ],
+      da: 1,
+      kt: 'Sự ăn mòn kim loại và chống ăn mòn kim loại',
+      md: 'Vận dụng',
+      giai: 'Đáp án đúng là B: Sắt nguyên chất không chứa hạt carbon nên thiếu cặp điện cực khác bản chất (và không có tiếp xúc hai điện cực); không khí khô không có lớp nước nên thiếu dung dịch chất điện li. Phương án A sai vì không khí khô không có dung dịch điện li. Phương án C sai vì sắt nguyên chất vẫn có thể bị ăn mòn hóa học ở nhiệt độ cao. Phương án D sai vì ở chế độ không khí khô không có nước và sắt không tan trực tiếp trong nước.'
+    }
+  ];
+
+  // Render câu hỏi
+  const quizContainer = document.getElementById('quiz-container');
+  const labels = ['A', 'B', 'C', 'D'];
+  CAU_HOI.forEach(function(item, idx) {
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-item';
+    const meta = document.createElement('div');
+    meta.className = 'quiz-meta';
+    meta.textContent = 'Câu ' + (idx + 1) + ' · Mức độ: ' + item.md;
+    const q = document.createElement('div');
+    q.className = 'quiz-q';
+    q.textContent = item.hoi;
+    const opts = document.createElement('div');
+    opts.className = 'quiz-opts';
+    const exp = document.createElement('div');
+    exp.className = 'quiz-exp';
+    exp.textContent = item.giai;
+
+    item.pa.forEach(function(txt, oIdx) {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = labels[oIdx] + '. ' + txt;
+      btn.addEventListener('click', function() {
+        const allBtns = opts.querySelectorAll('button');
+        allBtns.forEach(function(b, bi) {
+          b.classList.remove('correct', 'wrong');
+          if (bi === item.da) b.classList.add('correct');
+        });
+        if (oIdx !== item.da) btn.classList.add('wrong');
+        exp.classList.add('show');
+      });
+      opts.appendChild(btn);
+    });
+
+    wrap.appendChild(meta);
+    wrap.appendChild(q);
+    wrap.appendChild(opts);
+    wrap.appendChild(exp);
+    quizContainer.appendChild(wrap);
+  });
+
+  // ===== 2. TRẠNG THÁI MÔ PHỎNG =====
+  const state = {
+    mode: 'macro', // 'macro' | 'micro' | 'chem'
+    air: 'humid',  // 'dry' | 'humid'
+    sol: 'tap',    // 'distilled' | 'tap' | 'salt'
+    mat: 'steel',  // 'steel' | 'pure'
+    time: 0.0,     // 0.0 -> 3.0 (ngày ở vĩ mô/vi mô; tỉ lệ tiến trình ở lò đốt)
+    running: false,
+    animTime: 0
+  };
+
+  function getElectroConditions() {
+    const c1 = (state.mat === 'steel');
+    const c2 = (state.mat === 'steel');
+    const c3 = (state.air === 'humid');
+    return { c1: c1, c2: c2, c3: c3, all: c1 && c2 && c3 };
+  }
+
+  function getRustRate() {
+    if (state.mode === 'chem') return 1.0;
+    if (state.air === 'dry') return 0.0;
+    if (state.mat === 'pure') {
+      // Không ăn mòn điện hóa, chỉ oxi hóa bề mặt rất yếu
+      if (state.sol === 'salt') return 0.14;
+      if (state.sol === 'tap') return 0.08;
+      return 0.04;
+    }
+    if (state.sol === 'distilled') return 0.35;
+    if (state.sol === 'tap') return 0.72;
+    return 1.25; // salt (nước muối) nhanh nhất
+  }
+
+  function getRustLevel() {
+    const raw = (state.time / 3.0) * getRustRate();
+    return Math.max(0, Math.min(1, raw));
+  }
+
+  // ===== 3. KHỞI TẠO THREE.JS =====
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 2.2, 8.8);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = false;
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3.2;
+  controls.maxDistance = 18;
+  controls.target.set(0, 0.6, 0);
+
+  // Ánh sáng
+  const ambLight = new THREE.AmbientLight(0xdbeafe, 0.75);
+  scene.add(ambLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+  dirLight.position.set(5, 9, 6);
+  scene.add(dirLight);
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.4);
+  fillLight.position.set(-6, 3, -4);
+  scene.add(fillLight);
+
+  // Bàn thí nghiệm tối
+  const tableGeo = new THREE.CylinderGeometry(7.5, 7.8, 0.4, 48);
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0x161d29, roughness: 0.8, metalness: 0.1 });
+  const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+  tableMesh.position.y = -2.4;
+  scene.add(tableMesh);
+
+  // Hàm tạo nhãn sprite từ canvas
+  function makeLabelSprite(text, bgColor, textColor, scaleW) {
+    const cvs = document.createElement('canvas');
+    const ctx = cvs.getContext('2d');
+    const fontSize = 30;
+    ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    const lines = text.split('\n');
+    let maxW = 0;
+    lines.forEach(function(l) {
+      const w = ctx.measureText(l).width;
+      if (w > maxW) maxW = w;
+    });
+    const padX = 24, padY = 16, lineH = 38;
+    cvs.width = Math.max(128, Math.ceil(maxW + padX * 2));
+    cvs.height = Math.max(64, Math.ceil(lines.length * lineH + padY * 2));
+    ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = bgColor || 'rgba(15,23,42,0.88)';
+    ctx.strokeStyle = 'rgba(148,163,184,0.7)';
+    ctx.lineWidth = 4;
+    const r = 16;
+    ctx.beginPath();
+    ctx.moveTo(r, 2);
+    ctx.lineTo(cvs.width - r, 2);
+    ctx.quadraticCurveTo(cvs.width - 2, 2, cvs.width - 2, r);
+    ctx.lineTo(cvs.width - 2, cvs.height - r);
+    ctx.quadraticCurveTo(cvs.width - 2, cvs.height - 2, cvs.width - r, cvs.height - 2);
+    ctx.lineTo(r, cvs.height - 2);
+    ctx.quadraticCurveTo(2, cvs.height - 2, 2, cvs.height - r);
+    ctx.lineTo(2, r);
+    ctx.quadraticCurveTo(2, 2, r, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textColor || '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach(function(l, i) {
+      const y = padY + lineH * (i + 0.5);
+      ctx.fillText(l, cvs.width / 2, y);
+    });
+
+    const tex = new THREE.CanvasTexture(cvs);
+    tex.minFilter = THREE.LinearFilter;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    const aspect = cvs.width / cvs.height;
+    const w = (scaleW || 2.8) * 0.72;
+    sp.scale.set(w, w / aspect, 1);
+    return sp;
+  }
+
+  function updateLabelSprite(sprite, text, bgColor, textColor, scaleW) {
+    const newSp = makeLabelSprite(text, bgColor, textColor, scaleW);
+    if (sprite.material.map) sprite.material.map.dispose();
+    sprite.material.map = newSp.material.map;
+    sprite.material.needsUpdate = true;
+    sprite.scale.copy(newSp.scale);
+    newSp.material.dispose();
+  }
+
+  const dummy = new THREE.Object3D();
+
+  // ===== 4. CẢNH 1: VĨ MÔ (ỐNG NGHIỆM + ĐINH SẮT) =====
+  const macroGroup = new THREE.Group();
+  scene.add(macroGroup);
+
+  // Giá đỡ ống nghiệm bằng gỗ
+  const rackMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.75 });
+  const rackBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 2.0), rackMat);
+  rackBase.position.y = -2.08;
+  macroGroup.add(rackBase);
+  const rackPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.4, 16), rackMat);
+  rackPostL.position.set(-1.35, -0.9, 0);
+  macroGroup.add(rackPostL);
+  const rackPostR = rackPostL.clone();
+  rackPostR.position.x = 1.35;
+  macroGroup.add(rackPostR);
+  const rackTop = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.08, 12, 48), rackMat);
+  rackTop.rotation.x = Math.PI / 2;
+  rackTop.position.y = 0.25;
+  macroGroup.add(rackTop);
+  [-1.09, 1.09].forEach(function(x) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.2), rackMat);
+    arm.position.set(x, 0.25, 0);
+    macroGroup.add(arm);
+  });
+
+  // Ống nghiệm thủy tinh
+  const glassMat = new THREE.MeshPhongMaterial({
+    color: 0xdbeafe, transparent: true, opacity: 0.26,
+    shininess: 110, specular: 0xffffff, side: THREE.DoubleSide, depthWrite: false
+  });
+  const tubeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.4, 32, 1, true), glassMat);
+  tubeBody.position.y = 0.8;
+  macroGroup.add(tubeBody);
+  const tubeBottom = new THREE.Mesh(
+    new THREE.SphereGeometry(0.75, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    glassMat
+  );
+  tubeBottom.position.y = -1.4;
+  macroGroup.add(tubeBottom);
+  const tubeRim = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.055, 12, 36), glassMat);
+  tubeRim.rotation.x = Math.PI / 2;
+  tubeRim.position.y = 3.0;
+  macroGroup.add(tubeRim);
+
+  // Nước (~3 mL) trong ống nghiệm
+  const waterMat = new THREE.MeshPhongMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.38,
+    shininess: 80, depthWrite: false
+  });
+  const waterGroup = new THREE.Group();
+  const waterCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 1.55, 28), waterMat);
+  waterCyl.position.y = -0.62;
+  waterGroup.add(waterCyl);
+  const waterBot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.71, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    waterMat
+  );
+  waterBot.position.y = -1.4;
+  waterGroup.add(waterBot);
+  const waterSurf = new THREE.Mesh(
+    new THREE.CircleGeometry(0.71, 28),
+    new THREE.MeshPhongMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+  );
+  waterSurf.rotation.x = -Math.PI / 2;
+  waterSurf.position.y = 0.16;
+  waterGroup.add(waterSurf);
+  macroGroup.add(waterGroup);
+
+  // Đinh sắt đặt nghiêng trong ống nghiệm
+  const nailGroup = new THREE.Group();
+  nailGroup.position.set(0, -0.35, 0);
+  nailGroup.rotation.z = -0.22;
+  const nailMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d4, metalness: 0.85, roughness: 0.28 });
+  const nailShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.9, 20), nailMat);
+  nailGroup.add(nailShaft);
+  const nailHead = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.24, 0.12, 20), nailMat);
+  nailHead.position.y = 1.48;
+  nailGroup.add(nailHead);
+  const nailTip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.35, 20), nailMat);
+  nailTip.rotation.x = Math.PI;
+  nailTip.position.y = -1.62;
+  nailGroup.add(nailTip);
+  macroGroup.add(nailGroup);
+
+  // Hạt gỉ nâu đỏ bám trên đinh (InstancedMesh: 240 hạt)
+  const MACRO_RUST_COUNT = 240;
+  const rustGeo = new THREE.DodecahedronGeometry(0.055, 0);
+  const rustMat = new THREE.MeshStandardMaterial({ color: 0xb44618, roughness: 0.92, metalness: 0.05 });
+  const macroRustMesh = new THREE.InstancedMesh(rustGeo, rustMat, MACRO_RUST_COUNT);
+  const macroRustData = [];
+  for (let i = 0; i < MACRO_RUST_COUNT; i++) {
+    // Phân bố tập trung mạnh ở vùng mặt thoáng (y quanh 0.2 -> 0.7 trong tọa độ đinh)
+    const bias = Math.random();
+    let yLocal;
+    if (bias < 0.52) {
+      yLocal = 0.05 + (Math.random() - 0.35) * 1.1; // gần mặt nước & phía trên
+    } else {
+      yLocal = -1.35 + Math.random() * 2.65;
+    }
+    const ang = Math.random() * Math.PI * 2;
+    const rad = 0.11 + Math.random() * 0.035;
+    const threshold = Math.random() * 0.85;
+    const baseScale = 0.55 + Math.random() * 0.9;
+    macroRustData.push({ y: yLocal, ang: ang, rad: rad, threshold: threshold, baseScale: baseScale });
+  }
+  nailGroup.add(macroRustMesh);
+
+  // Nhãn cảnh vĩ mô
+  const lblMacroNail = makeLabelSprite('Đinh thép (Fe + C)', 'rgba(15,23,42,0.86)', '#f8fafc', 2.4);
+  lblMacroNail.position.set(1.9, 1.4, 0);
+  macroGroup.add(lblMacroNail);
+
+  const lblMacroSol = makeLabelSprite('Nước máy (~3 mL)', 'rgba(12,74,110,0.88)', '#bae6fd', 2.3);
+  lblMacroSol.position.set(-2.0, -0.5, 0);
+  macroGroup.add(lblMacroSol);
+
+  const lblMacroRust = makeLabelSprite('Gỉ nâu đỏ\nFe₂O₃·nH₂O', 'rgba(124,45,18,0.9)', '#fed7aa', 2.1);
+  lblMacroRust.position.set(1.9, 0.1, 0.3);
+  macroGroup.add(lblMacroRust);
+
+  // ===== 5. CẢNH 2: PHÓNG TO VI MÔ (HÌNH 22.3 – PIN Fe-C) =====
+  const microGroup = new THREE.Group();
+  microGroup.visible = false;
+  scene.add(microGroup);
+
+  // Khối sắt nền (anode) - bán trong suốt nhẹ để thấy dòng electron bên trong
+  const feBlockMat = new THREE.MeshStandardMaterial({
+    color: 0x7b8ea3, metalness: 0.65, roughness: 0.35,
+    transparent: true, opacity: 0.72
+  });
+  const feBlock = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.8, 3.0), feBlockMat);
+  feBlock.position.set(0, -1.1, 0);
+  microGroup.add(feBlock);
+
+  // Khung viền khối Fe
+  const feWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(6.8, 1.8, 3.0)),
+    new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.5 })
+  );
+  feWire.position.copy(feBlock.position);
+  microGroup.add(feWire);
+
+  // Hạt Carbon (Cathode) nhúng trên bề mặt khối Fe
+  const carbonGroup = new THREE.Group();
+  const cMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.2 });
+  const cMain = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), cMat);
+  cMain.scale.set(1.25, 0.65, 1.0);
+  cMain.position.set(1.65, -0.18, 0.05);
+  carbonGroup.add(cMain);
+  const cSub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), cMat);
+  cSub.scale.set(1.1, 0.6, 0.9);
+  cSub.position.set(2.45, -0.22, -0.65);
+  carbonGroup.add(cSub);
+  microGroup.add(carbonGroup);
+
+  // Lớp màng dung dịch chất điện li bên trên bề mặt Fe và C
+  const filmMat = new THREE.MeshPhongMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.25,
+    shininess: 90, depthWrite: false
+  });
+  const filmMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.65, 3.0), filmMat);
+  filmMesh.position.set(0, 0.65, 0);
+  microGroup.add(filmMesh);
+
+  // Các hạt chuyển động trong cảnh vi mô (dùng InstancedMesh)
+  // 1) Electron (e⁻): 36 hạt màu vàng phát sáng chạy trong kim loại từ Fe (-1.8) sang C (+1.65)
+  const E_COUNT = 36;
+  const eMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.085, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+    E_COUNT
+  );
+  const eData = [];
+  for (let i = 0; i < E_COUNT; i++) {
+    eData.push({
+      phase: i / E_COUNT,
+      yOff: -0.65 - (i % 4) * 0.22,
+      zOff: ((i % 5) - 2) * 0.42
+    });
+  }
+  microGroup.add(eMesh);
+
+  // 2) Ion Fe²⁺: 30 hạt màu xanh lục nhạt rời vùng Fe (-2.6 -> -0.3) đi lên dung dịch
+  const FE2_COUNT = 30;
+  const fe2Mesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.11, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x166534, emissiveIntensity: 0.4 }),
+    FE2_COUNT
+  );
+  const fe2Data = [];
+  for (let i = 0; i < FE2_COUNT; i++) {
+    fe2Data.push({
+      phase: i / FE2_COUNT,
+      x: -2.4 + (i % 7) * 0.36,
+      z: ((i % 5) - 2) * 0.45
+    });
+  }
+  microGroup.add(fe2Mesh);
+
+  // 3) Phân tử O₂: 24 quả cầu đỏ bay từ trên xuống bề mặt hạt C (+1.65)
+  const O2_COUNT = 24;
+  const o2Mesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.1, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.35 }),
+    O2_COUNT
+  );
+  const o2Data = [];
+  for (let i = 0; i < O2_COUNT; i++) {
+    o2Data.push({
+      phase: i / O2_COUNT,
+      x: 0.9 + (i % 6) * 0.3,
+      z: ((i % 4) - 1.5) * 0.55
+    });
+  }
+  microGroup.add(o2Mesh);
+
+  // 4) Ion OH⁻: 26 hạt màu tím hồng xuất phát từ hạt C đi sang gặp Fe²⁺
+  const OH_COUNT = 26;
+  const ohMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.1, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x581c87, emissiveIntensity: 0.4 }),
+    OH_COUNT
+  );
+  const ohData = [];
+  for (let i = 0; i < OH_COUNT; i++) {
+    ohData.push({
+      phase: i / OH_COUNT,
+      yOff: 0.35 + (i % 4) * 0.25,
+      z: ((i % 5) - 2) * 0.42
+    });
+  }
+  microGroup.add(ohMesh);
+
+  // 5) Mảng gỉ Fe₂O₃·nH₂O kết tụ trên lớp dung dịch vùng giữa Fe và C (80 hạt)
+  const MICRO_RUST_COUNT = 80;
+  const microRustMesh = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.14, 0),
+    new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.9 }),
+    MICRO_RUST_COUNT
+  );
+  const microRustData = [];
+  for (let i = 0; i < MICRO_RUST_COUNT; i++) {
+    microRustData.push({
+      x: -2.2 + Math.random() * 3.4,
+      y: 0.85 + Math.random() * 0.55,
+      z: (Math.random() - 0.5) * 2.2,
+      threshold: Math.random() * 0.85,
+      s: 0.65 + Math.random() * 0.75
+    });
+  }
+  microGroup.add(microRustMesh);
+
+  // Nhãn cảnh vi mô
+  const lblAnode = makeLabelSprite('Anode (−) Fe\nFe → Fe²⁺ + 2e', 'rgba(22,101,52,0.9)', '#dcfce7', 2.8);
+  lblAnode.position.set(-1.75, -1.0, 1.75);
+  microGroup.add(lblAnode);
+
+  const lblCathode = makeLabelSprite('Cathode (+) C\n½O₂ + H₂O + 2e → 2OH⁻', 'rgba(88,28,135,0.9)', '#f3e8ff', 3.4);
+  lblCathode.position.set(1.75, 0.35, 1.75);
+  microGroup.add(lblCathode);
+
+  const lblElecFlow = makeLabelSprite('Dòng electron (e⁻) →', 'rgba(133,77,14,0.92)', '#fef08a', 2.6);
+  lblElecFlow.position.set(0.0, -1.65, 1.65);
+  microGroup.add(lblElecFlow);
+
+  const lblFilm = makeLabelSprite('Dung dịch chất điện li\n(H₂O hòa tan O₂, CO₂)', 'rgba(12,74,110,0.88)', '#bae6fd', 3.0);
+  lblFilm.position.set(-1.6, 2.05, 0);
+  microGroup.add(lblFilm);
+
+  const lblMicroRust = makeLabelSprite('Gỉ sắt: Fe₂O₃·nH₂O', 'rgba(154,52,18,0.92)', '#fed7aa', 2.6);
+  lblMicroRust.position.set(0.2, 1.75, 0.5);
+  microGroup.add(lblMicroRust);
+
+  const lblMicroStop = makeLabelSprite('Không xảy ra ăn mòn điện hóa\n(Thiếu điều kiện tạo pin)', 'rgba(153,27,27,0.94)', '#fee2e2', 4.2);
+  lblMicroStop.position.set(0, 1.5, 1.2);
+  lblMicroStop.visible = false;
+  microGroup.add(lblMicroStop);
+
+  // ===== 6. CẢNH 3: SO SÁNH ĂN MÒN HÓA HỌC (LÒ ĐỐT SẮT) =====
+  const chemGroup = new THREE.Group();
+  chemGroup.visible = false;
+  scene.add(chemGroup);
+
+  // Buồng lò gạch chịu lửa (hở mặt trước để quan sát)
+  const brickMat = new THREE.MeshStandardMaterial({ color: 0x3f2e26, roughness: 0.95 });
+  const furnFloor = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.45, 3.6), brickMat);
+  furnFloor.position.set(0, -1.9, 0);
+  chemGroup.add(furnFloor);
+  const furnBack = new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.4, 0.4), brickMat);
+  furnBack.position.set(0, -0.2, -1.6);
+  chemGroup.add(furnBack);
+  const furnLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.4, 3.6), brickMat);
+  furnLeft.position.set(-3.1, -0.2, 0);
+  chemGroup.add(furnLeft);
+  const furnRight = furnLeft.clone();
+  furnRight.position.x = 3.1;
+  chemGroup.add(furnRight);
+
+  // Ánh lửa lò
+  const fireLight = new THREE.PointLight(0xff6b1a, 2.2, 12);
+  fireLight.position.set(0, -1.1, 0.5);
+  chemGroup.add(fireLight);
+
+  const emberMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+  const emberPlane = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 2.6), emberMat);
+  emberPlane.position.set(0, -1.62, 0);
+  chemGroup.add(emberPlane);
+
+  // Thanh sắt nung đỏ trong lò
+  const hotFeMat = new THREE.MeshStandardMaterial({
+    color: 0x9a3412, emissive: 0xea580c, emissiveIntensity: 0.75,
+    metalness: 0.5, roughness: 0.45
+  });
+  const hotFeBar = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.85, 1.1), hotFeMat);
+  hotFeBar.position.set(0, -0.35, 0);
+  chemGroup.add(hotFeBar);
+
+  // Lớp Fe₃O₄ màu đen tạo thành trên bề mặt thanh sắt (InstancedMesh: 160 mảng)
+  const CHEM_OX_COUNT = 160;
+  const chemOxMesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.28, 0.12, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.92, metalness: 0.25 }),
+    CHEM_OX_COUNT
+  );
+  const chemOxData = [];
+  for (let i = 0; i < CHEM_OX_COUNT; i++) {
+    const face = i % 3; // 0: mặt trên, 1: mặt trước, 2: mặt sau
+    const x = -2.1 + Math.random() * 4.2;
+    let y = 0.08, z = (Math.random() - 0.5) * 0.95;
+    if (face === 1) { y = -0.35 + (Math.random() - 0.5) * 0.75; z = 0.57; }
+    if (face === 2) { y = -0.35 + (Math.random() - 0.5) * 0.75; z = -0.57; }
+    chemOxData.push({ x: x, y: y, z: z, face: face, threshold: Math.random() * 0.88 });
+  }
+  chemGroup.add(chemOxMesh);
+
+  // Phân tử O₂ bay trực tiếp vào thanh sắt (40 hạt đỏ)
+  const CHEM_O2_COUNT = 40;
+  const chemO2Mesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.095, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0x991b1b, emissiveIntensity: 0.4 }),
+    CHEM_O2_COUNT
+  );
+  const chemO2Data = [];
+  for (let i = 0; i < CHEM_O2_COUNT; i++) {
+    chemO2Data.push({
+      phase: i / CHEM_O2_COUNT,
+      x: -2.0 + (i % 10) * 0.44,
+      z: ((i % 4) - 1.5) * 0.55
+    });
+  }
+  chemGroup.add(chemO2Mesh);
+
+  // Nhãn cảnh ăn mòn hóa học
+  const lblChemTop = makeLabelSprite('Ăn mòn hóa học (Lò đốt, t° cao)\n3Fe + 2O₂ → Fe₃O₄', 'rgba(154,52,18,0.92)', '#ffedd5', 3.8);
+  lblChemTop.position.set(0, 1.85, 0);
+  chemGroup.add(lblChemTop);
+
+  const lblChemScale = makeLabelSprite('Lớp vảy đen Fe₃O₄', 'rgba(24,24,27,0.92)', '#e4e4e7', 2.5);
+  lblChemScale.position.set(-1.6, 0.55, 1.0);
+  chemGroup.add(lblChemScale);
+
+  const lblChemNoE = makeLabelSprite('KHÔNG có dòng electron\ngiữa hai cực', 'rgba(30,41,59,0.92)', '#fde047', 3.0);
+  lblChemNoE.position.set(1.65, -1.15, 1.15);
+  chemGroup.add(lblChemNoE);
+
+  // ===== 7. CẬP NHẬT TRẠNG THÁI HÌNH ẢNH & GIAO DIỆN =====
+  const elSlider = document.getElementById('slider-time');
+  const elTimeVal = document.getElementById('time-val');
+  const elTimeLabel = document.getElementById('time-label');
+  const elEqLabel = document.getElementById('eq-label');
+  const elEqMain = document.getElementById('eq-main');
+  const elObs = document.getElementById('obs-text');
+  const elRustBar = document.getElementById('rust-bar');
+  const elCond1 = document.getElementById('cond-1');
+  const elCond2 = document.getElementById('cond-2');
+  const elCond3 = document.getElementById('cond-3');
+  const elCondSum = document.getElementById('cond-summary');
+  const elCondCtrl = document.getElementById('card-conditions-ctrl');
+  const elCondCheck = document.getElementById('card-cond-check');
+  const elSolGroup = document.getElementById('sol-group');
+
+  function setCameraForMode(mode) {
+    if (mode === 'macro') {
+      camera.position.set(0, 1.5, 8.2);
+      controls.target.set(0, 0.4, 0);
+    } else if (mode === 'micro') {
+      camera.position.set(0, 2.2, 8.4);
+      controls.target.set(0, 0.1, 0);
+    } else {
+      camera.position.set(0, 1.8, 8.6);
+      controls.target.set(0, -0.1, 0);
+    }
+    controls.update();
+  }
+
+  function updateVisuals() {
+    const cond = getElectroConditions();
+    const rustLvl = getRustLevel();
+
+    // Hiển thị đúng group 3D
+    macroGroup.visible = (state.mode === 'macro');
+    microGroup.visible = (state.mode === 'micro');
+    chemGroup.visible = (state.mode === 'chem');
+
+    // Cập nhật nút chế độ
+    document.getElementById('btn-mode-macro').classList.toggle('active', state.mode === 'macro');
+    document.getElementById('btn-mode-micro').classList.toggle('active', state.mode === 'micro');
+    document.getElementById('btn-mode-chem').classList.toggle('active', state.mode === 'chem');
+
+    // Cập nhật nút điều kiện
+    document.getElementById('btn-air-dry').classList.toggle('active', state.air === 'dry');
+    document.getElementById('btn-air-humid').classList.toggle('active', state.air === 'humid');
+    document.getElementById('btn-sol-distilled').classList.toggle('active', state.sol === 'distilled');
+    document.getElementById('btn-sol-tap').classList.toggle('active', state.sol === 'tap');
+    document.getElementById('btn-sol-salt').classList.toggle('active', state.sol === 'salt');
+    document.getElementById('btn-mat-steel').classList.toggle('active', state.mat === 'steel');
+    document.getElementById('btn-mat-pure').classList.toggle('active', state.mat === 'pure');
+    elSolGroup.classList.toggle('seg-disabled', state.air === 'dry');
+
+    elCondCtrl.style.display = (state.mode === 'chem') ? 'none' : 'block';
+    elCondCheck.style.display = (state.mode === 'chem') ? 'none' : 'block';
+
+    // Thanh trượt thời gian
+    elSlider.value = state.time.toFixed(2);
+    if (state.mode === 'chem') {
+      elTimeLabel.textContent = 'Thời gian nung trong lò';
+      elTimeVal.textContent = Math.round((state.time / 3.0) * 100) + '%';
+    } else {
+      elTimeLabel.textContent = 'Thời gian thí nghiệm';
+      elTimeVal.textContent = state.time.toFixed(1) + ' ngày';
+    }
+
+    // Kiểm tra 3 điều kiện ăn mòn điện hóa
+    elCond1.classList.toggle('miss', !cond.c1);
+    elCond1.textContent = (cond.c1 ? '✓ ' : '✗ Thiếu: ') + '(1) Hai điện cực khác bản chất (Fe và C)';
+    elCond2.classList.toggle('miss', !cond.c2);
+    elCond2.textContent = (cond.c2 ? '✓ ' : '✗ Thiếu: ') + '(2) Hai điện cực tiếp xúc trực tiếp hoặc qua dây dẫn';
+    elCond3.classList.toggle('miss', !cond.c3);
+    elCond3.textContent = (cond.c3 ? '✓ ' : '✗ Thiếu: ') + '(3) Cùng tiếp xúc dung dịch chất điện li';
+
+    if (cond.all) {
+      elCondSum.className = 'cond-summary ok';
+      elCondSum.textContent = 'Đủ cả 3 điều kiện → Xảy ra ăn mòn điện hóa (pin Fe–C).';
+    } else {
+      const missing = [];
+      if (!cond.c1) missing.push('điều kiện (1) & (2) do không có hạt carbon');
+      if (!cond.c3) missing.push('điều kiện (3) do không khí khô, không có dung dịch chất điện li');
+      elCondSum.className = 'cond-summary no';
+      elCondSum.textContent = 'Không xảy ra ăn mòn điện hóa: thiếu ' + missing.join(' và ') + '.';
+    }
+
+    // Thanh mức độ gỉ định tính
+    elRustBar.style.width = Math.round(rustLvl * 100) + '%';
+
+    // --- Cập nhật cảnh Vĩ mô ---
+    waterGroup.visible = (state.air === 'humid');
+    if (state.air === 'humid') {
+      // Màu nước thay đổi nhẹ theo loại dung dịch và độ gỉ
+      const baseColor = new THREE.Color(
+        state.sol === 'salt' ? 0x22d3ee : (state.sol === 'tap' ? 0x38bdf8 : 0x7dd3fc)
+      );
+      const rustWaterColor = new THREE.Color(0xb45309);
+      baseColor.lerp(rustWaterColor, rustLvl * 0.55);
+      waterMat.color.copy(baseColor);
+      waterMat.opacity = 0.34 + rustLvl * 0.25;
+    }
+
+    // Màu đinh sắt xỉn dần theo độ gỉ
+    const cleanNail = new THREE.Color(0xb8c4d4);
+    const rustyNail = new THREE.Color(0x7c3a1d);
+    nailMat.color.copy(cleanNail).lerp(rustyNail, rustLvl * 0.75);
+    nailMat.roughness = 0.28 + rustLvl * 0.6;
+
+    // Cập nhật InstancedMesh hạt gỉ trên đinh
+    for (let i = 0; i < MACRO_RUST_COUNT; i++) {
+      const d = macroRustData[i];
+      if (rustLvl > d.threshold) {
+        const grow = Math.min(1, (rustLvl - d.threshold) / 0.25);
+        const s = d.baseScale * grow;
+        dummy.position.set(Math.cos(d.ang) * d.rad, d.y, Math.sin(d.ang) * d.rad);
+        dummy.rotation.set(d.ang, d.y * 2, 0);
+        dummy.scale.set(s, s, s);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.set(0.0001, 0.0001, 0.0001);
+      }
+      dummy.updateMatrix();
+      macroRustMesh.setMatrixAt(i, dummy.matrix);
+    }
+    macroRustMesh.instanceMatrix.needsUpdate = true;
+
+    // Nhãn cảnh vĩ mô
+    updateLabelSprite(
+      lblMacroNail,
+      state.mat === 'steel' ? 'Đinh thép (Fe + C)' : 'Sắt nguyên chất (Fe)',
+      'rgba(15,23,42,0.88)', '#f8fafc', 2.5
+    );
+    const solText = state.air === 'dry'
+      ? 'Không khí khô (không nước)'
+      : (state.sol === 'distilled' ? 'Nước cất (~3 mL)' : (state.sol === 'tap' ? 'Nước máy (~3 mL)' : 'Nước muối (~3 mL)'));
+    updateLabelSprite(lblMacroSol, solText, 'rgba(12,74,110,0.88)', '#bae6fd', 2.5);
+    lblMacroRust.visible = (rustLvl > 0.12);
+
+    // --- Cập nhật cảnh Vi mô ---
+    carbonGroup.visible = (state.mat === 'steel');
+    filmMesh.visible = (state.air === 'humid');
+    lblCathode.visible = (state.mat === 'steel');
+    lblElecFlow.visible = cond.all;
+    lblFilm.visible = (state.air === 'humid');
+    lblMicroStop.visible = !cond.all;
+    lblMicroRust.visible = cond.all && (rustLvl > 0.12);
+
+    for (let i = 0; i < MICRO_RUST_COUNT; i++) {
+      const d = microRustData[i];
+      if (cond.all && rustLvl > d.threshold) {
+        const g = Math.min(1, (rustLvl - d.threshold) / 0.25);
+        dummy.position.set(d.x, d.y, d.z);
+        dummy.rotation.set(i, i * 0.5, 0);
+        dummy.scale.setScalar(d.s * g);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      microRustMesh.setMatrixAt(i, dummy.matrix);
+    }
+    microRustMesh.instanceMatrix.needsUpdate = true;
+
+    // --- Cập nhật cảnh Ăn mòn hóa học ---
+    const chemLvl = state.time / 3.0;
+    for (let i = 0; i < CHEM_OX_COUNT; i++) {
+      const d = chemOxData[i];
+      if (chemLvl > d.threshold) {
+        const g = Math.min(1, (chemLvl - d.threshold) / 0.2);
+        dummy.position.set(d.x, d.y, d.z);
+        if (d.face === 0) dummy.rotation.set(0, 0, 0);
+        else dummy.rotation.set(Math.PI / 2, 0, 0);
+        dummy.scale.set(g, g, g);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      chemOxMesh.setMatrixAt(i, dummy.matrix);
+    }
+    chemOxMesh.instanceMatrix.needsUpdate = true;
+    lblChemScale.visible = (chemLvl > 0.12);
+
+    // --- Cập nhật ô Quan sát & Phương trình ---
+    if (state.mode === 'chem') {
+      elEqLabel.textContent = 'Phương trình ăn mòn hóa học (nhiệt độ cao)';
+      elEqMain.textContent = '3Fe + 2O₂ → Fe₃O₄ (t°)  |  Không phát sinh dòng electron giữa hai cực';
+      if (chemLvl < 0.08) {
+        elObs.textContent = 'Thanh sắt được nung đỏ trong lò đốt có khí oxygen (O₂). Kéo thanh trượt hoặc nhấn ▶ Chạy để quan sát phản ứng oxi hóa – khử trực tiếp.';
+      } else {
+        elObs.textContent = 'Khí O₂ phản ứng trực tiếp với sắt nung đỏ tạo lớp vảy oxide sắt từ (Fe₃O₄) màu đen bám đều trên bề mặt. Không hình thành pin điện hóa.';
+      }
+    } else {
+      if (!cond.all) {
+        elEqLabel.textContent = 'Trạng thái ăn mòn điện hóa';
+        elEqMain.textContent = 'Không xảy ra ăn mòn điện hóa (thiếu điều kiện tạo pin Fe–C)';
+        if (state.air === 'dry') {
+          elObs.textContent = 'Trong không khí khô (nhiệt độ thường), không có lớp dung dịch chất điện li → đinh sắt hầu như không bị gỉ sau 3.0 ngày.';
+        } else {
+          elObs.textContent = 'Đinh làm bằng sắt nguyên chất không có hạt carbon làm cathode → không tạo pin điện hóa, bề mặt chỉ bị oxi hóa rất chậm bởi O₂ hòa tan.';
+        }
+      } else {
+        elEqLabel.textContent = 'Cơ chế ăn mòn điện hóa (Pin vi mô Fe–C)';
+        elEqMain.textContent = 'Anode (−): Fe → Fe²⁺ + 2e  |  Cathode (+): ½O₂ + H₂O + 2e → 2OH⁻  →  Gỉ: Fe₂O₃·nH₂O';
+        const envName = state.sol === 'salt' ? 'nước muối (nước biển)' : (state.sol === 'tap' ? 'nước máy' : 'nước cất');
+        if (state.time < 0.1) {
+          elObs.textContent = 'Đinh thép (Fe + C) mới ngâm trong ' + envName + '. Kéo thanh trượt thời gian (0–3 ngày) hoặc nhấn ▶ Chạy để quan sát sự tạo gỉ.';
+        } else if (state.sol === 'salt') {
+          elObs.textContent = 'Sau ' + state.time.toFixed(1) + ' ngày trong nước muối: gỉ nâu đỏ (Fe₂O₃·nH₂O) xuất hiện rất nhanh và lan rộng, nước ngả màu vàng nâu rõ rệt do nồng độ ion chất điện li cao.';
+        } else if (state.sol === 'tap') {
+          elObs.textContent = 'Sau ' + state.time.toFixed(1) + ' ngày trong nước máy: lớp gỉ nâu đỏ bám dần trên đinh thép, đặc biệt đậm ở vùng tiếp giáp mặt nước – không khí.';
+        } else {
+          elObs.textContent = 'Sau ' + state.time.toFixed(1) + ' ngày trong nước cất: đinh thép gỉ chậm hơn nước máy và nước muối vì nước cất chỉ hòa tan ít CO₂, O₂ tạo dung dịch điện li yếu.';
+        }
+      }
+    }
+    document.getElementById('eq-toast').style.display = (state.time < 0.1 && getElectroConditions().all) ? 'none' : '';
+  }
+
+  // Cập nhật các hạt chuyển động theo thời gian thực
+  function updateParticles(dt) {
+    const cond = getElectroConditions();
+    const speedMult = (state.sol === 'salt') ? 1.7 : (state.sol === 'tap' ? 1.0 : 0.55);
+    const activeMicro = (state.mode === 'micro') && cond.all;
+
+    // 1. Electron trong khối Fe chạy sang C
+    for (let i = 0; i < E_COUNT; i++) {
+      const d = eData[i];
+      if (activeMicro) {
+        const p = (d.phase + state.animTime * 0.45 * speedMult) % 1;
+        const x = -2.3 + p * 3.95;
+        dummy.position.set(x, d.yOff, d.zOff);
+        dummy.scale.setScalar(1);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      eMesh.setMatrixAt(i, dummy.matrix);
+    }
+    eMesh.instanceMatrix.needsUpdate = true;
+
+    // 2. Ion Fe²⁺ đi từ Fe vào dung dịch
+    for (let i = 0; i < FE2_COUNT; i++) {
+      const d = fe2Data[i];
+      if (activeMicro) {
+        const p = (d.phase + state.animTime * 0.3 * speedMult) % 1;
+        const y = -0.2 + p * 1.35;
+        const x = d.x + Math.sin(p * 6 + i) * 0.15;
+        dummy.position.set(x, y, d.z);
+        dummy.scale.setScalar(1 - p * 0.25);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      fe2Mesh.setMatrixAt(i, dummy.matrix);
+    }
+    fe2Mesh.instanceMatrix.needsUpdate = true;
+
+    // 3. Phân tử O₂ đi xuống bề mặt hạt C
+    for (let i = 0; i < O2_COUNT; i++) {
+      const d = o2Data[i];
+      if (activeMicro) {
+        const p = (d.phase + state.animTime * 0.35 * speedMult) % 1;
+        const y = 1.6 - p * 1.45;
+        dummy.position.set(d.x, y, d.z);
+        dummy.scale.setScalar(1);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      o2Mesh.setMatrixAt(i, dummy.matrix);
+    }
+    o2Mesh.instanceMatrix.needsUpdate = true;
+
+    // 4. Ion OH⁻ rời hạt C đi sang gặp Fe²⁺
+    for (let i = 0; i < OH_COUNT; i++) {
+      const d = ohData[i];
+      if (activeMicro) {
+        const p = (d.phase + state.animTime * 0.28 * speedMult) % 1;
+        const x = 1.5 - p * 2.4;
+        const y = d.yOff + Math.sin(p * 4) * 0.2;
+        dummy.position.set(x, y, d.z);
+        dummy.scale.setScalar(1);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      ohMesh.setMatrixAt(i, dummy.matrix);
+    }
+    ohMesh.instanceMatrix.needsUpdate = true;
+
+    // 5. Cảnh ăn mòn hóa học: phân tử O₂ lao vào thanh sắt nung đỏ
+    if (state.mode === 'chem') {
+      fireLight.intensity = 2.0 + Math.sin(state.animTime * 7.5) * 0.35;
+      for (let i = 0; i < CHEM_O2_COUNT; i++) {
+        const d = chemO2Data[i];
+        const p = (d.phase + state.animTime * 0.45) % 1;
+        const y = 1.8 - p * 1.75;
+        dummy.position.set(d.x, y, d.z);
+        dummy.scale.setScalar(1 - p * 0.3);
+        dummy.updateMatrix();
+        chemO2Mesh.setMatrixAt(i, dummy.matrix);
+      }
+      chemO2Mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  // ===== 8. SỰ KIỆN NÚT BẤM & THANH TRƯỢT =====
+  document.getElementById('btn-mode-macro').addEventListener('click', function() {
+    state.mode = 'macro'; setCameraForMode('macro'); updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-mode-micro').addEventListener('click', function() {
+    state.mode = 'micro'; setCameraForMode('micro'); updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-mode-chem').addEventListener('click', function() {
+    state.mode = 'chem'; setCameraForMode('chem'); updateVisuals(); updateParticles(0);
+  });
+
+  document.getElementById('btn-air-dry').addEventListener('click', function() {
+    state.air = 'dry'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-air-humid').addEventListener('click', function() {
+    state.air = 'humid'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-sol-distilled').addEventListener('click', function() {
+    state.air = 'humid'; state.sol = 'distilled'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-sol-tap').addEventListener('click', function() {
+    state.air = 'humid'; state.sol = 'tap'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-sol-salt').addEventListener('click', function() {
+    state.air = 'humid'; state.sol = 'salt'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-mat-steel').addEventListener('click', function() {
+    state.mat = 'steel'; updateVisuals(); updateParticles(0);
+  });
+  document.getElementById('btn-mat-pure').addEventListener('click', function() {
+    state.mat = 'pure'; updateVisuals(); updateParticles(0);
+  });
+
+  elSlider.addEventListener('input', function() {
+    state.time = parseFloat(elSlider.value);
+    updateVisuals();
+  });
+
+  document.getElementById('btn-play').addEventListener('click', function() {
+    if (state.time >= 3.0) state.time = 0.0;
+    state.running = true;
+  });
+  document.getElementById('btn-pause').addEventListener('click', function() {
+    state.running = false;
+  });
+  document.getElementById('btn-reset').addEventListener('click', function() {
+    state.running = false;
+    state.time = 0.0;
+    state.animTime = 0;
+    setCameraForMode(state.mode);
+    updateVisuals();
+    updateParticles(0);
+  });
+
+  // ===== 9. RESIZE & VÒNG LẶP RENDER (DỪNG KHI TAB ẨN) =====
+  function handleResize() {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || 320;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', function() {
+    setTimeout(handleResize, 120);
+  });
+
+  let rafId = null;
+  let lastTs = 0;
+
+  function animate(ts) {
+    rafId = requestAnimationFrame(animate);
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (state.running) {
+      state.animTime += dt;
+      if (state.time < 3.0) {
+        state.time = Math.min(3.0, state.time + dt * 0.42);
+        updateVisuals();
+      } else {
+        // Giữ animation hạt vi mô/O₂ chạy tiếp nhẹ nhàng ở chế độ vi mô & hóa học
+        if (state.mode === 'macro') state.running = false;
+      }
+      updateParticles(dt);
+    } else if (state.mode === 'micro' || state.mode === 'chem') {
+      // Cho phép hạt chuyển động rất chậm hoặc đứng yên khi tạm dừng; cập nhật theo animTime hiện tại
+      updateParticles(0);
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTs = 0;
+    } else if (rafId === null) {
+      rafId = requestAnimationFrame(animate);
+    }
+  });
+
+  // Khởi tạo lần đầu
+  handleResize();
+  setCameraForMode('macro');
+  updateVisuals();
+  updateParticles(0);
+  rafId = requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
