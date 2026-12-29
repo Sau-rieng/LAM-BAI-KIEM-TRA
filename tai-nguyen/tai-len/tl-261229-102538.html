@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Phức chất: nguyên tử trung tâm, phối tử và dạng hình học – Hóa học 12 (KNTT)</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root {
+    --bg: #0f141c;
+    --panel: #171e29;
+    --card: #1f2836;
+    --border: #303d52;
+    --text: #eef3fa;
+    --muted: #a9b8ce;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.45; overflow: hidden;
+  }
+  .app { display: flex; flex-direction: row; width: 100%; height: 100%; }
+  .stage-wrap {
+    position: relative; flex: 1 1 60%; min-width: 0; height: 100%;
+    background: radial-gradient(circle at 50% 42%, #1c2738 0%, #0d121a 100%);
+    overflow: hidden;
+  }
+  #canvas-container { width: 100%; height: 100%; touch-action: none; }
+  .header-overlay {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    pointer-events: none; display: flex; justify-content: space-between; gap: 8px;
+  }
+  .title-box {
+    background: rgba(15, 20, 28, 0.86); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 14px; pointer-events: auto; max-width: 100%;
+  }
+  .title-box h1 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
+  .title-box .sub { margin: 2px 0 0; font-size: 14px; color: var(--accent); font-weight: 600; }
+  .hint-touch {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(15, 20, 28, 0.78); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--muted);
+    pointer-events: none;
+  }
+  .eq-toast {
+    position: absolute; left: 12px; right: 12px; bottom: 12px;
+    background: rgba(15, 20, 28, 0.92); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 10px 14px; font-size: 16px; color: #fff;
+    pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  .eq-toast .eq-label {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--accent); font-weight: 700; margin-bottom: 3px;
+  }
+  .eq-toast .eq-main { font-weight: 600; }
+
+  .panel {
+    flex: 0 0 420px; max-width: 450px; height: 100%;
+    background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    margin: 0 0 8px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .link-btn {
+    min-height: 44px; padding: 8px 12px; font-size: 16px; font-weight: 600;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: #263244; color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; flex: 1 1 auto; text-align: center;
+  }
+  button:active, .link-btn:active { transform: scale(0.98); background: #33435b; }
+  button.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  button.active { background: var(--accent-dark); border-color: #7dd3fc; color: #fff; }
+  button.yt-btn { background: #991b1b; border-color: #f87171; color: #fff; width: 100%; }
+
+  .tab-bar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .seg-grid button, .seg-grid-2 button { font-size: 15px; padding: 8px 6px; }
+
+  .slider-wrap { margin-top: 8px; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 16px; font-weight: 600; margin-bottom: 4px;
+  }
+  .slider-val { color: #fde047; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; height: 44px; margin: 0; background: transparent;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px; border-radius: 5px; background: #334155;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff; margin-top: -9px;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 10px; border-radius: 5px; background: #334155;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+  }
+
+  .builder-slots {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;
+    min-height: 48px; padding: 8px; border-radius: 10px;
+    background: #141b25; border: 1px dashed #475569;
+  }
+  .slot-chip {
+    min-height: 40px; padding: 6px 10px; border-radius: 8px;
+    background: #0284c7; color: #fff; font-size: 15px; font-weight: 700;
+    border: 1px solid #7dd3fc; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .slot-empty { color: var(--muted); font-size: 15px; align-self: center; }
+
+  .result-box {
+    margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-size: 15px;
+    background: #141b25; border: 1px solid var(--border);
+  }
+  .result-box.ok { border-color: var(--ok); background: rgba(34,197,94,0.14); color: #dcfce7; }
+  .result-box.no { border-color: var(--danger); background: rgba(239,68,68,0.14); color: #fecaca; }
+  .result-box strong { color: #fff; }
+
+  .obs-text { font-size: 16px; color: #e2e8f0; margin: 0; }
+
+  details {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  summary {
+    font-size: 16px; font-weight: 700; color: #fde047;
+    cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  }
+  details ul { margin: 8px 0 4px 18px; padding: 0; font-size: 15px; color: var(--muted); }
+  details li { margin-bottom: 6px; }
+
+  .quiz-item {
+    background: #141b25; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 10px;
+  }
+  .quiz-meta { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .quiz-q { font-size: 16px; font-weight: 600; margin: 0 0 8px; color: #fff; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt {
+    text-align: left; justify-content: flex-start; font-size: 15px;
+    font-weight: 500; padding: 10px 12px; min-height: 44px;
+    background: #1f2937; border: 1px solid #374151; color: #f3f4f6;
+  }
+  .quiz-opt.correct { background: rgba(34,197,94,0.22); border-color: #22c55e; color: #dcfce7; }
+  .quiz-opt.wrong { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fee2e2; }
+  .quiz-exp {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    background: #0f172a; border-left: 4px solid var(--accent);
+    font-size: 15px; color: #cbd5e1; display: none;
+  }
+  .quiz-exp.show { display: block; }
+
+  @media (max-width: 900px) {
+    .app { flex-direction: column; }
+    .stage-wrap { flex: 0 0 46%; height: 46%; width: 100%; }
+    .panel {
+      flex: 1 1 54%; max-width: none; width: 100%; height: 54%;
+      border-left: none; border-top: 1px solid var(--border);
+    }
+    .hint-touch { display: none; }
+    .eq-toast { font-size: 15px; padding: 8px 10px; }
+  }
+  .hint-touch { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap">
+    <div id="canvas-container"></div>
+    <div class="header-overlay">
+      <div class="title-box">
+        <h1>Phức chất: nguyên tử trung tâm, phối tử và dạng hình học</h1>
+        <div class="sub">Hóa học 12 – Bài 28: Sơ lược về phức chất (KNTT)</div>
+      </div>
+    </div>
+    <div class="hint-touch">1 ngón: Xoay · 2 ngón: Phóng to / Di chuyển</div>
+    <div class="eq-toast">
+      <div class="eq-label" id="eq-label">Thông tin phức chất</div>
+      <div class="eq-main" id="eq-main">Bát diện [ML₆] · Góc liên kết tham khảo: 90°</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="card">
+      <div class="card-title">Chọn nội dung mô phỏng (3 tab)</div>
+      <div class="tab-bar">
+        <button id="tab-shapes" class="active">1. Ba dạng hình học (Bảng 28.1)</button>
+        <button id="tab-builder">2. Phòng lắp ráp phức chất</button>
+        <button id="tab-bond">3. Liên kết cho – nhận &amp; Phức aqua</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Điều khiển chung</div>
+      <div class="btn-row">
+        <button id="btn-play" class="primary">▶ Chạy</button>
+        <button id="btn-pause">⏸ Dừng</button>
+        <button id="btn-reset">↺ Làm lại</button>
+      </div>
+      <div class="slider-wrap" id="common-slider-wrap">
+        <div class="slider-head">
+          <span id="slider-label">Độ mờ khối đa diện (nét xanh)</span>
+          <span class="slider-val" id="slider-val">25%</span>
+        </div>
+        <input type="range" id="main-slider" min="0" max="100" step="1" value="25">
+      </div>
+    </div>
+
+    <!-- ĐIỀU KHIỂN TAB 1: BA DẠNG HÌNH HỌC -->
+    <div class="card" id="ctrl-shapes">
+      <div class="card-title">Dạng hình học [MLₙ]</div>
+      <div class="seg-grid" style="margin-bottom:10px;">
+        <button id="shape-tetra">Tứ diện (4L)</button>
+        <button id="shape-sq">Vuông phẳng (4L)</button>
+        <button id="shape-octa" class="active">Bát diện (6L)</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-poly" class="active">Hiện khối đa diện (nét xanh)</button>
+      </div>
+    </div>
+
+    <!-- ĐIỀU KHIỂN TAB 2: PHÒNG LẮP RÁP PHỨC CHẤT -->
+    <div class="card" id="ctrl-builder" style="display:none;">
+      <div class="card-title">Lắp ráp phức chất theo SGK</div>
+      <div style="font-size:15px;color:var(--muted);margin-bottom:6px;">Bước 1 – Chọn nguyên tử trung tâm (M):</div>
+      <div class="seg-grid" id="center-btns" style="margin-bottom:10px;">
+        <button data-m="Cu2+" class="active">Cu²⁺</button>
+        <button data-m="Co3+">Co³⁺</button>
+        <button data-m="Zn2+">Zn²⁺</button>
+        <button data-m="Ni">Ni</button>
+        <button data-m="Ni2+">Ni²⁺</button>
+        <button data-m="Pt2+">Pt²⁺</button>
+        <button data-m="Fe2+">Fe²⁺</button>
+      </div>
+
+      <div style="font-size:15px;color:var(--muted);margin-bottom:6px;">Bước 2 – Chạm (hoặc kéo thả vào ô dưới) để gắn phối tử (L):</div>
+      <div class="seg-grid" id="ligand-btns" style="margin-bottom:8px;">
+        <button draggable="true" data-l="H2O">+ H₂O</button>
+        <button draggable="true" data-l="NH3">+ NH₃</button>
+        <button draggable="true" data-l="OH-">+ OH⁻</button>
+        <button draggable="true" data-l="Cl-">+ Cl⁻</button>
+        <button draggable="true" data-l="F-">+ F⁻</button>
+        <button draggable="true" data-l="CO">+ CO</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--muted);">
+        <span>Phối tử đã gắn (chạm vào thẻ để gỡ):</span>
+        <button id="btn-clear-ligands" style="flex:0 0 auto;min-height:36px;padding:4px 10px;font-size:14px;">Xóa hết</button>
+      </div>
+      <div class="builder-slots" id="builder-slots">
+        <span class="slot-empty">Chưa gắn phối tử nào (tối đa 6).</span>
+      </div>
+      <div class="result-box" id="builder-result">
+        Hãy gắn phối tử quanh nguyên tử trung tâm để tạo phức chất có trong SGK.
+      </div>
+    </div>
+
+    <!-- ĐIỀU KHIỂN TAB 3: LIÊN KẾT CHO - NHẬN & PHỨC AQUA -->
+    <div class="card" id="ctrl-bond" style="display:none;">
+      <div class="card-title">Chế độ minh họa</div>
+      <div class="seg-grid-2">
+        <button id="btn-sub-donor" class="active">Liên kết cho – nhận (Co³⁺ + NH₃)</button>
+        <button id="btn-sub-aqua">Phức aqua (CuSO₄ khan + H₂O)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quan sát hiện tượng &amp; Cấu trúc</div>
+      <p class="obs-text" id="obs-text"></p>
+    </div>
+
+    <div class="btn-row">
+      <a class="link-btn yt-btn" href="https://www.youtube.com/results?search_query=CuSO4+khan+h%C3%B2a+tan+n%C6%B0%E1%BB%9Bc+m%C3%A0u+xanh" target="_blank" rel="noopener noreferrer">
+        ▶ Xem thí nghiệm thật: CuSO₄ khan + H₂O
+      </a>
+      <a class="link-btn" style="background:#1e3a8a;border-color:#60a5fa;color:#fff;width:100%;" href="https://www.youtube.com/results?search_query=ph%E1%BB%A9c+ch%E1%BA%A5t+d%E1%BA%A1ng+h%C3%ACnh+h%E1%BB%8Dc" target="_blank" rel="noopener noreferrer">
+        ▶ Xem thêm: Phức chất dạng hình học (YouTube)
+      </a>
+    </div>
+
+    <details>
+      <summary>Mô hình đã đơn giản hóa những gì?</summary>
+      <ul>
+        <li><strong>Sơ đồ orbital:</strong> Chỉ minh họa ô orbital trống nhận cặp electron chưa liên kết của phối tử theo cơ chế cho – nhận, không đi sâu vào thuyết lai hóa hay tách mức năng lượng orbital d.</li>
+        <li><strong>Kích thước và độ dài liên kết:</strong> Bán kính nguyên tử, ion và độ dài liên kết M–L không vẽ đúng theo tỉ lệ thực tế nhằm giúp học sinh dễ quan sát hình học không gian.</li>
+        <li><strong>Góc liên kết:</strong> Các giá trị góc 109.5° (tứ diện) và 90° (vuông phẳng, bát diện) là số liệu tham khảo (không có trong SGK) cho dạng hình học lí tưởng.</li>
+        <li><strong>Nét màu xanh nối các phối tử:</strong> Chỉ là đường phụ trợ để hình dung khung khối đa diện, không phải liên kết hóa học; liên kết hóa học M–L là các nét màu trắng.</li>
+      </ul>
+    </details>
+
+    <div class="card">
+      <div class="card-title">Câu hỏi khám phá</div>
+      <div id="quiz-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ===== 1. DỮ LIỆU CÂU HỎI KHÁM PHÁ =====
+  const CAU_HOI = [
+    {
+      hoi: 'Lắp ráp phức chất [PtCl₂(NH₃)₂] (cisplatin) ở Tab 2. Nguyên tử trung tâm và các phối tử trong phức chất này là gì?',
+      pa: [
+        'Nguyên tử trung tâm là Pt²⁺; các phối tử là Cl⁻ và NH₃.',
+        'Nguyên tử trung tâm là Cl⁻; các phối tử là Pt²⁺ và NH₃.',
+        'Nguyên tử trung tâm là NH₃; các phối tử là Pt²⁺ và Cl⁻.',
+        'Nguyên tử trung tâm là Pt²⁺; chỉ có một loại phối tử là NH₃.'
+      ],
+      da: 0,
+      kt: 'Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học',
+      md: 'Biết',
+      giai: 'Đáp án đúng là A: Trong [PtCl₂(NH₃)₂], ion kim loại Pt²⁺ là nguyên tử trung tâm, còn 2 ion Cl⁻ và 2 phân tử NH₃ là các phối tử. Các phương án B, C sai vì xác định nhầm phối tử thành nguyên tử trung tâm; phương án D sai vì bỏ sót phối tử Cl⁻.'
+    },
+    {
+      hoi: 'Từ nguyên tử trung tâm Co³⁺ và 6 phối tử F⁻ (kiểm tra trong Tab 2), điện tích của phức chất [CoF₆] là bao nhiêu?',
+      pa: [
+        '+3 (công thức [CoF₆]³⁺)',
+        '0 (phức trung hòa [CoF₆])',
+        '−3 (công thức [CoF₆]³⁻)',
+        '−6 (công thức [CoF₆]⁶⁻)'
+      ],
+      da: 2,
+      kt: 'Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học',
+      md: 'Hiểu',
+      giai: 'Đáp án đúng là C: Điện tích phức = điện tích nguyên tử trung tâm + tổng điện tích các phối tử = (+3) + 6 × (−1) = −3, nên công thức là [CoF₆]³⁻. Phương án A sai vì chỉ lấy điện tích của Co³⁺; B sai vì cộng nhầm thành 0; D sai vì bỏ qua điện tích +3 của Co³⁺.'
+    },
+    {
+      hoi: 'Lắp ráp phức chất [Ni(CO)₄] trong Tab 2 và đối chiếu với Tab 1. Số phối tử và dạng hình học của [Ni(CO)₄] là:',
+      pa: [
+        '6 phối tử, dạng bát diện.',
+        '4 phối tử, dạng tứ diện.',
+        '4 phối tử, dạng vuông phẳng.',
+        '2 phối tử, dạng đường thẳng.'
+      ],
+      da: 1,
+      kt: 'Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học',
+      md: 'Biết',
+      giai: 'Đáp án đúng là B: [Ni(CO)₄] có 4 phối tử CO liên kết với nguyên tử trung tâm Ni và có dạng hình học tứ diện. Phương án A và D sai số phối tử; phương án C sai dạng hình học (vuông phẳng là dạng của [PtCl₄]²⁻ hoặc [PtCl₂(NH₃)₂]).'
+    },
+    {
+      hoi: 'Quan sát phần "Phức aqua" ở Tab 3: vì sao tinh thể CuSO₄ khan màu trắng khi hòa tan vào nước lại tạo thành dung dịch màu xanh?',
+      pa: [
+        'Vì ion SO₄²⁻ nhận nước tạo thành kết tủa màu xanh lơ.',
+        'Vì tinh thể CuSO₄ phản ứng phân hủy tạo khí màu xanh tan trong nước.',
+        'Vì nước làm oxi hóa Cu²⁺ thành kim loại Cu có màu xanh.',
+        'Vì ion Cu²⁺ nhận cặp electron của 6 phân tử H₂O tạo phức chất aqua [Cu(H₂O)₆]²⁺ có màu xanh.'
+      ],
+      da: 3,
+      kt: 'Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học',
+      md: 'Hiểu',
+      giai: 'Đáp án đúng là D: Khi tan trong nước, ion Cu²⁺ nhận các cặp electron chưa liên kết của 6 phân tử H₂O tạo phức chất aqua [Cu(H₂O)₆]²⁺ mang màu xanh đặc trưng. Phương án A sai vì SO₄²⁻ không màu; B và C sai về mặt hóa học vì không có sự phân hủy tạo khí hay tạo kim loại Cu.'
+    },
+    {
+      hoi: 'Dựa vào kiến thức về phức aqua trong mô phỏng (Tab 1, 2, 3), hãy dự đoán dạng hình học và bản chất liên kết M–L trong phức chất [Cu(H₂O)₆]²⁺.',
+      pa: [
+        'Dạng bát diện; liên kết Cu²⁺–OH₂ là liên kết cho – nhận (H₂O cho cặp electron vào orbital trống của Cu²⁺).',
+        'Dạng tứ diện; liên kết Cu²⁺–OH₂ là liên kết ion giữa hai ion trái dấu.',
+        'Dạng vuông phẳng; liên kết Cu²⁺–OH₂ do Cu²⁺ cho cặp electron vào orbital trống của H₂O.',
+        'Dạng bát diện; các nét nối màu xanh giữa các phân tử H₂O là liên kết cộng hóa trị chính giữ phức chất.'
+      ],
+      da: 0,
+      kt: 'Sơ lược về phức chất: nguyên tử trung tâm, phối tử, dạng hình học',
+      md: 'Vận dụng',
+      giai: 'Đáp án đúng là A: [Cu(H₂O)₆]²⁺ có 6 phối tử H₂O nên có dạng bát diện; liên kết M–L là liên kết cho – nhận trong đó phối tử H₂O cho cặp electron chưa liên kết vào orbital trống của ion trung tâm Cu²⁺. Phương án B sai dạng hình học và bản chất liên kết; C sai cả dạng hình học lẫn chiều cho – nhận; D sai vì nét xanh chỉ là đường phụ trợ thể hiện hình khối đa diện.'
+    }
+  ];
+
+  const quizContainer = document.getElementById('quiz-container');
+  const qLetters = ['A', 'B', 'C', 'D'];
+  CAU_HOI.forEach(function(item, idx) {
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-item';
+    const meta = document.createElement('div');
+    meta.className = 'quiz-meta';
+    meta.textContent = 'Câu ' + (idx + 1) + ' · Mức độ: ' + item.md;
+    const q = document.createElement('div');
+    q.className = 'quiz-q';
+    q.textContent = item.hoi;
+    const opts = document.createElement('div');
+    opts.className = 'quiz-opts';
+    const exp = document.createElement('div');
+    exp.className = 'quiz-exp';
+    exp.textContent = item.giai;
+
+    item.pa.forEach(function(txt, oIdx) {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = qLetters[oIdx] + '. ' + txt;
+      btn.addEventListener('click', function() {
+        const all = opts.querySelectorAll('button');
+        all.forEach(function(b, bi) {
+          b.classList.remove('correct', 'wrong');
+          if (bi === item.da) b.classList.add('correct');
+        });
+        if (oIdx !== item.da) btn.classList.add('wrong');
+        exp.classList.add('show');
+      });
+      opts.appendChild(btn);
+    });
+    wrap.appendChild(meta);
+    wrap.appendChild(q);
+    wrap.appendChild(opts);
+    wrap.appendChild(exp);
+    quizContainer.appendChild(wrap);
+  });
+
+  // ===== 2. DANH SÁCH PHỨC CHẤT HỢP LỆ TRONG SGK =====
+  const CENTER_INFO = {
+    'Cu2+': { label: 'Cu²⁺', charge: 2, color: 0x3b82f6 },
+    'Co3+': { label: 'Co³⁺', charge: 3, color: 0xec4899 },
+    'Zn2+': { label: 'Zn²⁺', charge: 2, color: 0x94a3b8 },
+    'Ni':   { label: 'Ni',   charge: 0, color: 0x22c55e },
+    'Ni2+': { label: 'Ni²⁺', charge: 2, color: 0x10b981 },
+    'Pt2+': { label: 'Pt²⁺', charge: 2, color: 0xe2e8f0 },
+    'Fe2+': { label: 'Fe²⁺', charge: 2, color: 0xf59e0b }
+  };
+
+  const LIGAND_INFO = {
+    'H2O': { label: 'H₂O', charge: 0, color: 0xef4444 },
+    'NH3': { label: 'NH₃', charge: 0, color: 0x38bdf8 },
+    'OH-': { label: 'OH⁻', charge: -1, color: 0xf97316 },
+    'Cl-': { label: 'Cl⁻', charge: -1, color: 0x4ade80 },
+    'F-':  { label: 'F⁻',  charge: -1, color: 0xa3e635 },
+    'CO':  { label: 'CO',  charge: 0, color: 0xc084fc }
+  };
+
+  // Chỉ chấp nhận đúng các phức chất trong danh sách SGK
+  const VALID_COMPLEXES = [
+    { m: 'Cu2+', counts: { H2O: 6 }, formula: '[Cu(H₂O)₆]²⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức aqua màu xanh lam đặc trưng của Cu²⁺.' },
+    { m: 'Co3+', counts: { NH3: 6 }, formula: '[Co(NH₃)₆]³⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức cation có nguyên tử trung tâm Co³⁺ và 6 phối tử NH₃.' },
+    { m: 'Co3+', counts: { 'F-': 6 }, formula: '[CoF₆]³⁻', geom: 'octa', geomName: 'Bát diện', note: 'Phức anion: điện tích = (+3) + 6×(−1) = −3.' },
+    { m: 'Co3+', counts: { H2O: 6 }, formula: '[Co(H₂O)₆]³⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức aqua bát diện của ion Co³⁺.' },
+    { m: 'Fe2+', counts: { H2O: 6 }, formula: '[Fe(H₂O)₆]²⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức aqua bát diện của ion Fe²⁺.' },
+    { m: 'Ni2+', counts: { H2O: 6 }, formula: '[Ni(H₂O)₆]²⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức aqua bát diện của ion Ni²⁺.' },
+    { m: 'Zn2+', counts: { H2O: 6 }, formula: '[Zn(H₂O)₆]²⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức aqua bát diện của ion Zn²⁺.' },
+    { m: 'Cu2+', counts: { NH3: 4, H2O: 2 }, formula: '[Cu(NH₃)₄(H₂O)₂]²⁺', geom: 'octa', geomName: 'Bát diện', note: 'Phức màu xanh lam thẫm tạo thành khi nhỏ NH₃ dư vào dung dịch Cu²⁺.' },
+    { m: 'Zn2+', counts: { 'OH-': 4 }, formula: '[Zn(OH)₄]²⁻', geom: 'tetra', geomName: 'Tứ diện', note: 'Phức anion tứ diện: điện tích = (+2) + 4×(−1) = −2.' },
+    { m: 'Ni',   counts: { CO: 4 }, formula: '[Ni(CO)₄]', geom: 'tetra', geomName: 'Tứ diện', note: 'Phức trung hòa điện (điện tích = 0) dạng tứ diện.' },
+    { m: 'Pt2+', counts: { 'Cl-': 4 }, formula: '[PtCl₄]²⁻', geom: 'sq', geomName: 'Vuông phẳng', note: 'Phức anion vuông phẳng của Pt²⁺.' },
+    { m: 'Pt2+', counts: { 'Cl-': 2, NH3: 2 }, formula: '[PtCl₂(NH₃)₂]', geom: 'sq', geomName: 'Vuông phẳng (cisplatin: 2 Cl⁻ cạnh nhau)', note: 'Phức trung hòa điện dạng vuông phẳng, đồng phân cis dùng làm thuốc điều trị ung thư.' }
+  ];
+
+  function findValidComplex(mKey, ligList) {
+    const map = {};
+    ligList.forEach(function(k) { map[k] = (map[k] || 0) + 1; });
+    const keys = Object.keys(map);
+    for (let i = 0; i < VALID_COMPLEXES.length; i++) {
+      const vc = VALID_COMPLEXES[i];
+      if (vc.m !== mKey) continue;
+      const vKeys = Object.keys(vc.counts);
+      if (keys.length !== vKeys.length) continue;
+      let ok = true;
+      for (let j = 0; j < vKeys.length; j++) {
+        if (map[vKeys[j]] !== vc.counts[vKeys[j]]) { ok = false; break; }
+      }
+      if (ok) return vc;
+    }
+    return null;
+  }
+
+  // ===== 3. TRẠNG THÁI ỨNG DỤNG =====
+  const state = {
+    tab: 'shapes',     // 'shapes' | 'builder' | 'bond'
+    shape: 'octa',     // 'tetra' | 'sq' | 'octa'
+    showPoly: true,
+    polyOpacity: 0.25,
+    builderM: 'Cu2+',
+    builderLigands: [],
+    bondSub: 'donor',  // 'donor' | 'aqua'
+    progress: 0.0,     // 0 -> 1 cho Tab 3
+    running: false
+  };
+
+  // ===== 4. KHỞI TẠO THREE.JS =====
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 2.6, 9.2);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3.0;
+  controls.maxDistance = 16.0;
+
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+  const dl1 = new THREE.DirectionalLight(0xffffff, 0.95);
+  dl1.position.set(5, 8, 6);
+  scene.add(dl1);
+  const dl2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+  dl2.position.set(-5, -3, -4);
+  scene.add(dl2);
+
+  // Hàm vẽ nhãn sprite từ canvas
+  function makeSprite(text, bg, fg, scaleW) {
+    const cvs = document.createElement('canvas');
+    const ctx = cvs.getContext('2d');
+    const fs = 30;
+    ctx.font = 'bold ' + fs + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    const lines = text.split('\n');
+    let maxW = 0;
+    lines.forEach(function(l) { maxW = Math.max(maxW, ctx.measureText(l).width); });
+    const px = 22, py = 14, lh = 38;
+    cvs.width = Math.max(100, Math.ceil(maxW + px * 2));
+    cvs.height = Math.max(58, Math.ceil(lines.length * lh + py * 2));
+    ctx.font = 'bold ' + fs + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = bg || 'rgba(15,23,42,0.88)';
+    ctx.strokeStyle = 'rgba(148,163,184,0.75)';
+    ctx.lineWidth = 4;
+    const r = 14;
+    ctx.beginPath();
+    ctx.moveTo(r, 2);
+    ctx.lineTo(cvs.width - r, 2);
+    ctx.quadraticCurveTo(cvs.width - 2, 2, cvs.width - 2, r);
+    ctx.lineTo(cvs.width - 2, cvs.height - r);
+    ctx.quadraticCurveTo(cvs.width - 2, cvs.height - 2, cvs.width - r, cvs.height - 2);
+    ctx.lineTo(r, cvs.height - 2);
+    ctx.quadraticCurveTo(2, cvs.height - 2, 2, cvs.height - r);
+    ctx.lineTo(2, r);
+    ctx.quadraticCurveTo(2, 2, r, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg || '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach(function(l, i) { ctx.fillText(l, cvs.width / 2, py + lh * (i + 0.5)); });
+
+    const tex = new THREE.CanvasTexture(cvs);
+    tex.minFilter = THREE.LinearFilter;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    const w = (scaleW || 2.2) * 0.68;
+    sp.scale.set(w, w / (cvs.width / cvs.height), 1);
+    return sp;
+  }
+
+  // Hàm tạo trụ nối giữa 2 điểm
+  function makeCylinderBetween(p1, p2, radius, mat) {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    const geo = new THREE.CylinderGeometry(radius, radius, len, 14);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    return mesh;
+  }
+
+  // Tọa độ các dạng hình học chuẩn (bán kính R = 2.0)
+  function getGeometryVertices(geom) {
+    const R = 2.0;
+    if (geom === 'tetra') {
+      const s = R / Math.sqrt(3);
+      return [
+        new THREE.Vector3( s,  s,  s),
+        new THREE.Vector3( s, -s, -s),
+        new THREE.Vector3(-s,  s, -s),
+        new THREE.Vector3(-s, -s,  s)
+      ];
+    }
+    if (geom === 'sq') {
+      return [
+        new THREE.Vector3( R, 0,  0),
+        new THREE.Vector3( 0, 0,  R),
+        new THREE.Vector3(-R, 0,  0),
+        new THREE.Vector3( 0, 0, -R)
+      ];
+    }
+    // octa
+    return [
+      new THREE.Vector3( R, 0,  0),
+      new THREE.Vector3(-R, 0,  0),
+      new THREE.Vector3( 0, R,  0),
+      new THREE.Vector3( 0,-R,  0),
+      new THREE.Vector3( 0, 0,  R),
+      new THREE.Vector3( 0, 0, -R)
+    ];
+  }
+
+  function getPolyEdges(geom) {
+    if (geom === 'tetra') return [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+    if (geom === 'sq') return [[0,1],[1,2],[2,3],[3,0]];
+    return [
+      [2,0],[2,1],[2,4],[2,5],
+      [3,0],[3,1],[3,4],[3,5],
+      [0,4],[4,1],[1,5],[5,0]
+    ];
+  }
+
+  function getPolyFaces(geom) {
+    if (geom === 'tetra') return [[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+    if (geom === 'sq') return [[0,1,2],[0,2,3]];
+    return [
+      [2,0,4],[2,4,1],[2,1,5],[2,5,0],
+      [3,4,0],[3,1,4],[3,5,1],[3,0,5]
+    ];
+  }
+
+  function clearGroup(grp) {
+    while (grp.children.length > 0) {
+      const c = grp.children[0];
+      grp.remove(c);
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) {
+        if (c.material.map) c.material.map.dispose();
+        c.material.dispose();
+      }
+    }
+  }
+
+  // ===== 5. NHÓM 3D CHO TAB 1 & TAB 2 (MÔ HÌNH PHỨC CHẤT) =====
+  const complexGroup = new THREE.Group();
+  scene.add(complexGroup);
+
+  function buildComplex3D(opts) {
+    // opts: { geom, mLabel, mColor, ligands: [{label, color}], showPoly, polyOpacity, angleText }
+    clearGroup(complexGroup);
+    const origin = new THREE.Vector3(0, 0, 0);
+
+    // Nguyên tử trung tâm M
+    const mMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 28, 28),
+      new THREE.MeshStandardMaterial({ color: opts.mColor, metalness: 0.45, roughness: 0.3 })
+    );
+    complexGroup.add(mMesh);
+    const spM = makeSprite(opts.mLabel, 'rgba(15,23,42,0.9)', '#ffffff', 1.15);
+    spM.position.set(0, 0.9, 0);
+    complexGroup.add(spM);
+
+    const verts = getGeometryVertices(opts.geom);
+    const bondMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 });
+
+    // Vẽ các phối tử L và nét trắng M-L
+    for (let i = 0; i < opts.ligands.length && i < verts.length; i++) {
+      const p = verts[i];
+      const lig = opts.ligands[i];
+      const lMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.34, 22, 22),
+        new THREE.MeshStandardMaterial({ color: lig.color, roughness: 0.35, metalness: 0.2 })
+      );
+      lMesh.position.copy(p);
+      complexGroup.add(lMesh);
+
+      const bond = makeCylinderBetween(origin, p, 0.065, bondMat);
+      complexGroup.add(bond);
+
+      const spL = makeSprite(lig.label, 'rgba(15,23,42,0.85)', '#e2e8f0', 0.95);
+      spL.position.copy(p).multiplyScalar(1.24);
+      complexGroup.add(spL);
+    }
+
+    // Khối đa diện trong suốt & nét màu xanh nối các L
+    if (opts.showPoly && opts.ligands.length === verts.length) {
+      const edgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const edges = getPolyEdges(opts.geom);
+      edges.forEach(function(e) {
+        const line = makeCylinderBetween(verts[e[0]], verts[e[1]], 0.028, edgeMat);
+        complexGroup.add(line);
+      });
+
+      if (opts.polyOpacity > 0.01) {
+        const faces = getPolyFaces(opts.geom);
+        const posArr = [];
+        faces.forEach(function(f) {
+          posArr.push(
+            verts[f[0]].x, verts[f[0]].y, verts[f[0]].z,
+            verts[f[1]].x, verts[f[1]].y, verts[f[1]].z,
+            verts[f[2]].x, verts[f[2]].y, verts[f[2]].z
+          );
+        });
+        const polyGeo = new THREE.BufferGeometry();
+        polyGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+        polyGeo.computeVertexNormals();
+        const polyMat = new THREE.MeshPhongMaterial({
+          color: 0x38bdf8, transparent: true, opacity: opts.polyOpacity,
+          side: THREE.DoubleSide, depthWrite: false
+        });
+        complexGroup.add(new THREE.Mesh(polyGeo, polyMat));
+      }
+    }
+
+    // Nhãn góc liên kết tham khảo (Tab 1)
+    if (opts.angleText) {
+      const spAng = makeSprite(opts.angleText, 'rgba(12,74,110,0.92)', '#fde047', 2.9);
+      spAng.position.set(0, -3.05, 0);
+      complexGroup.add(spAng);
+    }
+  }
+
+  // ===== 6. NHÓM 3D CHO TAB 3A: LIÊN KẾT CHO – NHẬN (Co³⁺ + NH₃) =====
+  const donorGroup = new THREE.Group();
+  donorGroup.visible = false;
+  scene.add(donorGroup);
+
+  // Ion trung tâm Co³⁺ bên trái
+  const coSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.68, 28, 28),
+    new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.45, roughness: 0.3 })
+  );
+  coSphere.position.set(-2.1, 0, 0);
+  donorGroup.add(coSphere);
+  const spCo = makeSprite('Co³⁺\n(Nguyên tử trung tâm)', 'rgba(131,24,67,0.9)', '#fce7f3', 2.3);
+  spCo.position.set(-2.1, 1.35, 0);
+  donorGroup.add(spCo);
+
+  // Ô orbital trống của Co³⁺ (hình hộp khung nét đứt / sáng)
+  const orbBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.85, 0.85, 0.85),
+    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+  );
+  orbBox.position.set(-0.95, 0, 0);
+  donorGroup.add(orbBox);
+  const orbEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.86, 0.86, 0.86)),
+    new THREE.LineBasicMaterial({ color: 0x7dd3fc })
+  );
+  orbEdges.position.copy(orbBox.position);
+  donorGroup.add(orbEdges);
+  const spOrb = makeSprite('Ô orbital trống\ncủa Co³⁺', 'rgba(12,74,110,0.9)', '#bae6fd', 2.0);
+  spOrb.position.set(-0.95, -1.15, 0);
+  donorGroup.add(spOrb);
+
+  // Phân tử NH₃ bên phải tiến lại
+  const nh3Group = new THREE.Group();
+  const nMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.45, 24, 24),
+    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 })
+  );
+  nh3Group.add(nMesh);
+  const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+  const hPositions = [
+    new THREE.Vector3(0.75,  0.55,  0.0),
+    new THREE.Vector3(0.75, -0.30,  0.48),
+    new THREE.Vector3(0.75, -0.30, -0.48)
+  ];
+  hPositions.forEach(function(hp) {
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), hMat);
+    hm.position.copy(hp);
+    nh3Group.add(hm);
+    nh3Group.add(makeCylinderBetween(new THREE.Vector3(0,0,0), hp, 0.06, hMat));
+  });
+  const spNH3 = makeSprite('Phối tử NH₃\n(cho cặp e⁻)', 'rgba(30,58,138,0.9)', '#dbeafe', 2.0);
+  spNH3.position.set(0.35, 1.35, 0);
+  nh3Group.add(spNH3);
+  donorGroup.add(nh3Group);
+
+  // Cặp electron chưa liên kết (2 chấm vàng) trên N di chuyển vào ô orbital trống
+  const ePairGroup = new THREE.Group();
+  const eDotMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  const eDot1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), eDotMat);
+  eDot1.position.set(0, 0.16, 0);
+  const eDot2 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), eDotMat);
+  eDot2.position.set(0, -0.16, 0);
+  ePairGroup.add(eDot1, eDot2);
+  donorGroup.add(ePairGroup);
+
+  // Mũi tên "cho → nhận"
+  const arrowGroup = new THREE.Group();
+  const arrowShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 1.2, 14),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  );
+  arrowShaft.rotation.z = Math.PI / 2;
+  const arrowHead = new THREE.Mesh(
+    new THREE.ConeGeometry(0.16, 0.36, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  );
+  arrowHead.rotation.z = Math.PI / 2;
+  arrowHead.position.x = -0.7;
+  arrowGroup.add(arrowShaft, arrowHead);
+  arrowGroup.position.set(-0.05, 0.72, 0);
+  donorGroup.add(arrowGroup);
+
+  const spArrow = makeSprite('Liên kết cho – nhận\n(phối tử → ion trung tâm)', 'rgba(133,77,14,0.92)', '#fef08a', 2.4);
+  spArrow.position.set(-0.1, 2.3, 0);
+  donorGroup.add(spArrow);
+
+  // ===== 7. NHÓM 3D CHO TAB 3B: PHỨC AQUA (CuSO₄ KHAN + H₂O) =====
+  const aquaGroup = new THREE.Group();
+  aquaGroup.visible = false;
+  scene.add(aquaGroup);
+
+  // Cốc thủy tinh
+  const beakerGroup = new THREE.Group();
+  const beakerGlass = new THREE.MeshPhongMaterial({
+    color: 0xdbeafe, transparent: true, opacity: 0.24,
+    shininess: 100, side: THREE.DoubleSide, depthWrite: false
+  });
+  const bCyl = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.45, 3.0, 32, 1, true), beakerGlass);
+  beakerGroup.add(bCyl);
+  const bBot = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32), beakerGlass);
+  bBot.rotation.x = -Math.PI / 2;
+  bBot.position.y = -1.5;
+  beakerGroup.add(bBot);
+
+  // Nước trong cốc (chuyển từ trong suốt sang xanh lam)
+  const aquaWaterMat = new THREE.MeshPhongMaterial({
+    color: 0xe0f2fe, transparent: true, opacity: 0.28, depthWrite: false
+  });
+  const aquaWater = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.4, 2.0, 28), aquaWaterMat);
+  aquaWater.position.y = -0.48;
+  beakerGroup.add(aquaWater);
+
+  // Tinh thể CuSO₄ khan màu trắng rơi vào nước (InstancedMesh: 36 hạt)
+  const CRYS_COUNT = 36;
+  const crysMesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.16, 0.16, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }),
+    CRYS_COUNT
+  );
+  const crysData = [];
+  for (let i = 0; i < CRYS_COUNT; i++) {
+    crysData.push({
+      x: (Math.random() - 0.5) * 0.9,
+      z: (Math.random() - 0.5) * 0.9,
+      yStart: 2.0 + Math.random() * 1.0,
+      delay: Math.random() * 0.25
+    });
+  }
+  beakerGroup.add(crysMesh);
+
+  const spBeaker = makeSprite('CuSO₄ khan (trắng)\n+ H₂O → [Cu(H₂O)₆]²⁺ (xanh)', 'rgba(12,74,110,0.9)', '#bae6fd', 3.4);
+  spBeaker.position.set(0, 2.15, 0);
+  beakerGroup.add(spBeaker);
+  aquaGroup.add(beakerGroup);
+
+  // Phóng to phức [Cu(H₂O)₆]²⁺ bát diện (hiện rõ khi progress > 0.55)
+  const aquaZoomGroup = new THREE.Group();
+  aquaZoomGroup.visible = false;
+  const cuCenter = new THREE.Mesh(
+    new THREE.SphereGeometry(0.55, 26, 26),
+    new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.4, roughness: 0.3 })
+  );
+  aquaZoomGroup.add(cuCenter);
+  const spCuZ = makeSprite('Cu²⁺', 'rgba(30,58,138,0.9)', '#ffffff', 0.95);
+  spCuZ.position.set(0, 0.85, 0);
+  aquaZoomGroup.add(spCuZ);
+
+  const octaVerts = getGeometryVertices('octa');
+  const oMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
+  const whiteBondMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+  octaVerts.forEach(function(v) {
+    // O quay vào trong về phía Cu²⁺
+    const oMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), oMat);
+    oMesh.position.copy(v);
+    aquaZoomGroup.add(oMesh);
+    aquaZoomGroup.add(makeCylinderBetween(new THREE.Vector3(0,0,0), v, 0.055, whiteBondMat));
+    // 2 nguyên tử H hướng ra ngoài
+    const dir = v.clone().normalize();
+    const perp = Math.abs(dir.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(dir).normalize() : new THREE.Vector3(1, 0, 0).cross(dir).normalize();
+    const h1 = v.clone().addScaledVector(dir, 0.25).addScaledVector(perp, 0.24);
+    const h2 = v.clone().addScaledVector(dir, 0.25).addScaledVector(perp, -0.24);
+    [h1, h2].forEach(function(hp) {
+      const hm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), hMat);
+      hm.position.copy(hp);
+      aquaZoomGroup.add(hm);
+    });
+  });
+  const spAquaZoom = makeSprite('Phóng to: [Cu(H₂O)₆]²⁺ (Bát diện)\n6 phân tử H₂O cho cặp e⁻ vào Cu²⁺', 'rgba(12,74,110,0.92)', '#fde047', 3.6);
+  spAquaZoom.position.set(0, -2.5, 0);
+  aquaZoomGroup.add(spAquaZoom);
+  aquaGroup.add(aquaZoomGroup);
+
+  const dummy = new THREE.Object3D();
+
+  // ===== 8. CẬP NHẬT GIAO DIỆN & 3D =====
+  const elSlider = document.getElementById('main-slider');
+  const elSliderLabel = document.getElementById('slider-label');
+  const elSliderVal = document.getElementById('slider-val');
+  const elEqLabel = document.getElementById('eq-label');
+  const elEqMain = document.getElementById('eq-main');
+  const elObs = document.getElementById('obs-text');
+  const elSlots = document.getElementById('builder-slots');
+  const elBuilderRes = document.getElementById('builder-result');
+
+  function updateBuilderUI() {
+    elSlots.innerHTML = '';
+    if (state.builderLigands.length === 0) {
+      elSlots.innerHTML = '<span class="slot-empty">Chưa gắn phối tử nào (tối đa 6).</span>';
+    } else {
+      state.builderLigands.forEach(function(lk, idx) {
+        const chip = document.createElement('button');
+        chip.className = 'slot-chip';
+        chip.textContent = LIGAND_INFO[lk].label + ' ✕';
+        chip.addEventListener('click', function() {
+          state.builderLigands.splice(idx, 1);
+          updateAll();
+        });
+        elSlots.appendChild(chip);
+      });
+    }
+
+    const mInfo = CENTER_INFO[state.builderM];
+    const match = findValidComplex(state.builderM, state.builderLigands);
+    if (state.builderLigands.length === 0) {
+      elBuilderRes.className = 'result-box';
+      elBuilderRes.innerHTML = 'Nguyên tử trung tâm: <strong>' + mInfo.label + '</strong>. Hãy gắn 4 hoặc 6 phối tử để tạo phức chất trong SGK.';
+    } else if (match) {
+      let ligCharge = 0;
+      state.builderLigands.forEach(function(lk) { ligCharge += LIGAND_INFO[lk].charge; });
+      const totalQ = mInfo.charge + ligCharge;
+      const qStr = totalQ === 0 ? '0 (trung hòa)' : (totalQ > 0 ? '+' + totalQ : String(totalQ));
+      elBuilderRes.className = 'result-box ok';
+      elBuilderRes.innerHTML =
+        '<strong>Hợp lệ (SGK): ' + match.formula + '</strong><br>' +
+        '• Điện tích phức = (' + (mInfo.charge >= 0 ? '+' + mInfo.charge : mInfo.charge) + ') + (' + ligCharge + ') = <strong>' + qStr + '</strong><br>' +
+        '• Số phối tử: <strong>' + state.builderLigands.length + '</strong> · Dạng hình học: <strong>' + match.geomName + '</strong>';
+    } else {
+      elBuilderRes.className = 'result-box no';
+      elBuilderRes.innerHTML = '<strong>Không có trong chương trình SGK</strong><br>Tổ hợp ' + mInfo.label + ' với ' + state.builderLigands.length + ' phối tử hiện tại không nằm trong danh sách phức chất SGK Hóa 12 (KNTT).';
+    }
+  }
+
+  function updateDonorAndAqua() {
+    const p = state.progress;
+    // Tab 3A: NH3 tiến từ x = 2.4 về x = 0.25
+    const nh3X = 2.4 - p * 2.15;
+    nh3Group.position.set(nh3X, 0, 0);
+    // Cặp electron đi từ sát N (nh3X - 0.55) vào tâm ô orbital trống (-0.95)
+    const eStart = nh3X - 0.55;
+    const eX = p < 0.65 ? eStart : eStart + ((p - 0.65) / 0.35) * (-0.95 - eStart);
+    ePairGroup.position.set(eX, 0, 0);
+    arrowGroup.visible = (p > 0.35);
+    spArrow.visible = (p > 0.35);
+
+    // Tab 3B: Phức aqua
+    const showZoom = (p >= 0.65);
+    beakerGroup.visible = !showZoom;
+    aquaZoomGroup.visible = showZoom;
+
+    if (!showZoom) {
+      const dissolve = Math.min(1, p / 0.58);
+      const clearCol = new THREE.Color(0xe0f2fe);
+      const blueCol = new THREE.Color(0x0284c7);
+      aquaWaterMat.color.copy(clearCol).lerp(blueCol, dissolve);
+      aquaWaterMat.opacity = 0.26 + dissolve * 0.42;
+
+      for (let i = 0; i < CRYS_COUNT; i++) {
+        const d = crysData[i];
+        const lp = Math.max(0, Math.min(1, (dissolve - d.delay) / 0.65));
+        if (lp < 0.98) {
+          const y = d.yStart - lp * 3.1;
+          const s = 1 - Math.max(0, (lp - 0.45) / 0.55);
+          dummy.position.set(d.x, Math.max(-1.25, y), d.z);
+          dummy.rotation.set(lp * 3, lp * 2, 0);
+          dummy.scale.setScalar(Math.max(0.001, s));
+        } else {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.0001);
+        }
+        dummy.updateMatrix();
+        crysMesh.setMatrixAt(i, dummy.matrix);
+      }
+      crysMesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  function updateAll() {
+    document.getElementById('tab-shapes').classList.toggle('active', state.tab === 'shapes');
+    document.getElementById('tab-builder').classList.toggle('active', state.tab === 'builder');
+    document.getElementById('tab-bond').classList.toggle('active', state.tab === 'bond');
+
+    document.getElementById('ctrl-shapes').style.display = (state.tab === 'shapes') ? 'block' : 'none';
+    document.getElementById('ctrl-builder').style.display = (state.tab === 'builder') ? 'block' : 'none';
+    document.getElementById('ctrl-bond').style.display = (state.tab === 'bond') ? 'block' : 'none';
+
+    complexGroup.visible = (state.tab === 'shapes' || state.tab === 'builder');
+    donorGroup.visible = (state.tab === 'bond' && state.bondSub === 'donor');
+    aquaGroup.visible = (state.tab === 'bond' && state.bondSub === 'aqua');
+
+    if (state.tab === 'shapes') {
+      document.getElementById('shape-tetra').classList.toggle('active', state.shape === 'tetra');
+      document.getElementById('shape-sq').classList.toggle('active', state.shape === 'sq');
+      document.getElementById('shape-octa').classList.toggle('active', state.shape === 'octa');
+      document.getElementById('btn-toggle-poly').classList.toggle('active', state.showPoly);
+      document.getElementById('btn-toggle-poly').textContent = state.showPoly ? 'Ẩn khối đa diện (nét xanh)' : 'Hiện khối đa diện (nét xanh)';
+
+      elSliderLabel.textContent = 'Độ mờ khối đa diện (nét xanh)';
+      elSlider.value = Math.round(state.polyOpacity * 100);
+      elSliderVal.textContent = Math.round(state.polyOpacity * 100) + '%';
+
+      const nL = (state.shape === 'octa') ? 6 : 4;
+      const ligArr = [];
+      for (let i = 0; i < nL; i++) ligArr.push({ label: 'L', color: 0x38bdf8 });
+
+      let angText = 'Góc L–M–L: 90° (tham khảo)';
+      let titleText = 'Bát diện [ML₆] · 6 phối tử · Góc 90° (tham khảo)';
+      let obs = 'Dạng bát diện [ML₆] gồm 6 phối tử bao quanh nguyên tử trung tâm M. Nét màu trắng là liên kết cho – nhận M–L; nét màu xanh chỉ để thấy khối bát diện. Ví dụ: [Cu(H₂O)₆]²⁺, [Co(NH₃)₆]³⁺, [CoF₆]³⁻.';
+      if (state.shape === 'tetra') {
+        angText = 'Góc L–M–L: 109.5° (tham khảo)';
+        titleText = 'Tứ diện [ML₄] · 4 phối tử · Góc 109.5° (tham khảo)';
+        obs = 'Dạng tứ diện [ML₄] gồm 4 phối tử nằm ở 4 đỉnh hình tứ diện đều quanh nguyên tử trung tâm M. Ví dụ trong SGK: [Zn(OH)₄]²⁻, [Ni(CO)₄].';
+      } else if (state.shape === 'sq') {
+        angText = 'Góc L–M–L: 90° (tham khảo)';
+        titleText = 'Vuông phẳng [ML₄] · 4 phối tử · Góc 90° (tham khảo)';
+        obs = 'Dạng vuông phẳng [ML₄] có nguyên tử trung tâm M và 4 phối tử L cùng nằm trên một mặt phẳng. Ví dụ trong SGK: [PtCl₄]²⁻, [PtCl₂(NH₃)₂] (cisplatin).';
+      }
+
+      buildComplex3D({
+        geom: state.shape,
+        mLabel: 'M',
+        mColor: 0xf59e0b,
+        ligands: ligArr,
+        showPoly: state.showPoly,
+        polyOpacity: state.polyOpacity,
+        angleText: angText
+      });
+      elEqLabel.textContent = 'Bảng 28.1 – Dạng hình học phức chất [MLₙ]';
+      elEqMain.textContent = titleText;
+      elObs.textContent = obs;
+    } else if (state.tab === 'builder') {
+      elSliderLabel.textContent = 'Độ mờ khối đa diện (nét xanh)';
+      elSlider.value = Math.round(state.polyOpacity * 100);
+      elSliderVal.textContent = Math.round(state.polyOpacity * 100) + '%';
+
+      updateBuilderUI();
+      const mInfo = CENTER_INFO[state.builderM];
+      const match = findValidComplex(state.builderM, state.builderLigands);
+      const geomUse = match ? match.geom : (state.builderLigands.length <= 4 ? 'tetra' : 'octa');
+
+      // Sắp xếp phối tử: nếu là cisplatin [PtCl₂(NH₃)₂] thì đặt 2 Cl cạnh nhau (vị trí 0 và 1)
+      let ligKeys = state.builderLigands.slice();
+      if (match && match.formula === '[PtCl₂(NH₃)₂]') {
+        ligKeys = ['Cl-', 'Cl-', 'NH3', 'NH3'];
+      }
+      const ligObjs = ligKeys.map(function(k) {
+        return { label: LIGAND_INFO[k].label, color: LIGAND_INFO[k].color };
+      });
+
+      buildComplex3D({
+        geom: geomUse,
+        mLabel: mInfo.label,
+        mColor: mInfo.color,
+        ligands: ligObjs,
+        showPoly: Boolean(match),
+        polyOpacity: state.polyOpacity,
+        angleText: match ? (match.formula + ' – ' + match.geomName) : ''
+      });
+
+      elEqLabel.textContent = 'Phòng lắp ráp phức chất';
+      if (match) {
+        elEqMain.textContent = match.formula + ' · ' + match.geomName;
+        elObs.textContent = match.note;
+      } else {
+        elEqMain.textContent = state.builderLigands.length === 0
+          ? 'Chọn nguyên tử trung tâm và gắn phối tử'
+          : 'Không có trong chương trình SGK';
+        elObs.textContent = state.builderLigands.length === 0
+          ? 'Hãy thử lắp các phức chất quen thuộc: [Cu(H₂O)₆]²⁺, [Co(NH₃)₆]³⁺, [CoF₆]³⁻, [Zn(OH)₄]²⁻, [Ni(CO)₄], [PtCl₂(NH₃)₂]...'
+          : 'Tổ hợp hiện tại không có trong danh sách phức chất SGK Hóa học 12 (KNTT). Hãy đổi nguyên tử trung tâm hoặc phối tử.';
+      }
+    } else {
+      // Tab 3: Liên kết cho - nhận & Phức aqua
+      document.getElementById('btn-sub-donor').classList.toggle('active', state.bondSub === 'donor');
+      document.getElementById('btn-sub-aqua').classList.toggle('active', state.bondSub === 'aqua');
+
+      elSliderLabel.textContent = state.bondSub === 'donor' ? 'Tiến trình tạo liên kết cho – nhận' : 'Tiến trình hòa tan & phóng to';
+      elSlider.value = Math.round(state.progress * 100);
+      elSliderVal.textContent = Math.round(state.progress * 100) + '%';
+
+      updateDonorAndAqua();
+
+      if (state.bondSub === 'donor') {
+        elEqLabel.textContent = 'Liên kết cho – nhận M ← L';
+        elEqMain.textContent = 'Co³⁺ (AO trống)  ←  :NH₃ (cho cặp e⁻ chưa liên kết)';
+        elObs.textContent = 'Phối tử NH₃ có cặp electron chưa liên kết trên nguyên tử N (2 chấm vàng). Khi tiến lại gần Co³⁺, cặp electron này đi vào ô orbital trống của Co³⁺ tạo liên kết cho – nhận.';
+      } else {
+        elEqLabel.textContent = 'Phức chất aqua của ion Cu²⁺';
+        elEqMain.textContent = 'CuSO₄ (khan, trắng) + 6H₂O → [Cu(H₂O)₆]²⁺ (xanh lam) + SO₄²⁻';
+        elObs.textContent = state.progress < 0.65
+          ? 'Tinh thể CuSO₄ khan màu trắng rơi vào nước, tan dần và dung dịch chuyển sang màu xanh lam đặc trưng.'
+          : 'Phóng to vi mô: 6 phân tử H₂O bao quanh ion Cu²⁺ theo dạng bát diện tạo phức chất aqua [Cu(H₂O)₆]²⁺.';
+      }
+    }
+  }
+
+  // ===== 9. SỰ KIỆN TƯƠNG TÁC =====
+  document.getElementById('tab-shapes').addEventListener('click', function() {
+    state.tab = 'shapes'; state.running = false; updateAll();
+  });
+  document.getElementById('tab-builder').addEventListener('click', function() {
+    state.tab = 'builder'; state.running = false; updateAll();
+  });
+  document.getElementById('tab-bond').addEventListener('click', function() {
+    state.tab = 'bond'; state.progress = 0; state.running = false; updateAll();
+  });
+
+  document.getElementById('shape-tetra').addEventListener('click', function() { state.shape = 'tetra'; updateAll(); });
+  document.getElementById('shape-sq').addEventListener('click', function() { state.shape = 'sq'; updateAll(); });
+  document.getElementById('shape-octa').addEventListener('click', function() { state.shape = 'octa'; updateAll(); });
+  document.getElementById('btn-toggle-poly').addEventListener('click', function() {
+    state.showPoly = !state.showPoly; updateAll();
+  });
+
+  // Chọn nguyên tử trung tâm (Tab 2)
+  document.querySelectorAll('#center-btns button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#center-btns button').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.builderM = btn.getAttribute('data-m');
+      updateAll();
+    });
+  });
+
+  // Thêm phối tử bằng chạm hoặc kéo thả (Tab 2)
+  function addLigand(lk) {
+    if (state.builderLigands.length < 6) {
+      state.builderLigands.push(lk);
+      updateAll();
+    }
+  }
+  document.querySelectorAll('#ligand-btns button').forEach(function(btn) {
+    const lk = btn.getAttribute('data-l');
+    btn.addEventListener('click', function() { addLigand(lk); });
+    btn.addEventListener('dragstart', function(e) {
+      if (e.dataTransfer) e.dataTransfer.setData('text/plain', lk);
+    });
+  });
+  elSlots.addEventListener('dragover', function(e) { e.preventDefault(); });
+  elSlots.addEventListener('drop', function(e) {
+    e.preventDefault();
+    const lk = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    if (lk && LIGAND_INFO[lk]) addLigand(lk);
+  });
+  document.getElementById('btn-clear-ligands').addEventListener('click', function() {
+    state.builderLigands = []; updateAll();
+  });
+
+  // Tab 3 sub-mode
+  document.getElementById('btn-sub-donor').addEventListener('click', function() {
+    state.bondSub = 'donor'; state.progress = 0; state.running = false; updateAll();
+  });
+  document.getElementById('btn-sub-aqua').addEventListener('click', function() {
+    state.bondSub = 'aqua'; state.progress = 0; state.running = false; updateAll();
+  });
+
+  // Thanh trượt chung
+  elSlider.addEventListener('input', function() {
+    const v = parseFloat(elSlider.value) / 100;
+    if (state.tab === 'bond') {
+      state.progress = v;
+    } else {
+      state.polyOpacity = v;
+    }
+    updateAll();
+  });
+
+  // Nút Chạy / Dừng / Làm lại
+  document.getElementById('btn-play').addEventListener('click', function() {
+    if (state.tab === 'bond' && state.progress >= 1) state.progress = 0;
+    state.running = true;
+  });
+  document.getElementById('btn-pause').addEventListener('click', function() {
+    state.running = false;
+  });
+  document.getElementById('btn-reset').addEventListener('click', function() {
+    state.running = false;
+    if (state.tab === 'bond') state.progress = 0;
+    else if (state.tab === 'builder') state.builderLigands = [];
+    camera.position.set(0, 2.6, 9.2);
+    controls.target.set(0, 0, 0);
+    controls.update();
+    updateAll();
+  });
+
+  // ===== 10. RESIZE & VÒNG LẶP RENDER =====
+  function handleResize() {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || 320;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', function() { setTimeout(handleResize, 120); });
+
+  let rafId = null;
+  let lastTs = 0;
+  function animate(ts) {
+    rafId = requestAnimationFrame(animate);
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (state.running) {
+      if (state.tab === 'bond') {
+        if (state.progress < 1) {
+          state.progress = Math.min(1, state.progress + dt * 0.25);
+          elSlider.value = Math.round(state.progress * 100);
+          elSliderVal.textContent = Math.round(state.progress * 100) + '%';
+          updateDonorAndAqua();
+          if (state.bondSub === 'aqua') {
+            elObs.textContent = state.progress < 0.65
+              ? 'Tinh thể CuSO₄ khan màu trắng rơi vào nước, tan dần và dung dịch chuyển sang màu xanh lam đặc trưng.'
+              : 'Phóng to vi mô: 6 phân tử H₂O bao quanh ion Cu²⁺ theo dạng bát diện tạo phức chất aqua [Cu(H₂O)₆]²⁺.';
+          }
+        } else {
+          state.running = false;
+        }
+      } else {
+        complexGroup.rotation.y += dt * 0.65;
+      }
+    }
+    if (aquaZoomGroup.visible) {
+      aquaZoomGroup.rotation.y += dt * 0.45;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+      lastTs = 0;
+    } else if (rafId === null) {
+      rafId = requestAnimationFrame(animate);
+    }
+  });
+
+  handleResize();
+  updateAll();
+  rafId = requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
