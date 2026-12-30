@@ -4802,10 +4802,11 @@ function gvTin() {
   const m = {};
   docTin().forEach(function (x) {
     if (laTinNhac(x)) return;
-    const c = m[x.mahs] = m[x.mahs] || {mahs: x.mahs, ten: x.ten, chuaDoc: 0, so: 0, cuoi: null};
+    const c = m[x.mahs] = m[x.mahs] || {mahs: x.mahs, ten: x.ten, chuaDoc: 0, so: 0, cuoi: null, hs: null, rieng: null};
     c.so++; if (x.tu === 'HS' && !x.doc) c.chuaDoc++;
     if (x.tu === 'HS' && x.ten) c.ten = x.ten;
     c.cuoi = tinGon(x);
+    if (x.tu === 'HS') c.hs = c.cuoi; else if (x.madot !== 'NHOM') c.rieng = c.cuoi;   // Tin đến: em từng nhắn · Đã gửi riêng: thầy/cô từng nhắn riêng
   });
   const ds = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.cuoi.t - a.cuoi.t; });
   return {ok: true, lop: lopNay(), chuaDoc: ds.reduce(function (s, c) { return s + c.chuaDoc; }, 0), ds: ds};
@@ -4917,7 +4918,7 @@ function gvTinNhom() {
     const g = m[x.cau] = m[x.cau] || {nhom: x.cau, t: x.t, nd: (x.anh ? '📷 ' : '') + (x.nd || (x.anh ? '(hình)' : '')), xem: [], chua: []};
     (x.doc ? g.xem : g.chua).push({mahs: x.mahs, ten: x.ten});
   });
-  return {ok: true, lop: lopNay(), ds: Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 40)};
+  return {ok: true, lop: lopNay(), ds: Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 100)};
 }
 function boThe(h) { return String(h || '').replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
 // Noi dung cac cau HS dang hoi (de bai, dap an, em chon) – de GV xem va AI goi y
