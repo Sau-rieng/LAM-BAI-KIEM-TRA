@@ -859,7 +859,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
 .veNd{margin-top:6px;padding:8px 10px;background:#f4f8fd;border-radius:8px;color:var(--ink)}
 .tinGo2{margin-top:10px}.tinAnh{margin:2px 0 6px;font-size:13px;opacity:.85}.tinAnh img{display:block;max-width:240px;max-height:240px;border-radius:10px;cursor:zoom-in;background:#fff}.tinAnh.to img{max-width:100%;max-height:none;cursor:zoom-out}.tinXem{position:relative;display:inline-block;margin:6px 0;width:max-content;max-width:100%}.tinXem:not([hidden]){display:table}.tinXem img{max-height:120px;border-radius:10px;border:1px solid var(--line)}.tinXem button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;min-width:0;font-size:14px;line-height:26px;text-align:center;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
 .tinGo2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;resize:vertical}
-.hsCN{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff8e1;color:#7a5a00;font-size:14px}.hsCN.ok{background:#e8f5e9;color:#1b5e20}.hsCN.loi{background:#fde7e7;color:#b3261e}.vnNap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.vnBangSo td.vnO{text-align:center;min-width:52px;padding:0}.vnI{width:100%;min-width:48px;box-sizing:border-box;border:0;background:transparent;text-align:center;font:inherit;padding:8px 2px}.vnI:focus{outline:2px solid var(--pri);outline-offset:-2px;background:#fff}.vnBangSo td.vnO{position:relative}.vnTay{position:absolute;right:1px;bottom:1px;width:12px;height:12px;background:var(--pri);border:2px solid #fff;border-radius:3px;cursor:ns-resize;touch-action:none;z-index:2}
+.hsCN{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff8e1;color:#7a5a00;font-size:14px}.hsCN.ok{background:#e8f5e9;color:#1b5e20}.hsCN.loi{background:#fde7e7;color:#b3261e}.vnNap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}table.vnNam{border-collapse:collapse;width:100%;margin-top:10px}table.vnNam th,table.vnNam td{border:1px solid var(--line);padding:6px 8px;text-align:center}table.vnNam td:nth-child(2){text-align:left}.vnBangSo td.vnO{text-align:center;min-width:52px;padding:0}.vnI{width:100%;min-width:48px;box-sizing:border-box;border:0;background:transparent;text-align:center;font:inherit;padding:8px 2px}.vnI:focus{outline:2px solid var(--pri);outline-offset:-2px;background:#fff}.vnBangSo td.vnO{position:relative}.vnTay{position:absolute;right:1px;bottom:1px;width:12px;height:12px;background:var(--pri);border:2px solid #fff;border-radius:3px;cursor:ns-resize;touch-action:none;z-index:2}
 .vnBangSo td.daSua{background:#ffe9cc}.vnBangSo td.daSua::after{content:'';position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:50%;background:#e67e00}#vnLuu{margin:0}#vnLuu.vnBan{background:#e67e00;border-color:#e67e00}#vnLuu:disabled{opacity:.6}
 .vnBangSo td.vnChon{background:#cfe0ff!important;box-shadow:inset 0 0 0 2px var(--pri)}.vnBangSo td.vnKeo{background:#dbe7ff!important;box-shadow:inset 2px 0 0 var(--pri),inset -2px 0 0 var(--pri)}.vnDieu .vnChep{font-size:14px;padding:0 10px}.vnI.sai{background:#fde7e7;color:#b3261e}
 .vnDieu{position:sticky;bottom:8px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;background:#fff;border:1px solid #c9d8f5;border-radius:14px;padding:6px 8px;margin-top:8px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.vnDieu[hidden]{display:none}.vnDieu span{flex:1;font-size:14px;color:#333;min-width:120px}.vnDieu button{min-width:46px;min-height:42px;border:1px solid #c9d8f5;background:#f2f6ff;border-radius:10px;font-size:18px;cursor:pointer}.vnBangSo td.vnO.trong{background:#fafafa}
@@ -6061,14 +6061,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   function mtSo(v) { return v === null || v === undefined ? '' : (v / 10).toFixed(1).replace(/\.0$/, '.0'); }
   function veMTHK(l, vn, so, hk) {
     var o = $('mtNoi'), c = mtCai(so, l, hk), d = so[hk];
+    var nguon = hk === 'hk2' ? vn && vn.hk2 : vn;   // Sổ vnEdu có sổ riêng cho từng học kỳ
     if (!d.hs) {
-      if (!vn) { o.innerHTML = '<p class="loi">Lớp chưa nạp file vnEdu. Vào tab 📒 Sổ vnEdu nạp file sổ điểm ' + (hk === 'hk2' ? 'HỌC KỲ II' : 'học kỳ I') + ' trước.</p>'; return; }
-      if (hk === 'hk2' && !d.layHK2) {   // HK II: chỉ lấy khi GV xác nhận Sổ vnEdu đã là file học kỳ II
-        o.innerHTML = '<p class="sub">Sổ vnEdu của lớp hiện là: <b>' + esc(vn.tenFile || '') + '</b> (nạp ' + esc(ngayDu(vn.nap)) + '). Khi đã nạp <b>file sổ điểm HỌC KỲ II</b> ở tab 📒 Sổ vnEdu, bấm nút dưới để lập mục tiêu HK II. Có thể sang tab <b>Cả năm</b> nhập chỉ tiêu cả năm trước.</p><button class="btn2 nho" id="mtLayHK2">📥 Lấy điểm HK II từ Sổ vnEdu</button>';
-        $('mtLayHK2').onclick = function () { d.layHK2 = true; mtLayVn(so, hk, vn); mtBan(so); veMTLop(l, vn, so); };
-        return;
-      }
-      mtLayVn(so, hk, vn); mtBan(so);
+      if (!nguon) { o.innerHTML = '<p class="loi">Lớp chưa nạp file vnEdu ' + (hk === 'hk2' ? 'học kỳ II' : 'học kỳ I') + '. Vào tab 📒 Sổ vnEdu → ' + (hk === 'hk2' ? 'Học kỳ II' : 'Học kỳ I') + ', nạp file sổ điểm trước.' + (hk === 'hk2' ? ' Trong lúc chờ, có thể sang tab <b>Cả năm</b> nhập chỉ tiêu cả năm.' : '') + '</p>'; return; }
+      mtLayVn(so, hk, nguon); mtBan(so);
     }
     if (!c.n) c.n = d.soTX || 4;
     var n = c.n, hs = d.hs.map(function (h) { var t = h.tx.slice(0, n); while (t.length < n) t.push(null); return { stt: h.stt, ten: h.ten, tx: t, gk: h.gk, ck: h.ck }; });
@@ -6209,9 +6205,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       mtBan(so); lai();
     };
     var ll = $('mtLayLai'); if (ll) ll.onclick = function () {
-      if (!vn) { alert('Lớp chưa nạp file vnEdu (tab 📒 Sổ vnEdu).'); return; }
-      if (!confirm('Lấy lại điểm TX, GK, CK từ Sổ vnEdu hiện tại (' + (vn.tenFile || '') + ') cho ' + (hk === 'hk1' ? 'HỌC KỲ I' : 'HỌC KỲ II') + '? Điểm TX, GK đã gõ sửa trong bảng này sẽ bị thay; CK thật và TX mục tiêu vẫn giữ.')) return;
-      mtLayVn(so, hk, vn); mtBan(so); lai();
+      if (!nguon) { alert('Lớp chưa nạp file vnEdu ' + (hk === 'hk2' ? 'học kỳ II' : 'học kỳ I') + ' (tab 📒 Sổ vnEdu).'); return; }
+      if (!confirm('Lấy lại điểm TX, GK, CK từ Sổ vnEdu hiện tại (' + (nguon.tenFile || '') + ') cho ' + (hk === 'hk1' ? 'HỌC KỲ I' : 'HỌC KỲ II') + '? Điểm TX, GK đã gõ sửa trong bảng này sẽ bị thay; CK thật và TX mục tiêu vẫn giữ.')) return;
+      mtLayVn(so, hk, nguon); mtBan(so); lai();
     };
     if (!X) return;
     var lc = $('mtLoc'); if (lc) lc.onchange = function () { MT_LOC = lc.checked; lai(); };
@@ -6360,6 +6356,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   var CHI_TIEU = { 9: { mon: 'KHTN', v: [19.34, 49.97, 92.52, 100, 0] }, 10: { mon: 'Hóa', v: [18.59, 50.15, 87.84, 99.14, 0] }, 11: { mon: 'Hóa', v: [13.01, 43.84, 80.9, 98.3, 0] }, 12: { mon: 'Hóa', v: [11.3, 48.76, 90.92, 99.47, 0] } };
   var MUC_TK = [['≥ 9.0', function (x) { return x >= 9; }], ['≥ 8.0', function (x) { return x >= 8; }], ['≥ 6.5', function (x) { return x >= 6.5; }], ['≥ 5.0', function (x) { return x >= 5; }], ['< 3.5', function (x) { return x < 3.5; }]];
   var VNS = {}, VN_GHI = null;
+  // VNS[lớp] = sổ HK I (dạng cũ), HK II nằm trong .hk2 – lưu chung 1 khối trên sổ Google
+  var VN_KY = 'hk1';
+  function vnGoc(l, so) { return VNS[l.ten] || so; }
+  function vnConSo(l, so) { var g = VNS[l.ten]; return !!g && (g === so || g.hk2 === so); }
+  function vnKyCua(l, so) { return VNS[l.ten] && VNS[l.ten].hk2 === so ? 'hk2' : 'hk1'; }
   function lam1v(x) { return Math.round(Number(x) * 10 + 1e-7) / 10; }
   function soO(v) { return v === null || v === undefined || v === '' ? null : Number(String(v).replace(',', '.')); }
   // ĐTB môn học kì = (ΣTX + 2·GK + 3·CK) / (số TX + 5); GK, CK chưa có tính 0 điểm
@@ -6373,8 +6374,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var ds = so.hs.map(function (x) { return dtbVn(so, x); }).filter(function (v) { return v !== null; }), N = so.hs.length;
     return { N: N, co: ds.length, muc: MUC_TK.map(function (m) { var k = ds.filter(m[1]).length; return { ten: m[0], so: k, pt: N ? Math.round(k / N * 10000) / 100 : 0 }; }) };
   }
-  function veTKBang(tk, khoi) {
-    var ct = CHI_TIEU[khoi];
+  function veTKBang(tk, khoi, ky) {
+    var ct = ky && ky !== 'hk1' ? null : CHI_TIEU[khoi];   // chỉ tiêu có sẵn là của HK1
     return '<table class="vnTK"><tr><th>Mức ĐTB</th><th>Số HS</th><th>Tỉ lệ</th>' + (ct ? '<th>Chỉ tiêu HK1<br><small>' + ct.mon + ' khối ' + khoi + '</small></th><th>So chỉ tiêu</th>' : '') + '</tr>' +
       tk.muc.map(function (m, i) {
         var c = ct ? ct.v[i] : null, thua = c === null ? false : i === 4 ? m.pt > c : m.pt < c;
@@ -6409,20 +6410,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
   function gocVn(x, i) { var g = x.g ? x.g[i] : null; return g === undefined ? null : g; }
   function daSuaVn(so, x, i) { var v = x.d[i] === undefined ? null : x.d[i]; return !!(so.ls && so.ls[x.stt + '|' + so.cot[i]]) && v !== gocVn(x, i); }
-  function soChuaLuu(so) { var n = 0; Object.keys(so.ls || {}).forEach(function (k) { if (so.ls[k].some(function (e) { return !e.luu; })) n++; }); return n; }
+  function soChuaLuu(so) { var n = 0; [so, so.hk2].forEach(function (s) { if (s) Object.keys(s.ls || {}).forEach(function (k) { if (s.ls[k].some(function (e) { return !e.luu; })) n++; }); }); return n; }
   // Có thay đổi chưa lưu: chỉ đánh dấu, bấm 💾 Lưu mới ghi vào sổ Google
   function banVn(l, so) {
-    so._ban = true; var b = $('vnLuu'), n = soChuaLuu(so);
+    so = vnGoc(l, so); so._ban = true; var b = $('vnLuu'), n = soChuaLuu(so);
     if (b) { b.disabled = false; b.textContent = '💾 Lưu vào sổ Google' + (n ? ' (' + n + ' ô đã sửa)' : ''); b.classList.add('vnBan'); }
     if ($('vnTT')) $('vnTT').textContent = '● Có thay đổi chưa lưu';
   }
   function luuVn(l, so) {
-    var b = $('vnLuu'); if (b) { b.disabled = true; b.textContent = '⏳ Đang lưu…'; }
+    so = vnGoc(l, so); var b = $('vnLuu'); if (b) { b.disabled = true; b.textContent = '⏳ Đang lưu…'; }
     var ban = JSON.parse(JSON.stringify(so)); delete ban._ban; ban.luu = new Date().toISOString();
-    Object.keys(ban.ls || {}).forEach(function (k) { ban.ls[k].forEach(function (e) { e.luu = true; }); });
+    var daLuu = function (g) { [g, g.hk2].forEach(function (s) { if (s) Object.keys(s.ls || {}).forEach(function (k) { s.ls[k].forEach(function (e) { e.luu = true; }); }); }); };
+    daLuu(ban);
     return goi(l.url, { action: 'gv_vnedu', ma: MA, luu: ban }).then(function (r) {
       if (!r.ok) throw new Error(/hop le/i.test(r.msg || '') ? 'Sổ chưa dán SoTheoDoi.gs mới' : r.msg);
-      Object.keys(so.ls || {}).forEach(function (k) { so.ls[k].forEach(function (e) { e.luu = true; }); }); so._ban = false; so.luu = ban.luu;
+      daLuu(so); so._ban = false; so.luu = ban.luu;
       if (b) { b.textContent = '✓ Đã lưu'; b.classList.remove('vnBan'); }
       if ($('vnTT')) $('vnTT').textContent = '✓ Đã lưu vào sổ Google lớp ' + l.ten + ' lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       var ae = document.activeElement; if (ae && ae.classList && ae.classList.contains('vnI')) ae.dispatchEvent(new Event('focus'));
@@ -6456,16 +6458,24 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       return so;
     });
   }
-  function veVnBang(box, l, j, so) {
-    var m = sauCung(j.bai), card = document.createElement('div'); card.className = 'card vnSo'; card.setAttribute('data-lop', l.ten);
-    var h = '<h2>📒 Sổ điểm vnEdu · lớp ' + esc(l.ten) + '</h2>';
-    h += '<div class="vnNap"><label class="btn2 nho">📂 ' + (so ? 'Nạp lại file vnEdu' : 'Nạp file sổ điểm vnEdu (.xls)') + '<input type="file" id="vnFileMoi" accept=".xls,.xlsx" hidden></label>' +
+  function veVnBang(box, l, j, goc) {
+    var m = sauCung(j.bai), card = document.createElement('div'); card.className = 'card vnSo'; card.setAttribute('data-lop', l.ten); card.setAttribute('data-ky', VN_KY);
+    var so = VN_KY === 'hk2' ? (goc && goc.hk2) || null : goc, tenKy = VN_KY === 'hk2' ? 'HK II' : 'HK I';
+    var h = '<h2>📒 Sổ điểm vnEdu · lớp ' + esc(l.ten) + '</h2>' +
+      '<div class="kbTabs vnTabs">' + [['hk1', 'Học kỳ I'], ['hk2', 'Học kỳ II'], ['nam', 'Cả năm']].map(function (t) { return '<button type="button" data-ky="' + t[0] + '" class="' + (VN_KY === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var hien = function () { box.innerHTML = ''; box.appendChild(card);
+      [].forEach.call(card.querySelectorAll('.vnTabs button'), function (b) { b.onclick = function () { VN_KY = b.getAttribute('data-ky'); veVnBang(box, l, j, vnGoc(l, goc)); }; }); };
+    if (VN_KY === 'nam') { veVnNam(card, h, l, goc); hien(); ganVnNam(card, l, goc); return; }
+    if (VN_KY === 'hk2' && !goc) {
+      card.innerHTML = h + '<p class="sub">Thầy/cô nạp file vnEdu ở tab <b>Học kỳ I</b> trước, rồi nạp file HK II ở đây.</p>'; hien(); return;
+    }
+    h += '<div class="vnNap"><label class="btn2 nho">📂 ' + (so ? 'Nạp lại file vnEdu ' + tenKy : 'Nạp file sổ điểm vnEdu ' + tenKy + ' (.xls)') + '<input type="file" id="vnFileMoi" accept=".xls,.xlsx" hidden></label>' +
       (so ? '<span class="sub">File: ' + esc(so.tenFile || '') + ' · nạp ' + esc(ngayDu(so.nap)) + ' · ' + so.hs.length + ' học sinh · khối ' + (so.khoi || '?') + '</span>' : '') +
-      (so ? '<button type="button" class="btn nho' + (so._ban ? ' vnBan' : '') + '" id="vnLuu"' + (so._ban ? '' : ' disabled') + '>' + (so._ban ? '💾 Lưu vào sổ Google' + (soChuaLuu(so) ? ' (' + soChuaLuu(so) + ' ô đã sửa)' : '') : '✓ Đã lưu') + '</button>' : '') +
-      '<button type="button" class="btn2 nho" id="vnTatCa">📊 Thống kê tất cả lớp</button><span class="sub" id="vnTT">' + (so && so._ban ? '● Có thay đổi chưa lưu' : '') + '</span></div>';
+      (goc ? '<button type="button" class="btn nho' + (goc._ban ? ' vnBan' : '') + '" id="vnLuu"' + (goc._ban ? '' : ' disabled') + '>' + (goc._ban ? '💾 Lưu vào sổ Google' + (soChuaLuu(goc) ? ' (' + soChuaLuu(goc) + ' ô đã sửa)' : '') : '✓ Đã lưu') + '</button>' : '') +
+      '<button type="button" class="btn2 nho" id="vnTatCa">📊 Thống kê tất cả lớp</button><span class="sub" id="vnTT">' + (goc && goc._ban ? '● Có thay đổi chưa lưu' : '') + '</span></div>';
     if (!so) {
-      card.innerHTML = h + '<p class="sub">Tải file "Sổ điểm chi tiết" của lớp ' + esc(l.ten) + ' từ vnEdu rồi nạp vào đây. App ghép học sinh theo họ tên, lưu trong sổ Google của lớp (không đưa lên GitHub).</p><div id="vnTKTat"></div>';
-      box.innerHTML = ''; box.appendChild(card); ganVn(card, l, j, so); return;
+      card.innerHTML = h + '<p class="sub">Tải file "Sổ điểm chi tiết" ' + tenKy + ' của lớp ' + esc(l.ten) + ' từ vnEdu rồi nạp vào đây. App ghép học sinh theo họ tên, lưu trong sổ Google của lớp (không đưa lên GitHub).' + (VN_KY === 'hk2' ? ' Điểm HK I giữ nguyên.' : '') + '</p><div id="vnTKTat"></div>';
+      hien(); ganVn(card, l, j, so, m, goc); return;
     }
     so.hs.forEach(function (x) { if (!x.g) x.g = x.d.slice(); });   // sổ lưu trước khi có lịch sử: lấy điểm hiện tại làm gốc
     var appTen = {}; j.hs.forEach(function (x) { appTen[x.mahs] = x.hoten; });
@@ -6486,23 +6496,72 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     h += '</tbody></table></div>' +
       '<div class="vnDieu" id="vnDieu" hidden><span id="vnDang"></span><button type="button" data-d="t" aria-label="Sang trái">◀</button><button type="button" data-d="l" aria-label="Lên">▲</button><button type="button" data-d="x" aria-label="Xuống">▼</button><button type="button" data-d="p" aria-label="Sang phải">▶</button><button type="button" data-d="o" aria-label="Xóa ô">⌫</button><button type="button" data-d="cx" class="vnChep" title="Chép điểm ô này cho các ô trống bên dưới cùng cột">⇊ Chép xuống ô trống</button></div>';
     var tk = thongKeVn(so);
-    h += '<h3 style="margin-top:14px">📈 Thống kê ĐTB lớp ' + esc(l.ten) + ' so với chỉ tiêu HK1 năm học 2026-2027</h3><div id="vnTKO">' + veTKBang(tk, so.khoi) + '</div>' +
+    h += '<h3 style="margin-top:14px">📈 Thống kê ĐTB ' + tenKy + ' lớp ' + esc(l.ten) + (VN_KY === 'hk1' ? ' so với chỉ tiêu HK1 năm học 2026-2027' : '') + '</h3><div id="vnTKO">' + veTKBang(tk, so.khoi, VN_KY) + '</div>' +
       '<div class="vnNut"><button type="button" class="btn2 nho" id="vnXuat">⬇ Tải Excel (sổ + thống kê)</button></div><div id="vnTKTat"></div>';
-    card.innerHTML = h; box.innerHTML = ''; box.appendChild(card); ganVn(card, l, j, so, m);
+    card.innerHTML = h; hien(); ganVn(card, l, j, so, m, goc);
   }
-  function ganVn(card, l, j, so, m) {
+  // Cả năm: ĐTB HK I, HK II (ghép theo họ tên) và (HK I + 2 × HK II) / 3
+  function bangNamVn(goc) {
+    var h2 = goc.hk2, theo = {};
+    if (h2) h2.hs.forEach(function (x) { theo[chuanTen(x.ten)] = theo[chuanTen(x.ten)] === undefined ? x : null; });
+    var dung = [];
+    var ds = goc.hs.map(function (x) {
+      var y = h2 ? theo[chuanTen(x.ten)] : null;
+      if (y === null && h2) y = h2.hs.filter(function (z) { return z.stt === x.stt && chuanTen(z.ten) === chuanTen(x.ten); })[0];   // trùng họ tên: thêm STT
+      if (y) dung.push(y);
+      var a = dtbVn(goc, x), b = y ? dtbVn(h2, y) : null;
+      return { stt: x.stt, ten: x.ten, hk1: a, hk2: b, nam: a !== null && b !== null ? MT.dtbNam(Math.round(a * 10), Math.round(b * 10)) / 10 : null };
+    });
+    return { ds: ds, du: h2 ? h2.hs.filter(function (z) { return dung.indexOf(z) < 0; }) : [] };
+  }
+  function tkDiem(ds) {
+    var co = ds.filter(function (v) { return v !== null; }), N = ds.length;
+    return { N: N, co: co.length, muc: MUC_TK.map(function (m) { var k = co.filter(m[1]).length; return { ten: m[0], so: k, pt: N ? Math.round(k / N * 10000) / 100 : 0 }; }) };
+  }
+  function veVnNam(card, h, l, goc) {
+    if (!goc) { card.innerHTML = h + '<p class="sub">Chưa có dữ liệu – nạp file vnEdu ở tab <b>Học kỳ I</b> trước.</p>'; return; }
+    var b = bangNamVn(goc), o = function (v) { return '<td class="tb ' + (v === null ? '' : mauDiem(v)) + '">' + (v === null ? '–' : diem2(v)) + '</td>'; };
+    var tk = [['HK I', 'hk1'], ['HK II', 'hk2'], ['Cả năm', 'nam']].map(function (c) { return { ten: c[0], tk: tkDiem(b.ds.map(function (x) { return x[c[1]]; })) }; });
+    h += '<div class="vnNap">' + (goc._ban ? '<button type="button" class="btn nho vnBan" id="vnLuu">💾 Lưu vào sổ Google</button>' : '') + '<button type="button" class="btn2 nho" id="vnXuatNam">⬇ Tải Excel cả năm</button><span class="sub" id="vnTT"></span></div>' +
+      '<p class="sub">ĐTB cả năm = (ĐTB HK I + 2 × ĐTB HK II) ÷ 3, làm tròn 1 chữ số. Muốn sửa điểm: sửa ở tab Học kỳ I / Học kỳ II.</p>';
+    if (!goc.hk2) h += '<p class="canhbao">Chưa nạp file HK II nên cột HK II và Cả năm còn trống.</p>';
+    else if (b.du.length) h += '<p class="canhbao">⚠ Có trong file HK II nhưng không có trong HK I: ' + b.du.map(function (x) { return esc(x.ten); }).join(', ') + '.</p>';
+    h += '<h3>📈 Thống kê cả lớp (' + b.ds.length + ' học sinh)</h3><div class="bang"><table class="vnTK"><tr><th>Mức ĐTB</th>' + tk.map(function (c) { return '<th>' + c.ten + '</th>'; }).join('') + '</tr>' +
+      MUC_TK.map(function (m, i) { return '<tr><td>' + m[0] + '</td>' + tk.map(function (c) { return '<td>' + (c.tk.co ? c.tk.muc[i].so + ' · <b>' + c.tk.muc[i].pt.toFixed(2) + '%</b>' : '–') + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '<tr><td>Số em có điểm</td>' + tk.map(function (c) { return '<td>' + c.tk.co + '</td>'; }).join('') + '</tr></table></div>' +
+      '<div class="bang"><table class="vnNam"><thead><tr><th>STT</th><th>Họ và tên</th><th>ĐTB HK I</th><th>ĐTB HK II</th><th>Cả năm</th></tr></thead><tbody>' +
+      b.ds.map(function (x) { return '<tr><td>' + x.stt + '</td><td>' + esc(x.ten) + '</td>' + o(x.hk1) + o(x.hk2) + o(x.nam) + '</tr>'; }).join('') + '</tbody></table></div>';
+    card.innerHTML = h;
+  }
+  function ganVnNam(card, l, goc) {
+    if (!goc) return;
+    var luu = card.querySelector('#vnLuu'); if (luu) luu.onclick = function () { luuVn(l, goc); };
+    card.querySelector('#vnXuatNam').onclick = function () {
+      var o = function (v) { return v === null ? '' : { v: v, s: 2 }; };
+      var dong = [['STT', 'Họ và tên', 'ĐTB HK I', 'ĐTB HK II', 'Cả năm']].concat(bangNamVn(goc).ds.map(function (x) { return [{ v: x.stt, s: 3 }, x.ten, o(x.hk1), o(x.hk2), o(x.nam)]; }));
+      taiVe(taoXlsx([{ ten: 'Ca nam ' + l.ten, rong: [6, 30, 12, 12, 12], dong: dong }]), 'CaNam_' + tenFile(l.ten) + '_' + tenFile(homNay()) + '.xlsx');
+    };
+  }
+  function ganVn(card, l, j, so, m, goc) {
     card.querySelector('#vnFileMoi').onchange = function () {
       var tep = this.files[0]; if (!tep) return;
-      if (so && !confirm('Nạp file mới sẽ BỎ sổ cũ của lớp này: toàn bộ điểm, ô đã sửa và lịch sử sửa thay bằng điểm trong file mới. Tiếp tục?')) return;
+      var ky = card.getAttribute('data-ky'), tenKy = ky === 'hk2' ? 'HK II' : 'HK I';
+      if (so && !confirm('Nạp file mới sẽ BỎ sổ ' + tenKy + ' cũ của lớp này: toàn bộ điểm, ô đã sửa và lịch sử sửa thay bằng điểm trong file mới. Tiếp tục?')) return;
       $('vnTT').textContent = 'Đang đọc file…';
-      napVn(tep, l, j, so).then(function (moi) { if (!moi) return; VNS[l.ten] = moi; veVnBang($('hoSo'), l, j, moi); banVn(l, moi); $('vnTT').textContent = '● Đã đọc file – bấm 💾 Lưu để ghi vào sổ Google'; })
+      // HK II nạp lần đầu: lấy phần ghép em – app đã chọn tay ở HK I
+      napVn(tep, l, j, so || (ky === 'hk2' ? goc : null)).then(function (moi) {
+        if (!moi) return;
+        var g = VNS[l.ten] || goc;
+        if (ky === 'hk2') g.hk2 = moi; else { if (g && g.hk2) moi.hk2 = g.hk2; g = VNS[l.ten] = moi; }
+        VN_KY = ky; veVnBang($('hoSo'), l, j, g); banVn(l, moi); $('vnTT').textContent = '● Đã đọc file ' + tenKy + ' – bấm 💾 Lưu để ghi vào sổ Google';
+      })
         .catch(function (e) { $('vnTT').textContent = '✗ Không đọc được file: ' + e.message; });
     };
     card.querySelector('#vnTatCa').onclick = function () { tkTatCaVn(); };
+    var nutLuu = card.querySelector('#vnLuu'); if (nutLuu) nutLuu.onclick = function () { luuVn(l, goc); };
     if (!so) return;
-    var veLai = function () { veVnBang($('hoSo'), l, j, so); banVn(l, so); };
-    card.querySelector('#vnLuu').onclick = function () { luuVn(l, so); };
-    card.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (so._ban) luuVn(l, so); } });
+    var veLai = function () { veVnBang($('hoSo'), l, j, vnGoc(l, goc)); banVn(l, so); };
+    card.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (vnGoc(l, so)._ban) luuVn(l, so); } });
     // Nhập thẳng vào ô: gõ điểm, Enter/↓ xuống em dưới, ↑ lên, Tab/←/→ qua cột; nút ◀ ▲ ▼ ▶ cho điện thoại
     var dang = null, dieu = card.querySelector('#vnDieu');
     var o = function (r, i) { return card.querySelector('.vnI[data-r="' + r + '"][data-i="' + i + '"]'); };
@@ -6518,7 +6577,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       x.d[i] = moi; ghiLS(so, x, i, moi, nguon); inp.parentNode.classList.toggle('daSua', daSuaVn(so, x, i)); veTin(inp);
       var dtb = dtbVn(so, x), td = card.querySelector('.vnDTB[data-r="' + r + '"]');
       td.className = 'tb vnDTB ' + (dtb === null ? '' : mauDiem(dtb)); td.textContent = dtb === null ? '–' : diem2(dtb);
-      card.querySelector('#vnTKO').innerHTML = veTKBang(thongKeVn(so), so.khoi);
+      card.querySelector('#vnTKO').innerHTML = veTKBang(thongKeVn(so), so.khoi, vnKyCua(l, so));
       banVn(l, so); return true;
     };
     // Dòng thông tin dưới bảng: điểm gốc (file vnEdu) và các lần sửa + giờ
@@ -6743,23 +6802,23 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }
     v.chay = true; v.loi = ''; nxThuc(); nxHien(l);
     var buoc = function () {
-      if (VNS[l.ten] !== so) { v.chay = false; v.con = []; v.loi = 'đã nạp file khác, dừng'; nxHien(l); return; }
+      if (!vnConSo(l, so)) { v.chay = false; v.con = []; v.loi = 'đã nạp file khác, dừng'; nxHien(l); return; }
       v.con = v.con.filter(function (r) { if (!so.hs[r].nx) return true; v.tong--; return false; });   // em đã được GV tự ghi thì giữ nguyên
       var nhom = v.con.slice(0, 10);
       if (!nhom.length) { v.chay = false; nxHien(l); return; }
       var mon = (CHI_TIEU[so.khoi] || {}).mon || 'Hóa';
       goi(l.url, { action: 'gv_nx_diem', ma: MA, mon: mon, ds: nhom.map(function (r) { var p = nxDiem(so, so.hs[r]) || { d: {}, tb: null }; return { id: r, d: p.d, tb: p.tb }; }) }, 150000).then(function (kq) {
         if (!kq.ok) throw new Error(/hop le/i.test(kq.msg || '') ? 'Sổ lớp ' + l.ten + ' chưa dán SoTheoDoi.gs mới' : kq.msg);
-        if (VNS[l.ten] !== so) return buoc();
+        if (!vnConSo(l, so)) return buoc();
         var duoc = {};
-        (kq.nx || []).forEach(function (a) { if (nhom.indexOf(a.id) < 0 || !a.nhan_xet) return; duoc[a.id] = 1; so.hs[a.id].nx = a.nhan_xet; var o = document.querySelector('.vnSo[data-lop="' + l.ten + '"] .nxV[data-r="' + a.id + '"]'); if (o) o.value = a.nhan_xet; });
+        (kq.nx || []).forEach(function (a) { if (nhom.indexOf(a.id) < 0 || !a.nhan_xet) return; duoc[a.id] = 1; so.hs[a.id].nx = a.nhan_xet; var o = document.querySelector('.vnSo[data-lop="' + l.ten + '"][data-ky="' + vnKyCua(l, so) + '"] .nxV[data-r="' + a.id + '"]'); if (o) o.value = a.nhan_xet; });
         var n = Object.keys(duoc).length;
         if (!n) throw new Error('AI không trả về nhận xét');
         v.con = v.con.filter(function (r) { return !duoc[r]; }); v.xong += n; banVn(l, so); nxHien(l);
         if (v.con.length) return buoc();
         v.chay = false; banVn(l, so);
-        if (soChuaLuu(so)) { v.ket = 'bấm 💾 Lưu để ghi vào sổ'; nxHien(l); }   // còn ô điểm sửa dở: không tự lưu thay GV
-        else luuVn(l, so).then(function () { v.ket = so._ban ? 'chưa lưu được, bấm 💾 Lưu' : 'đã lưu vào sổ'; nxHien(l); });
+        if (soChuaLuu(vnGoc(l, so))) { v.ket = 'bấm 💾 Lưu để ghi vào sổ'; nxHien(l); }   // còn ô điểm sửa dở: không tự lưu thay GV
+        else luuVn(l, so).then(function () { v.ket = vnGoc(l, so)._ban ? 'chưa lưu được, bấm 💾 Lưu' : 'đã lưu vào sổ'; nxHien(l); });
       }).catch(function (e) { v.chay = false; v.loi = e.message === 'HET_GIO' ? 'AI trả lời quá lâu' : e.message; banVn(l, so); nxHien(l); });
     };
     buoc();
@@ -6773,18 +6832,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var chu = v.chay ? '⏳ Nhận xét ' + l.ten + ': ' + v.xong + '/' + v.tong + '…' : v.loi ? '✗ Nhận xét ' + l.ten + ' dừng ở ' + v.xong + '/' + v.tong + ': ' + v.loi + ' (bấm ✨ để chạy tiếp)' : '✓ Nhận xét ' + l.ten + ' xong ' + v.xong + ' em' + (v.ket ? ' – ' + v.ket : '');
     var o = $('nxNoi'); if (!o) { o = document.createElement('button'); o.id = 'nxNoi'; o.type = 'button'; o.setAttribute('role', 'status'); document.body.appendChild(o); }
     o.textContent = chu; o.hidden = false; o.onclick = function () { if (!v.chay) o.hidden = true; };
-    var b = document.querySelector('.vnSo[data-lop="' + l.ten + '"] #nxChayB'); if (b) { b.disabled = v.chay; b.textContent = v.chay ? '⏳ ' + v.xong + '/' + v.tong : '✨ Nhận xét ▶'; }
+    var b = document.querySelector('.vnSo[data-lop="' + l.ten + '"][data-ky="' + vnKyCua(l, v.so) + '"] #nxChayB'); if (b) { b.disabled = v.chay; b.textContent = v.chay ? '⏳ ' + v.xong + '/' + v.tong : '✨ Nhận xét ▶'; }
     if (!v.chay && NX_KHOA && !Object.keys(NX_VIEC).some(function (k) { return NX_VIEC[k].chay; })) NX_KHOA.release();
   }
   function xuatVn(so, l) {
     var dau = ['STT', 'Họ và tên'].concat(so.cot, ['ĐTB', 'Nhận xét']), dong = [dau];
     so.hs.forEach(function (x) { var t = dtbVn(so, x); dong.push([{ v: x.stt, s: 3 }, x.ten].concat(x.d.map(function (v) { return v === null || v === undefined ? '' : { v: lam1v(v), s: 2 }; }), [t === null ? '' : { v: t, s: 2 }, x.nx || ''])); });
-    var tk = thongKeVn(so), ct = CHI_TIEU[so.khoi], tkD = [['Thống kê ĐTB lớp ' + l.ten + ' – HK1 2026-2027'], ['Mức ĐTB', 'Số HS', 'Tỉ lệ (%)', 'Chỉ tiêu HK1 (%)', 'So chỉ tiêu']];
+    var hk2 = vnKyCua(l, so) === 'hk2', tk = thongKeVn(so), ct = hk2 ? null : CHI_TIEU[so.khoi], tkD = [['Thống kê ĐTB lớp ' + l.ten + (hk2 ? ' – HK2' : ' – HK1') + ' 2026-2027'], ['Mức ĐTB', 'Số HS', 'Tỉ lệ (%)', 'Chỉ tiêu HK1 (%)', 'So chỉ tiêu']];
     tk.muc.forEach(function (mm, i) { var c = ct ? ct.v[i] : null, thua = c === null ? false : i === 4 ? mm.pt > c : mm.pt < c;
       tkD.push([mm.ten, { v: mm.so, s: 3 }, { v: mm.pt, s: 2 }, c === null ? '' : { v: c, s: 2 }, c === null ? '' : thua ? 'CHƯA ĐẠT (' + (i === 4 ? 'cao hơn ' : 'thấp hơn ') + Math.abs(mm.pt - c).toFixed(2) + '%)' : 'Đạt']); });
     tkD.push([]); tkD.push(['Ghi chú', 'ĐTB = (tổng TX + 2×GK + 3×CK) ÷ (số cột TX + 5); GK/CK chưa có tính 0 điểm. Tỉ lệ tính trên ' + tk.N + ' HS. Tải ngày ' + homNay() + '.']);
     taiVe(taoXlsx([{ ten: 'So diem ' + l.ten, rong: [6, 30].concat(so.cot.map(function () { return 8; }), [8, 70]), dong: dong }, { ten: 'Thong ke', rong: [12, 10, 12, 18, 30], dong: tkD }]),
-      'SoDiemVnEdu_' + tenFile(l.ten) + '_' + tenFile(homNay()) + '.xlsx');
+      'SoDiemVnEdu_' + tenFile(l.ten) + (hk2 ? '_HK2' : '') + '_' + tenFile(homNay()) + '.xlsx');
   }
   // Thống kê gộp tất cả lớp (đọc sổ vnEdu đã lưu của từng lớp)
   function tkTatCaVn() {
