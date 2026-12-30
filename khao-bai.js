@@ -309,6 +309,9 @@
     '.kbNgDoan{font-size:9pt;line-height:1.2;text-align:justify}.kbNgDoan sub,.kbNgDoan sup{font-size:.72em;line-height:0}.kbNgDoan sub{vertical-align:-.25em}.kbNgDoan .kbD1{margin:0 0 .5mm}.kbNgDoan .kbCach{height:1mm}.kbNgDoan .kbMucT{font-weight:700;margin:1.2mm 0 .4mm;break-after:avoid}' +
     '.kbG b{font-size:7.5pt;font-weight:700}.kbG i{font-style:italic}.kbHop{display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #000;vertical-align:-.5mm}.kbCham{display:inline-block;border-bottom:.3mm dotted #000;height:3mm}' +
     '.kbNgDoan .kbHinh{margin:.5mm 0 .8mm;break-inside:avoid}.kbNgDoan .kbHinh img{width:76%;display:block;margin:0 auto}.kbNgDoan .kbBang2{border-collapse:collapse;margin:.6mm 0 1mm;width:100%;font-size:8.6pt;line-height:1.15;text-align:left;break-inside:avoid}.kbNgDoan .kbBang2 td,.kbNgDoan .kbBang2 th{border:.25mm solid #000;padding:.3mm 1.2mm;background:none}';
+  // Máy in chừa lề mặc định thì vùng in thấp hơn 209mm, mỗi mặt tràn thêm 1 trang gần trắng (2 mặt thành 4 trang) -> in thu còn 90%.
+  // iPhone/iPad (.kbXoay) tự co trang nên giữ nguyên.
+  KB.cssNgang += '@media print{.kbNg{zoom:.9;margin:0 auto}.kbXoay .kbNg{zoom:1;margin:0}}';
   if (typeof window !== 'undefined') window.KB = KB;
   if (typeof module !== 'undefined') module.exports = KB;
 })();
