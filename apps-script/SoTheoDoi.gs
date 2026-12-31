@@ -127,6 +127,7 @@ function doPost(e) {
       case 'gv_hoso':
       case 'gv_anbai':
       case 'gv_tx':
+      case 'gv_hk':
       case 'gv_dc_dat':
       case 'gv_tx_vo':
       case 'gv_tx_vo_chot':
@@ -287,7 +288,8 @@ function doPost(e) {
         if (d.action === 'gv_vo_tab') return json(gvVoTab(d));
         if (d.action === 'gv_vo_anh') return json(gvVoAnh(d));
         if (d.action === 'gv_vo_anh_xem') return json(gvVoAnhXem(d));
-        if (d.action === 'gv_tx') { MEMO = {}; return json({ok: true, lop: lopNay(), hs: dsLopTX(), tx: docTX(), votab: voTabs(), dc: diemCuoiLop(), voanh: Object.keys(docAnhVo())}); }
+        if (d.action === 'gv_tx') { MEMO = {}; return json(gvTxDS()); }
+        if (d.action === 'gv_hk') return json(gvHK(d));
         if (d.action === 'gv_dc_dat') return json(gvDcDat(d));
         if (d.action === 'gv_tx_luu') return json(gvTxLuu(d));
         if (d.action === 'gv_tx_xoa') return json(gvTxXoa(d));
@@ -616,7 +618,7 @@ function xemLai(d) {
   // Dang nhap: chi gui ban NHE cua moi bai (diem, dung/sai tung cau) – noi dung cau hoi, hinh, loi giai tai khi em mo bai (hs_bai)
   docCauHinh().forEach(function (c) {
     if (!c.xemlai || !hopLop(c)) return;   // chỉ đề GV đang mở xem lại; tài khoản GV thấy cả đề mình chưa làm
-    const b = baiXemLai(c, ma, hs, true, X); if (b) ketqua.push(b);
+    const b = baiXemLai(c, ma, hs, true, X); if (b) { const bn = timBaiDaNop(c.madot, ma); b.hk = hkCua(docHK(), 'dot:' + (c.ca || c.madot), bn ? Date.parse(bn.luc) || 0 : Date.now()); ketqua.push(b); }
   });
   const nxMap = X.nxMap;
   try { baiTroHS(ma).forEach(function (b) { b.nx = ((nxMap[ma + '|' + b.dot] || {}).nx) || ''; delete b.dot; ketqua.push(b); }); } catch (e) {}
@@ -663,12 +665,13 @@ function xemLaiTiep(ma, hs, ketqua) {
   let vo = [];
   try {
     const T = docTX(), dm = T.diem[ma] || {}, tb = {}; voTabs().forEach(function (x) { tb[x.id] = x.ten; });
-    tx = T.cot.map(function (c) { return {ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id], cong: T.cong.indexOf(c.id) >= 0}; });
+    const C = docHK(); tx = T.cot.map(function (c) { return {hk: hkTX(C, c.id, c.ngay), ngay: c.ngay, ghichu: c.ghichu, diem: dm[c.id] === undefined ? null : dm[c.id], cong: T.cong.indexOf(c.id) >= 0}; });
     const av = docAnhVo();
-    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {id: c.id, anh: (av[c.id + '|' + ma] || []).length, ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
+    vo = T.vocot.filter(function (c) { return (T.nop[ma] || {})[c.id]; }).map(function (c) { return {hk: hkTX(C, c.id, c.ngay), id: c.id, anh: (av[c.id + '|' + ma] || []).length, ngay: c.ngay, tab: tb[c.tab] || 'Vở', ghichu: c.ghichu === 'Nộp vở' ? '' : c.ghichu, tt: T.nop[ma][c.id]}; });
   } catch (e) {}
   // Bang diem cua em: moi bai kiem tra em da lam (ke ca de chua mo xem lai: chi diem, khong cau hoi/dap an); de giay nhieu ma = 1 dong
   const bang = [], daCa = {};
+  const CHK = docHK();
   try {
     docCauHinh().forEach(function (c) {
       if (!hopLop(c)) return;
@@ -676,13 +679,18 @@ function xemLaiTiep(ma, hs, ketqua) {
       const b = timBaiDaNop(c.madot, ma); if (!b) return;
       daCa[k] = 1;
       const gc = (String(b.ghi || '').match(/GV chỉnh[^|]*/g) || []).pop() || '';
-      bang.push({madot: c.madot, ten: c.ten, luc: b.luc, diem: b.diem, giay: !!c.giay, xem: !!c.xemlai, chinh: gc});
+      bang.push({hk: hkCua(CHK, 'dot:' + (c.ca || c.madot), Date.parse(b.luc) || 0), madot: c.madot, ten: c.ten, luc: b.luc, diem: b.diem, giay: !!c.giay, xem: !!c.xemlai, chinh: gc});
     });
   } catch (e) {}
   let nv = []; try { nv = nvCuaHS(ma); } catch (e) {}
   let dc = null; try { const nvM = {}; nvM[ma] = (nv || []).reduce(function (a, x) { return a + (x.cong != null ? x.cong : 0); }, 0); const L = diemCuoiLop(nvM); if (L.hs && L.hs[ma]) { dc = L.hs[ma]; const tb = {}; L.bai.forEach(function (b) { tb[b.k] = b.ten; }); dc.caoTen = tb[dc.caoBai] || ''; } } catch (e) {}
+  const dck = [null, null];
+  [1, 2].forEach(function (hk) { try {
+    const C = docHK(), nvM = {}; nvM[ma] = (nv || []).reduce(function (a, x) { return a + (x.cong != null && hkDe(C, x.k) === hk ? x.cong : 0); }, 0);
+    const L = diemCuoiLop(nvM, hk); if (L.hs && L.hs[ma]) { const o = L.hs[ma], tb = {}; L.bai.forEach(function (b) { tb[b.k] = b.ten; }); o.caoTen = tb[o.caoBai] || ''; dck[hk - 1] = o; }
+  } catch (e) {} });
   let thi = []; try { thi = thiCuaHS(ma); } catch (e) {}
-  return {ok: true, mahs: ma, thi: thi, nv: nv, dc: dc, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), kb: (function () { try { return kbChoHS(ma); } catch (e) { return []; } })(), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
+  return {ok: true, mahs: ma, thi: thi, nv: nv, dc: dc, dc1: dck[0], dc2: dck[1], hkNay: docHK().moc ? 2 : 1, hoten: hs.ten, bai: ketqua, tinMoi: demTinMoi(ma, 'GV'), tn: dsTNDrive(true), tx: tx, vo: vo, bangdiem: bang, ks: ksChoHS(ma), kb: (function () { try { return kbChoHS(ma); } catch (e) { return []; } })(), cacLop: (function () { try { return (tkMap()[ma] || {}).cl || []; } catch (e) { return []; } })()};
 }
 
 // HS xem anh phieu de giay cua minh (de da bat "cho xem lai")
@@ -698,12 +706,12 @@ function hsAnhPhieu(d) {
 // Cac luot tro khung cua em dang bai xem lai (madot = TC#<ma luot>)
 // Tro co "Cho HS xem lai" = CO moi gui cau/dap an; tro dang tat: chi gui diem
 function baiTroHS(ma) {
-  const layBo = boDem(), tz = Session.getScriptTimeZone(), choXem = {}, tt = docTuongTu(ma);
+  const layBo = boDem(), tz = Session.getScriptTimeZone(), choXem = {}, tt = docTuongTu(ma), HKT = docHK();
   try { docTroChoi().forEach(function (t) { if (t.xemlai) choXem[t.matro] = 1; }); } catch (e) {}
   return luotCuaHS(ma).map(function (x) {
     const ct = chamLuot(x, layBo); if (!ct) return null;
     const mo = !!choXem[String(x.matro).split(':')[0]];
-    return {buoi: tenTroGon(x) + (x.kieu === 'NHOM' ? ' · ' + x.nhom : '') + '|' + Utilities.formatDate(new Date(x.t), tz, 'yyyy-MM-dd'), madot: 'TC#' + x.ml, tro: true, matro: String(x.matro).split(':')[0], ten: '🎮 ' + tenTroGon(x) + (x.kieu === 'NHOM' ? ' · ' + x.nhom : '') + ' · ' + Utilities.formatDate(new Date(x.t), tz, 'dd/MM HH:mm'),
+    return {hk: hkTro(HKT, x.matro, x.t || 0), buoi: tenTroGon(x) + (x.kieu === 'NHOM' ? ' · ' + x.nhom : '') + '|' + Utilities.formatDate(new Date(x.t), tz, 'yyyy-MM-dd'), madot: 'TC#' + x.ml, tro: true, matro: String(x.matro).split(':')[0], ten: '🎮 ' + tenTroGon(x) + (x.kieu === 'NHOM' ? ' · ' + x.nhom : '') + ' · ' + Utilities.formatDate(new Date(x.t), tz, 'dd/MM HH:mm'),
       diem: x.diem, luc: x.t ? new Date(x.t).toISOString() : '', socaudung: ct.filter(function (c) { return c.dung; }).length, tongsocau: ct.length,
       dot: x.bo && x.t && x.kieu !== 'NHOM' ? 'TC:' + x.bo + ':' + ngayKhoa(x.t) : '',
       khoa: !mo,
@@ -3216,7 +3224,7 @@ function hoSoLop() {
     .map(function (r) { return {mahs: String(r[0]).trim(), hoten: String(r[1]).trim()}; });
   const ten = {}, caCua = {};
   try { docCauHinh().forEach(function (c) { ten[c.madot] = c.ten; if (c.ca) caCua[c.madot] = c.ca; }); } catch (e) {}
-  const bai = [], dauTien = {};
+  const bai = [], dauTien = {}, C = docHK();
   const bl = ss.getSheetByName(TAB_BL);
   if (bl && bl.getLastRow() > 1) {
     boGV(bl.getRange(2, 1, bl.getLastRow() - 1, HEAD_BL.length).getValues(), 2).forEach(function (r) {
@@ -3224,7 +3232,7 @@ function hoSoLop() {
       if (!madot || !ma) return;
       const luc = r[0] instanceof Date ? r[0].getTime() : 0;
       if (!(madot in dauTien) || (luc && luc < dauTien[madot])) dauTien[madot] = luc;
-      bai.push({mahs: ma, madot: madot, diem: Number(String(r[5]).replace(',', '.')) || 0, dung: r[6], tong: r[7],
+      bai.push({hk: hkCua(C, 'dot:' + (caCua[madot] || madot), luc), mahs: ma, madot: madot, diem: Number(String(r[5]).replace(',', '.')) || 0, dung: r[6], tong: r[7],
         giay: Number(r[8]) || 0, luc: luc ? new Date(luc).toISOString() : '', pdf: String(r[10] || ''), lan: Number(r[11]) || 1, ghi: (String(r[12] || '').match(/GV chỉnh[^|]*/g) || []).pop() || ''});
     });
   }
@@ -3235,7 +3243,7 @@ function hoSoLop() {
     boGV(hd.getRange(2, 1, hd.getLastRow() - 1, HEAD_HD.length).getValues(), 2).forEach(function (r) {
       const m = /^(\d+(?:[.,]\d+)?)\/(\d+)$/.exec(docDS(r[6]));
       if (!m) return;
-      choi.push({mahs: String(r[2]).trim(), tro: String(r[1]).trim(), ten: String(r[4] || r[1]).trim(),
+      choi.push({hk: hkTro(C, r[1], r[0] instanceof Date ? r[0].getTime() : 0), mahs: String(r[2]).trim(), tro: String(r[1]).trim(), ten: String(r[4] || r[1]).trim(),
         dung: Number(m[1].replace(',', '.')), tong: Number(m[2]), diem: r[5], giay: Number(r[7]) || 0,
         luc: r[0] instanceof Date ? r[0].toISOString() : ''});
     });
@@ -3244,7 +3252,7 @@ function hoSoLop() {
   kqTro.forEach(function (x) {
     if (x.kieu === 'NHOM') { if (x.ml) tvLuot[x.ml] = x.tv; return; }
     const m = /^(\d+(?:[.,]\d+)?)\/(\d+)$/.exec(x.ds);
-    choi.push({mahs: x.mahs, tro: x.matro, ten: x.ten, dung: m ? Number(m[1].replace(',', '.')) : 0, tong: m ? Number(m[2]) : 0, diem: x.diem, giay: x.giay,
+    choi.push({hk: hkTro(C, x.matro, x.t || 0), mahs: x.mahs, tro: x.matro, ten: x.ten, dung: m ? Number(m[1].replace(',', '.')) : 0, tong: m ? Number(m[2]) : 0, diem: x.diem, giay: x.giay,
       luc: x.t ? new Date(x.t).toISOString() : '', khung: true, ml: x.ml, dot: x.bo && x.t ? 'TC:' + x.bo + ':' + ngayKhoa(x.t) : ''});
   });
   const choiNhom = [];
@@ -3253,7 +3261,7 @@ function hoSoLop() {
     cn.getRange(2, 1, cn.getLastRow() - 1, HEAD_CN.length).getValues().forEach(function (r) {
       const m = /^(\d+(?:[.,]\d+)?)\/(\d+)$/.exec(docDS(r[5]));
       const ml = String(r[7] || '');
-      choiNhom.push({nhom: chuanNhom(r[3]), tro: String(r[1]), ten: String(r[2] || r[1]), diem: r[4],
+      choiNhom.push({hk: hkTro(C, r[1], r[0] instanceof Date ? r[0].getTime() : 0), nhom: chuanNhom(r[3]), tro: String(r[1]), ten: String(r[2] || r[1]), diem: r[4],
         dung: m ? Number(m[1].replace(',', '.')) : 0, tong: m ? Number(m[2]) : 0, giay: Number(r[6]) || 0,
         luc: r[0] instanceof Date ? r[0].toISOString() : '', tv: tvLuot[ml] || null, khung: String(r[1]).indexOf(':') > 0});
     });
@@ -3262,8 +3270,8 @@ function hoSoLop() {
   vang.forEach(function (v) { if (!(v.madot in dauTien)) { dauTien[v.madot] = v.luc ? new Date(v.luc).getTime() : 0; } });
   const dot2 = Object.keys(dauTien).sort(function (a, b) { return dauTien[a] - dauTien[b]; })
     .map(function (m) { return {madot: m, ten: ten[m] || m, luc: dauTien[m] ? new Date(dauTien[m]).toISOString() : '', ca: caCua[m] || ''}; });
-  let dcL = null; try { dcL = diemCuoiLop(); } catch (e) {}
-  return {ok: true, dc: dcL, lop: lopNay(), hs: hs, dot: dot2, bai: bai, vang: vang, choi: choi, choiNhom: choiNhom, nhom: docNhom(), an: docBaiAn(), nx: docNhanXet(), tx: docTX(), bayGio: new Date().toISOString()};
+  let D = {}; try { D = dcHaiKy(); } catch (e) {}
+  return {ok: true, dc: D.dc || null, dc1: D.dc1 || null, dc2: D.dc2 || null, hk: C, lop: lopNay(), hs: hs, dot: dot2, bai: bai, vang: vang, choi: choi, choiNhom: choiNhom, nhom: docNhom(), an: docBaiAn(), nx: docNhanXet(), tx: docTX(), bayGio: new Date().toISOString()};
 }
 // ---- GV an bai loi (may hong, cham nham): chuyen dong sang tab "... AN", khong tinh vao diem/thong ke; khoi phuc = chuyen lai ----
 const TAB_BL_AN = 'BAI LAM AN', TAB_KQ_AN = 'KQ TRO CHOI AN';
@@ -3473,10 +3481,14 @@ function gvDcDat(d) {
   MEMO = {}; return {ok: true, dc: diemCuoiLop()};
 }
 // Cac bai kiem tra cua lop (de giay nhieu ma = 1 bai) va diem lan nop sau cung cua tung em
-function dcBaiLop() {
+function dcBaiLop(hk) {
+  const C = hk ? docHK() : null;
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB_BL), v = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_BL.length).getValues();
   const theoDot = {};   // madot -> {ma: dong sau cung}
-  v.forEach(function (r) { const md = String(r[1]).trim(), ma = String(r[2]).trim(); if (md && ma) (theoDot[md] = theoDot[md] || {})[ma] = r; });
+  const caCua = {}; if (hk) docCauHinh().forEach(function (c) { caCua[c.madot] = c.ca || c.madot; });
+  v.forEach(function (r) { const md = String(r[1]).trim(), ma = String(r[2]).trim(); if (!md || !ma) return;
+    if (hk && hkCua(C, 'dot:' + (caCua[md] || md), r[0] instanceof Date ? r[0].getTime() : 0) !== hk) return;
+    (theoDot[md] = theoDot[md] || {})[ma] = r; });
   const bai = [], idx = {}, diem = {};
   docCauHinh().forEach(function (c) {
     if (!hopLop(c) || !theoDot[c.madot]) return;
@@ -3493,8 +3505,9 @@ function dcBaiLop() {
   return {bai: bai.filter(function (b) { return b.so; }), diem: diem};
 }
 // Điểm cộng/trừ nhiệm vụ của cả lớp: {mahs: tổng cong của các nhiệm vụ đã có điểm (đạt mức hoặc đã chốt hạn)}
-function nvCongLop() {
-  const G = nvDangGiao(), ks = Object.keys(G), out = {}; if (!ks.length) return out;
+function nvCongLop(hk) {
+  const G = nvDangGiao(), out = {}, C = hk ? docHK() : null;
+  const ks = Object.keys(G).filter(function (k) { return !hk || hkDe(C, k) === hk; }); if (!ks.length) return out;
   if (!MEMO) MEMO = {};   // đọc bài làm / đề 1 lần cho cả lớp (không đọc lại theo từng em)
   const kt = docKienThuc(), R = docNVRows(), deMap = {};
   dsLopTX().forEach(function (h) {
@@ -3504,11 +3517,17 @@ function nvCongLop() {
   });
   return out;
 }
-function diemCuoiLop(nvMap) {
+function diemCuoiLop(nvMap, hk) {
   try {
     if (!nvMap) { try { nvMap = nvCongLop(); } catch (e) { nvMap = {}; } }
-    const cfg = dcCauHinh(), B = dcBaiLop(), T = docTX(), cong = {}; T.cong.forEach(function (id) { cong[id] = 1; });
-    const chon = cfg.bai || B.bai.map(function (b) { return b.k; }), hs = {};
+    const cfg = dcCauHinh(), B = dcBaiLop(hk), T = docTX(), cong = {}; T.cong.forEach(function (id) { cong[id] = 1; });
+    if (hk) {   // chỉ giữ cột TX / lần nộp vở của học kỳ này
+      const C = docHK(), bo = {};
+      T.cot.concat(T.vocot).forEach(function (c) { if (hkTX(C, c.id, c.ngay) !== hk) bo[c.id] = 1; });
+      [T.diem, T.nop].forEach(function (m) { Object.keys(m).forEach(function (ma) { Object.keys(m[ma]).forEach(function (id) { if (bo[id]) delete m[ma][id]; }); }); });
+    }
+    let chon = cfg.bai || B.bai.map(function (b) { return b.k; }); const hs = {};
+    if (hk && cfg.bai) { const co = {}; B.bai.forEach(function (b) { co[b.k] = 1; }); chon = chon.filter(function (k) { return co[k]; }); if (!chon.length) chon = B.bai.map(function (b) { return b.k; }); }
     dsLopTX().forEach(function (h) {
       const ma = h.mahs, dm = B.diem[ma] || {};
       let cao = null, caoBai = '';
@@ -6531,7 +6550,7 @@ function gvKB(d) {
     const P = PropertiesService.getScriptProperties(), cu = P.getProperty('kbtx|' + x.id) || '';
     const ngay = /^\d{4}-\d{2}-\d{2}$/.test(String(d.ngay || '')) ? d.ngay : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
     const r = gvTxLuu({ngay: cu ? cu.split('#')[0] : ngay, id: cu, ghichu: ('Khảo bài: ' + x.ten).slice(0, 80), diem: diem});
-    if (r.ok) P.setProperty('kbtx|' + x.id, r.id);
+    if (r.ok) { P.setProperty('kbtx|' + x.id, r.id); const C = docHK(); if (C.sua['kb:' + x.id]) { C.sua['tx:' + lop + ':' + r.id] = C.sua['kb:' + x.id]; gvHK({luu: C}); } }
     return {ok: !!r.ok, so: Object.keys(diem).length, id: r.id, msg: r.msg};
   }
   return {ok: false, msg: 'Thao tác không hợp lệ'};
@@ -6574,6 +6593,47 @@ function hsKBAnh(d) {
   const k = (kbDocKQ(String(d.id || ''))[String(d.id || '')] || {})[ma];
   if (!k || !k.anh || k.tt !== 'xong') return {ok: false, msg: 'Chưa có ảnh'};
   return anhTraVe(k.anh, d);
+}
+// 📆 Học kỳ: moc = lúc bắt đầu HK II (0 = đang HK I). sua['dot:ca' | 'kb:id' | 'tx:lop:id'] = 1|2 (GV chỉnh riêng).
+//   tc[matro] = [[luc, hk]]: từ lúc đó lượt chơi của trò tính cho hk. Mục không chỉnh riêng thì theo thời điểm làm / cho điểm.
+function docHK() {
+  let c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('hocky') || '{}') || {}; } catch (e) {}
+  return {moc: Number(c.moc) || 0, sua: c.sua || {}, tc: c.tc || {}};
+}
+function gvHK(d) {
+  if (d.luu) {
+    const vao = d.luu, c = {moc: Number(vao.moc) || 0, sua: {}, tc: {}};
+    Object.keys(vao.sua || {}).forEach(function (k) { const v = Number(vao.sua[k]); if (v === 1 || v === 2) c.sua[String(k).slice(0, 80)] = v; });
+    Object.keys(vao.tc || {}).forEach(function (k) { c.tc[String(k).slice(0, 40)] = (vao.tc[k] || []).slice(-6); });
+    const t = JSON.stringify(c);
+    if (t.length > 9000) return {ok: false, msg: 'Quá nhiều mục chỉnh riêng học kỳ'};
+    PropertiesService.getScriptProperties().setProperty('hocky', t);
+  }
+  return {ok: true, hk: docHK()};
+}
+function hkCua(C, khoa, t) { return C.sua[khoa] || (C.moc && t >= C.moc ? 2 : 1); }
+function hkTro(C, matro, t) {
+  let k = 0; (C.tc[String(matro).split(':')[0]] || []).forEach(function (x) { if (t >= x[0]) k = x[1]; });
+  return k || (C.moc && t >= C.moc ? 2 : 1);
+}
+function msNgay(s) { const t = Date.parse(String(s || '').slice(0, 10) + 'T12:00:00+07:00'); return isNaN(t) ? 0 : t; }
+function hkTX(C, id, ngay) { return hkCua(C, 'tx:' + lopNay() + ':' + id, msNgay(ngay || id)); }
+// Đề: theo chỉnh riêng, không thì theo lần mở gần nhất
+function hkDe(C, k) {
+  const c = docCauHinh().filter(function (x) { return (x.ca || x.madot) === k || x.madot === k; })[0];
+  return hkCua(C, 'dot:' + (c ? c.ca || c.madot : k), c && c.batdauluc ? c.batdauluc : Date.now());
+}
+// Điểm cuối: cả năm + riêng từng học kỳ (điểm nhiệm vụ chỉ tính 1 lần)
+function dcHaiKy() {
+  let a = {}, b = {}; try { a = nvCongLop(1); b = nvCongLop(2); } catch (e) {}
+  const all = {}; [a, b].forEach(function (m) { Object.keys(m).forEach(function (k) { all[k] = Math.round(((all[k] || 0) + m[k]) * 100) / 100; }); });
+  return {dc: diemCuoiLop(all), dc1: diemCuoiLop(a, 1), dc2: diemCuoiLop(b, 2)};
+}
+function gvTxDS() {
+  const C = docHK(), T = docTX();
+  T.cot.concat(T.vocot).forEach(function (c) { c.hk = hkTX(C, c.id, c.ngay); });
+  const D = dcHaiKy();
+  return {ok: true, lop: lopNay(), hs: dsLopTX(), tx: T, votab: voTabs(), dc: D.dc, dc1: D.dc1, dc2: D.dc2, hk: C, voanh: Object.keys(docAnhVo())};
 }
 // 📒 Sổ điểm vnEdu của lớp (file GV nạp + cột TX GV điền): lưu nguyên khối JSON trong tab riêng, chỉ GV đọc/ghi
 const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];

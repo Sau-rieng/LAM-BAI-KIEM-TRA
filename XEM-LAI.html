@@ -66,6 +66,7 @@ main{max-width:760px;margin:0 auto;padding:24px 16px}
 h1{font-size:26px;margin:0 0 4px}
 h2{font-size:22px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 12px}
+.hkThanh{display:flex;gap:8px;margin:10px 0}.hkThanh[hidden]{display:none}.hkThanh button{flex:1;font:inherit;font-weight:700;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.hkThanh button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 label{display:block;font-weight:600;margin:16px 0 6px}
 select,input{width:100%;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .sbd{display:flex;align-items:center;gap:8px}
@@ -729,13 +730,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       kq.filter(Boolean).forEach(function (x) {
         ganLop(x.j, x.l); TAT.push(x);
         goc.bai = goc.bai.concat(x.j.bai || []); goc.bangdiem = (goc.bangdiem || []).concat(x.j.bangdiem || []);
-        if (x.j.dc) (goc.dcKhac = goc.dcKhac || []).push({ lop: (x.l && x.l.ten) || '', dc: x.j.dc });
+        if (x.j.dc || x.j.dc1 || x.j.dc2) (goc.dcKhac = goc.dcKhac || []).push({ lop: (x.l && x.l.ten) || '', dc: x.j.dc, dc1: x.j.dc1, dc2: x.j.dc2 });
         goc.thi = (goc.thi || []).concat(x.j.thi || []); goc.tx = (goc.tx || []).concat(x.j.tx || []); goc.vo = (goc.vo || []).concat(x.j.vo || []); goc.ks = (goc.ks || []).concat(x.j.ks || []); goc.kb = (goc.kb || []).concat(x.j.kb || []);
         goc.tinMoi = (goc.tinMoi || 0) + (x.j.tinMoi || 0);
       });
       if (TAT.length > 1 && !$('scrHome').classList.contains('hidden')) veHome();
       denKB();
     });
+  }
+  // ---------- 📆 Học kỳ I / II: chỉ hiện điểm của học kỳ đang chọn (sổ chưa cập nhật → hiện tất cả) ----------
+  var HKS = 0;
+  function hkS() { return HKS || (duLieu && duLieu.hkNay) || 1; }
+  function hkDS(ds) { var k = hkS(); return (ds || []).filter(function (x) { return !x.hk || x.hk === k; }); }
+  function hkDC(o) { var k = 'dc' + hkS(); return duLieu && duLieu.hkNay && o && k in o ? o[k] : o && o.dc; }
+  function veHKThanh(truoc, lai) {
+    var id = truoc.id + 'HK', el = $(id);
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'hkThanh'; truoc.parentNode.insertBefore(el, truoc); }
+    el.hidden = !(duLieu && duLieu.hkNay);
+    el.innerHTML = [1, 2].map(function (k) { return '<button type="button" data-hk="' + k + '" class="' + (hkS() === k ? 'on' : '') + '" aria-pressed="' + (hkS() === k) + '">Học kỳ ' + (k === 1 ? 'I' : 'II') + '</button>'; }).join('');
+    [].forEach.call(el.querySelectorAll('button'), function (b) { b.onclick = function () { HKS = +b.getAttribute('data-hk'); lai(); }; });
   }
   function nhanLop(x) { return TAT.length > 1 && x && x._l ? ' <span class="lopTag">' + x._l.ten + '</span>' : ''; }
   function dungLop(x) { if (x && x._l) lopChon = x._l; }
@@ -755,10 +768,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     hinhMo(duLieu.hoten + ' · ' + duLieu.mahs);
     $('tenhs').textContent = duLieu.hoten;
     var box = $('dsBai'); box.innerHTML = '';
-    if (!duLieu.bai.length) box.innerHTML = '<p class="sub">Chưa có bài nào được giáo viên mở cho xem lại.</p>';
+    veHKThanh($('tienBo'), veDanhSach);
+    if (!hkDS(duLieu.bai).length) box.innerHTML = '<p class="sub">Chưa có bài nào được giáo viên mở cho xem lại.</p>';
     veTienBo();
     var daTieuDe = false;
-    duLieu.bai.slice().sort(function (a, b) { return (a.tro ? 1 : 0) - (b.tro ? 1 : 0); }).forEach(function (b, i) {
+    hkDS(duLieu.bai).slice().sort(function (a, b) { return (a.tro ? 1 : 0) - (b.tro ? 1 : 0); }).forEach(function (b, i) {
       if (b.tro && !daTieuDe) { daTieuDe = true; var tt = document.createElement('div'); tt.className = 'ph'; tt.textContent = '🎮 Lượt chơi trò chơi'; box.appendChild(tt); }
       var nut = document.createElement('button'); nut.className = 'dot';
       nut.innerHTML = '<b></b><span></span>';
@@ -772,7 +786,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   }
 
   function veTienBo() {
-    var ds = duLieu.bai.filter(function (b) { return !b.tro; }).map(function (b) { return { ten: b.ten, diem: Number(String(b.diem).replace(',', '.')) || 0, luc: b.luc || '' }; })
+    var ds = hkDS(duLieu.bai).filter(function (b) { return !b.tro; }).map(function (b) { return { ten: b.ten, diem: Number(String(b.diem).replace(',', '.')) || 0, luc: b.luc || '' }; })
       .sort(function (a, b) { return a.luc < b.luc ? -1 : a.luc > b.luc ? 1 : 0; });
     var el = $('tienBo');
     el.classList.toggle('hidden', !ds.length);
@@ -1518,10 +1532,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     lopChon = LOP_CHINH || lopChon;
     $('lopHome').textContent = 'Lớp ' + (TAT.length > 1 ? TAT.map(function (x) { return x.l.ten; }).join(' · ') : (lopChon ? lopChon.ten : '')) + ' · SBD ' + duLieu.mahs;
     veGVLop();
-    var nTro = duLieu.bai.filter(function (b) { return b.tro; }).length, nKT = duLieu.bai.length - nTro;
-    $('soBai').textContent = duLieu.bai.length ? (nKT ? nKT + ' bài giáo viên đã mở' : '') + (nKT && nTro ? ' · ' : '') + (nTro ? nTro + ' lượt trò chơi' : '') : 'Chưa có bài nào mở xem lại';
-    var nTX = (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; }).length;
-    var nVo = (duLieu.vo || []).filter(function (c) { return c.tt && c.tt !== 'K'; }).length;
+    veHKThanh($('moBai'), veHome);
+    var baiK = hkDS(duLieu.bai), nTro = baiK.filter(function (b) { return b.tro; }).length, nKT = baiK.length - nTro;
+    $('soBai').textContent = baiK.length ? (nKT ? nKT + ' bài giáo viên đã mở' : '') + (nKT && nTro ? ' · ' : '') + (nTro ? nTro + ' lượt trò chơi' : '') : 'Chưa có bài nào mở xem lại';
+    var nTX = hkDS(duLieu.tx).filter(function (c) { return c.diem !== null && c.diem !== undefined; }).length;
+    var nVo = hkDS(duLieu.vo).filter(function (c) { return c.tt && c.tt !== 'K'; }).length;
     $('soTX').textContent = nTX || nVo ? (nTX ? nTX + ' lần có điểm' : '') + (nTX && nVo ? ' · ' : '') + (nVo ? nVo + ' lần nộp vở' : '') : 'Điểm thầy/cô cho trên lớp';
     var n = dsTN().length;
     $('soTN').textContent = n ? n + ' mô phỏng, thí nghiệm' : 'Sắp có';
@@ -1597,17 +1612,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
   $('moTX').onclick = function () {
     daXemMuc('moTX');
     man('scrTX');
-    var hien = (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; }), tx = hien.filter(function (c) { return !c.cong; });
+    veTXHS();
+  };
+  function veTXHS() {
+    veHKThanh($('txNoi'), veTXHS);
+    var hien = hkDS(duLieu.tx).filter(function (c) { return c.diem !== null && c.diem !== undefined; }), tx = hien.filter(function (c) { return !c.cong; });
     if (!hien.length) { $('txNoi').innerHTML = dcHS() + '<p class="sub">Em chưa có điểm TX nào.</p>' + voHS(); return; }
     var tb = tx.length ? Math.round(tx.reduce(function (a, c) { return a + Number(c.diem); }, 0) / tx.length * 100) / 100 : null;
     function ng(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }
     $('txNoi').innerHTML = dcHS() + '<div class="txTB">Trung bình điểm TX: <b>' + (tb === null ? '–' : String(tb)) + '</b> · ' + tx.length + ' lần có điểm</div>' +
       '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Điểm TX</th></tr></thead><tbody>' +
       hien.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) { return '<tr><td>' + ng(c.ngay) + '</td><td>' + String(c.ghichu || '').replace(/</g, '&lt;') + nhanLop(c) + '</td><td>' + (c.cong ? '<b style="color:#1e8e3e">+' + c.diem + '</b> <small>điểm cộng</small>' : txO(c)) + '</td></tr>'; }).join('') + '</tbody></table>' + voHS();
-  };
+  }
   // Điểm cuối = điểm cao nhất các bài kiểm tra thầy/cô chọn + điểm cộng (nộp vở + lên bảng)
   function dcHS() {
-    var ds = (duLieu.dc ? [{ lop: '', dc: duLieu.dc }] : []).concat(duLieu.dcKhac || []);
+    var ds = [{ lop: '', dc: hkDC(duLieu) }].concat((duLieu.dcKhac || []).map(function (x) { return { lop: x.lop, dc: hkDC(x) }; }));
     var so = function (v) { return Math.round(v * 100) / 100; };
     return ds.filter(function (x) { return x.dc && x.dc.tong !== null && x.dc.tong !== undefined; }).map(function (x) {
       var d = x.dc;
@@ -1628,7 +1647,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       .catch(function () { bt.disabled = false; o.innerHTML = '<p class="sub">Chưa tải được ảnh.</p>'; });
   });
   function voHS() {
-    var v = duLieu.vo || []; if (!v.length) return '';
+    var v = hkDS(duLieu.vo); if (!v.length) return '';
     VO_HS_DS = v;
     var nhom = {}, thu = []; v.forEach(function (c) { if (!nhom[c.tab]) { nhom[c.tab] = []; thu.push(c.tab); } nhom[c.tab].push(c); });
     function ng(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }
@@ -1648,7 +1667,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     return t === 'K' ? '<b style="background:#fbd5d5;color:#a52714;padding:0 6px;border-radius:6px">KN</b> <small>Không nộp vở (−1)</small>' : t === 'T' ? '<b style="background:#ffe066;padding:0 6px;border-radius:6px">X</b> <small>Nộp vở trễ (+0.5)</small>' : t === 'D' ? '<b style="background:#ffc9a3;padding:0 6px;border-radius:6px">X−</b> <small>Nộp không đủ bài (−0.3)</small>' : t === 'R' ? '<b style="background:#c5cae9;padding:0 6px;border-radius:6px">Tr</b> <small>Nộp vở trống</small>' : '<b>X</b> <small>Nộp vở đúng hạn (+1)</small>';
   }
   function txVoChu() {
-    var v = (duLieu.tx || []).filter(function (c) { return c.vo && voTT(c); }); if (!v.length) return '';
+    var v = hkDS(duLieu.tx).filter(function (c) { return c.vo && voTT(c); }); if (!v.length) return '';
     var n = v.filter(function (c) { return voTT(c) !== 'K'; }).length, d = Math.round(v.reduce(function (a, c) { return a + ({ V: 1, T: 0.5, D: -0.3, K: -1 }[voTT(c)] || 0); }, 0) * 100) / 100;
     return ' · 📗 nộp vở ' + n + '/' + v.length + ' lần · Điểm vở ' + (d > 0 ? '+' : '') + d;
   }
@@ -2023,18 +2042,22 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     var laMoi = function (x) { return dx0 && !cuBD[(x._l ? x._l.ten : '') + '|' + x.madot + '|' + x.diem]; };
     daXemMuc('moBD'); dongBaoDiem();
     man('scrBD');
+    veBDHS(laMoi);
+  };
+  function veBDHS(laMoi) {
+    veHKThanh($('bdNoi'), function () { veBDHS(laMoi); });
     var e = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
     var ng = function (s) { var d = new Date(s); if (isNaN(d)) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; } return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); };
     var so = function (x) { return String(Math.round(Number(x) * 100) / 100); };
-    var kt = (duLieu.bangdiem || []).slice().sort(function (a, b) { return String(a.luc) < String(b.luc) ? -1 : 1; });
+    var kt = hkDS(duLieu.bangdiem).slice().sort(function (a, b) { return String(a.luc) < String(b.luc) ? -1 : 1; });
     var buoi = {};
-    (duLieu.bai || []).forEach(function (b) { if (!b.tro || !b.buoi) return; var o = buoi[b.buoi] = buoi[b.buoi] || { ten: b.buoi.split('|')[0], ngay: b.buoi.split('|')[1], cao: -1, luot: 0 }; o.luot++; if (Number(b.diem) > o.cao) o.cao = Number(b.diem); });
+    hkDS(duLieu.bai).forEach(function (b) { if (!b.tro || !b.buoi) return; var o = buoi[b.buoi] = buoi[b.buoi] || { ten: b.buoi.split('|')[0], ngay: b.buoi.split('|')[1], cao: -1, luot: 0 }; o.luot++; if (Number(b.diem) > o.cao) o.cao = Number(b.diem); });
     var tro = Object.keys(buoi).map(function (k) { return buoi[k]; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; });
-    var tx = (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; });
+    var tx = hkDS(duLieu.tx).filter(function (c) { return c.diem !== null && c.diem !== undefined; });
     var cot = kt.map(function (x) { return Number(x.diem); }).concat(tro.map(function (x) { return x.cao; }));
     var tb = cot.length ? cot.reduce(function (a, b) { return a + b; }, 0) / cot.length : null, tbTX = tx.length ? tx.reduce(function (a, c) { return a + Number(c.diem); }, 0) / tx.length : null;
     // 4 ô tổng: cao nhất · điểm cộng tất cả · TB + cộng · điểm cuối (lớp chính)
-    var D = duLieu.dc;
+    var D = hkDC(duLieu);
     if (D && D.tbtx !== undefined) tbTX = D.tbtx;   // cùng cách tính với trang GV (bỏ cột cộng, lên bảng)
     var h = '<div class="txTB">TB kiểm tra + trò chơi: <b>' + (tb === null ? '–' : so(tb)) + '</b> (' + cot.length + ' cột) · TB điểm TX: <b>' + (tbTX === null || tbTX === undefined ? '–' : so(tbTX)) + '</b></div>';
     if (D && D.cao !== null && D.cao !== undefined) {
@@ -2046,7 +2069,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     }
     // 🎓 Điểm thi học kì do thầy/cô nạp (mỗi kì 1 dòng)
     var TK = { 'HK1-GK': 'Giữa HK1', 'HK1-CK': 'Cuối HK1', 'HK2-GK': 'Giữa HK2', 'HK2-CK': 'Cuối HK2' }, daKy = {};
-    var thi = (duLieu.thi || []).filter(function (t) { if (!TK[t.ky] || daKy[t.ky]) return false; daKy[t.ky] = 1; return true; });
+    var thi = (duLieu.thi || []).filter(function (t) { if (!TK[t.ky] || daKy[t.ky] || duLieu.hkNay && t.ky.indexOf('HK' + hkS()) !== 0) return false; daKy[t.ky] = 1; return true; });
     var thuTu = Object.keys(TK);
     thi.sort(function (a, b) { return thuTu.indexOf(a.ky) - thuTu.indexOf(b.ky); });
     if (thi.length) h += '<h2 style="margin-top:14px">🎓 Điểm thi học kì</h2><table class="txBangHS"><thead><tr><th>Kì thi</th><th>Toán</th><th>Văn</th><th>Lí</th><th>Hóa</th></tr></thead><tbody>' +
@@ -2057,11 +2080,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     h += '<h2 style="margin-top:14px">🎮 Trò chơi (điểm cao nhất mỗi buổi)</h2>' + (tro.length ? '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Trò chơi</th><th>Điểm</th></tr></thead><tbody>' + tro.slice().reverse().map(function (x) {
       return '<tr><td>' + ng(x.ngay) + '</td><td>' + e(x.ten) + (x.luot > 1 ? ' <small>(' + x.luot + ' lượt)</small>' : '') + '</td><td><b>' + so(x.cao) + '</b></td></tr>';
     }).join('') + '</tbody></table>' : '<p class="sub">Em chưa chơi trò nào.</p>');
-    var txH = (duLieu.tx || []).filter(function (c) { return c.diem !== null && c.diem !== undefined; });
+    var txH = hkDS(duLieu.tx).filter(function (c) { return c.diem !== null && c.diem !== undefined; });
     h += (D && D.cao !== null && D.cao !== undefined && !(duLieu.dcKhac || []).length ? '' : dcHS()) + '<h2 style="margin-top:14px">📒 Điểm TX</h2>' + (txH.length ? '<table class="txBangHS"><thead><tr><th>Ngày</th><th>Nội dung</th><th>Điểm</th></tr></thead><tbody>' + txH.slice().sort(function (a, b) { return String(a.ngay) < String(b.ngay) ? 1 : -1; }).map(function (c) { return '<tr><td>' + ng(c.ngay) + '</td><td>' + e(c.ghichu) + nhanLop(c) + '</td><td>' + (c.cong ? '<b style="color:#1e8e3e">+' + c.diem + '</b> <small>điểm cộng</small>' : txO(c)) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="sub">Em chưa có điểm TX nào.</p>');
     $('bdNoi').innerHTML = h;
     [].forEach.call($('bdNoi').querySelectorAll('.bdXem'), function (b) { b.onclick = function () { var md = b.getAttribute('data-md'), lt = b.getAttribute('data-l'), x = (duLieu.bai || []).filter(function (z) { return z.madot === md && (!lt || !z._l || z._l.ten === lt); })[0]; if (x) { dungLop(x); baiDangXem = x; veBai(); } }; });
-  };
+  }
 
   // ---------- Kien thuc can on tap (moi dot da lam + tong hop) ----------
   var KT = null, KT_SEL = 'tat';
