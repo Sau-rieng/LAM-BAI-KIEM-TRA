@@ -7836,10 +7836,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       h += '<div class="card nhCard" data-nhom="' + esc(n) + '"><h2><span>👥 ' + esc(n) + '</span><button class="btn2 nhBtn" style="padding:6px 12px;font-size:14px">✎ Sửa thành viên</button></h2>' +
         '<div class="nhTv">' + (sv.length ? 'Thành viên: <b>' + sv.map(function (ma) { return esc(String(ma).slice(-2) + '. ' + (ten[ma] || ma)); }).join(', ') + '</b>' : 'Chưa ghi thành viên.') + '</div>';
       if (NH_SUA === n) {
-        h += '<div class="nhSua">' + j.hs.map(function (x) {
-          var o = tv[x.mahs];
-          return '<label><input type="checkbox" value="' + esc(x.mahs) + '"' + (o === n ? ' checked' : '') + '>' + esc(String(x.mahs).slice(-2) + '. ' + x.hoten) + (o && o !== n ? ' <small>(' + esc(o) + ')</small>' : '') + '</label>';
-        }).join('') + '</div><div class="vgBtns"><button class="nhLuu" style="border-color:var(--pri);color:var(--pri)">Lưu thành viên</button><button class="nhHuy">Hủy</button></div><div class="loi nhLoi"></div>';
+        // chỉ hiện em chưa vào nhóm nào và em của nhóm đang sửa
+        var conLai = j.hs.filter(function (x) { return !tv[x.mahs] || tv[x.mahs] === n; });
+        h += '<p class="sub">Chỉ hiện các em chưa có nhóm và các em của ' + esc(n) + '. Muốn chuyển một em từ nhóm khác sang: mở nhóm đó, bỏ tích rồi lưu.</p><div class="nhSua">' + (conLai.length ? conLai.map(function (x) {
+          return '<label><input type="checkbox" value="' + esc(x.mahs) + '"' + (tv[x.mahs] === n ? ' checked' : '') + '>' + esc(String(x.mahs).slice(-2) + '. ' + x.hoten) + '</label>';
+        }).join('') : '<span class="sub">Cả lớp đã có nhóm.</span>') + '</div><div class="vgBtns"><button class="nhLuu" style="border-color:var(--pri);color:var(--pri)">Lưu thành viên</button><button class="nhHuy">Hủy</button></div><div class="loi nhLoi"></div>';
       }
       if (!cc.length) h += '<p class="sub">Chưa có lượt chơi.</p>';
       cc.forEach(function (c) {
