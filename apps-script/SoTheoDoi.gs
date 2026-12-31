@@ -3582,10 +3582,11 @@ function gvTxLuu(d) {
       } catch (e) {}
     }
     const moi = [], bay = new Date(), ngD = new Date(ngay + 'T07:00:00');
+    const laC = d.cong !== undefined ? !!d.cong : txCong().indexOf(id) >= 0;
     Object.keys(bang).forEach(function (ma) {
       const x = String(bang[ma] == null ? '' : bang[ma]).replace(',', '.').trim();
       if (hs[ma] && laVo(id)) { if (!VO_TT.test(x)) return; const cu = nopCu[ma]; moi.push([id, ngD, ghi, "'" + ma, x.toUpperCase(), cu && cu[0] === x.toUpperCase() ? cu[1] : bay, anh]); return; }
-      if (!hs[ma] || x === '' || isNaN(Number(x)) || Number(x) < 0 || Number(x) > 10) return;
+      if (!hs[ma] || x === '' || isNaN(Number(x)) || Number(x) < (laC ? -10 : 0) || Number(x) > 10) return;   // cot diem cong duoc phep so am
       moi.push([id, ngD, ghi, "'" + ma, Number(x), bay, anh]);
     });
     Object.keys(nopCu).forEach(function (ma) { if (!(ma in bang) && !moi.some(function (r) { return r[3] === "'" + ma; })) moi.push([id, ngD, ghi, "'" + ma, nopCu[ma][0], nopCu[ma][1] || bay, anh]); });
@@ -3661,10 +3662,10 @@ function gvTxAI(d) {
   if (!m) return {ok: false, msg: 'Thieu anh'};
   const ds = dsLopTX().map(function (h, i) { return (i + 1) + '. ' + h.mahs + ' ' + h.hoten; }).join('\n');
   const yc = 'Ảnh/tài liệu đính kèm là danh sách điểm học sinh do giáo viên ghi (bảng lớp, sổ tay, giấy hoặc bảng in). ' +
-    'Đọc TỪNG học sinh có điểm: số thứ tự (nếu có), số báo danh (nếu có), họ tên hoặc tên (như viết trong ảnh), điểm (số từ 0 đến 10, dấu chấm thập phân). ' +
-    'Giáo viên thường ghi mỗi em một dòng dạng "STT Tên Điểm" (vd: "12 Trân 8", "5. Bình 7,5"); STT là số thứ tự trong danh sách lớp bên dưới. Nếu một người có nhiều điểm thì lấy điểm cuối cùng ghi cạnh tên. Không đoán người không có trong ảnh. ' +
+    'Đọc TỪNG học sinh có điểm: số thứ tự (nếu có), số báo danh (nếu có), họ tên hoặc tên (như viết trong ảnh), điểm (dạng chuỗi, dấu chấm thập phân). Nếu trước số có dấu + hoặc − (điểm cộng, điểm trừ) thì GIỮ NGUYÊN dấu, vd "+1", "-0.5"; số không dấu là điểm thường (0 đến 10). Em vừa có điểm thường vừa có cộng/trừ thì ghi "8 +1". ' +
+    'Giáo viên thường ghi mỗi em một dòng dạng "STT Tên Điểm" (vd: "12 Trân 8", "5. Bình 7,5"); STT là số thứ tự trong danh sách lớp bên dưới. Nếu một người có nhiều điểm không dấu thì lấy điểm cuối cùng ghi cạnh tên. Không đoán người không có trong ảnh. ' +
     'Đặt "chac": false nếu chữ hoặc số khó đọc. Danh sách lớp để đối chiếu cách viết tên (STT. SBD Họ tên):\n' + ds + '\n' +
-    'Trả về JSON: {"dong":[{"stt":số hoặc null,"sbd":"chuỗi hoặc rỗng","ten":"tên như trong ảnh","diem":số,"chac":true/false}],"ghichu":"ghi chú ngắn nếu ảnh có tiêu đề/ngày"}';
+    'Trả về JSON: {"dong":[{"stt":số hoặc null,"sbd":"chuỗi hoặc rỗng","ten":"tên như trong ảnh","diem":"chuỗi","chac":true/false}],"ghichu":"ghi chú ngắn nếu ảnh có tiêu đề/ngày"}';
   try {
     const kq = goiAI(yc, {mime: m[1], b64: m[2]}, 0.1, {thuLai: true,
       he: 'Bạn là trợ lý nhập điểm của giáo viên. Việc của bạn chỉ là chép lại chính xác số thứ tự, tên và điểm số mà giáo viên tự tay ghi trong ảnh để đưa vào sổ điểm của trường. Đây là dữ liệu giáo viên sở hữu và được phép xử lý. Luôn trả lời, không từ chối; chỗ nào mờ thì vẫn ghi giá trị đoán được và đặt "chac": false. Chỉ trả về JSON hợp lệ.'});
@@ -6633,7 +6634,7 @@ function gvTxDS() {
   const C = docHK(), T = docTX();
   T.cot.concat(T.vocot).forEach(function (c) { c.hk = hkTX(C, c.id, c.ngay); });
   const D = dcHaiKy();
-  return {ok: true, lop: lopNay(), hs: dsLopTX(), tx: T, votab: voTabs(), dc: D.dc, dc1: D.dc1, dc2: D.dc2, hk: C, voanh: Object.keys(docAnhVo())};
+  return {ok: true, am: true, lop: lopNay(), hs: dsLopTX(), tx: T, votab: voTabs(), dc: D.dc, dc1: D.dc1, dc2: D.dc2, hk: C, voanh: Object.keys(docAnhVo())};
 }
 // 📒 Sổ điểm vnEdu của lớp (file GV nạp + cột TX GV điền): lưu nguyên khối JSON trong tab riêng, chỉ GV đọc/ghi
 const TAB_VN = 'SO DIEM VNEDU', HEAD_VN = ['ThoiGian', 'JSON'];
