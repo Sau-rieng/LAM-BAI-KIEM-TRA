@@ -1596,9 +1596,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
     TX.nhom = TX.nhom || {};
     var c = TX.nhom[l.ten];
     if (c && c.cho === TX.sua) return c;
-    var moi = TX.nhom[l.ten] = { dang: !(c && c.tv), tv: c && c.tv, cho: TX.sua };
+    // ưu tiên danh sách mới nhất ở Hồ sơ lớp; danh sách rỗng cũ thì chưa tin, chờ sổ trả lời
+    var san = HS_CACHE[l.ten] && HS_CACHE[l.ten].nhom, tvCu = san && Object.keys(san).length ? san : (c && c.tv && Object.keys(c.tv).length ? c.tv : null);
+    c = tvCu ? { tv: tvCu } : null;
+    var moi = TX.nhom[l.ten] = { dang: !tvCu, tv: tvCu, cho: TX.sua };
     var xong = function (o) { o.cho = TX.sua; TX.nhom[l.ten] = o; if (TX.sua && TX.sua.theoNhom && txLopObj().ten === l.ten && !(c && c.tv && JSON.stringify(c.tv) === JSON.stringify(o.tv))) veTX(); };
-    goi(l.url, { action: 'gv_hoso', ma: MA }).then(function (r) { if (!r.ok) throw new Error(r.msg || 'lỗi'); xong({ tv: r.nhom || {} }); }).catch(function (e) { xong(c && c.tv ? { tv: c.tv } : { loi: e.message }); });
+    goi(l.url, { action: 'gv_hoso', ma: MA }, 240000).then(function (r) { if (!r.ok) throw new Error(r.msg || 'lỗi'); if (HS_CACHE[l.ten]) HS_CACHE[l.ten].nhom = r.nhom || {}; xong({ tv: r.nhom || {} }); }).catch(function (e) { xong(c && c.tv ? { tv: c.tv } : { loi: e.message }); });
     return moi;
   }
   function txVeNhom(nh, j, oHS) {
@@ -1712,7 +1715,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
       };
       var sd = S.vo ? null : txSoDo(l), coSD = sd && sd.sodo && Object.keys(sd.sodo.ghe || {}).length, xemSD = txKieuXem() === 'sd';
       var nh = S.theoNhom ? txNhom(l) : null;
-      if (S.theoNhom) h += '<p class="sub">Gõ điểm ở ô của nhóm (8 · +1 · −0.5 · 8 +1), cả nhóm nhận điểm đó. Em vắng hoặc làm khác thì sửa riêng ô của em, hoặc xóa trống.</p><div class="txCongCu"><button type="button" class="btn2 nho txDauB" data-dau="+">+ Cộng</button><button type="button" class="btn2 nho txDauB" data-dau="−">− Trừ</button></div>';
+      if (S.theoNhom) h += '<p class="sub">Gõ điểm ở ô của nhóm (8 · +1 · −0.5 · 8 +1), cả nhóm nhận điểm đó. Em vắng hoặc làm khác thì sửa riêng ô của em, hoặc xóa trống.</p>' +
+        (nh && nh.tv && Object.keys(nh.tv).length ? '<div class="txCongCu"><button type="button" class="btn2 nho txDauB" data-dau="+">+ Cộng</button><button type="button" class="btn2 nho txDauB" data-dau="−">− Trừ</button></div>' : '');
       else if (!S.vo) h += '<div class="txCongCu"><div class="kbTabs"><button type="button" data-xem="sd" class="' + (xemSD ? 'on' : '') + '">🪑 Sơ đồ lớp</button><button type="button" data-xem="ds" class="' + (xemSD ? '' : 'on') + '">☰ Danh sách</button></div>' +
         '<button type="button" class="btn2 nho txDauB" data-dau="+">+ Cộng</button><button type="button" class="btn2 nho txDauB" data-dau="−">− Trừ</button></div>';
       if (S.theoNhom) h += txVeNhom(nh, j, oHS);
@@ -7864,7 +7868,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:url(hinh/gia
           luu.disabled = true; luu.textContent = 'Đang lưu...';
           goi(HS_LOP.url, { action: 'gv_nhom', ma: MA, nhom: n, ds: chon }).then(function (r) {
             if (!r.ok) throw new Error(r.msg || 'lỗi');
-            HS_DL.nhom = r.nhom; NH_SUA = null; veNhom();
+            HS_DL.nhom = r.nhom; if (TX.nhom) delete TX.nhom[HS_LOP.ten]; NH_SUA = null; veNhom();
           }).catch(function (e) {
             luu.disabled = false; luu.textContent = 'Lưu thành viên';
             el.querySelector('.nhLoi').textContent = /hop le/i.test(e.message) ? 'Sổ lớp này chưa có mã mới (hồ sơ nhóm): dán SoTheoDoi.gs mới rồi Triển khai phiên bản mới.' : 'Chưa lưu được: ' + e.message;
